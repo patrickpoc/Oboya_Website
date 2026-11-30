@@ -57,7 +57,6 @@ export async function CaseStudiesPageContent({
                   { label: t("factClient"), value: study.client },
                   { label: t("factCountry"), value: study.country },
                   { label: t("factIndustry"), value: study.industry },
-                  { label: t("resultLabel"), value: results },
                 ];
 
                 return (
@@ -65,6 +64,7 @@ export async function CaseStudiesPageContent({
                     key={study.id}
                     title={title}
                     facts={facts}
+                    result={{ label: t("resultLabel"), value: results }}
                     imageSrc={coverSrc(study.coverImage)}
                     imageAlt={title}
                     href={`/case-studies/${study.slug}`}

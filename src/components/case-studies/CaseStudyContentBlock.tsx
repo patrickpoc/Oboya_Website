@@ -5,10 +5,17 @@ import { cn } from "@/lib/utils";
 
 export type CaseStudyImagePosition = "left" | "right";
 
+interface CaseStudyFact {
+  label: string;
+  value: string;
+}
+
 interface CaseStudyContentBlockProps {
   title: string;
-  /** Short labelled facts (Client, Country, Industry, Results). */
-  facts: Array<{ label: string; value: string }>;
+  /** Short labelled facts (Client, Country, Industry). */
+  facts: CaseStudyFact[];
+  /** Headline result sentence, shown as its own block under a divider. */
+  result?: CaseStudyFact;
   imageSrc: string;
   imageAlt: string;
   href: string;
@@ -19,6 +26,7 @@ interface CaseStudyContentBlockProps {
 export function CaseStudyContentBlock({
   title,
   facts,
+  result,
   imageSrc,
   imageAlt,
   href,
@@ -26,12 +34,14 @@ export function CaseStudyContentBlock({
   imagePosition = "left",
 }: CaseStudyContentBlockProps) {
   const imageLeft = imagePosition === "left";
+  const shortFacts = facts.filter((fact) => fact.value);
+  const hasResult = Boolean(result?.value);
 
   return (
-    <article className="grid grid-cols-12 items-center gap-x-3 gap-y-3 sm:gap-x-5 md:gap-x-7 lg:gap-x-10">
+    <article className="grid grid-cols-12 items-center gap-x-3 gap-y-4 sm:items-stretch sm:gap-x-5 md:gap-x-7 lg:gap-x-10">
       <div
         className={cn(
-          "relative col-span-12 min-w-0 sm:col-span-6",
+          "relative col-span-12 min-w-0 sm:col-span-6 sm:self-stretch",
           !imageLeft && "sm:col-start-7"
         )}
       >
@@ -44,7 +54,7 @@ export function CaseStudyContentBlock({
           )}
           aria-hidden
         />
-        <div className="relative aspect-[5/4] w-full overflow-hidden bg-oboya-soft-white sm:aspect-[4/3]">
+        <div className="relative aspect-[5/4] w-full overflow-hidden bg-oboya-soft-white sm:aspect-[4/3] sm:min-h-full">
           <Image
             src={imageSrc}
             alt={imageAlt}
@@ -57,36 +67,51 @@ export function CaseStudyContentBlock({
 
       <div
         className={cn(
-          "flex min-w-0 flex-col col-span-12 sm:col-span-6",
+          "flex min-w-0 flex-col col-span-12 sm:col-span-6 sm:justify-center sm:py-2",
           imageLeft ? "sm:col-start-7" : "sm:col-start-1 sm:row-start-1"
         )}
       >
-        <h3 className="max-w-[20rem] font-display text-[clamp(0.95rem,1.7vw,1.35rem)] font-semibold leading-[1.3] tracking-[-0.02em] text-oboya-blue-dark text-pretty">
+        <h3 className="max-w-[22rem] font-display text-[clamp(1.125rem,1.9vw,1.5rem)] font-semibold leading-[1.25] tracking-[-0.02em] text-oboya-blue-dark text-pretty">
           {title}
         </h3>
-        <div
-          className="mt-2.5 h-px w-10 bg-oboya-orange sm:mt-3 sm:w-12"
-          aria-hidden
-        />
-        <dl className="mt-2.5 flex max-w-[22rem] flex-col gap-1.5 font-display text-[0.7rem] font-normal leading-[1.55] tracking-normal text-oboya-blue-dark/70 sm:mt-3 sm:gap-2 sm:text-[0.75rem] sm:leading-[1.6] md:text-[0.8125rem] md:leading-[1.65]">
-          {facts
-            .filter((fact) => fact.value)
-            .map((fact) => (
-              <div key={fact.label} className="line-clamp-2">
-                <dt className="inline font-semibold text-oboya-blue-dark">{fact.label}: </dt>
-                <dd className="inline">{fact.value}</dd>
+        <div className="mt-3 h-0.5 w-10 bg-oboya-orange sm:w-12" aria-hidden />
+
+        {(shortFacts.length > 0 || hasResult) && (
+          <dl className="mt-4 grid max-w-[26rem] grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-l-2 border-oboya-green/60 pl-4 font-body text-[0.875rem] leading-[1.5] sm:mt-5 md:text-[0.9375rem]">
+            {shortFacts.map((fact) => (
+              <div key={fact.label} className="contents">
+                <dt className="font-semibold text-oboya-blue-dark">{fact.label}:</dt>
+                <dd className="text-oboya-blue">{fact.value}</dd>
               </div>
             ))}
-        </dl>
+            {hasResult && result && (
+              <div className="contents">
+                <dt
+                  className={cn(
+                    "col-span-2 font-semibold text-oboya-blue-dark",
+                    shortFacts.length > 0 &&
+                      "mt-2 border-t border-oboya-blue-dark/10 pt-3.5 sm:mt-2.5"
+                  )}
+                >
+                  {result.label}:
+                </dt>
+                <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark/80 text-pretty">
+                  {result.value}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
         <Link
           href={href}
-          className="group mt-2.5 inline-flex items-center gap-1.5 self-start text-[0.6rem] font-semibold tracking-[0.08em] text-oboya-blue-dark uppercase transition-colors hover:text-oboya-blue sm:mt-3 sm:text-[0.65rem] md:mt-3.5 md:gap-2 md:text-[0.75rem]"
+          className="group mt-4 inline-flex min-h-10 items-center gap-2.5 self-start rounded-full py-1 pr-2 font-display text-[0.8125rem] font-semibold tracking-[0.08em] text-oboya-blue-dark uppercase transition-colors hover:text-oboya-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue-light focus-visible:ring-offset-2 sm:mt-5"
         >
           <span
             aria-hidden
-            className="flex size-5 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-white"
           >
-            <ArrowRight className="size-2.5" />
+            <ArrowRight className="size-3.5" />
           </span>
           {ctaLabel}
         </Link>
