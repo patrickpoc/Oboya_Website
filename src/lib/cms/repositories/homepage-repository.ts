@@ -229,7 +229,7 @@ const defaultSettings = (): HomepageSettings => ({
   hero: {
     mediaType: "video",
     backgroundImage: "/assets/homepage/hero-vineyard.jpg",
-    backgroundVideo: "/assets/homepage/hero-home-2026.mp4",
+    backgroundVideo: "/assets/homepage/hero-home-2026-11.mp4",
     eyebrow: H.hero.eyebrow,
     title: H.hero.title,
     description: H.hero.description,
@@ -509,8 +509,11 @@ const upgradeLegacy = (v: LocalizedString | undefined, old: LocalizedString, nex
 
 const clampPct = (n: number) => Math.min(100, Math.max(0, n));
 
-/** Previous default hero video; a stored copy of it upgrades to the current default. */
-const LEGACY_HERO_VIDEO = "/assets/homepage/hero-hands-herbs.mp4";
+/** Previous default hero videos; a stored copy of one upgrades to the current default. */
+const LEGACY_HERO_VIDEOS = new Set([
+  "/assets/homepage/hero-hands-herbs.mp4",
+  "/assets/homepage/hero-home-2026.mp4",
+]);
 
 /** Previous default photo and pin positions; stored copies of these get the new defaults. */
 const LEGACY_CHALLENGES_IMAGES = new Set([
@@ -915,7 +918,8 @@ function migrateSettings(settings: HomepageSettings): HomepageSettings {
       backgroundImage:
         withoutLegacy.hero?.backgroundImage || defaults.hero.backgroundImage,
       backgroundVideo:
-        rawHero?.backgroundVideo === LEGACY_HERO_VIDEO
+        typeof rawHero?.backgroundVideo === "string" &&
+        LEGACY_HERO_VIDEOS.has(rawHero.backgroundVideo)
           ? defaults.hero.backgroundVideo
           : rawHero?.backgroundVideo !== undefined
           ? rawHero.backgroundVideo
