@@ -4,7 +4,6 @@ import { CaseStudiesHero } from "@/components/case-studies/CaseStudiesHero";
 import { CaseStudiesIntro } from "@/components/case-studies/CaseStudiesIntro";
 import { CaseStudyContentBlock } from "@/components/case-studies/CaseStudyContentBlock";
 import { pickLocalized } from "@/lib/cms/utils";
-import { splitCaseStudyExcerpt } from "@/lib/case-studies/excerpt";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 
 interface CaseStudiesPageContentProps {
@@ -48,15 +47,24 @@ export async function CaseStudiesPageContent({
             <div className="mx-auto flex w-full min-w-0 flex-col gap-[clamp(2.25rem,5vw,3.75rem)] lg:w-[90%]">
               {published.map((study, index) => {
                 const title = pickLocalized(study.title, locale);
-                const paragraphs = splitCaseStudyExcerpt(
-                  pickLocalized(study.excerpt, locale)
-                );
+                // Results: first sentence of the results text (rich text stripped).
+                const resultsText = pickLocalized(study.results, locale)
+                  .replace(/<[^>]+>/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim();
+                const results = resultsText.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? resultsText;
+                const facts = [
+                  { label: t("factClient"), value: study.client },
+                  { label: t("factCountry"), value: study.country },
+                  { label: t("factIndustry"), value: study.industry },
+                  { label: t("resultLabel"), value: results },
+                ];
 
                 return (
                   <CaseStudyContentBlock
                     key={study.id}
                     title={title}
-                    paragraphs={paragraphs}
+                    facts={facts}
                     imageSrc={coverSrc(study.coverImage)}
                     imageAlt={title}
                     href={`/case-studies/${study.slug}`}

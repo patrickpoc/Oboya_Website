@@ -7,7 +7,8 @@ export type CaseStudyImagePosition = "left" | "right";
 
 interface CaseStudyContentBlockProps {
   title: string;
-  paragraphs: string[];
+  /** Short labelled facts (Client, Country, Industry, Results). */
+  facts: Array<{ label: string; value: string }>;
   imageSrc: string;
   imageAlt: string;
   href: string;
@@ -17,7 +18,7 @@ interface CaseStudyContentBlockProps {
 
 export function CaseStudyContentBlock({
   title,
-  paragraphs,
+  facts,
   imageSrc,
   imageAlt,
   href,
@@ -67,13 +68,16 @@ export function CaseStudyContentBlock({
           className="mt-2.5 h-px w-10 bg-oboya-orange sm:mt-3 sm:w-12"
           aria-hidden
         />
-        <div className="mt-2.5 flex max-w-[20rem] flex-col gap-1.5 font-display text-[0.7rem] font-normal leading-[1.55] tracking-normal text-oboya-blue-dark/55 sm:mt-3 sm:gap-2 sm:text-[0.75rem] sm:leading-[1.6] md:text-[0.8125rem] md:leading-[1.65]">
-          {paragraphs.filter(Boolean).map((paragraph, index) => (
-            <p key={index} className="line-clamp-3 sm:line-clamp-4">
-              {paragraph}
-            </p>
-          ))}
-        </div>
+        <dl className="mt-2.5 flex max-w-[22rem] flex-col gap-1.5 font-display text-[0.7rem] font-normal leading-[1.55] tracking-normal text-oboya-blue-dark/70 sm:mt-3 sm:gap-2 sm:text-[0.75rem] sm:leading-[1.6] md:text-[0.8125rem] md:leading-[1.65]">
+          {facts
+            .filter((fact) => fact.value)
+            .map((fact) => (
+              <div key={fact.label} className="line-clamp-2">
+                <dt className="inline font-semibold text-oboya-blue-dark">{fact.label}: </dt>
+                <dd className="inline">{fact.value}</dd>
+              </div>
+            ))}
+        </dl>
         <Link
           href={href}
           className="group mt-2.5 inline-flex items-center gap-1.5 self-start text-[0.6rem] font-semibold tracking-[0.08em] text-oboya-blue-dark uppercase transition-colors hover:text-oboya-blue sm:mt-3 sm:text-[0.65rem] md:mt-3.5 md:gap-2 md:text-[0.75rem]"
