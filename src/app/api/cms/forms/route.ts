@@ -22,6 +22,7 @@ import { PRIVACY_NOTICE_VERSION } from "@/lib/security/privacy-notice";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 import { sanitizeLeadContext } from "@/lib/forms/lead-context";
 import { leadEmail, matchesLeadFilters } from "@/lib/cms/forms/crm";
+import { scheduleCrmForward } from "@/lib/crm/forward.server";
 import { noStoreHeaders } from "@/lib/security/http-cache";
 
 const CONTACT_SUBJECT_MAX = 50;
@@ -267,6 +268,12 @@ export async function POST(request: Request) {
         meta: { ipHash, ...context },
       },
     });
+
+    try {
+      scheduleCrmForward(submission);
+    } catch {
+      // forwarding must never break the public form
+    }
 
     return NextResponse.json({ ok: true, id: submission.id });
   } catch (error) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { addQuoteSubmissionWithReference } from "@/lib/cms/server/forms.server";
+import { scheduleCrmForward } from "@/lib/crm/forward.server";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { readProducts } from "@/lib/cms/server/products.server";
 import {
@@ -280,7 +281,7 @@ export async function POST(request: Request) {
 
     const { pricedTotal: estimatedTotal, pendingCount, pricing } =
       summarizeQuoteLines(validatedItems);
-    const { referenceId } = await addQuoteSubmissionWithReference(countryCode, {
+    const { entry, referenceId } = await addQuoteSubmissionWithReference(countryCode, {
       company,
       contactName,
       email,
@@ -301,6 +302,11 @@ export async function POST(request: Request) {
       acceptedAt: new Date().toISOString(),
       meta: { ipHash, ...sanitizeLeadContext(body.context) },
     });
+    try {
+      scheduleCrmForward(entry);
+    } catch (error) {
+      console.error("CRM forward scheduling failed:", error);
+    }
 
     return NextResponse.json({
       referenceId,

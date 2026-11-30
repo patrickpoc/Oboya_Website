@@ -7,6 +7,8 @@ const readProducts = vi.fn();
 vi.mock("@/lib/cms/server/forms.server", () => ({
   addQuoteSubmissionWithReference: addQuote,
 }));
+const scheduleCrmForward = vi.fn();
+vi.mock("@/lib/crm/forward.server", () => ({ scheduleCrmForward }));
 vi.mock("@/lib/cms/server/products.server", () => ({ readProducts }));
 const readCurrencies = vi.fn(async (opts?: { includeInactive?: boolean }) => {
   const { filterActiveCountries } = await import("@/lib/cms/marketplace-countries");
@@ -74,7 +76,7 @@ const saved = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  addQuote.mockResolvedValue({ referenceId: "OBOYA-BR-1" });
+  addQuote.mockResolvedValue({ entry: { id: "sub-1", type: "quote", data: {}, createdAt: "t" }, referenceId: "OBOYA-BR-1" });
   readProducts.mockResolvedValue([
     product("stock"),
     product("quote", { saleMode: "quote", prices: {} }),
@@ -180,5 +182,37 @@ describe("POST /api/shop/rfq read failures", () => {
     expect(res.status).toBe(503);
     expect(res.headers.get("cache-control")).toContain("no-store");
     expect(addQuote).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/shop/rfq CRM forwarding", () => {
+  it("schedules the forward once with the saved entry", async () => {
+    const res = await post([{ productId: "stock", quantity: 1 }]);
+    expect(res.status).toBe(200);
+    expect(scheduleCrmForward).toHaveBeenCalledTimes(1);
+    expect(scheduleCrmForward).toHaveBeenCalledWith(
+      (await addQuote.mock.results[0].value).entry
+    );
+  });
+
+  it("does not schedule on validation failure", async () => {
+    await post([{ productId: "nope", quantity: 1 }]);
+    expect(scheduleCrmForward).not.toHaveBeenCalled();
+  });
+
+  it("does not schedule when the save fails", async () => {
+    addQuote.mockRejectedValueOnce(new Error("db"));
+    const res = await post([{ productId: "stock", quantity: 1 }]);
+    expect(res.status).toBe(500);
+    expect(scheduleCrmForward).not.toHaveBeenCalled();
+  });
+
+  it("still returns the same success when scheduling throws", async () => {
+    scheduleCrmForward.mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    const res = await post([{ productId: "stock", quantity: 1 }]);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, referenceId: "OBOYA-BR-1" });
   });
 });
