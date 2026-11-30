@@ -7,11 +7,11 @@ export const PAGE_INTRO_HERO_SECTION_CLASS =
 export const PAGE_INTRO_INNER_CLASS =
   "relative z-10 flex min-h-[inherit] w-full flex-col items-center justify-center px-[clamp(2.75rem,11vw,6.5rem)] py-[clamp(1.5rem,3.5vw,2.25rem)] pt-16 md:pt-20";
 
-/** Nudge content left to align with the extended hairline. */
-export const PAGE_INTRO_OFFSET_X = "ml-[calc((100%-100vw)/4)]";
-
-/** Stretch hairline / body to match the offset alignment. */
-export const PAGE_INTRO_STRETCH_W = "w-[calc(100%+(100vw-100%)/2)]";
+/** Shared hero title / body styles (centered, light display title). */
+export const PAGE_INTRO_TITLE_CLASS =
+  "text-center font-display text-[clamp(2.25rem,4.4vw,3.5rem)] font-light leading-[1.15] tracking-[-0.01em] text-white text-balance";
+export const PAGE_INTRO_BODY_CLASS =
+  "mx-auto mt-5 whitespace-pre-line text-center font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 text-pretty md:text-base";
 
 interface PageIntroBannerProps {
   title: string;
@@ -38,45 +38,12 @@ export function PageIntroBanner({
   return (
     <section className={cn(PAGE_INTRO_HERO_SECTION_CLASS, className)}>
       <div className={PAGE_INTRO_INNER_CLASS}>
-        <div className="w-full max-w-[var(--container-max)] text-left">
+        <div className="w-full max-w-[var(--container-max)]">
           {lead ? (
-            <p
-              className={cn(
-                PAGE_INTRO_OFFSET_X,
-                "mb-3 font-body text-[clamp(0.875rem,1.15vw,1rem)] font-normal leading-[1.55] text-white/85 md:mb-3.5"
-              )}
-            >
-              {lead}
-            </p>
+            <p className="mb-3 text-center font-body text-sm text-white/85 md:text-base">{lead}</p>
           ) : null}
-
-          <TitleTag
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              "font-display text-[clamp(1.375rem,2.4vw,1.875rem)] font-medium leading-[1.2] tracking-[-0.01em] text-white text-pretty"
-            )}
-          >
-            {title}
-          </TitleTag>
-
-          <div
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              PAGE_INTRO_STRETCH_W,
-              "mt-3 h-px bg-white md:mt-3.5"
-            )}
-            aria-hidden
-          />
-
-          <p
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              PAGE_INTRO_STRETCH_W,
-              "mt-5 font-body text-[clamp(0.875rem,1.15vw,1rem)] font-normal leading-[1.55] text-white md:mt-6 md:leading-[1.6]"
-            )}
-          >
-            {body}
-          </p>
+          <TitleTag className={PAGE_INTRO_TITLE_CLASS}>{title}</TitleTag>
+          <p className={cn(PAGE_INTRO_BODY_CLASS, "max-w-3xl")}>{body}</p>
         </div>
       </div>
     </section>

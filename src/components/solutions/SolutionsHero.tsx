@@ -5,8 +5,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { fadeInUp, staggerContainer } from "@/lib/animations";
 import {
   PAGE_INTRO_HERO_SECTION_CLASS,
-  PAGE_INTRO_OFFSET_X,
-  PAGE_INTRO_STRETCH_W,
+  PAGE_INTRO_BODY_CLASS,
+  PAGE_INTRO_TITLE_CLASS,
 } from "@/components/ui/PageIntroBanner";
 import { cn } from "@/lib/utils";
 
@@ -53,15 +53,12 @@ export function SolutionsHero(props: SolutionsHeroProps) {
           <div className="absolute inset-0 bg-black/35" aria-hidden />
         </div>
         <div className={INNER_CLASS}>
-          <div className="w-full max-w-[var(--container-max)] text-left">
+          <div className="w-full max-w-[var(--container-max)]">
             <motion.h1
               initial={reduceMotion ? false : "hidden"}
               animate={reduceMotion ? undefined : "visible"}
               variants={reduceMotion ? undefined : fadeInUp}
-              className={cn(
-                PAGE_INTRO_OFFSET_X,
-                "font-display text-[clamp(1.375rem,2.4vw,1.875rem)] font-bold leading-[1.2] tracking-[-0.01em] text-white text-pretty"
-              )}
+              className={PAGE_INTRO_TITLE_CLASS}
             >
               {props.title}
             </motion.h1>
@@ -90,34 +87,17 @@ export function SolutionsHero(props: SolutionsHeroProps) {
         animate={reduceMotion ? undefined : "visible"}
         className={INNER_CLASS}
       >
-        <div className="w-full max-w-[var(--container-max)] text-left">
+        <div className="w-full max-w-[var(--container-max)]">
           <motion.h1
             variants={fadeInUp}
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              "font-display text-[clamp(1.375rem,2.4vw,1.875rem)] font-medium leading-[1.2] tracking-[-0.01em] text-white text-pretty"
-            )}
+            className={PAGE_INTRO_TITLE_CLASS}
           >
             {props.headline}
           </motion.h1>
 
-          <motion.div
-            variants={fadeInUp}
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              PAGE_INTRO_STRETCH_W,
-              "mt-3 h-px bg-white md:mt-3.5"
-            )}
-            aria-hidden
-          />
-
           <motion.p
             variants={fadeInUp}
-            className={cn(
-              PAGE_INTRO_OFFSET_X,
-              PAGE_INTRO_STRETCH_W,
-              "mt-5 whitespace-pre-line font-body text-[clamp(0.875rem,1.15vw,1rem)] font-normal leading-[1.55] text-white md:mt-6 md:leading-[1.6]"
-            )}
+            className={cn(PAGE_INTRO_BODY_CLASS, "max-w-5xl")}
           >
             {props.body}
           </motion.p>

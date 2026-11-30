@@ -4,6 +4,8 @@ import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
+import { PAGE_INTRO_BODY_CLASS, PAGE_INTRO_TITLE_CLASS } from "@/components/ui/PageIntroBanner";
+import { cn } from "@/lib/utils";
 
 export function ContactIntroStep({ onStart }: { onStart: () => void }) {
   const t = useTranslations("contact.intro");
@@ -12,10 +14,8 @@ export function ContactIntroStep({ onStart }: { onStart: () => void }) {
     <>
       <section className="bg-oboya-blue-dark pb-36 pt-16 md:pb-44 md:pt-20">
         <Container className="text-center">
-          <h1 className="font-display text-[length:clamp(2.25rem,4.5vw,3.5rem)] font-light leading-[1.15] text-white">
-            {t("eyebrow")}
-          </h1>
-          <p className="mx-auto mt-6 max-w-3xl font-body text-[clamp(1.125rem,1.8vw,1.5rem)] font-light leading-snug text-white/85">
+          <h1 className={PAGE_INTRO_TITLE_CLASS}>{t("eyebrow")}</h1>
+          <p className={cn(PAGE_INTRO_BODY_CLASS, "max-w-3xl")}>
             {t("title")}
           </p>
         </Container>
