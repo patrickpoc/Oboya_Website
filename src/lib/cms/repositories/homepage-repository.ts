@@ -283,7 +283,7 @@ const defaultSettings = (): HomepageSettings => ({
   },
   challenges: {
     title: C.title,
-    image: "/assets/homepage/challenges-greenhouse-final.jpg",
+    image: "/assets/homepage/challenges-greenhouse-2026-11.jpg",
     points: [
       { id: "p1", caption: C.p1, x: 25, y: 68 },
       { id: "p2", caption: C.p2, x: 45, y: 75 },
@@ -520,6 +520,7 @@ const LEGACY_CHALLENGES_IMAGES = new Set([
   "/assets/homepage/greenhouse-technology.webp",
   "/assets/homepage/challenges-greenhouse.jpg",
   "/assets/homepage/challenges-greenhouse-hq.jpg",
+  "/assets/homepage/challenges-greenhouse-final.jpg",
 ]);
 const LEGACY_CHALLENGE_COORDS: Record<string, [number, number][]> = {
   p1: [[22, 55], [29, 66]],

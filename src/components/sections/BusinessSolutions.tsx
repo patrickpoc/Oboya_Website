@@ -129,7 +129,7 @@ export function BusinessSolutions({
           className="mb-8 md:mb-12"
         >
           <div className={cn("flex items-center gap-4", title && "mb-5")}>
-            <p className="shrink-0 text-sm font-semibold tracking-wide text-oboya-blue-dark">
+            <p className="shrink-0 text-base font-semibold tracking-wide sm:text-lg md:text-[1.25rem] text-oboya-blue-dark">
               {pickLocalized(data.eyebrow, locale)}
             </p>
             <div className="h-px flex-1 bg-oboya-blue-dark/25" aria-hidden />

@@ -24,7 +24,7 @@ describe("challenges settings", () => {
   it("has defaults and enabled toggle", () => {
     const c = load(undefined);
     expect(c.title.en).toBe("Built Around the Challenges Facing Horticulture Today");
-    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-final.jpg");
+    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-2026-11.jpg");
     expect(c.points.map((p) => p.id)).toEqual(["p1", "p2", "p3", "p4"]);
     expect(getHomepageSettings().sections.challenges.enabled).toBe(true);
   });
@@ -62,7 +62,7 @@ describe("challenges settings", () => {
       image: "/assets/homepage/greenhouse-technology.webp",
       points: [pt("p1", 22, 55, "Mine"), pt("p2", 48, 83), pt("p3", 10, 10), pt("p4", 78, 58)],
     });
-    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-final.jpg");
+    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-2026-11.jpg");
     expect(c.points).toMatchObject([
       { id: "p1", x: 25, y: 68 },
       { id: "p2", x: 45, y: 75 },
@@ -78,6 +78,6 @@ describe("challenges settings", () => {
       points: Array.from({ length: 8 }, (_, i) => pt(`p${i}`, 1, 1, `c${i}`)),
     });
     expect(c.points).toHaveLength(5);
-    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-final.jpg");
+    expect(c.image).toBe("/assets/homepage/challenges-greenhouse-2026-11.jpg");
   });
 });

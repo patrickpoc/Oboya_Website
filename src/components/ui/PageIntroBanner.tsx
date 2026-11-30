@@ -9,7 +9,7 @@ export const PAGE_INTRO_INNER_CLASS =
 
 /** Shared hero title / body styles (centered, light display title). */
 export const PAGE_INTRO_TITLE_CLASS =
-  "text-center font-display text-[clamp(2.25rem,4.4vw,3.5rem)] font-light leading-[1.15] tracking-[-0.01em] text-white text-balance";
+  "text-center font-display text-[clamp(1.55rem,3.2vw,2.35rem)] font-light leading-[1.15] tracking-[-0.01em] text-white text-balance";
 export const PAGE_INTRO_BODY_CLASS =
   "mx-auto mt-5 whitespace-pre-line text-center font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 text-pretty md:text-base";
 

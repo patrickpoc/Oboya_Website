@@ -374,7 +374,7 @@ export function HomeEcosystemSection({
 
       {/* Closing line bar */}
       <div className="relative z-20 bg-oboya-blue px-[var(--container-padding)] py-6 text-center md:py-8">
-        <p className="mx-auto max-w-4xl font-display text-[clamp(1.1rem,2.2vw,1.75rem)] font-light leading-snug text-white text-balance">
+        <p className="mx-auto max-w-4xl font-display text-[clamp(0.975rem,1.4vw,1.125rem)] font-light leading-[1.65] text-white text-balance">
           {pick(data.closingLine1)} {pick(data.closingLine2)}
         </p>
       </div>
