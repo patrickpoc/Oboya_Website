@@ -214,6 +214,8 @@ export function Testimonials({
                     {pickLocalized(item.quote, locale)}
                   </p>
                 </div>
+                {/* Closing mark: the opening one rotated 180°, right-aligned after the text. */}
+                <QuoteMark className="h-6 w-auto shrink-0 rotate-180 self-end text-oboya-blue-light md:h-7" />
               </div>
 
               <footer className="mt-auto w-[90%] pt-4">
