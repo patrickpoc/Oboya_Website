@@ -3,7 +3,7 @@
 /* Dependency lists match the provider before this split. Setters and refs are stable. */
 /* eslint-disable react-hooks/exhaustive-deps */
 
-import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
   getShopCatalog,
   updateShopCatalog,
@@ -19,14 +19,12 @@ import {
   normalizeFilterOptions,
   resolveShopFilters,
 } from "@/lib/shop/filter-groups";
-import { getCountryByCode } from "@/lib/shop/catalog";
 import {
-  normalizeColorVariants,
-  normalizeImageColorIds,
-  normalizeLocalizedColorName,
-} from "@/lib/shop/color-variants";
+  isExplicitAll,
+  resolveMarketTransition,
+} from "@/lib/shop/market";
+import { publishedProducts, requestCatalog } from "@/contexts/shop/catalog-request";
 import type { ShopProduct, ShopState } from "@/lib/shop/types";
-import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { remapCartLine } from "@/lib/shop/product-id-remap";
 import { PRODUCTS_PAGE_SIZE } from "@/lib/shop/catalog";
 import {
@@ -47,6 +45,13 @@ export function useCatalogLoader({
   const [shopProducts, setShopProducts] = useState<ShopProduct[]>([]);
   const [catalogReady, setCatalogReady] = useState(false);
   const [catalogTick, setCatalogTick] = useState(0);
+  // Bumped by reloadCatalog (Retry); the first load stays a plain cacheable GET.
+  const [reloadKey, setReloadKey] = useState(0);
+  const reloadCatalog = useCallback(() => setReloadKey((n) => n + 1), []);
+  // True once the API returned its active countries (seed countries do not count).
+  const [countriesLoaded, setCountriesLoaded] = useState(false);
+  // Market restored from storage, before any URL overrides the state.
+  const savedMarketRef = useRef<{ countryCode: string | null; currency: ShopState["currency"] } | null>(null);
   const [shopConfig, setShopConfig] = useState<ShopConfig>(DEFAULT_SHOP_CONFIG);
   const shopConfigRef = useRef(shopConfig);
   useLayoutEffect(() => {
@@ -57,11 +62,21 @@ export function useCatalogLoader({
   // Persist cart/country from localStorage once
   useEffect(() => {
     const persisted = loadPersisted();
+    savedMarketRef.current = {
+      countryCode: persisted.countryCode,
+      currency: persisted.currency,
+    };
     queueMicrotask(() => {
       setState((prev) => ({
         ...prev,
-        countryCode: persisted.countryCode ?? prev.countryCode,
-        currency: persisted.currency ?? prev.currency,
+        // "all" is an explicit All countries choice (state keeps null for it).
+        countryCode: isExplicitAll(persisted.countryCode)
+          ? null
+          : (persisted.countryCode ?? prev.countryCode),
+        currency: isExplicitAll(persisted.countryCode)
+          ? null
+          : (persisted.currency ?? prev.currency),
+        countryExplicit: Boolean(persisted.countryCode),
         items: persisted.items.length > 0 ? persisted.items : prev.items,
       }));
     });
@@ -85,20 +100,7 @@ export function useCatalogLoader({
       try {
         // Edge-cached and tag-invalidated on CMS writes; a plain GET lets the
         // CDN serve it instead of re-running the function per visitor.
-        const catalogRes = await fetch("/api/shop/catalog");
-        if (!catalogRes.ok) throw new Error("Failed to load products");
-        const catalog = (await catalogRes.json()) as {
-          products?: CmsProduct[];
-          filters?: {
-            categories?: ReturnType<typeof getShopCatalog>["categories"];
-            filterGroups?: ReturnType<typeof getShopCatalog>["filterGroups"];
-            filterOptions?: ReturnType<typeof getShopCatalog>["filterOptions"];
-          };
-          currencies?: {
-            countries?: ReturnType<typeof getShopCatalog>["countries"];
-          };
-          shopConfig?: unknown;
-        };
+        const catalog = await requestCatalog(fetch, reloadKey > 0);
 
         const filters = catalog.filters;
         if (filters) {
@@ -118,18 +120,9 @@ export function useCatalogLoader({
           });
         }
         if (catalog.currencies?.countries) {
-          const activeCodes = new Set(
-            catalog.currencies.countries.map((country) => country.code)
-          );
+          // A restored country that is no longer active is handled by useMarketSelection.
           updateShopCatalog({ countries: catalog.currencies.countries });
-          // A restored country that is no longer active is cleared together with its quote list.
-          if (activeCodes.size > 0) {
-            setState((prev) =>
-              prev.countryCode && !activeCodes.has(prev.countryCode)
-                ? { ...prev, countryCode: null, currency: null, items: [] }
-                : prev
-            );
-          }
+          setCountriesLoaded(true);
         }
 
         let nextShopConfig = DEFAULT_SHOP_CONFIG;
@@ -159,23 +152,7 @@ export function useCatalogLoader({
           }));
         }
 
-        const products = catalog.products ?? [];
-        const published = products
-          .filter(
-            (product) => product.status === "published" && !product.deletedAt
-          )
-          .map((product) => ({
-            ...product,
-            defaultColor: product.defaultColor ?? "",
-            defaultColorName: normalizeLocalizedColorName(
-              product.defaultColorName
-            ),
-            imageColorIds: normalizeImageColorIds(
-              product.imageColorIds,
-              (product.images ?? []).length
-            ),
-            colorVariants: normalizeColorVariants(product.colorVariants),
-          }));
+        const published = publishedProducts(catalog.products);
         if (cancelled) return;
 
         if (published.length > 0) {
@@ -201,10 +178,7 @@ export function useCatalogLoader({
         setCatalogReady(true);
       } catch {
         if (cancelled) return;
-        // Last-resort seed fallback only when the API is unavailable.
-        setShopProducts((prev) =>
-          prev.length > 0 ? prev : getShopCatalog().products
-        );
+        // Never fall back to seed data: keep what loaded before, else an empty list.
         setCatalogReady(true);
         setCatalogTick((n) => n + 1);
         setState((prev) =>
@@ -222,64 +196,96 @@ export function useCatalogLoader({
     return () => {
       cancelled = true;
     };
-  }, [isShopAreaRoute]);
+  }, [isShopAreaRoute, reloadKey]);
 
   return {
     shopProducts,
     setShopProducts,
     catalogReady,
+    countriesLoaded,
+    savedMarketRef,
     catalogTick,
     shopConfig,
     shopConfigRef,
     pageSize,
+    reloadCatalog,
   };
 }
 
-export function useMarketDefaults({
+/**
+ * Keeps the market valid. Runs whenever the catalog or the config loads and whenever the
+ * country/currency changes: a missing, unknown or inactive country becomes the admin default
+ * (if valid) or All countries, and a currency that does not belong to the country becomes
+ * its default currency. A concrete country that stops being valid also clears the quote list.
+ */
+export function useMarketSelection({
+  state,
   setState,
   isReady,
   catalogReady,
+  countriesLoaded,
+  savedMarketRef,
+  catalogTick,
   shopConfig,
 }: {
+  state: ShopState;
   setState: Dispatch<SetStateAction<ShopState>>;
   isReady: boolean;
   catalogReady: boolean;
+  countriesLoaded: boolean;
+  savedMarketRef: MutableRefObject<{
+    countryCode: string | null;
+    currency: ShopState["currency"];
+  } | null>;
+  catalogTick: number;
   shopConfig: ShopConfig;
 }) {
-  const marketDefaultsApplied = useRef(false);
-
-  // Apply market defaults once when visitor has no country from storage/URL.
   useEffect(() => {
-    if (!catalogReady || !isReady || marketDefaultsApplied.current) return;
-    const defaults = shopConfig.market;
-    if (!defaults.defaultCountryCode) {
-      marketDefaultsApplied.current = true;
+    if (!catalogReady || !isReady) return;
+    // A failed or offline load leaves only seed countries: keep the market and the list.
+    if (state.status === "error" || state.status === "offline") return;
+    const next = resolveMarketTransition({
+      loaded: countriesLoaded,
+      current: {
+        countryCode: state.countryCode,
+        currency: state.currency,
+        explicit: state.countryExplicit,
+      },
+      hasItems: state.items.length > 0,
+      saved: savedMarketRef.current,
+      countries: getShopCatalog().countries,
+      marketDefaults: shopConfig.market,
+    });
+    if (!next) return;
+    if (
+      next.countryCode === state.countryCode &&
+      next.currency === state.currency &&
+      !next.clearItems
+    ) {
       return;
     }
-
-    let applied = false;
     setState((prev) => {
-      if (prev.countryCode) {
-        applied = true;
+      if (prev.countryCode !== state.countryCode || prev.currency !== state.currency) {
         return prev;
       }
-      const country = getCountryByCode(defaults.defaultCountryCode!);
-      if (!country) {
-        applied = true;
-        return prev;
-      }
-      const currency =
-        defaults.defaultCurrencyCode &&
-        country.currencies.includes(defaults.defaultCurrencyCode)
-          ? defaults.defaultCurrencyCode
-          : country.defaultCurrency;
-      applied = true;
       return {
         ...prev,
-        countryCode: country.code,
-        currency,
+        countryCode: next.countryCode,
+        currency: next.currency,
+        countryExplicit: next.explicit,
+        items: next.clearItems ? [] : prev.items,
       };
     });
-    if (applied) marketDefaultsApplied.current = true;
-  }, [catalogReady, isReady, shopConfig.market]);
+  }, [
+    catalogReady,
+    countriesLoaded,
+    isReady,
+    catalogTick,
+    state.status,
+    shopConfig.market,
+    state.countryCode,
+    state.currency,
+    state.countryExplicit,
+    state.items.length,
+  ]);
 }

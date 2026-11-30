@@ -98,3 +98,38 @@ export async function assertCareersApplyRateLimit(input: {
   }
   return { ok: true };
 }
+
+const memoryBuckets = new Map<string, { count: number; resetAt: number }>();
+const MAX_BUCKETS = 10_000;
+let lastSweep = 0;
+
+/** Fixed-window in-memory limiter (per server instance, not global). Counts the call. */
+export function checkInMemoryRateLimit(
+  key: string,
+  opts: { max: number; windowMs: number },
+  now = Date.now()
+): { ok: true } | { ok: false; retryAfterSeconds: number } {
+  if (now - lastSweep >= 1000 || memoryBuckets.size >= MAX_BUCKETS) {
+    lastSweep = now;
+    for (const [k, b] of memoryBuckets) if (b.resetAt <= now) memoryBuckets.delete(k);
+  }
+  let bucket = memoryBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    // Full map of live keys: treat new keys as limited rather than grow without bound.
+    if (!bucket && memoryBuckets.size >= MAX_BUCKETS) {
+      return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil(opts.windowMs / 1000)) };
+    }
+    bucket = { count: 0, resetAt: now + opts.windowMs };
+  }
+  bucket.count += 1;
+  memoryBuckets.set(key, bucket);
+  if (bucket.count > opts.max) {
+    return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)) };
+  }
+  return { ok: true };
+}
+
+export function resetInMemoryRateLimitsForTests() {
+  memoryBuckets.clear();
+  lastSweep = 0;
+}

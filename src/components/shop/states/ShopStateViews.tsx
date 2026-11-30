@@ -1,26 +1,10 @@
 "use client";
 
-import { Globe, PackageOpen, SearchX, ShoppingBag, WifiOff } from "lucide-react";
+import { PackageOpen, SearchX, ShoppingBag, WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { useShop } from "@/contexts/ShopContext";
-
-export function SelectCountryPrompt() {
-  const t = useTranslations("shop");
-
-  return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-oboya-soft-white px-6 py-16 text-center">
-      <Globe className="size-10 text-oboya-green" aria-hidden />
-      <h3 className="mt-4 font-display text-lg font-semibold text-oboya-blue-dark">
-        {t("selectCountryPromptTitle")}
-      </h3>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        {t("selectCountryPromptDesc")}
-      </p>
-    </div>
-  );
-}
 
 export function EmptyResults() {
   const t = useTranslations("shop");
@@ -104,12 +88,29 @@ export function LoadingSkeleton({ viewMode }: { viewMode: "grid" | "list" }) {
   );
 }
 
-export function ErrorState() {
+export function ErrorState({ inline = false }: { inline?: boolean }) {
   const t = useTranslations("shop");
+  const { reloadCatalog } = useShop();
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center">
+    <div
+      className={
+        inline
+          ? "mb-4 flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3"
+          : "rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center"
+      }
+    >
       <p className="text-sm text-destructive">{t("loadError")}</p>
+      <button
+        type="button"
+        onClick={reloadCatalog}
+        className={buttonVariants({
+          variant: "outline",
+          className: inline ? "rounded-full" : "mt-4 rounded-full",
+        })}
+      >
+        {t("retry")}
+      </button>
     </div>
   );
 }

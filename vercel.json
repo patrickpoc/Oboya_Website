@@ -7,6 +7,14 @@
     {
       "path": "/api/cron/purge-careers",
       "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/purge-product-history",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/crm-sync",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

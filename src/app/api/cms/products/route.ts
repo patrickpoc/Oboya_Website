@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { invalidBoostResponse, schemaPendingResponse } from "@/lib/cms/server/boost-guard";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import {
   readProducts,
@@ -58,7 +59,10 @@ export async function GET(request: Request) {
       if ("response" in auth) return auth.response;
 
       if (fields === "skus") {
-        const index = await readProductSkuIndex({ asAdmin: true });
+        const index = await readProductSkuIndex({
+          asAdmin: true,
+          source: "api/cms/products?fields=skus",
+        });
         const skus: string[] = [];
         for (const row of index) {
           if (row.id) skus.push(row.id.toLowerCase());
@@ -91,6 +95,7 @@ export async function GET(request: Request) {
               | "all"
               | null) || "active",
           q: url.searchParams.get("q") ?? "",
+          source: "api/cms/products?page",
         });
         logCmsPerf("GET /api/cms/products?page", started, {
           total: result.total,
@@ -109,6 +114,7 @@ export async function GET(request: Request) {
             asAdmin: true,
             fields,
             skipPurge: true,
+            source: "api/cms/products?includeDeleted",
           });
       logCmsPerf("GET /api/cms/products?includeDeleted", started, {
         count: products.length,
@@ -122,6 +128,7 @@ export async function GET(request: Request) {
         includeDeleted: false,
         fields: fields === "full" ? "list" : fields,
         skipPurge: true,
+        source: "api/cms/products",
       })
     )
       .filter((product) => product.status === "published" && !product.deletedAt)
@@ -146,6 +153,8 @@ export async function POST(request: Request) {
     if (!body?.id || !body?.sku) {
       return NextResponse.json({ error: "Product id and SKU are required" }, { status: 400 });
     }
+    const boostError = invalidBoostResponse([body]);
+    if (boostError) return boostError;
     const deferRevalidate = shouldDeferRevalidate(request);
     await assertProductIsNew(body);
     await assertVariantChangesValid([{ incoming: body, previous: null }]);
@@ -171,8 +180,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message, field: "colorVariants" }, { status: 400 });
     }
     if (error instanceof CmsReadError) return readFailureResponse(error);
+    const schemaPending = schemaPendingResponse(error);
+    if (schemaPending) return schemaPending;
     const message = error instanceof Error ? error.message : "Failed to persist product";
-    const status = /exceeds|too many images/i.test(message) ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
+    if (/exceeds|too many images/i.test(message)) {
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
+    return publicApiError(error, "Failed to persist product");
   }
 }

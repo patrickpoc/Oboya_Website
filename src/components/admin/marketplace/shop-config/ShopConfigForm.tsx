@@ -346,6 +346,7 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
                 if (next === "__none__") {
                   patch({
                     market: {
+                      ...value.market,
                       defaultCountryCode: null,
                       defaultCurrencyCode: null,
                     },
@@ -355,6 +356,7 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
                 const country = countries.find((item) => item.code === next);
                 patch({
                   market: {
+                    ...value.market,
                     defaultCountryCode: next,
                     defaultCurrencyCode:
                       country?.defaultCurrency?.toUpperCase() ?? null,
@@ -366,7 +368,7 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__none__">{t("none")}</SelectItem>
+                <SelectItem value="__none__">{t("defaultCountryAll")}</SelectItem>
                 {countries.map((country) => (
                   <SelectItem key={country.code} value={country.code}>
                     {country.name || country.code}
@@ -406,7 +408,7 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
                     </SelectItem>
                   ))
                 ) : (
-                  <SelectItem value="__country__">{t("none")}</SelectItem>
+                  <SelectItem value="__country__">{t("useCountryDefault")}</SelectItem>
                 )}
               </SelectContent>
             </Select>

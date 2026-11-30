@@ -102,6 +102,8 @@ export interface ShopProduct {
   id: string;
   sku: string;
   moq: number;
+  /** Forced listing score 0-100 (higher first); missing = 0. */
+  boost?: number;
   categoryId: string;
   subcategoryId: string;
   images: string[];
@@ -195,6 +197,8 @@ export type RfqStatus = "idle" | "submitting" | "success" | "error";
 export interface ShopState {
   countryCode: string | null;
   currency: CurrencyCode | null;
+  /** True when null countryCode (All countries) was chosen on purpose, not a fallback. */
+  countryExplicit: boolean;
   items: CartItem[];
   search: string;
   sort: SortOption;
