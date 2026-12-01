@@ -75,8 +75,8 @@ export async function CaseStudyDetailPageContent({
       <CaseStudyPerspective
         title={t("clientPerspective")}
         quote={quote}
-        author={study.testimonial?.author ?? ""}
-        company={study.testimonial?.company ?? ""}
+        author={study.testimonial ? pickLocalized(study.testimonial.author, locale) : ""}
+        company={study.testimonial ? pickLocalized(study.testimonial.company, locale) : ""}
       />
     </>
   );

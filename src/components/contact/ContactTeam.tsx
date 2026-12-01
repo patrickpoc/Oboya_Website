@@ -67,12 +67,12 @@ export function ContactTeam({ team }: { team: ContactPerson[] }) {
           {people.map((person) => (
             <li
               key={person.id}
-              className="flex flex-col items-center gap-3 rounded-lg bg-oboya-soft-white p-6 text-center shadow-[var(--shadow-card)]"
+              className="flex flex-col items-center gap-3 rounded-lg bg-oboya-blue/[0.07] p-6 text-center shadow-[var(--shadow-card)]"
             >
               <div
                 className={cn(
                   "flex items-center justify-center overflow-hidden rounded-full",
-                  person.photo ? "size-28 bg-oboya-soft-white" : "size-24 bg-white"
+                  person.photo ? "size-28 bg-white ring-4 ring-white shadow-md" : "size-24 bg-white"
                 )}
               >
                 {person.photo ? (

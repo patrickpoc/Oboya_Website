@@ -48,8 +48,8 @@ function emptyStudy(): CmsCaseStudy {
     downloads: [],
     testimonial: {
       quote: emptyLocalizedString(),
-      author: "",
-      company: "",
+      author: emptyLocalizedString(),
+      company: emptyLocalizedString(),
     },
     status: "draft",
     seo: { title: emptyLocalizedString(), description: emptyLocalizedString() },
@@ -97,8 +97,8 @@ export default function CaseStudyEditPage() {
           images: existing.images?.length ? existing.images : ["", ""],
           testimonial: existing.testimonial ?? {
             quote: emptyLocalizedString(),
-            author: "",
-            company: "",
+            author: emptyLocalizedString(),
+            company: emptyLocalizedString(),
           },
         });
       } catch {
@@ -280,6 +280,36 @@ export default function CaseStudyEditPage() {
                       rows={4}
                     />
                   </div>
+                  <div className="space-y-1.5">
+                    <Label>{t("authorName")}</Label>
+                    <Input
+                      value={study.testimonial.author[loc]}
+                      onChange={(e) =>
+                        setStudy({
+                          ...study,
+                          testimonial: {
+                            ...study.testimonial,
+                            author: { ...study.testimonial.author, [loc]: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{tCommon("company")}</Label>
+                    <Input
+                      value={study.testimonial.company[loc]}
+                      onChange={(e) =>
+                        setStudy({
+                          ...study,
+                          testimonial: {
+                            ...study.testimonial,
+                            company: { ...study.testimonial.company, [loc]: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </div>
                 </div>
               )}
             </LocaleFieldTabs>
@@ -371,37 +401,6 @@ export default function CaseStudyEditPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("testimonialAttribution")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-1.5">
-                <Label>{t("authorName")}</Label>
-                <Input
-                  value={study.testimonial.author}
-                  onChange={(e) =>
-                    setStudy({
-                      ...study,
-                      testimonial: { ...study.testimonial, author: e.target.value },
-                    })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{tCommon("company")}</Label>
-                <Input
-                  value={study.testimonial.company}
-                  onChange={(e) =>
-                    setStudy({
-                      ...study,
-                      testimonial: { ...study.testimonial, company: e.target.value },
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
       <EditorGuard dirty saving={saving} onSave={() => void handleSave()} />
