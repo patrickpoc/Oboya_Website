@@ -1,10 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  normalizeMapLocations,
-  validateMapLocations,
-  type MapOffice,
-} from "@/lib/map-locations";
+import { normalizeMapLocations, validateMapLocations } from "@/lib/map-locations";
 import { locales } from "@/i18n/routing";
 import { mergeOverseasCompanies, parseOverseasSeed } from "../map-overseas-import";
 
@@ -21,7 +17,7 @@ const base = normalizeMapLocations({
       flag: "",
       translations: {},
       offices: [
-        { id: `${id}-office`, email: `${id}@oboya.example` },
+        { id: `${id}-office`, email: "" },
         ...(id === "usa" ? [{ id: "usa-sales", email: "sales@oboya.com" }] : []),
       ],
     })
@@ -57,7 +53,7 @@ describe("mergeOverseasCompanies", () => {
       expect(data.locations.flatMap((l) => l.offices).some((o) => o.id === id)).toBe(true);
     const unseeded = ["mexico", "argentina", "ethiopia", "china", "singapore"];
     for (const l of data.locations) {
-      const hasPlaceholder = l.offices.some((o) => o.email.endsWith("@oboya.example"));
+      const hasPlaceholder = l.offices.some((o) => !o.email && !o.translations.en?.company);
       expect(hasPlaceholder).toBe(unseeded.includes(l.id));
     }
   });

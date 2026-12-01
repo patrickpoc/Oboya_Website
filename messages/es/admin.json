@@ -168,10 +168,9 @@
     "website": "Sitio web",
     "home": "Inicio",
     "aboutUs": "Sobre nosotros",
-    "newsPage": "Página de noticias",
+    "newsPage": "Sala de prensa",
     "oboyaTerra": "Oboya Terra",
     "contactTeam": "Equipo de contacto",
-    "pages": "Páginas",
     "faqs": "FAQs",
     "terms": "Términos y condiciones",
     "header": "Encabezado",
@@ -225,7 +224,9 @@
     "approvals": "Aprobaciones",
     "approvalsReview": "Por revisar",
     "approvalsMine": "Mis solicitudes",
-    "accessApprovals": "Flujo de aprobación"
+    "accessApprovals": "Flujo de aprobación",
+    "innovation": "Innovación con Propósito",
+    "privacy": "Política de Privacidad"
   },
   "filters": {
     "title": "Filtros",
@@ -1494,6 +1495,11 @@
         "blog": "Blog",
         "news": "Sala de Prensa"
       }
+    },
+    "newsPosts": {
+      "title": "Sala de prensa",
+      "description": "Crea y gestiona los artículos que se muestran en /news. Solo publicaciones en categorías de noticias.",
+      "pageSettings": "Ajustes de la página"
     }
   },
   "caseStudies": {
@@ -1942,7 +1948,7 @@
       "title": "Mapa interactivo",
       "description": "Gestiona países, oficinas y posiciones de marcadores en el mapa global.",
       "locationsTitle": "Ubicaciones del mapa",
-      "locationsDesc": "Arrastra marcadores para reposicionar. Haz clic en el mapa para añadir una ubicación. Cada país puede tener varias oficinas o fábricas.",
+      "locationsDesc": "Selecciona un país a la izquierda o haz clic en un marcador del mapa. Arrastra los marcadores para reposicionarlos. No se publica nada hasta que hagas clic en Guardar.",
       "addLocation": "Añadir ubicación",
       "interactiveMap": "Mapa interactivo",
       "previewLocale": "Idioma de vista previa",
@@ -1986,10 +1992,53 @@
       "showPhoneHint": "Si está desactivado, el teléfono no se muestra en el sitio (todos los idiomas)",
       "importOverseas": "Importar empresas en el extranjero",
       "importOverseasConfirmTitle": "¿Importar empresas en el extranjero?",
-      "importOverseasConfirmBody": "Las oficinas provisionales (@oboya.example) de los países afectados se reemplazarán por la lista de empresas. Las demás oficinas se mantienen. No se guarda nada hasta que haga clic en Guardar.",
+      "importOverseasConfirmBody": "Las oficinas provisionales (sin correo electrónico o nombre de empresa) de los países afectados se reemplazarán por la lista de empresas. Las demás oficinas se mantienen. No se guarda nada hasta que haga clic en Guardar.",
       "importOverseasConfirm": "Importar",
       "importOverseasDone": "{added, plural, one {# oficina añadida} other {# oficinas añadidas}}, {removed, plural, one {# provisional eliminada} other {# provisionales eliminadas}}. Revise y haga clic en Guardar para publicar.",
-      "importOverseasNothing": "Ya está actualizado. Nada que importar."
+      "importOverseasNothing": "Ya está actualizado. Nada que importar.",
+      "countries": "Países",
+      "searchCountries": "Buscar países…",
+      "noMatches": "Ningún país coincide con tu búsqueda.",
+      "officesCount": "{count, plural, one {# oficina} other {# oficinas}}",
+      "hubBadge": "Hub",
+      "placeOnMap": "Colocar en el mapa",
+      "placeOnMapHint": "Actívalo y haz clic en el mapa donde debe aparecer el nuevo país.",
+      "placingActive": "Haz clic en el mapa para colocar el nuevo país. Pulsa Esc para cancelar.",
+      "cancelPlacing": "Cancelar colocación",
+      "mapHint": "Haz clic en un marcador para seleccionar un país. Arrastra un marcador para moverlo.",
+      "countryName": "Nombre del país",
+      "flagHint": "Se muestra junto al marcador y en el panel de información.",
+      "positionLabel": "Posición en el mapa",
+      "positionHint": "Arrastra el marcador en el mapa o escribe las coordenadas.",
+      "advanced": "Avanzado",
+      "idHint": "Identificador técnico usado en enlaces y en la configuración de la tienda. Debe ser único; cámbialo con cuidado.",
+      "officeIdHint": "Identificador técnico usado en enlaces /contact?office= y en la configuración de la tienda. Debe ser único dentro del país.",
+      "deleteCountryTitle": "¿Eliminar {name}?",
+      "deleteCountryBody": "El país y {count, plural, one {# oficina} other {# oficinas}} se eliminan del editor. No se publica nada hasta que hagas clic en Guardar.",
+      "removeOfficeTitle": "¿Quitar esta oficina?",
+      "removeOfficeBody": "La oficina se quita del editor. No se publica nada hasta que hagas clic en Guardar.",
+      "lastOfficeHint": "Un país necesita al menos una oficina.",
+      "discardTitle": "¿Descartar los cambios sin guardar?",
+      "discardBody": "Se perderán todas las ediciones desde el último guardado.",
+      "emailMissing": "Aún sin correo — los visitantes no tendrán un enlace de contacto para esta oficina.",
+      "emailInvalid": "Esto no parece una dirección de correo válida.",
+      "fillFromEnglish": "Rellenar idiomas vacíos con el inglés",
+      "fillFromEnglishHint": "Copia el valor en inglés en todos los campos vacíos de los demás idiomas de esta oficina.",
+      "sectionIdentity": "Identidad",
+      "sectionContact": "Contacto",
+      "sectionDetails": "Detalles",
+      "emailHidden": "Correo oculto",
+      "phoneHidden": "Teléfono oculto",
+      "untranslated": "Algunos campos están vacíos en este idioma",
+      "validationErrors": "{count, plural, one {# problema impide guardar} other {# problemas impiden guardar}}",
+      "selectCountryHint": "Selecciona un país de la lista o haz clic en un marcador del mapa para editarlo.",
+      "issues": {
+        "noCountryName": "Falta el nombre del país en inglés",
+        "noFlag": "Ninguna bandera seleccionada",
+        "officeNoEmail": "Oficina sin correo",
+        "officeInvalidEmail": "Oficina con correo no válido",
+        "officeNoCompany": "Oficina sin nombre de empresa"
+      }
     }
   },
   "website": {
@@ -2005,13 +2054,9 @@
       "title": "SEO",
       "description": "Gestiona ajustes SEO globales y por página."
     },
-    "pages": {
-      "title": "Páginas",
-      "description": "Gestiona páginas institucionales y de marketing."
-    },
     "terms": {
       "title": "Términos y condiciones",
-      "description": "Gestiona el contenido de los términos legales."
+      "description": "Edita los Términos de Uso que se muestran en /terms."
     },
     "home": {
       "title": "Página de inicio",
@@ -2179,8 +2224,8 @@
       }
     },
     "news": {
-      "title": "Página de noticias",
-      "description": "Edita el título del banner, el subtítulo, el texto de introducción y los ajustes del listado de /news.",
+      "title": "Sala de prensa",
+      "description": "Edita el título del banner, el subtítulo, el texto de introducción y los ajustes del listado de la página Sala de prensa (/news).",
       "heroSection": "Sección hero",
       "titleLabel": "Título",
       "subtitleLabel": "Subtítulo",
@@ -2281,7 +2326,12 @@
       "loadFailedError": "Error al cargar las FAQs",
       "keywords": "Palabras clave (separadas por comas)",
       "orderCol": "Orden",
-      "searchPlaceholder": "Buscar FAQs…"
+      "searchPlaceholder": "Buscar FAQs…",
+      "deleteFaqAria": "Eliminar FAQ",
+      "deleteFaqTitle": "¿Eliminar esta FAQ?",
+      "deleteFaqConfirm": "\"{question}\" se eliminará de forma permanente.",
+      "deleteCategoryTitle": "¿Eliminar esta categoría?",
+      "deleteCategoryConfirm": "La categoría \"{name}\" y {count, plural, one {# FAQ} other {# FAQs}} se eliminarán de forma permanente."
     },
     "solutions": {
       "title": "Soluciones",
@@ -2322,6 +2372,82 @@
       "applicationsStages": "Aplicaciones / Etapas",
       "subcategories": "Subcategorías",
       "countryOfManufacture": "País de fabricación"
+    },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "description": "Edita la Política de Privacidad que se muestra en /privacy."
+    },
+    "legal": {
+      "pageIntro": "Título e introducción",
+      "heroTitle": "Título de la página",
+      "heroBody": "Texto de introducción de la página",
+      "updated": "Fecha de última actualización",
+      "updatedHint": "Se muestra tras \"Last Updated:\" en la parte superior e inferior de la página. Texto libre, por ejemplo, 14 de septiembre de 2026.",
+      "introSection": "Párrafos de introducción",
+      "addParagraph": "Añadir párrafo",
+      "sections": "Secciones",
+      "section": "Sección {index}",
+      "sectionTitle": "Título de la sección",
+      "addSection": "Añadir sección",
+      "removeSection": "Quitar sección",
+      "addBlock": "Añadir contenido",
+      "removeBlock": "Quitar",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo",
+      "blockParagraph": "Párrafo",
+      "blockHeading": "Subtítulo",
+      "blockBullets": "Lista con viñetas",
+      "blockLetters": "Lista con letras",
+      "blockContact": "Bloque de datos de contacto",
+      "contactBlockHint": "Muestra a continuación los datos de contacto de la empresa.",
+      "listHint": "Un elemento por línea.",
+      "footerNote": "Nota final",
+      "contactSection": "Datos de contacto de la empresa (todos los idiomas)",
+      "company": "Empresa",
+      "headquarters": "Sede central",
+      "website": "Sitio web",
+      "legalEntity": "Entidad jurídica",
+      "registeredAddress": "Domicilio social",
+      "registrationNumber": "Número de registro de la empresa",
+      "privacyEmail": "Correo de contacto legal",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "saveFailed": "Error al guardar",
+      "loadFailed": "No se pudo cargar esta página",
+      "empty": "Los textos vacíos se descartan al guardar.",
+      "anchorId": "ID de ancla (avanzado)",
+      "anchorIdHint": "Letras minúsculas, dígitos y guiones. Se usa en enlaces como /privacy#recruitment. No lo cambies salvo que sepas que un enlace depende de él.",
+      "errorNoSections": "No se puede guardar: la versión {locale} no tiene secciones.",
+      "errorEmptyTitle": "No se puede guardar: la sección {index} en {locale} no tiene título."
+    },
+    "innovation": {
+      "title": "Innovación con Propósito",
+      "description": "Edita los textos, imágenes y enlaces de /innovation-with-purpose.",
+      "metaTitle": "Título de la página (navegador y buscadores)",
+      "heroTitle": "Título del hero",
+      "heroBody": "Texto del hero (línea en blanco = nuevo párrafo)",
+      "image": "Imagen",
+      "imageAlt": "Descripción de la imagen (texto alternativo)",
+      "itemTitle": "Título",
+      "itemBody": "Texto",
+      "link": "Enlace",
+      "linkHint": "Ruta interna como /shop o una URL completa con https://.",
+      "heroSection": "Hero",
+      "valueSection": "Cómo creamos valor",
+      "valueTitle": "Título de la sección",
+      "valueItem": "Elemento {index}",
+      "featuredSection": "Innovaciones destacadas",
+      "featuredTitle": "Título de la sección",
+      "featuredLearnMore": "Etiqueta del enlace",
+      "featuredItem": "Tarjeta {index}",
+      "commitmentSection": "Nuestro compromiso",
+      "commitmentTitle": "Título",
+      "commitmentBody": "Texto",
+      "commitmentCta": "Etiqueta del botón",
+      "save": "Guardar página Innovación",
+      "saved": "Página Innovación guardada",
+      "saveFailed": "Error al guardar la página Innovación",
+      "loadFailed": "No se pudo cargar la página Innovación"
     }
   },
   "currencies": {
@@ -2522,7 +2648,7 @@
       "website_faqs": "Preguntas frecuentes",
       "website_header": "Encabezado",
       "website_footer": "Pie de página",
-      "website_terms": "Términos y políticas",
+      "website_terms": "Términos de Uso",
       "website_seo": "SEO",
       "website_pages": "Páginas",
       "blog_upsert": "Artículo del blog",
@@ -2531,7 +2657,10 @@
       "case_studies_delete": "Eliminación de caso de éxito",
       "careers_upsert": "Vacante",
       "careers_delete": "Eliminación de vacante",
-      "marketplace_countries": "Desactivación o eliminación de país"
+      "marketplace_countries": "Desactivación o eliminación de país",
+      "website_privacy": "Política de Privacidad",
+      "website_innovation_page": "Página Innovación con Propósito",
+      "website_oboya_terra": "Página Oboya Terra"
     },
     "status": {
       "pending": "Pendiente",

@@ -104,6 +104,18 @@ export function revalidateOboyaTerraPages() {
   });
 }
 
+export function revalidateInnovationPages() {
+  forEachLocale((locale) => {
+    revalidatePath(`/${locale}/innovation-with-purpose`);
+  });
+}
+
+export function revalidateLegalPages(kind: "terms" | "privacy") {
+  forEachLocale((locale) => {
+    revalidatePath(`/${locale}/${kind}`);
+  });
+}
+
 export function revalidateNewsPages() {
   forEachLocale((locale) => {
     revalidatePath(`/${locale}/news`);

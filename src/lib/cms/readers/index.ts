@@ -9,6 +9,10 @@ import { readMapLocations } from "@/lib/map-locations.server";
 import { getCmsProducts, getCmsProductById } from "@/lib/cms/repositories/product-repository";
 import { readBlogPostsDurable } from "@/lib/cms/server/blog-posts.server";
 import { readBlogCategoriesDurable } from "@/lib/cms/server/blog-categories.server";
+import { readLegalPageSettingsDurable } from "@/lib/cms/server/legal-pages.server";
+import { localizeLegalPage, type LegalPageKind } from "@/lib/cms/repositories/legal-pages-repository";
+import { readInnovationPageSettingsDurable } from "@/lib/cms/server/innovation-page.server";
+import { localizeInnovationPage } from "@/lib/cms/repositories/innovation-page-repository";
 import { readOboyaTerraSettingsDurable } from "@/lib/cms/server/oboya-terra.server";
 import { readNewsPageSettingsDurable } from "@/lib/cms/server/news-page.server";
 import { readHomepageSettingsDurable } from "@/lib/cms/server/homepage.server";
@@ -108,6 +112,14 @@ export async function readBlogCategories() {
 }
 
 export const readOboyaTerraSettings = cache(async () => readOboyaTerraSettingsDurable());
+/** Public reader: tolerant (falls back to defaults seeded from messages). Returns plain strings for `locale`. */
+export const readInnovationPage = cache(async (locale: string) =>
+  localizeInnovationPage(await readInnovationPageSettingsDurable(), locale)
+);
+/** Public reader: tolerant (defaults = current static content). Props for LegalDocument in `locale`. */
+export const readLegalPage = cache(async (kind: LegalPageKind, locale: string) =>
+  localizeLegalPage(await readLegalPageSettingsDurable(kind), locale)
+);
 export const readNewsPageSettings = cache(async () => readNewsPageSettingsDurable());
 
 export async function readHomepageSettings() {

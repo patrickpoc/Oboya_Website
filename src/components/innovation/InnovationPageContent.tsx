@@ -3,27 +3,11 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { fadeInUp, revealViewport } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-
-const HERO_IMAGE = "/assets/homepage/greenhouse-technology.webp";
-const COMMITMENT_IMAGE = "/assets/homepage/solutions-integrated.jpg";
-
-const VALUE_IMAGES = [
-  "/assets/innovation/practical-innovation.jpg",
-  "/assets/innovation/operational-efficiency.jpg",
-  "/assets/innovation/responsible-progress.jpg",
-];
-
-/** Edit images / links here when replacing the featured cards. */
-const FEATURED = [
-  { image: "/assets/innovation/oboya-terra.jpg", href: "/oboya-terra" },
-  { image: "/assets/innovation/bioglitter.jpg", href: "/shop" },
-  { image: "/assets/homepage/wheel-harvest.jpg", href: "/solutions" },
-] as const;
+import type { InnovationPageContent as InnovationData } from "@/lib/cms/repositories/innovation-page-repository";
 
 const H2_CLASS =
   "text-center font-display text-[clamp(2.2rem,4vw,3rem)] font-light leading-[1.1] text-oboya-green text-balance";
@@ -43,23 +27,21 @@ function Reveal({ className, children }: { className?: string; children: React.R
   );
 }
 
-export function InnovationPageContent() {
-  const t = useTranslations("innovationPage");
-
+export function InnovationPageContent({ content: c }: { content: InnovationData }) {
   return (
     <>
-      <SolutionsHero headline={t("heroTitle")} body={t("heroBody")} image={HERO_IMAGE} />
+      <SolutionsHero headline={c.heroTitle} body={c.heroBody} image={c.heroImage} />
 
       <section className="overflow-x-clip bg-white py-[clamp(3.5rem,8vw,6rem)]">
         <Reveal>
-          <h2 className={H2_CLASS}>{t("value.title")}</h2>
+          <h2 className={H2_CLASS}>{c.valueTitle}</h2>
         </Reveal>
         <div className="mx-auto mt-[clamp(2.5rem,6vw,4.5rem)] flex max-w-[var(--container-max)] flex-col gap-[clamp(4rem,9vw,7rem)] px-6 md:px-10">
-          {VALUE_IMAGES.map((src, i) => {
+          {c.valueItems.map((v, i) => {
             const flip = i === 1;
             return (
               <Reveal
-                key={src}
+                key={i}
                 className={cn(
                   "relative grid items-center gap-8 md:gap-[8%]",
                   flip ? "md:grid-cols-[1fr_45%]" : "md:grid-cols-[45%_1fr]"
@@ -76,8 +58,8 @@ export function InnovationPageContent() {
                 />
                 <div className={cn("relative aspect-[4/3] w-full", flip && "md:order-2")}>
                   <Image
-                    src={src}
-                    alt={t(`value.items.${i}.imageAlt`)}
+                    src={v.image}
+                    alt={v.imageAlt}
                     fill
                     className="object-cover"
                     sizes="(min-width: 1280px) 520px, (min-width: 768px) 45vw, 100vw"
@@ -85,11 +67,11 @@ export function InnovationPageContent() {
                 </div>
                 <div className={cn("relative", flip && "md:order-1")}>
                   <h3 className="font-body text-base font-semibold text-oboya-blue-dark">
-                    {t(`value.items.${i}.title`)}
+                    {v.title}
                   </h3>
                   <div className="mt-3 h-px w-14 bg-oboya-orange" aria-hidden />
                   <p className="mt-4 max-w-md font-body text-[15px] leading-relaxed text-oboya-blue-dark">
-                    {t(`value.items.${i}.body`)}
+                    {v.body}
                   </p>
                 </div>
               </Reveal>
@@ -105,33 +87,33 @@ export function InnovationPageContent() {
       >
         <Reveal>
           <h2 id="featured-innovations-title" className={H2_CLASS}>
-            {t("featured.title")}
+            {c.featuredTitle}
           </h2>
         </Reveal>
         <ul className="mx-auto mt-[clamp(2.5rem,6vw,4rem)] grid max-w-[var(--container-max)] gap-10 px-6 sm:grid-cols-2 md:px-10 lg:grid-cols-3 lg:gap-12">
-          {FEATURED.map((item, i) => (
+          {c.featuredItems.map((item, i) => (
             <li key={i}>
               <Reveal className="flex h-full flex-col">
                 <div className="relative aspect-[3/2] w-full">
                   <Image
                     src={item.image}
-                    alt={t(`featured.items.${i}.imageAlt`)}
+                    alt={item.imageAlt}
                     fill
                     className="object-cover"
                     sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
                   />
                 </div>
                 <h3 className="mt-5 font-body text-base font-bold text-oboya-blue-dark">
-                  {t(`featured.items.${i}.title`)}
+                  {item.title}
                 </h3>
                 <p className="mt-2 flex-1 font-body text-sm leading-relaxed text-oboya-blue-dark">
-                  {t(`featured.items.${i}.body`)}
+                  {item.body}
                 </p>
                 <Link
                   href={item.href}
                   className="mt-4 inline-flex items-center gap-1.5 self-start font-body text-sm font-medium text-oboya-green underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
                 >
-                  {t("featured.learnMore")}
+                  {c.featuredLearnMore}
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </Reveal>
@@ -145,7 +127,7 @@ export function InnovationPageContent() {
         className="relative overflow-hidden bg-oboya-blue-dark"
       >
         <Image
-          src={COMMITMENT_IMAGE}
+          src={c.commitmentImage}
           alt=""
           fill
           className="object-cover"
@@ -157,16 +139,16 @@ export function InnovationPageContent() {
             id="commitment-title"
             className="font-display text-[clamp(2rem,3.6vw,2.6rem)] font-light leading-[1.15] text-white"
           >
-            {t("commitment.title")}
+            {c.commitmentTitle}
           </h2>
           <p className="mt-6 font-body text-sm leading-relaxed text-white/90 md:text-[15px]">
-            {t("commitment.body")}
+            {c.commitmentBody}
           </p>
           <a
             href="#featured-innovations"
             className="mt-8 inline-flex items-center rounded-full border border-white px-7 py-2.5 font-body text-xs font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            {t("commitment.cta")}
+            {c.commitmentCta}
           </a>
         </Reveal>
       </section>

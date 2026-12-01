@@ -58,6 +58,28 @@ describe("document strict readers and saves", () => {
       malformed: { nope: 1 },
     },
     {
+      name: "innovation-page",
+      load: () => import("@/lib/cms/server/innovation-page.server") as never,
+      strict: "readInnovationPageSettingsStrict",
+      save: "saveInnovationPageSettingsDurable",
+      saveArg: { heroTitle: {} },
+      malformed: { nope: 1 },
+    },
+    ...(["terms", "privacy"] as const).map((kind) => ({
+      name: `legal-${kind}`,
+      load: async () => {
+        const m = await import("@/lib/cms/server/legal-pages.server");
+        return {
+          read: () => m.readLegalPageSettingsStrict(kind),
+          save: (a: never) => m.saveLegalPageSettingsDurable(kind, a),
+        } as never;
+      },
+      strict: "read",
+      save: "save",
+      saveArg: {},
+      malformed: { nope: 1 },
+    })),
+    {
       name: "oboya-terra",
       load: () => import("@/lib/cms/server/oboya-terra.server") as never,
       strict: "readOboyaTerraSettingsStrict",

@@ -31,7 +31,7 @@ export function AboutMission({ data, locale }: AboutMissionProps) {
       >
         <div className="order-first lg:order-none lg:col-span-12">
           <Container className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(2rem,4vw,3rem)] text-center">
-            <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.02em] text-oboya-blue-dark text-balance">
+            <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark text-balance">
               {t("purpose.eyebrow")}
             </h2>
           </Container>

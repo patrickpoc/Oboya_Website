@@ -189,6 +189,12 @@ export function createEmptyLocation(existingIds: string[]): MapLocation {
   };
 }
 
+/** Strings only; legacy `@oboya.example` placeholders are blanked so they never render. */
+function cleanEmail(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.trim().toLowerCase().endsWith("@oboya.example") ? "" : value;
+}
+
 export function normalizeMapOffice(
   office: unknown,
   locationId: string,
@@ -229,7 +235,7 @@ export function normalizeMapOffice(
 
   return {
     id,
-    email: typeof item.email === "string" ? item.email : "",
+    email: cleanEmail(item.email),
     showEmail: item.showEmail !== false,
     showPhone: item.showPhone !== false,
     translations,
@@ -283,8 +289,7 @@ export function normalizeMapLocation(location: unknown): MapLocation | null {
       return normalized;
     });
   } else {
-    const legacyEmail =
-      typeof item.email === "string" ? item.email : `${item.id}@oboya.example`;
+    const legacyEmail = cleanEmail(item.email);
 
     offices = locales.includes("en")
       ? [

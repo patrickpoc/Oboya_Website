@@ -129,6 +129,7 @@ function NavGroup({
   leadsUnread: number;
 }) {
   const t = useTranslations("admin.nav");
+  const { can } = useAdmin();
   const isChildActive = item.children?.some(
     (c) => c.href && (pathname === c.href || pathname.startsWith(c.href + "/"))
   );
@@ -155,6 +156,7 @@ function NavGroup({
         <ul className="mt-1 ml-4 space-y-0.5 border-l border-border/50 pl-3">
           {item.children?.map((child) => {
             if (child.approversOnly && !counts.approver) return null;
+            if (child.module && !can(child.module, "view")) return null;
             const matches = (href?: string) =>
               Boolean(href) && (pathname === href || pathname.startsWith(href + "/"));
             const active =

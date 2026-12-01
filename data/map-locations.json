@@ -116,7 +116,7 @@
               "registeredAddress": "",
               "facility": "Office",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Mon–Fri 08:00–17:00"
             },
             "pt-BR": {
@@ -127,7 +127,7 @@
               "registeredAddress": "",
               "facility": "Escritório",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Seg–Sex 08:00–17:00"
             },
             "es": {
@@ -138,7 +138,7 @@
               "registeredAddress": "",
               "facility": "Oficina",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Lun–Vie 08:00–17:00"
             },
             "zh-CN": {
@@ -149,7 +149,7 @@
               "registeredAddress": "",
               "facility": "办事处",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "周一至周五 08:00–17:00"
             }
           }
@@ -180,7 +180,7 @@
       "offices": [
         {
           "id": "ecuador-office",
-          "email": "eduador@oboya-horticulture.com",
+          "email": "ecuador@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -676,7 +676,7 @@
               "registeredAddress": "",
               "facility": "Office",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "pt-BR": {
@@ -687,7 +687,7 @@
               "registeredAddress": "",
               "facility": "Escritório",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "es": {
@@ -698,7 +698,7 @@
               "registeredAddress": "",
               "facility": "Oficina",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "zh-CN": {
@@ -709,7 +709,7 @@
               "registeredAddress": "",
               "facility": "办事处",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             }
           }
@@ -740,7 +740,7 @@
       "offices": [
         {
           "id": "norway-office",
-          "email": "scandinavia@oboya-horticulture.com",
+          "email": "norway@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -816,7 +816,7 @@
       "offices": [
         {
           "id": "sweden-office",
-          "email": "scandinavia@oboya-horticulture.com",
+          "email": "sweden@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -944,7 +944,7 @@
       "offices": [
         {
           "id": "england-office",
-          "email": "uk@oboya-horticulture.com",
+          "email": "unitedkingdom@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1020,7 +1020,7 @@
       "offices": [
         {
           "id": "poland-office",
-          "email": "",
+          "email": "poland@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1108,7 +1108,7 @@
               "registeredAddress": "",
               "facility": "Office",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "pt-BR": {
@@ -1119,7 +1119,7 @@
               "registeredAddress": "",
               "facility": "Escritório",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "es": {
@@ -1130,7 +1130,7 @@
               "registeredAddress": "",
               "facility": "Oficina",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "zh-CN": {
@@ -1141,7 +1141,7 @@
               "registeredAddress": "",
               "facility": "办事处",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             }
           }
@@ -1248,7 +1248,7 @@
       "offices": [
         {
           "id": "southAfrica-office",
-          "email": "oboya.sa@oboya-horticulture.com",
+          "email": "southafrica@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1324,7 +1324,7 @@
       "offices": [
         {
           "id": "uae-office",
-          "email": "",
+          "email": "unitedarabemirates@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1608,7 +1608,7 @@
       "offices": [
         {
           "id": "india-office",
-          "email": "asia@oboya-horticulture.com",
+          "email": "india@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1696,7 +1696,7 @@
               "registeredAddress": "",
               "facility": "Five Factories & Five Offices",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Mon–Fri 08:00–17:00"
             },
             "pt-BR": {
@@ -1707,7 +1707,7 @@
               "registeredAddress": "",
               "facility": "Cinco fábricas e cinco escritórios",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Seg–Sex 08:00–17:00"
             },
             "es": {
@@ -1718,7 +1718,7 @@
               "registeredAddress": "",
               "facility": "Cinco fábricas y cinco oficinas",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "Lun–Vie 08:00–17:00"
             },
             "zh-CN": {
@@ -1729,7 +1729,7 @@
               "registeredAddress": "",
               "facility": "五座工厂和五个办事处",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": "周一至周五 08:00–17:00"
             }
           }
@@ -1760,7 +1760,7 @@
       "offices": [
         {
           "id": "hongKong-office",
-          "email": "asia@oboya-horticulture.com",
+          "email": "hongkong@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1888,7 +1888,7 @@
       "offices": [
         {
           "id": "singapore-office",
-          "email": "asia@oboya-horticulture.com",
+          "email": "singapore@oboya-horticulture.com",
           "showEmail": true,
           "showPhone": true,
           "translations": {
@@ -1900,7 +1900,7 @@
               "registeredAddress": "",
               "facility": "Office",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "pt-BR": {
@@ -1911,7 +1911,7 @@
               "registeredAddress": "",
               "facility": "Escritório",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "es": {
@@ -1922,7 +1922,7 @@
               "registeredAddress": "",
               "facility": "Oficina",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             },
             "zh-CN": {
@@ -1933,7 +1933,7 @@
               "registeredAddress": "",
               "facility": "办事处",
               "segments": "Vegetables, Flowers, Packaging, Equipment",
-              "phone": "+00 (00) 0000-0000",
+              "phone": "",
               "businessHours": ""
             }
           }

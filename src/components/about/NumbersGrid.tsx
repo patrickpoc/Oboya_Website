@@ -55,7 +55,7 @@ export function NumbersGrid({
             </span>
             {/* Big number first, label below. */}
             <p
-              className="font-display text-[clamp(3rem,6vw,4.5rem)] font-semibold leading-none tracking-tight tabular-nums"
+              className="font-display text-[clamp(3rem,6vw,4.5rem)] font-light leading-none tracking-tight tabular-nums"
               aria-label={stat.pending ? `${label}: data pending` : undefined}
             >
               {value}

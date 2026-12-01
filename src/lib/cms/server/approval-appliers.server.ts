@@ -19,6 +19,8 @@ import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { HomepageSettings } from "@/lib/cms/repositories/homepage-repository";
 import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
 import type { SolutionsPageSettings } from "@/lib/cms/repositories/solutions-page-repository";
+import type { LegalPageSettings } from "@/lib/cms/repositories/legal-pages-repository";
+import type { InnovationPageSettings } from "@/lib/cms/repositories/innovation-page-repository";
 import type { OboyaTerraSettings } from "@/lib/cms/repositories/oboya-terra-repository";
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import type { CmsFaqCategory, CmsFaqItem } from "@/lib/cms/repositories/faqs-repository";
@@ -299,6 +301,32 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       );
     }
 
+    case "website.innovation_page": {
+      const { readInnovationPageSettingsStrict, saveInnovationPageSettingsDurable } = await import(
+        "@/lib/cms/server/innovation-page.server"
+      );
+      const { revalidateInnovationPages } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc<InnovationPageSettings>(
+        readInnovationPageSettingsStrict,
+        saveInnovationPageSettingsDurable,
+        revalidateInnovationPages
+      );
+    }
+
+    case "website.terms":
+    case "website.privacy": {
+      const kind = changeType === "website.terms" ? "terms" : "privacy";
+      const { readLegalPageSettingsStrict, saveLegalPageSettingsDurable } = await import(
+        "@/lib/cms/server/legal-pages.server"
+      );
+      const { revalidateLegalPages } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc<LegalPageSettings>(
+        () => readLegalPageSettingsStrict(kind),
+        (s) => saveLegalPageSettingsDurable(kind, s),
+        () => revalidateLegalPages(kind)
+      );
+    }
+
     case "website.oboya_terra": {
       const { readOboyaTerraSettingsStrict, saveOboyaTerraSettingsDurable } = await import(
         "@/lib/cms/server/oboya-terra.server"
@@ -467,6 +495,20 @@ export async function currentVsProposed(req: ChangeRequest): Promise<ChangeDiffE
         "@/lib/cms/server/solutions-page.server"
       );
       return diffJson(await readSolutionsPageSettingsStrict(), req.payloadProposed);
+    }
+    case "website.innovation_page": {
+      const { readInnovationPageSettingsStrict } = await import(
+        "@/lib/cms/server/innovation-page.server"
+      );
+      return diffJson(await readInnovationPageSettingsStrict(), req.payloadProposed);
+    }
+    case "website.terms":
+    case "website.privacy": {
+      const { readLegalPageSettingsStrict } = await import("@/lib/cms/server/legal-pages.server");
+      return diffJson(
+        await readLegalPageSettingsStrict(req.changeType === "website.terms" ? "terms" : "privacy"),
+        req.payloadProposed
+      );
     }
     case "website.oboya_terra": {
       const { readOboyaTerraSettingsStrict } = await import("@/lib/cms/server/oboya-terra.server");

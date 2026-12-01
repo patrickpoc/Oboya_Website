@@ -168,10 +168,9 @@
     "website": "网站",
     "home": "首页",
     "aboutUs": "关于我们",
-    "newsPage": "新闻页",
+    "newsPage": "新闻中心",
     "oboyaTerra": "Oboya Terra",
     "contactTeam": "联系团队",
-    "pages": "页面",
     "faqs": "常见问题",
     "terms": "条款与条件",
     "header": "页眉",
@@ -225,7 +224,9 @@
     "approvals": "审批",
     "approvalsReview": "待我审核",
     "approvalsMine": "我的申请",
-    "accessApprovals": "审批流程"
+    "accessApprovals": "审批流程",
+    "innovation": "有使命的创新",
+    "privacy": "隐私政策"
   },
   "filters": {
     "title": "筛选",
@@ -1494,6 +1495,11 @@
         "blog": "博客",
         "news": "新闻中心"
       }
+    },
+    "newsPosts": {
+      "title": "新闻中心",
+      "description": "创建和管理显示在 /news 的文章。仅限新闻分类下的文章。",
+      "pageSettings": "页面设置"
     }
   },
   "caseStudies": {
@@ -1942,7 +1948,7 @@
       "title": "交互式地图",
       "description": "管理全球地图上的国家、办事处与标记位置。",
       "locationsTitle": "地图位置",
-      "locationsDesc": "拖动标记以重新定位。点击地图添加位置。每个国家可有多个办事处或工厂。",
+      "locationsDesc": "在左侧选择国家，或点击地图上的标记。拖动标记以调整位置。点击“保存”之前不会发布任何内容。",
       "addLocation": "添加位置",
       "interactiveMap": "交互式地图",
       "previewLocale": "预览语言",
@@ -1986,10 +1992,53 @@
       "showPhoneHint": "关闭后，电话不会在网站上显示（所有语言）",
       "importOverseas": "导入海外公司",
       "importOverseasConfirmTitle": "导入海外公司？",
-      "importOverseasConfirmBody": "受影响国家的占位办事处（@oboya.example）将被公司列表替换，其他办事处予以保留。点击“保存”之前不会保存任何内容。",
+      "importOverseasConfirmBody": "受影响国家的占位办事处（无电子邮箱或公司名称）将被公司列表替换，其他办事处予以保留。点击“保存”之前不会保存任何内容。",
       "importOverseasConfirm": "导入",
       "importOverseasDone": "{added, plural, other {已添加 # 个办事处}}，{removed, plural, other {已移除 # 个占位办事处}}。请检查并点击“保存”以发布。",
-      "importOverseasNothing": "已是最新，无需导入。"
+      "importOverseasNothing": "已是最新，无需导入。",
+      "countries": "国家",
+      "searchCountries": "搜索国家…",
+      "noMatches": "没有符合搜索条件的国家。",
+      "officesCount": "{count, plural, other {# 个办事处}}",
+      "hubBadge": "枢纽",
+      "placeOnMap": "在地图上放置",
+      "placeOnMapHint": "开启后，在地图上点击新国家应显示的位置。",
+      "placingActive": "点击地图放置新国家。按 Esc 取消。",
+      "cancelPlacing": "取消放置",
+      "mapHint": "点击标记以选择国家。拖动标记可移动位置。",
+      "countryName": "国家名称",
+      "flagHint": "显示在标记旁和信息面板中。",
+      "positionLabel": "地图位置",
+      "positionHint": "在地图上拖动标记或输入坐标。",
+      "advanced": "高级",
+      "idHint": "用于链接和商店设置的技术标识符。必须唯一，请谨慎修改。",
+      "officeIdHint": "用于 /contact?office= 链接和商店设置的技术标识符。在同一国家内必须唯一。",
+      "deleteCountryTitle": "删除 {name}？",
+      "deleteCountryBody": "该国家及其 {count, plural, other {# 个办事处}}将从编辑器中移除。点击“保存”之前不会发布任何内容。",
+      "removeOfficeTitle": "移除此办事处？",
+      "removeOfficeBody": "该办事处将从编辑器中移除。点击“保存”之前不会发布任何内容。",
+      "lastOfficeHint": "每个国家至少需要一个办事处。",
+      "discardTitle": "放弃未保存的更改？",
+      "discardBody": "自上次保存以来的所有编辑都将丢失。",
+      "emailMissing": "尚未填写邮箱 — 访客将无法获得此办事处的联系链接。",
+      "emailInvalid": "这看起来不是有效的邮箱地址。",
+      "fillFromEnglish": "用英文填充空白语言",
+      "fillFromEnglishHint": "将英文内容复制到此办事处其他语言的所有空白字段。",
+      "sectionIdentity": "基本信息",
+      "sectionContact": "联系方式",
+      "sectionDetails": "详细信息",
+      "emailHidden": "邮箱已隐藏",
+      "phoneHidden": "电话已隐藏",
+      "untranslated": "此语言中有部分字段为空",
+      "validationErrors": "{count, plural, other {# 个问题导致无法保存}}",
+      "selectCountryHint": "在列表中选择国家，或点击地图上的标记进行编辑。",
+      "issues": {
+        "noCountryName": "缺少英文国家名称",
+        "noFlag": "未选择国旗",
+        "officeNoEmail": "办事处缺少邮箱",
+        "officeInvalidEmail": "办事处邮箱无效",
+        "officeNoCompany": "办事处缺少公司名称"
+      }
     }
   },
   "website": {
@@ -2005,13 +2054,9 @@
       "title": "SEO",
       "description": "管理全局与页面级 SEO 设置。"
     },
-    "pages": {
-      "title": "页面",
-      "description": "管理机构与营销页面。"
-    },
     "terms": {
       "title": "条款与条件",
-      "description": "管理法律条款内容。"
+      "description": "编辑显示在 /terms 的使用条款。"
     },
     "home": {
       "title": "首页",
@@ -2179,8 +2224,8 @@
       }
     },
     "news": {
-      "title": "资讯页",
-      "description": "编辑 /news 的横幅标题、副标题、简介文字和列表设置。",
+      "title": "新闻中心",
+      "description": "编辑新闻中心页面（/news）的横幅标题、副标题、简介文字和列表设置。",
       "heroSection": "主视觉区块",
       "titleLabel": "标题",
       "subtitleLabel": "副标题",
@@ -2281,7 +2326,12 @@
       "loadFailedError": "加载常见问题失败",
       "keywords": "关键词（逗号分隔）",
       "orderCol": "排序",
-      "searchPlaceholder": "搜索常见问题…"
+      "searchPlaceholder": "搜索常见问题…",
+      "deleteFaqAria": "删除常见问题",
+      "deleteFaqTitle": "删除此常见问题？",
+      "deleteFaqConfirm": "“{question}”将被永久删除。",
+      "deleteCategoryTitle": "删除此分类？",
+      "deleteCategoryConfirm": "分类“{name}”及其 {count, plural, other {# 条常见问题}}将被永久删除。"
     },
     "solutions": {
       "title": "解决方案",
@@ -2322,6 +2372,82 @@
       "applicationsStages": "应用 / 阶段",
       "subcategories": "子分类",
       "countryOfManufacture": "制造国"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "description": "编辑显示在 /privacy 的隐私政策。"
+    },
+    "legal": {
+      "pageIntro": "标题与简介",
+      "heroTitle": "页面标题",
+      "heroBody": "页面简介文字",
+      "updated": "最后更新日期",
+      "updatedHint": "显示在页面顶部和底部“Last Updated:”之后。自由文本，例如 2026年9月14日。",
+      "introSection": "简介段落",
+      "addParagraph": "添加段落",
+      "sections": "章节",
+      "section": "第 {index} 节",
+      "sectionTitle": "章节标题",
+      "addSection": "添加章节",
+      "removeSection": "移除章节",
+      "addBlock": "添加内容",
+      "removeBlock": "移除",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "blockParagraph": "段落",
+      "blockHeading": "小标题",
+      "blockBullets": "项目符号列表",
+      "blockLetters": "字母编号列表",
+      "blockContact": "联系信息块",
+      "contactBlockHint": "在下方显示公司联系信息。",
+      "listHint": "每行一项。",
+      "footerNote": "结尾说明",
+      "contactSection": "公司联系信息（所有语言）",
+      "company": "公司",
+      "headquarters": "总部",
+      "website": "网站",
+      "legalEntity": "法人实体",
+      "registeredAddress": "注册地址",
+      "registrationNumber": "公司注册号",
+      "privacyEmail": "法务联系邮箱",
+      "save": "保存",
+      "saved": "已保存",
+      "saveFailed": "保存失败",
+      "loadFailed": "无法加载此页面",
+      "empty": "保存时会丢弃空文本。",
+      "anchorId": "锚点 ID（高级）",
+      "anchorIdHint": "小写字母、数字和连字符。用于 /privacy#recruitment 等链接。除非确知有链接依赖它，否则请勿修改。",
+      "errorNoSections": "无法保存：{locale} 版本没有章节。",
+      "errorEmptyTitle": "无法保存：{locale} 中的第 {index} 节没有标题。"
+    },
+    "innovation": {
+      "title": "有使命的创新",
+      "description": "编辑 /innovation-with-purpose 上的文字、图片和链接。",
+      "metaTitle": "页面标题（浏览器和搜索）",
+      "heroTitle": "主视觉标题",
+      "heroBody": "主视觉文字（空行 = 新段落）",
+      "image": "图片",
+      "imageAlt": "图片描述（替代文本）",
+      "itemTitle": "标题",
+      "itemBody": "文字",
+      "link": "链接",
+      "linkHint": "内部路径（如 /shop）或完整的 https:// URL。",
+      "heroSection": "主视觉",
+      "valueSection": "我们如何创造价值",
+      "valueTitle": "章节标题",
+      "valueItem": "第 {index} 项",
+      "featuredSection": "重点创新",
+      "featuredTitle": "章节标题",
+      "featuredLearnMore": "链接文字",
+      "featuredItem": "卡片 {index}",
+      "commitmentSection": "我们的承诺",
+      "commitmentTitle": "标题",
+      "commitmentBody": "文字",
+      "commitmentCta": "按钮文字",
+      "save": "保存创新页面",
+      "saved": "创新页面已保存",
+      "saveFailed": "保存创新页面失败",
+      "loadFailed": "无法加载创新页面"
     }
   },
   "currencies": {
@@ -2522,7 +2648,7 @@
       "website_faqs": "常见问题",
       "website_header": "页眉",
       "website_footer": "页脚",
-      "website_terms": "条款与政策",
+      "website_terms": "使用条款",
       "website_seo": "SEO",
       "website_pages": "页面",
       "blog_upsert": "博客文章",
@@ -2531,7 +2657,10 @@
       "case_studies_delete": "删除案例",
       "careers_upsert": "职位",
       "careers_delete": "删除职位",
-      "marketplace_countries": "国家停用或移除"
+      "marketplace_countries": "国家停用或移除",
+      "website_privacy": "隐私政策",
+      "website_innovation_page": "有使命的创新页面",
+      "website_oboya_terra": "Oboya Terra 页面"
     },
     "status": {
       "pending": "待处理",

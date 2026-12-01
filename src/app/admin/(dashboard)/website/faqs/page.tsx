@@ -15,6 +15,15 @@ import { Can } from "@/components/admin/permissions/Can";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import { EmptyState, StatusPill, TableSkeleton } from "@/components/admin/common";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { usePermission } from "@/contexts/AdminContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,6 +84,10 @@ export default function FaqsAdminPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const notifyPending = usePendingApprovalNotice();
+  const canDelete = usePermission("website", "delete");
+  const [pendingDelete, setPendingDelete] = useState<
+    { kind: "faq" | "category"; id: string; label: string; count: number } | null
+  >(null);
 
   const refresh = async () => {
     const res = await fetch("/api/cms/faqs?forEdit=1");
@@ -189,6 +202,30 @@ export default function FaqsAdminPage() {
     }
   };
 
+  const askDeleteFaq = (faq: CmsFaqItem) =>
+    setPendingDelete({
+      kind: "faq",
+      id: faq.id,
+      label: faq.question.en || t("untitledFaq"),
+      count: 0,
+    });
+
+  const askDeleteCategory = (category: CmsFaqCategory) =>
+    setPendingDelete({
+      kind: "category",
+      id: category.id,
+      label: category.title.en || category.slug,
+      count: faqs.filter((f) => f.categoryId === category.id).length,
+    });
+
+  const confirmDelete = async () => {
+    const target = pendingDelete;
+    if (!target) return;
+    setPendingDelete(null);
+    if (target.kind === "faq") await handleDeleteFaq(target.id);
+    else await handleDeleteCategory(target.id);
+  };
+
   const handleSaveFaq = async () => {
     if (!editingFaq) return;
     try {
@@ -245,6 +282,28 @@ export default function FaqsAdminPage() {
         </StatusPill>
       ),
     },
+    ...(canDelete
+      ? [
+          {
+            key: "actions",
+            header: "",
+            cell: (row: CmsFaqItem) => (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  askDeleteFaq(row);
+                }}
+                aria-label={t("deleteFaqAria")}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (loading) {
@@ -305,15 +364,17 @@ export default function FaqsAdminPage() {
                       #{category.order}
                     </span>
                   </button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 shrink-0 text-destructive"
-                    onClick={() => handleDeleteCategory(category.id)}
-                    aria-label={t("deleteCategoryAria")}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
+                  {canDelete && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 shrink-0 text-destructive"
+                      onClick={() => askDeleteCategory(category)}
+                      aria-label={t("deleteCategoryAria")}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  )}
                 </div>
               ))}
             </CardContent>
@@ -376,10 +437,10 @@ export default function FaqsAdminPage() {
               >
                 {t("saveCategory")}
               </Button>
-              {editingCategoryDraft && (
+              {editingCategoryDraft && canDelete && (
                 <Button
                   variant="outline"
-                  onClick={() => handleDeleteCategory(editingCategoryDraft.id)}
+                  onClick={() => askDeleteCategory(editingCategoryDraft)}
                   className="gap-1.5 rounded-full text-destructive"
                 >
                   <Trash2 className="size-4" />
@@ -456,10 +517,10 @@ export default function FaqsAdminPage() {
               >
                 {t("saveFaq")}
               </Button>
-              {editingFaq && (
+              {editingFaq && canDelete && (
                 <Button
                   variant="outline"
-                  onClick={() => handleDeleteFaq(editingFaq.id)}
+                  onClick={() => askDeleteFaq(editingFaq)}
                   className="gap-1.5 rounded-full text-destructive"
                 >
                   <Trash2 className="size-4" />
@@ -577,6 +638,39 @@ export default function FaqsAdminPage() {
             </div>
           )}
         </FormDrawer>
+
+        <Dialog
+          open={!!pendingDelete}
+          onOpenChange={(open) => {
+            if (!open) setPendingDelete(null);
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {pendingDelete?.kind === "category"
+                  ? t("deleteCategoryTitle")
+                  : t("deleteFaqTitle")}
+              </DialogTitle>
+              <DialogDescription>
+                {pendingDelete?.kind === "category"
+                  ? t("deleteCategoryConfirm", {
+                      name: pendingDelete.label,
+                      count: pendingDelete.count,
+                    })
+                  : t("deleteFaqConfirm", { question: pendingDelete?.label ?? "" })}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setPendingDelete(null)}>
+                {tCommon("cancel")}
+              </Button>
+              <Button variant="destructive" onClick={() => void confirmDelete()}>
+                {tCommon("delete")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Can>
   );

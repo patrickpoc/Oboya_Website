@@ -157,3 +157,19 @@ describe("data/map-locations.json", () => {
     expect(validateMapLocations(json)).toEqual([]);
   });
 });
+
+describe("placeholder emails", () => {
+  it("missing email normalizes to empty", () => {
+    expect(office(normalizeMapLocations(raw({ email: undefined }))).email).toBe("");
+  });
+  it("stored @oboya.example is blanked", () => {
+    expect(office(normalizeMapLocations(raw({ email: "x@oboya.example" }))).email).toBe("");
+  });
+  it("legacy single-office without email gets no placeholder", () => {
+    const d = normalizeMapLocations({
+      viewBox: { width: 1, height: 1 },
+      locations: [{ id: "loc", x: 1, y: 2, flag: "NL", translations: { en: { country: "X" } } }],
+    });
+    expect(d.locations[0].offices[0].email).toBe("");
+  });
+});

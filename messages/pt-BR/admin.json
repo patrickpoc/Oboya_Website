@@ -168,10 +168,9 @@
     "website": "Website",
     "home": "Home",
     "aboutUs": "Sobre nós",
-    "newsPage": "Página de notícias",
+    "newsPage": "Newsroom",
     "oboyaTerra": "Oboya Terra",
     "contactTeam": "Equipe de contato",
-    "pages": "Páginas",
     "faqs": "FAQs",
     "terms": "Termos e condições",
     "header": "Cabeçalho",
@@ -225,7 +224,9 @@
     "approvals": "Aprovações",
     "approvalsReview": "Para revisar",
     "approvalsMine": "Minhas solicitações",
-    "accessApprovals": "Fluxo de aprovação"
+    "accessApprovals": "Fluxo de aprovação",
+    "innovation": "Inovação com Propósito",
+    "privacy": "Política de Privacidade"
   },
   "filters": {
     "title": "Filtros",
@@ -1494,6 +1495,11 @@
         "blog": "Blog",
         "news": "Sala de Imprensa"
       }
+    },
+    "newsPosts": {
+      "title": "Newsroom",
+      "description": "Crie e gerencie os artigos exibidos em /news. Somente posts em categorias de notícias.",
+      "pageSettings": "Configurações da página"
     }
   },
   "caseStudies": {
@@ -1942,7 +1948,7 @@
       "title": "Mapa interativo",
       "description": "Gerencie países, escritórios e posições dos marcadores no mapa global.",
       "locationsTitle": "Locais do mapa",
-      "locationsDesc": "Arraste marcadores para reposicionar. Clique no mapa para adicionar um local. Cada país pode ter vários escritórios ou fábricas.",
+      "locationsDesc": "Selecione um país à esquerda ou clique em um marcador no mapa. Arraste os marcadores para reposicionar. Nada é publicado até você clicar em Salvar.",
       "addLocation": "Adicionar local",
       "interactiveMap": "Mapa interativo",
       "previewLocale": "Idioma de pré-visualização",
@@ -1986,10 +1992,53 @@
       "showPhoneHint": "Desativado, o telefone não é exibido no site (todos os idiomas)",
       "importOverseas": "Importar empresas no exterior",
       "importOverseasConfirmTitle": "Importar empresas no exterior?",
-      "importOverseasConfirmBody": "Os escritórios provisórios (@oboya.example) dos países afetados serão substituídos pela lista de empresas. Os demais escritórios são mantidos. Nada é salvo até você clicar em Salvar.",
+      "importOverseasConfirmBody": "Os escritórios provisórios (sem e-mail ou nome da empresa) dos países afetados serão substituídos pela lista de empresas. Os demais escritórios são mantidos. Nada é salvo até você clicar em Salvar.",
       "importOverseasConfirm": "Importar",
       "importOverseasDone": "{added, plural, one {# escritório adicionado} other {# escritórios adicionados}}, {removed, plural, one {# provisório removido} other {# provisórios removidos}}. Revise e clique em Salvar para publicar.",
-      "importOverseasNothing": "Já está atualizado. Nada a importar."
+      "importOverseasNothing": "Já está atualizado. Nada a importar.",
+      "countries": "Países",
+      "searchCountries": "Buscar países…",
+      "noMatches": "Nenhum país corresponde à sua busca.",
+      "officesCount": "{count, plural, one {# escritório} other {# escritórios}}",
+      "hubBadge": "Hub",
+      "placeOnMap": "Posicionar no mapa",
+      "placeOnMapHint": "Ative e clique no mapa onde o novo país deve aparecer.",
+      "placingActive": "Clique no mapa para posicionar o novo país. Pressione Esc para cancelar.",
+      "cancelPlacing": "Cancelar posicionamento",
+      "mapHint": "Clique em um marcador para selecionar um país. Arraste um marcador para movê-lo.",
+      "countryName": "Nome do país",
+      "flagHint": "Exibida ao lado do marcador e no painel de informações.",
+      "positionLabel": "Posição no mapa",
+      "positionHint": "Arraste o marcador no mapa ou digite as coordenadas.",
+      "advanced": "Avançado",
+      "idHint": "Identificador técnico usado em links e nas configurações da loja. Deve ser único; altere com cuidado.",
+      "officeIdHint": "Identificador técnico usado em links /contact?office= e nas configurações da loja. Deve ser único dentro do país.",
+      "deleteCountryTitle": "Excluir {name}?",
+      "deleteCountryBody": "O país e {count, plural, one {# escritório} other {# escritórios}} serão removidos do editor. Nada é publicado até você clicar em Salvar.",
+      "removeOfficeTitle": "Remover este escritório?",
+      "removeOfficeBody": "O escritório será removido do editor. Nada é publicado até você clicar em Salvar.",
+      "lastOfficeHint": "Um país precisa de pelo menos um escritório.",
+      "discardTitle": "Descartar alterações não salvas?",
+      "discardBody": "Todas as edições desde o último salvamento serão perdidas.",
+      "emailMissing": "Ainda sem e-mail — os visitantes não terão um link de contato para este escritório.",
+      "emailInvalid": "Este não parece ser um endereço de e-mail válido.",
+      "fillFromEnglish": "Preencher idiomas vazios com o inglês",
+      "fillFromEnglishHint": "Copia o valor em inglês para todos os campos vazios dos outros idiomas deste escritório.",
+      "sectionIdentity": "Identidade",
+      "sectionContact": "Contato",
+      "sectionDetails": "Detalhes",
+      "emailHidden": "E-mail oculto",
+      "phoneHidden": "Telefone oculto",
+      "untranslated": "Alguns campos estão vazios neste idioma",
+      "validationErrors": "{count, plural, one {# problema impede o salvamento} other {# problemas impedem o salvamento}}",
+      "selectCountryHint": "Selecione um país na lista ou clique em um marcador no mapa para editá-lo.",
+      "issues": {
+        "noCountryName": "Nome do país em inglês ausente",
+        "noFlag": "Nenhuma bandeira selecionada",
+        "officeNoEmail": "Escritório sem e-mail",
+        "officeInvalidEmail": "Escritório com e-mail inválido",
+        "officeNoCompany": "Escritório sem nome da empresa"
+      }
     }
   },
   "website": {
@@ -2005,13 +2054,9 @@
       "title": "SEO",
       "description": "Gerencie configurações de SEO globais e por página."
     },
-    "pages": {
-      "title": "Páginas",
-      "description": "Gerencie páginas institucionais e de marketing."
-    },
     "terms": {
       "title": "Termos e condições",
-      "description": "Gerencie o conteúdo dos termos legais."
+      "description": "Edite os Termos de Uso exibidos em /terms."
     },
     "home": {
       "title": "Página inicial",
@@ -2179,8 +2224,8 @@
       }
     },
     "news": {
-      "title": "Página de notícias",
-      "description": "Edite o título do banner, o subtítulo, o texto de introdução e as configurações da listagem de /news.",
+      "title": "Newsroom",
+      "description": "Edite o título do banner, o subtítulo, o texto de introdução e as configurações de listagem da página Newsroom (/news).",
       "heroSection": "Seção hero",
       "titleLabel": "Título",
       "subtitleLabel": "Subtítulo",
@@ -2281,7 +2326,12 @@
       "loadFailedError": "Falha ao carregar FAQs",
       "keywords": "Palavras-chave (separadas por vírgula)",
       "orderCol": "Ordem",
-      "searchPlaceholder": "Buscar FAQs…"
+      "searchPlaceholder": "Buscar FAQs…",
+      "deleteFaqAria": "Excluir FAQ",
+      "deleteFaqTitle": "Excluir esta FAQ?",
+      "deleteFaqConfirm": "\"{question}\" será excluída permanentemente.",
+      "deleteCategoryTitle": "Excluir esta categoria?",
+      "deleteCategoryConfirm": "A categoria \"{name}\" e {count, plural, one {# FAQ} other {# FAQs}} serão excluídas permanentemente."
     },
     "solutions": {
       "title": "Soluções",
@@ -2322,6 +2372,82 @@
       "applicationsStages": "Aplicações / Estágios",
       "subcategories": "Subcategorias",
       "countryOfManufacture": "País de fabricação"
+    },
+    "privacy": {
+      "title": "Política de Privacidade",
+      "description": "Edite a Política de Privacidade exibida em /privacy."
+    },
+    "legal": {
+      "pageIntro": "Título e introdução",
+      "heroTitle": "Título da página",
+      "heroBody": "Texto de introdução da página",
+      "updated": "Data da última atualização",
+      "updatedHint": "Exibida após \"Last Updated:\" no topo e no fim da página. Texto livre, por exemplo, 14 de setembro de 2026.",
+      "introSection": "Parágrafos de introdução",
+      "addParagraph": "Adicionar parágrafo",
+      "sections": "Seções",
+      "section": "Seção {index}",
+      "sectionTitle": "Título da seção",
+      "addSection": "Adicionar seção",
+      "removeSection": "Remover seção",
+      "addBlock": "Adicionar conteúdo",
+      "removeBlock": "Remover",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "blockParagraph": "Parágrafo",
+      "blockHeading": "Subtítulo",
+      "blockBullets": "Lista com marcadores",
+      "blockLetters": "Lista com letras",
+      "blockContact": "Bloco de dados de contato",
+      "contactBlockHint": "Exibe abaixo os dados de contato da empresa.",
+      "listHint": "Um item por linha.",
+      "footerNote": "Nota final",
+      "contactSection": "Dados de contato da empresa (todos os idiomas)",
+      "company": "Empresa",
+      "headquarters": "Sede",
+      "website": "Site",
+      "legalEntity": "Entidade jurídica",
+      "registeredAddress": "Endereço registrado",
+      "registrationNumber": "Número de registro da empresa",
+      "privacyEmail": "E-mail de contato jurídico",
+      "save": "Salvar",
+      "saved": "Salvo",
+      "saveFailed": "Falha ao salvar",
+      "loadFailed": "Não foi possível carregar esta página",
+      "empty": "Textos vazios são descartados ao salvar.",
+      "anchorId": "ID da âncora (avançado)",
+      "anchorIdHint": "Letras minúsculas, dígitos e hifens. Usado em links como /privacy#recruitment. Não altere, a menos que saiba que algum link depende dele.",
+      "errorNoSections": "Não é possível salvar: a versão {locale} não tem seções.",
+      "errorEmptyTitle": "Não é possível salvar: a seção {index} em {locale} não tem título."
+    },
+    "innovation": {
+      "title": "Inovação com Propósito",
+      "description": "Edite os textos, imagens e links de /innovation-with-purpose.",
+      "metaTitle": "Título da página (navegador e buscadores)",
+      "heroTitle": "Título do hero",
+      "heroBody": "Texto do hero (linha em branco = novo parágrafo)",
+      "image": "Imagem",
+      "imageAlt": "Descrição da imagem (texto alternativo)",
+      "itemTitle": "Título",
+      "itemBody": "Texto",
+      "link": "Link",
+      "linkHint": "Caminho interno como /shop ou uma URL completa com https://.",
+      "heroSection": "Hero",
+      "valueSection": "Como geramos valor",
+      "valueTitle": "Título da seção",
+      "valueItem": "Item {index}",
+      "featuredSection": "Inovações em destaque",
+      "featuredTitle": "Título da seção",
+      "featuredLearnMore": "Rótulo do link",
+      "featuredItem": "Card {index}",
+      "commitmentSection": "Nosso compromisso",
+      "commitmentTitle": "Título",
+      "commitmentBody": "Texto",
+      "commitmentCta": "Rótulo do botão",
+      "save": "Salvar página Inovação",
+      "saved": "Página Inovação salva",
+      "saveFailed": "Falha ao salvar a página Inovação",
+      "loadFailed": "Não foi possível carregar a página Inovação"
     }
   },
   "currencies": {
@@ -2522,7 +2648,7 @@
       "website_faqs": "FAQs",
       "website_header": "Cabeçalho",
       "website_footer": "Rodapé",
-      "website_terms": "Termos e políticas",
+      "website_terms": "Termos de Uso",
       "website_seo": "SEO",
       "website_pages": "Páginas",
       "blog_upsert": "Post do blog",
@@ -2531,7 +2657,10 @@
       "case_studies_delete": "Exclusão de case",
       "careers_upsert": "Vaga",
       "careers_delete": "Exclusão de vaga",
-      "marketplace_countries": "Desativação ou remoção de país"
+      "marketplace_countries": "Desativação ou remoção de país",
+      "website_privacy": "Política de Privacidade",
+      "website_innovation_page": "Página Inovação com Propósito",
+      "website_oboya_terra": "Página Oboya Terra"
     },
     "status": {
       "pending": "Pendente",

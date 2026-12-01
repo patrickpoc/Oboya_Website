@@ -59,8 +59,10 @@ export function parseOverseasSeed(raw: unknown): OverseasCompany[] {
   });
 }
 
+/** Placeholder: legacy `@oboya.example` email, or no email and no company name. */
 const isPlaceholder = (office: MapOffice) =>
-  office.email.trim().toLowerCase().endsWith(PLACEHOLDER_SUFFIX);
+  office.email.trim().toLowerCase().endsWith(PLACEHOLDER_SUFFIX) ||
+  (!office.email.trim() && !office.translations?.en?.company?.trim());
 
 const companyKey = (value: string) => value.trim().toLowerCase();
 

@@ -48,7 +48,7 @@ export function AboutPeople({ data, locale }: AboutPeopleProps) {
             </motion.p>
             <motion.h2
               variants={fadeInUp}
-              className="mt-4 max-w-md font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.02em] text-oboya-blue-dark text-balance"
+              className="mt-4 max-w-md font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark text-balance"
             >
               {pickLocalized(data.title, locale)}
             </motion.h2>

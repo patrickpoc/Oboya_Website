@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { InnovationPageContent } from "@/components/innovation/InnovationPageContent";
+import { readInnovationPage } from "@/lib/cms/readers";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/constants/site";
 
@@ -15,9 +16,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "innovationPage" });
-  const title = t("metaTitle");
-  const description = t("heroBody").split("\n\n")[0];
+  const c = await readInnovationPage(locale);
+  const title = c.metaTitle;
+  const description = c.heroBody.split("\n\n")[0];
 
   return {
     title,
@@ -35,10 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function InnovationPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const content = await readInnovationPage(locale);
 
   return (
     <SiteLayout>
-      <InnovationPageContent />
+      <InnovationPageContent content={content} />
     </SiteLayout>
   );
 }

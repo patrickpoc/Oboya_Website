@@ -6,13 +6,16 @@ import { AboutPageContent } from "@/components/about/AboutPageContent";
 import { ContactPageContent } from "@/components/contact/ContactPageContent";
 import { FaqsPageContent } from "@/components/faqs/FaqsPageContent";
 import { LegalPageContent } from "@/components/legal/LegalPageContent";
-import { PrivacyPageContent } from "@/components/legal/PrivacyPageContent";
 import {
   getAllPageSlugs,
   getPageConfig,
   getPageSlug,
 } from "@/constants/pages";
-import { readContactTeam } from "@/lib/cms/readers";
+import { readContactTeam, readLegalPage } from "@/lib/cms/readers";
+import {
+  DEFAULT_LEGAL_PAGE_SETTINGS,
+  localizeLegalPage,
+} from "@/lib/cms/repositories/legal-pages-repository";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/constants/site";
 
@@ -35,11 +38,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const t = await getTranslations({ locale, namespace: "pages" });
-  const title = t(`${config.messageKey}.title`);
+  let title = t(`${config.messageKey}.title`);
+  let description = `${title} | ${siteConfig.name}`;
+  const legalKind = getPageSlug(slug);
+  if (legalKind === "terms" || legalKind === "privacy") {
+    const doc = await readLegalPage(legalKind, locale);
+    const base = localizeLegalPage(DEFAULT_LEGAL_PAGE_SETTINGS[legalKind], locale);
+    if (doc.heroTitle && doc.heroTitle !== base.heroTitle) title = doc.heroTitle;
+    if (doc.heroBody && doc.heroBody !== base.heroBody) description = doc.heroBody;
+  }
 
   return {
     title,
-    description: `${title} | ${siteConfig.name}`,
+    description,
     alternates: {
       languages: Object.fromEntries(
         routing.locales.map((loc) => [loc, `/${loc}/${slug.join("/")}`])
@@ -86,11 +97,10 @@ export default async function InnerPage({ params }: PageProps) {
 
   return (
     <SiteLayout>
-      {pageSlug === "privacy" ? (
-        <PrivacyPageContent locale={locale} />
-      ) : (
-        <LegalPageContent />
-      )}
+      <LegalPageContent
+        kind={pageSlug === "privacy" ? "privacy" : "terms"}
+        locale={locale}
+      />
     </SiteLayout>
   );
 }

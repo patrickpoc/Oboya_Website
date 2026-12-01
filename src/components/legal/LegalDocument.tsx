@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
 
@@ -141,7 +142,7 @@ function Block({
   return <ContactBlock contact={contact} />;
 }
 
-export function LegalDocument({
+export async function LegalDocument({
   heroTitle,
   heroBody,
   updated,
@@ -150,6 +151,18 @@ export function LegalDocument({
   contact,
   footerNote,
 }: LegalDocumentProps) {
+  const t = await getTranslations("legalPage");
+  const locale = await getLocale();
+  const parsed = /^\d{4}-\d{2}-\d{2}|^[A-Za-z]+ \d{1,2}, \d{4}$/.test(updated.trim())
+    ? new Date(updated)
+    : null;
+  const shownDate =
+    parsed && !Number.isNaN(parsed.getTime())
+      ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(parsed)
+      : updated;
+  const lastUpdated = t.has("lastUpdatedLabel")
+    ? t("lastUpdatedLabel")
+    : "Last Updated";
   return (
     <>
       <PageIntroBanner title={heroTitle} body={heroBody} />
@@ -157,7 +170,7 @@ export function LegalDocument({
       <section className="bg-white py-[clamp(2.5rem,6vw,4.5rem)]">
         <Container size="narrow">
           <p className="mb-8 font-body text-sm text-oboya-blue-dark/55">
-            Last Updated: {updated}
+            {lastUpdated}: {shownDate}
           </p>
 
           {intro && intro.length > 0 ? (
@@ -197,7 +210,7 @@ export function LegalDocument({
           ) : null}
 
           <p className="mt-8 font-body text-sm text-oboya-blue-dark/55">
-            Last Updated: {updated}
+            {lastUpdated}: {shownDate}
           </p>
         </Container>
       </section>

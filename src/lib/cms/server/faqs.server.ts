@@ -20,7 +20,14 @@ import {
 import { readCmsDocumentChecked } from "@/lib/cms/server/strict-read";
 export const FAQS_DOC_ID = "faqs";
 
-type FaqsDoc = { categories: CmsFaqCategory[]; faqs: CmsFaqItem[] };
+type FaqsDoc = {
+  categories: CmsFaqCategory[];
+  faqs: CmsFaqItem[];
+  /** Ids of deleted categories/FAQs, so seed merging never resurrects them. */
+  deletedIds?: string[];
+};
+
+let deletedIds = new Set<string>();
 
 function isFaqsDoc(value: unknown): value is FaqsDoc {
   if (!value || typeof value !== "object") return false;
@@ -30,12 +37,17 @@ function isFaqsDoc(value: unknown): value is FaqsDoc {
 
 /** Add any seed FAQs/categories missing from a stored CMS document (by id). */
 function mergeMissingSeeds(doc: FaqsDoc): { doc: FaqsDoc; changed: boolean } {
+  deletedIds = new Set(
+    (Array.isArray(doc.deletedIds) ? doc.deletedIds : []).filter((x): x is string => typeof x === "string")
+  );
   const categoryIds = new Set(doc.categories.map((c) => c.id));
   const faqIds = new Set(doc.faqs.map((f) => f.id));
   const missingCategories = getDefaultFaqCategories().filter(
-    (c) => !categoryIds.has(c.id)
+    (c) => !categoryIds.has(c.id) && !deletedIds.has(c.id)
   );
-  const missingFaqs = getDefaultFaqItems().filter((f) => !faqIds.has(f.id));
+  const missingFaqs = getDefaultFaqItems().filter(
+    (f) => !faqIds.has(f.id) && !deletedIds.has(f.id)
+  );
   if (missingCategories.length === 0 && missingFaqs.length === 0) {
     return { doc, changed: false };
   }
@@ -49,7 +61,11 @@ function mergeMissingSeeds(doc: FaqsDoc): { doc: FaqsDoc; changed: boolean } {
 }
 
 async function persistCurrent(): Promise<FaqsDoc> {
-  const doc = { categories: getCategories(), faqs: getFaqs() };
+  const doc: FaqsDoc = {
+    categories: getCategories(),
+    faqs: getFaqs(),
+    deletedIds: [...deletedIds],
+  };
   await writeCmsDocumentData(FAQS_DOC_ID, "website", doc);
   return doc;
 }
@@ -70,6 +86,7 @@ export async function readFaqsDurable(): Promise<FaqsDoc> {
 export async function readFaqsStrict(): Promise<FaqsDoc> {
   const remote = await readCmsDocumentChecked(FAQS_DOC_ID, isFaqsDoc);
   if (remote) replaceFaqsCache(mergeMissingSeeds(remote).doc);
+  else deletedIds = new Set();
   return { categories: getCategories(), faqs: getFaqs() };
 }
 
@@ -91,7 +108,13 @@ export async function saveFaqItemDurable(faq: CmsFaqItem): Promise<CmsFaqItem> {
 
 export async function deleteFaqCategoryDurable(id: string): Promise<boolean> {
   await readFaqsStrict();
+  const before = getFaqs().map((f) => f.id);
   const ok = deleteCategoryMemory(id);
+  if (ok) {
+    const after = new Set(getFaqs().map((f) => f.id));
+    deletedIds.add(id);
+    before.filter((fid) => !after.has(fid)).forEach((fid) => deletedIds.add(fid));
+  }
   if (ok) await persistCurrent();
   return ok;
 }
@@ -99,6 +122,7 @@ export async function deleteFaqCategoryDurable(id: string): Promise<boolean> {
 export async function deleteFaqItemDurable(id: string): Promise<boolean> {
   await readFaqsStrict();
   const ok = deleteFaqMemory(id);
+  if (ok) deletedIds.add(id);
   if (ok) await persistCurrent();
   return ok;
 }
