@@ -195,17 +195,14 @@ function HeroMediaInner({
       }
     };
 
-    if (el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-      void finish();
-    } else {
-      el.addEventListener("canplaythrough", finish, { once: true });
-      el.addEventListener("canplay", finish, { once: true });
-    }
+    // Call play() right away: the element may have loaded with
+    // preload="metadata" (motion preference still unknown), and switching
+    // preload/autoPlay afterwards does not make the browser buffer, so
+    // waiting for canplay could hang forever. play() itself starts loading.
+    void finish();
 
     return () => {
       cancelled = true;
-      el.removeEventListener("canplaythrough", finish);
-      el.removeEventListener("canplay", finish);
     };
   }, [wantsVideo, videoSrc, notifyReady]);
 
