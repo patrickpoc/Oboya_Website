@@ -8,6 +8,7 @@ import { getCmsUsers } from "@/lib/cms/repositories/users-repository";
 import { ensureAccessControlHydrated } from "@/lib/cms/server/access-control.server";
 import { rethrowNextSignals } from "@/lib/cms/server/rethrow-next-signals";
 import { profileToCmsUser } from "@/lib/cms/server/users.server";
+import { isCasdoorSessionRevoked } from "@/lib/cms/server/casdoor.server";
 import { createClient } from "@/lib/supabase/server";
 import {
   createServiceClient,
@@ -110,6 +111,12 @@ const resolveCmsSessionUser = cache(async (): Promise<CmsAuthResult> => {
       ok: true,
       user: { ...cached.user, email: user.email ?? cached.user.email },
     };
+  }
+
+  // Casdoor back-channel logout: sessions opened before it are no longer valid.
+  if (isServiceRoleConfigured() && (await isCasdoorSessionRevoked(user))) {
+    invalidateCachedSession(user.id);
+    return { ok: false, status: 401, error: "Unauthorized" };
   }
 
   const profile = await loadActiveProfile(user.id, user.email ?? "");

@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const signInWithPassword = vi.fn();
+const updateUser = vi.fn();
+let metadata: Record<string, unknown> = {};
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: {
+      getUser: async () => ({ data: { user: { id: "u1", email: "a@oboya.cc", user_metadata: metadata } } }),
+      signInWithPassword,
+      updateUser,
+    },
+  }),
+}));
+const clearMustChangePassword = vi.fn();
+vi.mock("@/lib/cms/server/users.server", () => ({ clearMustChangePassword }));
+
+function post(body: Record<string, unknown>) {
+  return new Request("http://localhost/api/cms/me/change-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("POST /api/cms/me/change-password", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "http://supabase.test";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
+    signInWithPassword.mockResolvedValue({ error: null });
+    updateUser.mockResolvedValue({ error: null });
+    metadata = {};
+  });
+
+  it("requires and verifies the current password for ordinary accounts", async () => {
+    const { POST } = await import("../route");
+    expect((await POST(post({ password: "new-password-1" }))).status).toBe(400);
+
+    const res = await POST(post({ password: "new-password-1", currentPassword: "old-password" }));
+    expect(res.status).toBe(200);
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@oboya.cc", password: "old-password" });
+    expect(updateUser).toHaveBeenCalledWith({ password: "new-password-1" });
+  });
+
+  it("rejects a wrong current password", async () => {
+    signInWithPassword.mockResolvedValue({ error: { message: "invalid" } });
+    const { POST } = await import("../route");
+    const res = await POST(post({ password: "new-password-1", currentPassword: "wrong" }));
+    expect(res.status).toBe(400);
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("lets a Casdoor-created account without a password set its first one", async () => {
+    metadata = { casdoor_created: true };
+    const { POST } = await import("../route");
+    const res = await POST(post({ password: "first-password-1" }));
+    expect(res.status).toBe(200);
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    expect(clearMustChangePassword).toHaveBeenCalledWith("u1");
+  });
+
+  it("requires the current password once a Casdoor account has one", async () => {
+    metadata = { casdoor_created: true, has_password: true };
+    const { POST } = await import("../route");
+    expect((await POST(post({ password: "next-password-1" }))).status).toBe(400);
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+});

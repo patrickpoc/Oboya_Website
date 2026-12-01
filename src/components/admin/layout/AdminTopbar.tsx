@@ -7,7 +7,6 @@ import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { AdminLanguageSwitcher } from "@/components/admin/layout/AdminLanguageSwitcher";
 import { getBreadcrumbs } from "@/lib/cms/navigation";
 import { useAdmin } from "@/contexts/AdminContext";
-import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getRoleLabel } from "@/lib/cms/permissions/access-store";
 import { cn } from "@/lib/utils";
@@ -37,12 +36,15 @@ export function AdminTopbar({ onMenuClick }: AdminTopbarProps) {
     return crumb.label;
   };
 
-  const handleLogout = async () => {
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-    }
+  const handleLogout = () => {
     localStorage.removeItem("oboya-admin-user");
+    if (isSupabaseConfigured()) {
+      // Server-side sign-out also ends the Casdoor SSO session when the
+      // admin signed in through Casdoor.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full redirect into an API route, not a page
+      window.location.href = "/api/auth/casdoor/logout";
+      return;
+    }
     router.push("/admin/login");
   };
 
