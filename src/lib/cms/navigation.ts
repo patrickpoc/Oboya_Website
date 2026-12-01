@@ -135,8 +135,11 @@ export const adminNavigation: AdminNavItem[] = [
     labelKey: "newsPage",
     label: "Newsroom",
     icon: Megaphone,
-    href: "/admin/blog/news",
     module: "blog",
+    children: [
+      { labelKey: "posts", label: "Posts", href: "/admin/blog/news" },
+      { labelKey: "categories", label: "Categories", href: "/admin/blog/news/categories" },
+    ],
   },
   {
     labelKey: "careers",

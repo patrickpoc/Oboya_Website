@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { BlogPageContent } from "@/components/blog/BlogPageContent";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
 import { readBlogCategories, readBlogPosts } from "@/lib/cms/readers";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -25,7 +26,7 @@ export default async function BlogIndexPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <BlogPageContent posts={posts} categories={categories} locale={locale} />
+      <BlogPageContent posts={posts.filter((p) => !isNewsPost(p, categories))} categories={categories} locale={locale} />
     </SiteLayout>
   );
 }

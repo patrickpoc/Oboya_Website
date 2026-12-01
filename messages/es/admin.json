@@ -1494,7 +1494,9 @@
       "scope": {
         "blog": "Blog",
         "news": "Sala de Prensa"
-      }
+      },
+      "newsTitle": "Categorías de la Sala de prensa",
+      "newsDescription": "Categorías que se muestran en el filtro de la Sala de prensa y en las tarjetas de noticias."
     },
     "newsPosts": {
       "title": "Sala de prensa",

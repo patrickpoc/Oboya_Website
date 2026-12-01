@@ -1494,7 +1494,9 @@
       "scope": {
         "blog": "Blog",
         "news": "Sala de Imprensa"
-      }
+      },
+      "newsTitle": "Categorias da Newsroom",
+      "newsDescription": "Categorias exibidas no filtro da Newsroom e nos cards de notícias."
     },
     "newsPosts": {
       "title": "Newsroom",

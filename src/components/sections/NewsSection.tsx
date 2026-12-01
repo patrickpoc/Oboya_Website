@@ -1,5 +1,6 @@
 import { News, type NewsPreviewItem } from "@/components/sections/News";
-import { readBlogPosts } from "@/lib/cms/readers";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
+import { readBlogCategories, readBlogPosts } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
 
 interface NewsSectionProps {
@@ -7,7 +8,9 @@ interface NewsSectionProps {
 }
 
 export async function NewsSection({ locale }: NewsSectionProps) {
+  const categories = await readBlogCategories();
   const items: NewsPreviewItem[] = (await readBlogPosts())
+    .filter((post) => isNewsPost(post, categories))
     .slice(0, 2)
     .map((post) => ({
       title: pickLocalized(post.title, locale),

@@ -1490,6 +1490,8 @@
     "categories": {
       "title": "Blog Categories",
       "description": "Categories appear in the /news filter dropdown and on article cards.",
+      "newsTitle": "Newsroom Categories",
+      "newsDescription": "Categories shown in the Newsroom filter and on news cards.",
       "loadFailed": "Could not load categories",
       "saved": "Category saved",
       "deleted": "Category deleted",

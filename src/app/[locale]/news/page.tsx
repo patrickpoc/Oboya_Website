@@ -7,6 +7,7 @@ import {
   readBlogPosts,
   readNewsPageSettings,
 } from "@/lib/cms/readers";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -31,12 +32,13 @@ export default async function NewsIndexPage({ params }: Props) {
 
   const posts = await readBlogPosts();
   const categories = await readBlogCategories();
+  const newsPosts = posts.filter((p) => isNewsPost(p, categories));
   const settings = await readNewsPageSettings();
 
   return (
     <SiteLayout>
       <NewsPageContent
-        posts={posts}
+        posts={newsPosts}
         categories={categories}
         settings={settings}
         locale={locale}

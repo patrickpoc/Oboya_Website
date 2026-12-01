@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
+
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
@@ -21,9 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await readBlogPostBySlug(slug);
   if (!post) return { title: "Not Found" };
 
+  const news = isNewsPost(post, await readBlogCategories());
   return {
     title: pickLocalized(post.title, locale),
     description: pickLocalized(post.excerpt, locale),
+    alternates: { canonical: `/${locale}/${news ? "news" : "blog"}/${slug}` },
   };
 }
 
@@ -47,6 +52,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const t = await getTranslations("blog");
   const categories = await readBlogCategories();
+  if (isNewsPost(post, categories)) redirect({ href: `/news/${slug}`, locale });
   const category = categories.find((c) => c.id === post.categoryId);
   const title = pickLocalized(post.title, locale);
   const excerpt = pickLocalized(post.excerpt, locale);

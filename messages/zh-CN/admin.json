@@ -1494,7 +1494,9 @@
       "scope": {
         "blog": "博客",
         "news": "新闻中心"
-      }
+      },
+      "newsTitle": "新闻中心分类",
+      "newsDescription": "显示在新闻中心筛选器和新闻卡片上的分类。"
     },
     "newsPosts": {
       "title": "新闻中心",
