@@ -1,4 +1,5 @@
-import type { AboutPageSettings } from "@/lib/cms/repositories/about-page/types";
+import type { AboutOrderableSectionId, AboutPageSettings } from "@/lib/cms/repositories/about-page/types";
+import { loc } from "@/lib/cms/repositories/about-page/locale";
 import { defaultIntro } from "@/lib/cms/repositories/about-page/defaults-intro";
 import { defaultImpact } from "@/lib/cms/repositories/about-page/defaults-impact";
 import { defaultPeople } from "@/lib/cms/repositories/about-page/defaults-people";
@@ -11,6 +12,31 @@ import {
   defaultVision,
 } from "@/lib/cms/repositories/about-page/defaults-mission";
 
+export const DEFAULT_SECTION_ORDER: AboutOrderableSectionId[] = [
+  "institutionalImage",
+  "callout",
+  "culture",
+  "impact",
+  "presence",
+  "mission",
+  "vision",
+  "values",
+];
+
+export function defaultLabels(): AboutPageSettings["labels"] {
+  return {
+    cultureCtaLabel: loc("Learn more", "Saiba mais", "Saber más", "了解更多"),
+    cultureCtaHref: "/solutions",
+    impactPendingValue: "XX",
+    impactPendingAria: loc(
+      "{label}: data pending",
+      "{label}: dados pendentes",
+      "{label}: datos pendientes",
+      "{label}：数据待定"
+    ),
+  };
+}
+
 export function defaultSettings(): AboutPageSettings {
   return {
     ...defaultIntro(),
@@ -22,6 +48,8 @@ export function defaultSettings(): AboutPageSettings {
     vision: defaultVision(),
     values: defaultValues(),
     honors: defaultHonors(),
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
+    labels: defaultLabels(),
     updatedAt: new Date().toISOString(),
   };
 }

@@ -6,7 +6,7 @@ import { HomeCta } from "@/components/sections/HomeCta";
 import { HomePageContent } from "@/components/sections/HomePageContent";
 import { Partners } from "@/components/sections/Partners";
 import { routing } from "@/i18n/routing";
-import { readHomepageSettings } from "@/lib/cms/readers";
+import { readHomepageSettings, readSiteHeader } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -36,9 +36,10 @@ export default async function Home({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [tHomeCta, homepage] = await Promise.all([
+  const [tHomeCta, homepage, header] = await Promise.all([
     getTranslations({ locale, namespace: "homeCta" }),
     readHomepageSettings(),
+    readSiteHeader(locale),
   ]);
 
   const waitForHero =
@@ -57,7 +58,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <HomeIntroGate waitForHero={waitForHero}>
-      <Navbar transparent variant="minimal" />
+      <Navbar header={header} transparent variant="minimal" />
       <main>
         <HomePageBackdrop
           enabled={homepage.sections.hero.enabled}

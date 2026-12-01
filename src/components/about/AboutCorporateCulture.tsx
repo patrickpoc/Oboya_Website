@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 interface AboutCorporateCultureProps {
   data: AboutPageSettings["culture"];
+  labels: Pick<AboutPageSettings["labels"], "cultureCtaLabel" | "cultureCtaHref">;
   locale: string;
 }
 
@@ -51,6 +52,7 @@ function splitCultureTitle(title: string): { lead: string; rest: string } | null
 
 export function AboutCorporateCulture({
   data,
+  labels,
   locale,
 }: AboutCorporateCultureProps) {
   const reduceMotion = useReducedMotion();
@@ -65,10 +67,10 @@ export function AboutCorporateCulture({
     data.items.find((item) => item.imageSide === "right" && item.image) ??
     data.items.find((item) => item.image) ??
     null;
-  const featuredSrc = featured?.image || "/assets/about/institutional.png";
+  const featuredSrc = featured?.image || data.fallbackImage.src;
   const featuredAlt = featured
     ? pickLocalized(featured.imageAlt, locale)
-    : title || "Oboya Horticulture";
+    : pickLocalized(data.fallbackImage.alt, locale) || title;
 
   const reveal = reduceMotion
     ? undefined
@@ -121,8 +123,8 @@ export function AboutCorporateCulture({
                   const ctaLabel =
                     item.ctaLabel != null
                       ? pickLocalized(item.ctaLabel, locale)
-                      : "Learn more";
-                  const href = item.ctaHref || "/solutions";
+                      : pickLocalized(labels.cultureCtaLabel, locale);
+                  const href = item.ctaHref || labels.cultureCtaHref;
 
                   return (
                     <motion.li

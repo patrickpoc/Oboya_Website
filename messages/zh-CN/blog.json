@@ -38,5 +38,6 @@
     }
   },
   "backToBlog": "返回博客",
-  "categoryAll": "全部"
+  "categoryAll": "全部",
+  "externalLinkLabel": "{title}（{source}，在新标签页中打开）"
 }

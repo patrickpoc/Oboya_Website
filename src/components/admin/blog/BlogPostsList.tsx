@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Can } from "@/components/admin/permissions/Can";
-import { GripVertical, Pencil, Plus, Settings, Trash2 } from "lucide-react";
+import { ExternalLink, GripVertical, Pencil, Plus, Settings, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { EmptyState, ListSkeleton, SearchInput, StatusPill, type PillTone } from "@/components/admin/common";
@@ -13,6 +13,7 @@ import { categoriesForScope, type BlogCategory, type BlogCategoryScope } from "@
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import { sortBlogPostsForDisplay } from "@/lib/cms/repositories/blog-repository";
 import { cn } from "@/lib/utils";
+import { CMS_LOCALES } from "@/lib/cms/news-external";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
 
 export function BlogPostsList({ scope }: { scope: BlogCategoryScope }) {
@@ -148,15 +149,24 @@ export function BlogPostsList({ scope }: { scope: BlogCategoryScope }) {
                 </Link>
               </Can>
             ) : null}
+            {isNews ? (
+              <Link
+                href={`${base}/new?type=external`}
+                className={buttonVariants({ variant: "outline", className: "gap-1.5 rounded-full" })}
+              >
+                <ExternalLink className="size-4" />
+                {tNews("newExternalLink")}
+              </Link>
+            ) : null}
             <Link
               href={`${base}/new`}
-            className={buttonVariants({
-              className: "gap-1.5 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
-            })}
-          >
-            <Plus className="size-4" />
-            {t("addPost")}
-          </Link>
+              className={buttonVariants({
+                className: "gap-1.5 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+              })}
+            >
+              <Plus className="size-4" />
+              {isNews ? tNews("newArticle") : t("addPost")}
+            </Link>
           </div>
         }
       />
@@ -203,9 +213,17 @@ export function BlogPostsList({ scope }: { scope: BlogCategoryScope }) {
                     {post.title.en || post.slug}
                   </p>
                   <p className="truncate font-mono text-xs text-muted-foreground">
-                    /{post.slug}
+                    {post.kind === "external" ? (post.sourceName ?? post.externalUrl ?? "") : `/${post.slug}`}
                   </p>
                 </div>
+                {post.kind === "external" ? (
+                  <>
+                    <StatusPill tone="info">{tNews("externalBadge")}</StatusPill>
+                    {CMS_LOCALES.some((l) => !post.title?.[l]?.trim()) ? (
+                      <StatusPill tone="warning">{tNews("missingTranslationsBadge")}</StatusPill>
+                    ) : null}
+                  </>
+                ) : null}
                 {post.featured ? (
                   <StatusPill tone="info">{t("featuredBadge")}</StatusPill>
                 ) : null}

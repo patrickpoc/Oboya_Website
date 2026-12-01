@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +12,13 @@ interface BlogCardProps {
   /** Detail route prefix; defaults to the blog. */
   basePath?: string;
   className?: string;
+  /** External press item: opens this https URL in a new tab instead of a detail page. */
+  externalHref?: string;
+  sourceName?: string;
+  externalAriaLabel?: string;
 }
 
-export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "/blog", className }: BlogCardProps) {
+export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "/blog", className, externalHref, sourceName, externalAriaLabel }: BlogCardProps) {
   return (
     <article
       className={cn(
@@ -22,8 +26,10 @@ export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "
         className
       )}
     >
-      <Link
-        href={`${basePath}/${slug}`}
+      <CardLink
+        href={externalHref}
+        internalHref={`${basePath}/${slug}`}
+        ariaLabel={externalAriaLabel}
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-oboya-green"
       >
         <div className="relative aspect-[4/3] bg-oboya-blue-dark/10">
@@ -41,7 +47,14 @@ export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <p className="text-sm text-oboya-blue-light">{categoryLabel}</p>
+          <p className="flex items-center justify-between gap-2 text-sm text-oboya-blue-light">
+            <span>{categoryLabel}</span>
+            {externalHref && sourceName && (
+              <span className="rounded-full bg-oboya-blue/10 px-2.5 py-0.5 text-xs font-medium text-oboya-blue">
+                {sourceName}
+              </span>
+            )}
+          </p>
           <h2 className="mt-2 line-clamp-3 text-base leading-snug font-medium text-oboya-blue-dark md:text-lg">
             {title}
           </h2>
@@ -53,11 +66,38 @@ export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "
               aria-hidden
               className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-green text-oboya-green transition-colors group-hover:bg-oboya-green group-hover:text-white"
             >
-              <ChevronRight className="size-4" />
+              {externalHref ? <ExternalLink className="size-4" /> : <ChevronRight className="size-4" />}
             </span>
           </div>
         </div>
-      </Link>
+      </CardLink>
     </article>
+  );
+}
+
+function CardLink({
+  href,
+  internalHref,
+  ariaLabel,
+  className,
+  children,
+}: {
+  href?: string;
+  internalHref: string;
+  ariaLabel?: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={internalHref} className={className}>
+      {children}
+    </Link>
   );
 }

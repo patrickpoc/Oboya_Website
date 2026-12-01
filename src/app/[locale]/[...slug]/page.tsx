@@ -11,7 +11,9 @@ import {
   getPageConfig,
   getPageSlug,
 } from "@/constants/pages";
-import { readContactTeam, readLegalPage } from "@/lib/cms/readers";
+import { readAboutPage, readContactTeam, readLegalPage } from "@/lib/cms/readers";
+import { defaultSettings } from "@/lib/cms/repositories/about-page/defaults";
+import { pickLocalized } from "@/lib/cms/utils";
 import {
   DEFAULT_LEGAL_PAGE_SETTINGS,
   localizeLegalPage,
@@ -46,6 +48,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const base = localizeLegalPage(DEFAULT_LEGAL_PAGE_SETTINGS[legalKind], locale);
     if (doc.heroTitle && doc.heroTitle !== base.heroTitle) title = doc.heroTitle;
     if (doc.heroBody && doc.heroBody !== base.heroBody) description = doc.heroBody;
+  }
+
+  if (config.template === "about") {
+    const { settings } = await readAboutPage();
+    const base = defaultSettings().meta;
+    const cmsTitle = pickLocalized(settings.meta.title, locale);
+    const cmsDesc = pickLocalized(settings.meta.description, locale);
+    if (cmsTitle && cmsTitle !== pickLocalized(base.title, locale)) title = cmsTitle;
+    if (cmsDesc && cmsDesc !== pickLocalized(base.description, locale)) description = cmsDesc;
   }
 
   return {

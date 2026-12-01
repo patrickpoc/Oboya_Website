@@ -7,9 +7,9 @@ import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { EditorGuard, ErrorState, FormSkeleton } from "@/components/admin/common";
 import { LocaleFieldTabs } from "@/components/admin/forms/LocaleFieldTabs";
 import { ImpactSectionEditor } from "@/components/admin/about/ImpactSectionEditor";
+import { OtherSectionsEditor } from "@/components/admin/about/OtherSectionsEditor";
 import { ValuesSectionEditor } from "@/components/admin/about/ValuesSectionEditor";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Can } from "@/components/admin/permissions/Can";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
@@ -129,27 +129,18 @@ export default function AboutPageAdmin() {
                 }}
                 locale={loc}
               />
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t("otherSections")}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                  <p>
-                    {t("otherSectionsStats", {
-                      timeline: settings.timeline.events.length,
-                      culture: settings.culture.items.length,
-                      honors: settings.honors.items.length,
-                    })}
-                  </p>
-                  <p>
-                    {t("otherSectionsImages", {
-                      mission: settings.mission.images.length,
-                      vision: settings.vision.images.length,
-                    })}
-                  </p>
-                  <p className="text-xs">{t("otherSectionsHint")}</p>
-                </CardContent>
-              </Card>
+              <h2 className="text-lg font-semibold">{t("otherSections")}</h2>
+              <p className="-mt-4 text-sm text-muted-foreground">{t("otherSectionsHint")}</p>
+              <OtherSectionsEditor
+                settings={settings}
+                setSettings={(next) => {
+                  setSettings((prev) => {
+                    if (!prev) return prev;
+                    return typeof next === "function" ? next(prev) : next;
+                  });
+                }}
+                locale={loc}
+              />
             </div>
           )}
         </LocaleFieldTabs>

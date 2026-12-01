@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
+import { externalProps } from "@/components/blog/external-props";
+import { externalHref, isExternalPost } from "@/lib/cms/news-external";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogFeaturedHero } from "@/components/blog/BlogFeaturedHero";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
@@ -65,7 +67,9 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
   );
 
   const filteredPosts = useMemo(() => {
-    const sorted = sortBlogPostsForDisplay(posts);
+    const sorted = sortBlogPostsForDisplay(
+      posts.filter((post) => !isExternalPost(post) || externalHref(post))
+    );
     if (category === "all") return sorted;
     return sorted.filter((post) => post.categoryId === category);
   }, [posts, category]);
@@ -120,6 +124,7 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
                   featuredLabel={t("featuredLabel")}
                   readMoreLabel={t("readMore")}
                   image={featuredPost.featuredImage}
+                  {...externalProps(featuredPost, locale, t)}
                 />
               )}
 
@@ -133,6 +138,7 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
                       categoryLabel={categoryMap.get(post.categoryId) ?? t("articleLabel")}
                       date={formatBlogDate(post.publishedAt, locale)}
                       image={post.featuredImage}
+                      {...externalProps(post, locale, t)}
                     />
                   ))}
                 </div>

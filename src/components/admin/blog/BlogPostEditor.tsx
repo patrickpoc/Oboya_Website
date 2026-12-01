@@ -31,20 +31,27 @@ import {
 } from "@/lib/cms/slugify";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
 import { PendingChangeBanner } from "@/components/admin/approvals/PendingChangeBanner";
+import { ExternalLinkFields } from "@/components/admin/blog/ExternalLinkFields";
+import { LocaleCompleteness } from "@/components/admin/blog/LocaleCompleteness";
+import { findIdenticalLocales, validateBlogPostForSave } from "@/lib/cms/news-external";
 
 function emptyPost(
   authors: BlogAuthor[],
   categories: BlogCategory[],
-  scope: BlogCategoryScope
+  scope: BlogCategoryScope,
+  external = false
 ): CmsBlogPost {
+  const scoped = categoriesForScope(categories, scope);
+  const externalCategory = scoped.find((c) => c.id === "media-coverage") ?? scoped[0];
   return {
-    id: `post-${Date.now()}`,
+    id: external ? `news-ext-${Date.now().toString(36)}` : `post-${Date.now()}`,
+    ...(external ? { kind: "external" as const, externalUrl: "", sourceName: "" } : {}),
     slug: "",
     title: emptyLocalizedString(),
     excerpt: emptyLocalizedString(),
     body: emptyLocalizedString(),
-    author: authors[0]?.name ?? "",
-    categoryId: (categoriesForScope(categories, scope)[0] ?? categories[0])?.id ?? "general",
+    author: external ? "" : (authors[0]?.name ?? ""),
+    categoryId: (external ? externalCategory : (scoped[0] ?? categories[0]))?.id ?? "general",
     featuredImage: "",
     relatedPostIds: [],
     crops: [],
@@ -61,6 +68,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
   const t = useTranslations("admin.blog.postEditor");
   const tCommon = useTranslations("admin.common");
   const tCat = useTranslations("admin.blog.categories");
+  const tNews = useTranslations("admin.blog.newsPosts");
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
@@ -89,7 +97,8 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
         setCategories(Array.isArray(cats) ? cats : []);
         setAuthors(Array.isArray(auths) ? auths : []);
         if (isNew) {
-          setPost(emptyPost(Array.isArray(auths) ? auths : [], Array.isArray(cats) ? cats : [], scope));
+          const external = scope === "news" && new URLSearchParams(window.location.search).get("type") === "external";
+          setPost(emptyPost(Array.isArray(auths) ? auths : [], Array.isArray(cats) ? cats : [], scope, external));
         } else {
           if (!postRes || !postRes.ok) {
             toast.error(t("notFound"));
@@ -117,6 +126,8 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
     return <FormSkeleton />;
   }
 
+  const isExternal = post.kind === "external";
+
   const handleSave = async () => {
     const slug =
       slugify(post.slug) ||
@@ -132,13 +143,44 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
           ? post.publishedAt || publishedDateToIso(new Date().toISOString().slice(0, 10))
           : post.publishedAt,
     };
+    if (isExternal) {
+      const check = validateBlogPostForSave(toSave, categories);
+      if (!check.ok) {
+        const labelOf = (e: (typeof check.errors)[number]) =>
+          e.locales ? `${t(`external.fields.${e.field}`)} (${e.locales.join(", ")})` : t(`external.fields.${e.field}`);
+        const translation = check.errors.find((e) => e.field === "title");
+        const summary = check.errors.find((e) => e.field === "excerpt");
+        toast.error(
+          translation
+            ? t("translations.publishBlocked", { locales: translation.locales!.join(", ") })
+            : summary
+              ? t("translations.summaryBlocked", { locales: summary.locales!.join(", ") })
+              : t("external.invalid", { fields: check.errors.map(labelOf).join(", ") })
+        );
+        return;
+      }
+      if (toSave.status === "published" || toSave.status === "scheduled") {
+        const identical = [...new Set([...findIdenticalLocales(toSave.title), ...findIdenticalLocales(toSave.excerpt)])];
+        if (
+          identical.length > 0 &&
+          !window.confirm(
+            `${t("translations.identicalWarning", { locales: identical.join(", ") })}\n${t("translations.confirmReviewed")}`
+          )
+        ) {
+          return;
+        }
+      }
+    }
     try {
       const res = await fetch("/api/cms/blog-posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toSave),
       });
-      if (!res.ok) throw new Error(tCommon("saveFailed"));
+      if (!res.ok) {
+        const detail = res.status === 400 ? ((await res.json().catch(() => null)) as { error?: string } | null) : null;
+        throw new Error(detail?.error || tCommon("saveFailed"));
+      }
       if (!notifyPending(await res.json().catch(() => null))) toast.success(t("saved"));
       router.push(base);
     } catch (error) {
@@ -149,7 +191,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
   return (
     <div>
       <AdminPageHeader
-        title={isNew ? t("newPost") : post.title.en || post.slug}
+        title={isNew ? (isExternal ? tNews("editorTitleExternal") : t("newPost")) : post.title.en || post.slug}
         actions={
           <div className="flex gap-2">
             <Link
@@ -172,6 +214,22 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {isExternal ? (
+            <ExternalLinkFields
+              post={post}
+              onChange={(update) =>
+                setPost((prev) => {
+                  if (!prev) return prev;
+                  const next = typeof update === "function" ? update(prev) : update;
+                  return next.title.en !== prev.title.en && !slugTouched
+                    ? { ...next, slug: slugify(next.title.en) }
+                    : next;
+                })
+              }
+              duplicateWarning={(slug) => toast.warning(t("external.duplicateWarning", { slug }))}
+              onFetched={(l) => l && setLocale(l)}
+            />
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>{t("contentPanel")}</CardTitle>
@@ -208,21 +266,28 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                         className="w-full rounded-lg border border-input px-3 py-2 text-sm"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <Label>{t("content")}</Label>
-                      <RichTextEditor
-                        value={post.body[loc]}
-                        onChange={(html) =>
-                          setPost({
-                            ...post,
-                            body: { ...post.body, [loc]: html },
-                          })
-                        }
-                      />
-                    </div>
+                    {isExternal ? null : (
+                      <div className="space-y-1.5">
+                        <Label>{t("content")}</Label>
+                        <RichTextEditor
+                          value={post.body[loc]}
+                          onChange={(html) =>
+                            setPost({
+                              ...post,
+                              body: { ...post.body, [loc]: html },
+                            })
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
               </LocaleFieldTabs>
+              {isExternal ? (
+                <div className="mt-4">
+                  <LocaleCompleteness title={post.title} />
+                </div>
+              ) : null}
             </CardContent>
           </Card>
         </div>
@@ -233,6 +298,11 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
               <CardTitle>{t("settingsPanel")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <p className="text-sm">
+                <span className="text-muted-foreground">{t("kind.label")}: </span>
+                {t(`kind.${isExternal ? "external" : "article"}`)}
+              </p>
+              {isExternal ? null : (
               <div className="space-y-1.5">
                 <Label>{tCommon("slug")}</Label>
                 <Input
@@ -245,6 +315,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                 />
                 <p className="text-xs text-muted-foreground">{t("slugHint")}</p>
               </div>
+              )}
               <div className="space-y-1.5">
                 <Label>{tCommon("status")}</Label>
                 <select
@@ -280,6 +351,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                 onChange={(url) => setPost({ ...post, featuredImage: url })}
                 optional
               />
+              {isExternal ? null : (
               <div className="space-y-1.5">
                 <Label>{tCommon("author")}</Label>
                 <select
@@ -294,6 +366,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                   ))}
                 </select>
               </div>
+              )}
               <div className="space-y-1.5">
                 <Label>{tCommon("category")}</Label>
                 <select
@@ -312,6 +385,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                   ))}
                 </select>
               </div>
+              {isExternal ? null : (
               <div className="space-y-1.5">
                 <Label>{t("crops")}</Label>
                 {BLOG_CROP_IDS.map((crop) => (
@@ -332,6 +406,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                 ))}
                 <p className="text-xs text-muted-foreground">{t("cropsHint")}</p>
               </div>
+              )}
               <div className="space-y-1.5">
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <Switch

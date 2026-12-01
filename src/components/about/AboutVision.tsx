@@ -16,6 +16,7 @@ export function AboutVision({ data, locale }: AboutVisionProps) {
   const reduceMotion = useReducedMotion();
   const title = pickLocalized(data.title, locale);
   const body = pickLocalized(data.body, locale);
+  const eyebrow = data.eyebrow ? pickLocalized(data.eyebrow, locale).trim() : "";
   const image = data.images[0];
 
   return (
@@ -29,6 +30,11 @@ export function AboutVision({ data, locale }: AboutVisionProps) {
       >
         <div className="flex items-center bg-oboya-soft-white lg:col-span-7">
           <Container className="py-[clamp(4.5rem,10vw,8rem)] lg:max-w-none lg:pl-[max(var(--container-padding),calc((100vw-var(--container-max))/2+var(--container-padding)))] lg:pr-12">
+            {eyebrow ? (
+              <p className="mb-4 font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-green md:text-sm">
+                {eyebrow}
+              </p>
+            ) : null}
             <h2 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark">
               {title}
             </h2>

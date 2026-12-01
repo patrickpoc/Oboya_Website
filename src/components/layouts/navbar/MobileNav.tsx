@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
+import { ChromeLink } from "@/components/layouts/ChromeLink";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types";
 import { LanguageSwitcherMobile } from "@/components/layouts/navbar/NavLanguage";
@@ -16,13 +17,13 @@ export function MobileNavLink({
 }) {
   return (
     <div className="border-b border-border/60 py-4">
-      <Link
+      <ChromeLink
         href={item.href}
         onClick={onNavigate}
         className="block text-lg leading-snug font-semibold text-oboya-blue-dark"
       >
         {item.label}
-      </Link>
+      </ChromeLink>
       {item.children && (
         <div className="mt-3 flex flex-col gap-2 pl-3 sm:pl-4">
           {item.children.map((child) => (
@@ -46,16 +47,21 @@ export function MobileNavSheetContent({
   mainNavigation,
   onNavigate,
   menuTitle,
+  menuLinks,
+  showLanguageSwitcher = true,
 }: {
   side?: "left" | "right";
   mainNavigation: NavItem[];
   onNavigate: () => void;
   menuTitle: string;
+  /** CMS menu links; fall back to the built-in list when absent. */
+  menuLinks?: NavItem[];
+  showLanguageSwitcher?: boolean;
 }) {
   const t = useTranslations();
   const byHref = (href: string) =>
     mainNavigation.find((item) => item.href === href);
-  const drawerItems: NavItem[] = [
+  const defaultItems: NavItem[] = [
     { label: t("nav.home"), href: "/" },
     { label: t("nav.aboutUs"), href: "/about", children: byHref("/about")?.children },
     { label: t("nav.solutions"), href: "/solutions", children: byHref("/solutions")?.children },
@@ -66,6 +72,9 @@ export function MobileNavSheetContent({
     { label: t("nav.joinUs"), href: "/work" },
     { label: t("nav.contactUs"), href: "/contact" },
   ];
+  const drawerItems = menuLinks
+    ? menuLinks.map((l) => ({ ...l, children: byHref(l.href)?.children }))
+    : defaultItems;
 
   return (
     <SheetContent
@@ -84,7 +93,7 @@ export function MobileNavSheetContent({
                 onNavigate={onNavigate}
               />
             ))}
-            <LanguageSwitcherMobile onNavigate={onNavigate} />
+            {showLanguageSwitcher && <LanguageSwitcherMobile onNavigate={onNavigate} />}
           </nav>
         </div>
       </div>
@@ -97,7 +106,11 @@ export function HeroMenuButton({
   onOpenChange,
   mainNavigation,
   tone = "light",
+  menuLinks,
+  showLanguageSwitcher,
 }: {
+  menuLinks?: NavItem[];
+  showLanguageSwitcher?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mainNavigation: NavItem[];
@@ -129,6 +142,8 @@ export function HeroMenuButton({
         mainNavigation={mainNavigation}
         onNavigate={() => onOpenChange(false)}
         menuTitle={t("nav.menuTitle")}
+        menuLinks={menuLinks}
+        showLanguageSwitcher={showLanguageSwitcher}
       />
     </Sheet>
   );

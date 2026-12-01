@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { Container } from "@/components/ui/container";
 import { fadeInUp } from "@/lib/animations";
@@ -14,10 +13,10 @@ interface AboutMissionProps {
 }
 
 export function AboutMission({ data, locale }: AboutMissionProps) {
-  const t = useTranslations("aboutPage");
   const reduceMotion = useReducedMotion();
   const title = pickLocalized(data.title, locale);
   const body = pickLocalized(data.body, locale);
+  const eyebrow = data.eyebrow ? pickLocalized(data.eyebrow, locale).trim() : "";
   const image = data.images[0];
 
   return (
@@ -29,13 +28,15 @@ export function AboutMission({ data, locale }: AboutMissionProps) {
         variants={reduceMotion ? undefined : fadeInUp}
         className="grid lg:grid-cols-12"
       >
-        <div className="order-first lg:order-none lg:col-span-12">
-          <Container className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(2rem,4vw,3rem)] text-center">
-            <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark text-balance">
-              {t("purpose.eyebrow")}
-            </h2>
-          </Container>
-        </div>
+        {eyebrow ? (
+          <div className="order-first lg:order-none lg:col-span-12">
+            <Container className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(2rem,4vw,3rem)] text-center">
+              <h2 className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark text-balance">
+                {eyebrow}
+              </h2>
+            </Container>
+          </div>
+        ) : null}
         <div className="flex items-center bg-oboya-soft-white lg:col-span-7">
           <Container className="py-[clamp(2.5rem,6vw,5rem)] lg:max-w-none lg:pl-[max(var(--container-padding),calc((100vw-var(--container-max))/2+var(--container-padding)))] lg:pr-12">
             <h3 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark">

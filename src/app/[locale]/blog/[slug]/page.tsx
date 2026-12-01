@@ -8,6 +8,7 @@ import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { BlogPostContent } from "@/components/blog/BlogPostContent";
 import { readBlogCategories, readBlogPostBySlug, readBlogPosts } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
+import { isExternalPost } from "@/lib/cms/news-external";
 import { routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -15,14 +16,14 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateStaticParams() {
   const posts = await readBlogPosts();
   return routing.locales.flatMap((locale) =>
-    posts.map((post) => ({ locale, slug: post.slug }))
+    posts.filter((post) => !isExternalPost(post)).map((post) => ({ locale, slug: post.slug }))
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await readBlogPostBySlug(slug);
-  if (!post) return { title: "Not Found" };
+  if (!post || isExternalPost(post)) return { title: "Not Found" };
 
   const news = isNewsPost(post, await readBlogCategories());
   return {
@@ -48,7 +49,7 @@ export default async function BlogPostPage({ params }: Props) {
   setRequestLocale(locale);
 
   const post = await readBlogPostBySlug(slug);
-  if (!post) notFound();
+  if (!post || isExternalPost(post)) notFound();
 
   const t = await getTranslations("blog");
   const categories = await readBlogCategories();

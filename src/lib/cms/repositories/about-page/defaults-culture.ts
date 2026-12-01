@@ -10,6 +10,10 @@ export function defaultCulture(): AboutPageSettings["culture"] {
       "Oboya Horticulture 的与众不同之处"
     ),
     eyebrow: loc(""),
+    fallbackImage: {
+      src: "/assets/about/institutional.png",
+      alt: loc("Oboya Horticulture"),
+    },
     items: [
       {
         id: "one-stop",

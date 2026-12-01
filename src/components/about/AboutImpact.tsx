@@ -10,10 +10,11 @@ import { cn } from "@/lib/utils";
 
 interface AboutImpactProps {
   data: AboutPageSettings["impact"];
+  labels: AboutPageSettings["labels"];
   locale: string;
 }
 
-export function AboutImpact({ data, locale }: AboutImpactProps) {
+export function AboutImpact({ data, labels, locale }: AboutImpactProps) {
   const reduceMotion = useReducedMotion();
   const title = pickLocalized(data.title, locale);
   const description = data.description ? pickLocalized(data.description, locale).trim() : "";
@@ -58,7 +59,7 @@ export function AboutImpact({ data, locale }: AboutImpactProps) {
           initial={reveal ? "hidden" : false}
           variants={reduceMotion ? undefined : fadeInUp}
         >
-          <NumbersGrid stats={data.stats} locale={locale} />
+          <NumbersGrid stats={data.stats} labels={labels} locale={locale} />
         </motion.div>
 
         {description ? (

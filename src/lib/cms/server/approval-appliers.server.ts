@@ -339,6 +339,18 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       );
     }
 
+    case "website.header":
+    case "website.footer": {
+      const isHeader = changeType === "website.header";
+      const { revalidateSiteLayout } = await import("@/lib/cms/revalidate-site");
+      if (isHeader) {
+        const m = await import("@/lib/cms/server/header.server");
+        return settingsDoc(m.readHeaderSettingsStrict, m.saveHeaderSettingsDurable, revalidateSiteLayout);
+      }
+      const m = await import("@/lib/cms/server/footer.server");
+      return settingsDoc(m.readFooterSettingsStrict, m.saveFooterSettingsDurable, revalidateSiteLayout);
+    }
+
     case "website.news_page": {
       const { readNewsPageSettingsStrict, saveNewsPageSettingsDurable } = await import(
         "@/lib/cms/server/news-page.server"
@@ -513,6 +525,14 @@ export async function currentVsProposed(req: ChangeRequest): Promise<ChangeDiffE
     case "website.oboya_terra": {
       const { readOboyaTerraSettingsStrict } = await import("@/lib/cms/server/oboya-terra.server");
       return diffJson(await readOboyaTerraSettingsStrict(), req.payloadProposed);
+    }
+    case "website.header": {
+      const { readHeaderSettingsStrict } = await import("@/lib/cms/server/header.server");
+      return diffJson(await readHeaderSettingsStrict(), req.payloadProposed);
+    }
+    case "website.footer": {
+      const { readFooterSettingsStrict } = await import("@/lib/cms/server/footer.server");
+      return diffJson(await readFooterSettingsStrict(), req.payloadProposed);
     }
     case "website.news_page": {
       const { readNewsPageSettingsStrict } = await import("@/lib/cms/server/news-page.server");

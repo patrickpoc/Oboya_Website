@@ -1,9 +1,13 @@
 import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { blogPosts } from "@/constants/content-data";
 import { BLOG_SEED_I18N } from "@/lib/cms/blog-i18n";
+import { normalizeExternalUrl } from "@/lib/cms/news-external";
 
 export const BLOG_CROP_IDS = ["flowers", "vegetables", "fruits"] as const;
 export type BlogCropId = (typeof BLOG_CROP_IDS)[number];
+
+export const BLOG_POST_KINDS = ["article", "external"] as const;
+export type BlogPostKind = (typeof BLOG_POST_KINDS)[number];
 
 export interface CmsBlogPost {
   id: string;
@@ -27,6 +31,16 @@ export interface CmsBlogPost {
   seo: SeoFields;
   createdAt: string;
   updatedAt: string;
+  /** Missing = "article". "external" = press coverage that links to another site. */
+  kind?: BlogPostKind;
+  /** external only: https URL of the original article. */
+  externalUrl?: string;
+  /** external only: outlet name shown on the card. */
+  sourceName?: string;
+  /** external only: language of the original article (BCP-47, informational). */
+  sourceLanguage?: string;
+  /** external only: original og:image URL, kept for traceability and never rendered. */
+  imageSourceUrl?: string;
 }
 
 const emptyLoc = (): LocalizedString => ({ en: "", "pt-BR": "", es: "", "zh-CN": "" });
@@ -64,11 +78,30 @@ export function normalizeBlogPost(post: CmsBlogPost): CmsBlogPost {
   const crops = Array.isArray(raw)
     ? BLOG_CROP_IDS.filter((id) => raw.includes(id))
     : [];
-  return {
+  const kind: BlogPostKind = post.kind === "external" ? "external" : "article";
+  const base = {
     ...post,
     categoryId: LEGACY_CATEGORY[post.categoryId] ?? post.categoryId,
     crops,
     featured: (post as { featured?: unknown }).featured === true,
+    kind,
+  };
+  if (kind === "article") {
+    delete base.externalUrl;
+    delete base.sourceName;
+    delete base.sourceLanguage;
+    delete base.imageSourceUrl;
+    return base;
+  }
+  const externalUrl = normalizeExternalUrl(post.externalUrl);
+  const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+  const imageSourceUrl = normalizeExternalUrl(post.imageSourceUrl);
+  return {
+    ...base,
+    externalUrl: externalUrl ?? undefined,
+    sourceName: text(post.sourceName, 120),
+    sourceLanguage: text(post.sourceLanguage, 20),
+    imageSourceUrl: imageSourceUrl ?? undefined,
   };
 }
 

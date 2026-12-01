@@ -56,6 +56,8 @@ export function Hero({
         </div>
       )}
 
+      <div id="hero-media-controls" className="absolute bottom-4 right-4 z-20" />
+
       <Container className="relative z-10 flex flex-1 flex-col pt-20 md:pt-24">
         <div className="flex flex-1 flex-col items-center justify-center px-2 pb-20 pt-10 text-center md:pb-20">
           <motion.div

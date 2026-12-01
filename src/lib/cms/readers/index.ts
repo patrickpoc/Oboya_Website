@@ -15,8 +15,13 @@ import { readInnovationPageSettingsDurable } from "@/lib/cms/server/innovation-p
 import { localizeInnovationPage } from "@/lib/cms/repositories/innovation-page-repository";
 import { readOboyaTerraSettingsDurable } from "@/lib/cms/server/oboya-terra.server";
 import { readNewsPageSettingsDurable } from "@/lib/cms/server/news-page.server";
+import { readHeaderSettingsDurable } from "@/lib/cms/server/header.server";
+import { readFooterSettingsDurable } from "@/lib/cms/server/footer.server";
+import { localizeHeader } from "@/lib/cms/repositories/header-repository";
+import { localizeFooter } from "@/lib/cms/repositories/footer-repository";
 import { readHomepageSettingsDurable } from "@/lib/cms/server/homepage.server";
 import { readAboutPageSettingsDurable } from "@/lib/cms/server/about-page.server";
+import { getAboutRenderOrder } from "@/lib/cms/repositories/about-page-repository";
 import { readCaseStudiesDurable } from "@/lib/cms/server/case-studies.server";
 import { readContactTeamDurable } from "@/lib/cms/server/contact-team.server";
 import type { ContactPerson } from "@/lib/cms/repositories/contact-team-repository";
@@ -122,12 +127,27 @@ export const readLegalPage = cache(async (kind: LegalPageKind, locale: string) =
 );
 export const readNewsPageSettings = cache(async () => readNewsPageSettingsDurable());
 
+/** Site header, locale-resolved (tolerant read; defaults equal the previous hard-coded header). */
+export const readSiteHeader = cache(async (locale: string) =>
+  localizeHeader(await readHeaderSettingsDurable(), locale)
+);
+/** Site footer, locale-resolved (tolerant read; defaults equal the previous hard-coded footer). */
+export const readSiteFooter = cache(async (locale: string) =>
+  localizeFooter(await readFooterSettingsDurable(), locale)
+);
+
 export async function readHomepageSettings() {
   return readHomepageSettingsDurable();
 }
 
 export async function readAboutPageSettings() {
   return readAboutPageSettingsDurable();
+}
+
+/** About page settings plus the enabled, ordered page blocks to render (tolerant public read). */
+export async function readAboutPage() {
+  const settings = await readAboutPageSettingsDurable();
+  return { settings, order: getAboutRenderOrder(settings) };
 }
 
 export async function readCaseStudies() {

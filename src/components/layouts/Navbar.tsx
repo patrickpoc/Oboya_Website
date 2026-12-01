@@ -6,7 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { getMainNavigation } from "@/constants/navigation";
-import { Link } from "@/i18n/navigation";
+import { ChromeLink } from "@/components/layouts/ChromeLink";
+import type { readSiteHeader } from "@/lib/cms/readers";
+import type { NavItem } from "@/types";
 import { useScrollPosition } from "@/hooks/use-scroll-position";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/layouts/navbar/NavLanguage";
@@ -21,7 +23,11 @@ import { HeroMenuButton } from "@/components/layouts/navbar/MobileNav";
 const NAV_BAR =
   "grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center px-[var(--nav-padding-x)] md:h-[4.5rem] md:px-8 lg:px-10";
 
+export type SiteHeaderData = Awaited<ReturnType<typeof readSiteHeader>>;
+
 interface NavbarProps {
+  /** CMS header (readSiteHeader). Falls back to the built-in navigation when omitted. */
+  header?: SiteHeaderData;
   transparent?: boolean;
   persistTransparent?: boolean;
   /**
@@ -42,6 +48,7 @@ export function Navbar({
   variant = "default",
   solidTone = "light",
   storyExitId = "about-continue",
+  header,
 }: NavbarProps) {
   const t = useTranslations();
   const isScrolled = useScrollPosition(40);
@@ -71,15 +78,28 @@ export function Navbar({
   // Visible text links: Solutions · About | logo | FAQ · Shop. Everything else lives in the menu sheet.
   const pick = (hrefs: string[]) =>
     hrefs.flatMap((h) => mainNavigation.filter((item) => item.href === h));
-  const leftNav = pick(["/solutions", "/about"]);
-  const rightNav = pick(["/faqs", "/shop"]);
-  const contactLabel = t("nav.contact");
+  const withChildren = (links: { label: string; href: string }[]): NavItem[] =>
+    links.map((l) => ({
+      label: l.label,
+      href: l.href,
+      children: mainNavigation.find((item) => item.href === l.href)?.children,
+    }));
+  const leftNav = header ? withChildren(header.leftLinks) : pick(["/solutions", "/about"]);
+  const rightNav = header ? withChildren(header.rightLinks) : pick(["/faqs", "/shop"]);
+  const cta = header
+    ? header.cta
+    : { label: t("nav.contact"), shortLabel: t("footer.contact"), href: "/contact" };
+  const showLang = header ? header.showLanguageSwitcher : true;
+  const menuLinks = header?.menuLinks;
+  const logoSrc = header?.logoImage || undefined;
 
   const menuButton = (tone: "light" | "dark") => (
     <HeroMenuButton
       open={mobileOpen}
       onOpenChange={setMobileOpen}
       mainNavigation={mainNavigation}
+      menuLinks={menuLinks}
+      showLanguageSwitcher={showLang}
       tone={tone}
     />
   );
@@ -112,6 +132,7 @@ export function Navbar({
         </div>
 
         <Logo
+          src={logoSrc}
           variant="default"
           priority
           className="col-start-2 justify-self-center"
@@ -127,20 +148,22 @@ export function Navbar({
                 align="end"
               />
             ))}
-            <Link
-              href="/contact"
-              className={buttonVariants({
-                size: "cta",
-                className: "bg-oboya-blue-dark text-white hover:bg-oboya-blue",
-              })}
-            >
-              {contactLabel}
-            </Link>
-            <LanguageSwitcher light={false} />
+            {cta && (
+              <ChromeLink
+                href={cta.href}
+                className={buttonVariants({
+                  size: "cta",
+                  className: "bg-oboya-blue-dark text-white hover:bg-oboya-blue",
+                })}
+              >
+                {cta.label}
+              </ChromeLink>
+            )}
+            {showLang && <LanguageSwitcher light={false} />}
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-            <LanguageSwitcher light={false} />
+            {showLang && <LanguageSwitcher light={false} />}
           </div>
         </div>
       </nav>
@@ -180,6 +203,7 @@ export function Navbar({
                 </div>
 
                 <Logo
+                  src={logoSrc}
                   variant="light"
                   priority
                   className="col-start-2 justify-self-center"
@@ -195,22 +219,24 @@ export function Navbar({
                         align="end"
                       />
                     ))}
-                    <Link
-                      href="/contact"
-                      className={buttonVariants({
-                        size: "cta",
-                        variant: "outline",
-                        className:
-                          "border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
-                      })}
-                    >
-                      {contactLabel}
-                    </Link>
-                    <LanguageSwitcher light />
+                    {cta && (
+                      <ChromeLink
+                        href={cta.href}
+                        className={buttonVariants({
+                          size: "cta",
+                          variant: "outline",
+                          className:
+                            "border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
+                        })}
+                      >
+                        {cta.label}
+                      </ChromeLink>
+                    )}
+                    {showLang && <LanguageSwitcher light />}
                   </div>
 
                   <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-                    <LanguageSwitcher light />
+                    {showLang && <LanguageSwitcher light />}
                   </div>
                 </div>
               </nav>
@@ -249,26 +275,31 @@ export function Navbar({
                     open={mobileOpen}
                     onOpenChange={setMobileOpen}
                     mainNavigation={mainNavigation}
+                    menuLinks={menuLinks}
+                    showLanguageSwitcher={showLang}
                   />
                 </div>
                 <Logo
+                  src={logoSrc}
                   variant="light"
                   priority
                   className="col-start-2 justify-self-center"
                 />
                 <div className="min-w-0 justify-self-end">
-                  <Link
-                    href="/contact"
-                    className={buttonVariants({
-                      size: "cta",
-                      variant: "outline",
-                      className:
-                        "max-sm:h-8 max-sm:min-h-8 max-sm:px-2.5 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
-                    })}
-                  >
-                    <span className="sm:hidden">{t("footer.contact")}</span>
-                    <span className="hidden sm:inline">{contactLabel}</span>
-                  </Link>
+                  {cta && (
+                    <ChromeLink
+                      href={cta.href}
+                      className={buttonVariants({
+                        size: "cta",
+                        variant: "outline",
+                        className:
+                          "max-sm:h-8 max-sm:min-h-8 max-sm:px-2.5 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
+                      })}
+                    >
+                      <span className="sm:hidden">{cta.shortLabel}</span>
+                      <span className="hidden sm:inline">{cta.label}</span>
+                    </ChromeLink>
+                  )}
                 </div>
               </nav>
             </motion.header>
@@ -314,6 +345,7 @@ export function Navbar({
         </div>
 
         <Logo
+          src={logoSrc}
           variant={useLightChrome ? "light" : "default"}
           priority
           className="col-start-2 justify-self-center"
@@ -328,20 +360,22 @@ export function Navbar({
               align="end"
             />
           ))}
-          <Link
-            href="/contact"
-            className={buttonVariants({
-              size: "cta",
-              className: "bg-oboya-green text-white hover:bg-oboya-green/90",
-            })}
-          >
-            {contactLabel}
-          </Link>
-          <LanguageSwitcher light={useLightChrome} />
+          {cta && (
+            <ChromeLink
+              href={cta.href}
+              className={buttonVariants({
+                size: "cta",
+                className: "bg-oboya-green text-white hover:bg-oboya-green/90",
+              })}
+            >
+              {cta.label}
+            </ChromeLink>
+          )}
+          {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2 lg:hidden">
-          <LanguageSwitcher light={useLightChrome} />
+          {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
       </nav>
     </header>

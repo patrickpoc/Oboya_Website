@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import {
+  BlogPostValidationError,
+  assertBlogPostValid,
   deleteBlogPostDurable,
   readBlogPostsStrict,
   reorderBlogPostsDurable,
@@ -82,6 +84,19 @@ async function handlePOST(request: Request) {
 
   const slug = slugify(body.slug || body.title?.en || body.id || "post");
   const post: CmsBlogPost = { ...body, slug: slug || `post-${Date.now()}` };
+  // Reject invalid external-link items before they become a change request.
+  try {
+    const existing = await findPost(post.id);
+    if (existing && (existing.kind ?? "article") !== (post.kind ?? "article")) {
+      return NextResponse.json({ error: "The post type cannot be changed." }, { status: 400 });
+    }
+    await assertBlogPostValid(post);
+  } catch (error) {
+    if (error instanceof BlogPostValidationError) {
+      return NextResponse.json({ error: error.message, fields: error.fields }, { status: 400 });
+    }
+    throw error;
+  }
   const gate = await submitOrApply({
     user: auth.user,
     changeType: "blog.upsert",

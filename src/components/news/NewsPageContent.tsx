@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
+import { externalHref, isExternalPost } from "@/lib/cms/news-external";
+import { externalProps } from "@/components/blog/external-props";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogFeaturedHero } from "@/components/blog/BlogFeaturedHero";
 import { Pagination } from "@/components/news/Pagination";
@@ -72,7 +74,9 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
   );
 
   const filteredPosts = useMemo(() => {
-    const sorted = sortBlogPostsForDisplay(posts);
+    const sorted = sortBlogPostsForDisplay(
+      posts.filter((post) => !isExternalPost(post) || externalHref(post))
+    );
     if (category === "all") return sorted;
     return sorted.filter((post) => post.categoryId === category);
   }, [posts, category]);
@@ -139,6 +143,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
                   featuredLabel={tb("featuredLabel")}
                   readMoreLabel={tb("readMore")}
                   image={featuredPost.featuredImage}
+                  {...externalProps(featuredPost, locale, tb)}
                 />
               )}
 
@@ -153,6 +158,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
                       categoryLabel={categoryMap.get(post.categoryId) ?? t("articleLabel")}
                       date={formatNewsDate(post.publishedAt, locale)}
                       image={post.featuredImage}
+                      {...externalProps(post, locale, tb)}
                     />
                   ))}
                 </div>

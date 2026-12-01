@@ -38,5 +38,6 @@
     }
   },
   "backToBlog": "Volver al blog",
-  "categoryAll": "Todas"
+  "categoryAll": "Todas",
+  "externalLinkLabel": "{title} ({source}, se abre en una pestaña nueva)"
 }

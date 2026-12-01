@@ -8,6 +8,8 @@ import {
   reorderBlogPosts,
   type CmsBlogPost,
 } from "@/lib/cms/repositories/blog-repository";
+import { validateBlogPostForSave, type PostValidationError } from "@/lib/cms/news-external";
+import { readBlogCategoriesStrict } from "@/lib/cms/server/blog-categories.server";
 import { sanitizeLocalizedRichHtml } from "@/lib/cms/sanitize-rich-html.server";
 import {
   readCmsDocumentData,
@@ -40,10 +42,28 @@ export async function readBlogPostsStrict(): Promise<CmsBlogPost[]> {
   return getBlogPosts();
 }
 
+export class BlogPostValidationError extends Error {
+  constructor(public readonly fields: PostValidationError[]) {
+    super("The post is incomplete or invalid.");
+    this.name = "BlogPostValidationError";
+  }
+}
+
+/** Throws BlogPostValidationError when an external-link post breaks the save rules. */
+export async function assertBlogPostValid(post: CmsBlogPost): Promise<void> {
+  if (post.kind !== "external") return;
+  const result = validateBlogPostForSave(post, await readBlogCategoriesStrict());
+  if (!result.ok) throw new BlogPostValidationError(result.errors);
+}
+
 export async function saveBlogPostDurable(
   post: CmsBlogPost
 ): Promise<CmsBlogPost> {
-  await readBlogPostsStrict();
+  await assertBlogPostValid(post);
+  const stored = (await readBlogPostsStrict()).find((p) => p.id === post.id);
+  if (stored && (stored.kind ?? "article") !== (post.kind ?? "article")) {
+    throw new BlogPostValidationError([{ field: "kind" }]);
+  }
   const saved = savePostMemory({
     ...post,
     body: sanitizeLocalizedRichHtml(post.body),

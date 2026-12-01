@@ -5,5 +5,6 @@
   "viewAll": "查看所有新闻",
   "readMore": "阅读更多",
   "item1Title": "新一代温室技术实现可持续生产",
-  "item2Title": "拓展亚太市场布局"
+  "item2Title": "拓展亚太市场布局",
+  "externalLinkLabel": "{title}（{source}，在新标签页中打开）"
 }

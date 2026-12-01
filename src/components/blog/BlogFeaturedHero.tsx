@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,9 @@ interface BlogFeaturedHeroProps {
   /** Detail route prefix; defaults to the blog. */
   basePath?: string;
   className?: string;
+  externalHref?: string;
+  sourceName?: string;
+  externalAriaLabel?: string;
 }
 
 export function BlogFeaturedHero({
@@ -26,6 +29,9 @@ export function BlogFeaturedHero({
   image,
   basePath = "/blog",
   className,
+  externalHref,
+  sourceName,
+  externalAriaLabel,
 }: BlogFeaturedHeroProps) {
   return (
     <article
@@ -62,14 +68,27 @@ export function BlogFeaturedHero({
             {excerpt}
           </p>
         )}
-        <Link
-          href={`${basePath}/${slug}`}
-          className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-oboya-green hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
-        >
-          {readMoreLabel}
-          <span className="sr-only">: {title}</span>
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
+        {externalHref ? (
+          <a
+            href={externalHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={externalAriaLabel}
+            className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-oboya-green hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
+          >
+            {sourceName || readMoreLabel}
+            <ExternalLink className="size-4" aria-hidden />
+          </a>
+        ) : (
+          <Link
+            href={`${basePath}/${slug}`}
+            className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-oboya-green hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
+          >
+            {readMoreLabel}
+            <span className="sr-only">: {title}</span>
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        )}
       </div>
     </article>
   );

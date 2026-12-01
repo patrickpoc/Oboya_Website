@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +13,9 @@ export interface NewsPreviewItem {
   title: string;
   image?: string;
   href: string;
+  /** External press item: href is an https URL opened in a new tab. */
+  external?: boolean;
+  sourceName?: string;
 }
 
 interface NewsProps {
@@ -53,7 +56,7 @@ export function News({ items }: NewsProps) {
               variants={fadeInUp}
               className="group overflow-hidden rounded-2xl border border-border/60 bg-white shadow-[var(--shadow-subtle)] transition-shadow hover:shadow-[var(--shadow-card)]"
             >
-              <Link href={item.href} className="flex flex-col sm:flex-row">
+              <CardLink item={item} ariaLabel={item.external ? t("externalLinkLabel", { title: item.title, source: item.sourceName ?? "" }) : undefined}>
                 <div className="relative aspect-[16/10] sm:aspect-auto sm:w-2/5">
                   {item.image ? (
                     <Image
@@ -72,15 +75,31 @@ export function News({ items }: NewsProps) {
                     {item.title}
                   </h3>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-oboya-blue">
-                    {t("readMore")}
-                    <ArrowRight className="size-3.5" />
+                    {item.external ? item.sourceName || t("readMore") : t("readMore")}
+                    {item.external ? <ExternalLink className="size-3.5" aria-hidden /> : <ArrowRight className="size-3.5" />}
                   </span>
                 </div>
-              </Link>
+              </CardLink>
             </motion.article>
           ))}
         </motion.div>
       </Container>
     </section>
+  );
+}
+
+function CardLink({ item, ariaLabel, children }: { item: NewsPreviewItem; ariaLabel?: string; children: React.ReactNode }) {
+  const className = "flex flex-col sm:flex-row";
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={item.href} className={className}>
+      {children}
+    </Link>
   );
 }

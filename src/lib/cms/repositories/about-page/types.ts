@@ -11,13 +11,19 @@ export type AboutSectionId =
   | "mission"
   | "vision"
   | "values"
-  | "honors";
+  | "honors"
+  | "presence";
+
+/** Public page blocks that can be reordered (hero is always first). */
+export type AboutOrderableSectionId = Exclude<AboutSectionId, "hero" | "timeline" | "people" | "honors">;
 
 export interface AboutSectionToggle {
   enabled: boolean;
 }
 
 export interface AboutHeadlineSegment {
+  /** Stable editor key; assigned on normalize. */
+  id?: string;
   text: LocalizedString;
   tone: "green" | "white";
   breakBefore?: boolean;
@@ -42,6 +48,8 @@ export interface AboutCultureItem {
 }
 
 export interface AboutMediaImage {
+  /** Stable editor key; assigned on normalize. */
+  id?: string;
   src: string;
   alt: LocalizedString;
 }
@@ -147,6 +155,8 @@ export interface AboutPageSettings {
     /** Section heading (e.g. What Makes Oboya Different) */
     title?: LocalizedString;
     eyebrow: LocalizedString;
+    /** Image used when no culture card has one (used to be hard-coded). */
+    fallbackImage: AboutMediaImage;
     items: AboutCultureItem[];
   };
   mission: AboutMissionVisionBlock;
@@ -159,6 +169,19 @@ export interface AboutPageSettings {
   honors: {
     title: LocalizedString;
     items: AboutHonorItem[];
+  };
+  /** Render order of the page blocks (see AboutOrderableSectionId). */
+  sectionOrder: AboutOrderableSectionId[];
+  /** Small texts that used to be hard-coded in components. */
+  labels: {
+    /** Default CTA label on culture cards without their own. */
+    cultureCtaLabel: LocalizedString;
+    /** Default CTA link on culture cards without their own. */
+    cultureCtaHref: string;
+    /** Value shown instead of a number while a stat is pending. */
+    impactPendingValue: string;
+    /** Screen-reader text for pending stats; `{label}` is the stat label. */
+    impactPendingAria: LocalizedString;
   };
   updatedAt: string;
 }

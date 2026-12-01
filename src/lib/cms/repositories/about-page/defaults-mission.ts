@@ -3,6 +3,7 @@ import { loc } from "@/lib/cms/repositories/about-page/locale";
 
 export function defaultMission(): AboutPageSettings["mission"] {
   return {
+    eyebrow: loc("Our Purpose", "Nosso Propósito", "Nuestro Propósito", "我们的使命"),
     title: loc("Mission", "Missão", "Misión", "使命"),
     body: loc(
       "Deliver innovative, practical and efficient solutions across the horticultural supply chain. Empowering our customers, partners and the community.",
