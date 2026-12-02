@@ -10,7 +10,7 @@ import { HomeEcosystemSectionEditor } from "./sections/HomeEcosystemSectionEdito
 import { CapabilitiesSectionEditor } from "./sections/CapabilitiesSectionEditor";
 import { BusinessSolutionsSectionEditor } from "./sections/BusinessSolutionsSectionEditor";
 import { TestimonialsSectionEditor } from "./sections/TestimonialsSectionEditor";
-import { LatestNewsSectionEditor } from "./sections/LatestNewsSectionEditor";
+import { HomeCtaSectionEditor } from "./sections/HomeCtaSectionEditor";
 import { PartnersSectionEditor } from "./sections/PartnersSectionEditor";
 import { GlobalPresenceSectionEditor } from "./sections/GlobalPresenceSectionEditor";
 import { HomepageSettingsEditor } from "./sections/HomepageSettingsEditor";
@@ -22,8 +22,8 @@ const SECTION_EDITORS: Record<HomepageSectionSlug, ComponentType<HomepageSection
   capabilities: CapabilitiesSectionEditor,
   businessSolutions: BusinessSolutionsSectionEditor,
   testimonials: TestimonialsSectionEditor,
-  latestNews: LatestNewsSectionEditor,
   partners: PartnersSectionEditor,
+  cta: HomeCtaSectionEditor,
   globalPresence: GlobalPresenceSectionEditor,
   settings: HomepageSettingsEditor,
 };

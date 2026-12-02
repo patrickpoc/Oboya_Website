@@ -12,12 +12,11 @@ import { LocaleFieldTabs, emptyLocalizedString } from "@/components/admin/forms/
 import { ImageField } from "@/components/admin/media/ImageField";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { RegionsField } from "@/components/admin/RegionsField";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { BLOG_CROP_IDS, type CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
+import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import type { BlogAuthor } from "@/lib/cms/repositories/blog-authors-repository";
 import {
   categoriesForScope,
@@ -52,6 +51,7 @@ function emptyPost(
     excerpt: emptyLocalizedString(),
     body: emptyLocalizedString(),
     author: external ? "" : (authors[0]?.name ?? ""),
+    ...(external || !authors[0] ? {} : { authorId: authors[0].id }),
     categoryId: (external ? externalCategory : (scoped[0] ?? categories[0]))?.id ?? "general",
     featuredImage: "",
     relatedPostIds: [],
@@ -112,7 +112,10 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
             router.push(base);
             return;
           }
-          setPost(existing);
+          const match = !existing.authorId && existing.kind !== "external"
+            ? (Array.isArray(auths) ? auths : []).find((a) => a.name === existing.author)
+            : undefined;
+          setPost(match ? { ...existing, authorId: match.id } : existing);
           setSlugTouched(Boolean(existing.slug));
         }
       } catch {
@@ -135,8 +138,11 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
       slugify(post.title.en) ||
       slugify(post.id) ||
       `post-${Date.now()}`;
+    const authorMatch =
+      !post.authorId && !isExternal ? authors.find((a) => a.name === post.author) : undefined;
     const toSave: CmsBlogPost = {
       ...post,
+      ...(authorMatch ? { authorId: authorMatch.id } : {}),
       slug,
       scheduledAt: undefined,
       publishedAt:
@@ -281,6 +287,47 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                         />
                       </div>
                     )}
+                    {isExternal ? null : (
+                      <>
+                        <div className="space-y-1.5">
+                          <Label>{t("seoTitle")}</Label>
+                          <Input
+                            value={post.seo?.title?.[loc] ?? ""}
+                            onChange={(e) =>
+                              setPost({
+                                ...post,
+                                seo: {
+                                  ...post.seo,
+                                  title: { ...emptyLocalizedString(), ...post.seo?.title, [loc]: e.target.value },
+                                },
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label>{t("seoDescription")}</Label>
+                          <textarea
+                            value={post.seo?.description?.[loc] ?? ""}
+                            onChange={(e) =>
+                              setPost({
+                                ...post,
+                                seo: {
+                                  ...post.seo,
+                                  description: {
+                                    ...emptyLocalizedString(),
+                                    ...post.seo?.description,
+                                    [loc]: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            rows={2}
+                            className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                          />
+                          <p className="text-xs text-muted-foreground">{t("seoHint")}</p>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
               </LocaleFieldTabs>
@@ -356,12 +403,22 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
               <div className="space-y-1.5">
                 <Label>{tCommon("author")}</Label>
                 <select
-                  value={post.author}
-                  onChange={(e) => setPost({ ...post, author: e.target.value })}
+                  value={
+                    post.authorId && authors.some((a) => a.id === post.authorId)
+                      ? post.authorId
+                      : (authors.find((a) => a.name === post.author)?.id ?? "")
+                  }
+                  onChange={(e) => {
+                    const picked = authors.find((a) => a.id === e.target.value);
+                    if (picked) setPost({ ...post, authorId: picked.id, author: picked.name });
+                  }}
                   className="h-8 w-full rounded-lg border border-input px-2.5 text-sm"
                 >
+                  {post.author && !authors.some((a) => a.id === post.authorId || a.name === post.author) ? (
+                    <option value="">{t("authorNotRegistered", { name: post.author })}</option>
+                  ) : null}
                   {authors.map((a) => (
-                    <option key={a.id} value={a.name}>
+                    <option key={a.id} value={a.id}>
                       {a.name}
                     </option>
                   ))}
@@ -386,28 +443,6 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                   ))}
                 </select>
               </div>
-              {isExternal ? null : (
-              <div className="space-y-1.5">
-                <Label>{t("crops")}</Label>
-                {BLOG_CROP_IDS.map((crop) => (
-                  <label key={crop} className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={post.crops.includes(crop)}
-                      onCheckedChange={(on) =>
-                        setPost({
-                          ...post,
-                          crops: on
-                            ? BLOG_CROP_IDS.filter((c) => c === crop || post.crops.includes(c))
-                            : post.crops.filter((c) => c !== crop),
-                        })
-                      }
-                    />
-                    {t(`cropOptions.${crop}`)}
-                  </label>
-                ))}
-                <p className="text-xs text-muted-foreground">{t("cropsHint")}</p>
-              </div>
-              )}
               <RegionsField value={post.regions} onChange={(regions) => setPost({ ...post, regions })} />
               <div className="space-y-1.5">
                 <label className="flex items-center gap-2 text-sm font-medium">

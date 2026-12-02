@@ -18,6 +18,8 @@ interface CaseStudyContentBlockProps {
   result?: CaseStudyFact;
   /** Short result bullets; when non-empty they replace the result text. */
   resultBullets?: string[];
+  /** Short highlight metric, hidden when empty. */
+  metric?: string;
   imageSrc: string;
   imageAlt: string;
   href: string;
@@ -30,6 +32,7 @@ export function CaseStudyContentBlock({
   facts,
   result,
   resultBullets = [],
+  metric,
   imageSrc,
   imageAlt,
   href,
@@ -78,6 +81,11 @@ export function CaseStudyContentBlock({
           {title}
         </h3>
         <div className="mt-3 h-0.5 w-10 bg-oboya-orange sm:w-12" aria-hidden />
+        {metric ? (
+          <p className="mt-3 font-display text-[1.0625rem] font-semibold leading-snug text-oboya-green">
+            {metric}
+          </p>
+        ) : null}
 
         {(shortFacts.length > 0 || hasResult) && (
           <dl className="mt-4 grid max-w-[26rem] grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-l-2 border-oboya-green/60 pl-4 font-body text-[0.875rem] leading-[1.5] sm:mt-5 md:text-[0.9375rem]">

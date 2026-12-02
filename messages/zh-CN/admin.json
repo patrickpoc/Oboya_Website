@@ -1534,7 +1534,9 @@
           "empty": "为空",
           "identical": "与其他语言相同"
         }
-      }
+      },
+      "seoHint": "可选。在此语言的搜索结果中覆盖页面标题和描述；留空则使用文章标题和摘要。",
+      "authorNotRegistered": "{name} — 作者未注册"
     },
     "authors": {
       "title": "博客作者",
@@ -2490,7 +2492,11 @@
         },
         "settings": {
           "title": "设置",
-          "description": "区块可见性与首页动画。"
+          "description": "页面元数据、板块可见性和首页动画。"
+        },
+        "cta": {
+          "title": "结尾行动号召",
+          "description": "结尾行动号召区块的标题、文字、按钮和背景图片。"
         }
       },
       "fields": {
@@ -2536,7 +2542,7 @@
         "ecosystemStageLabel": "阶段标签",
         "ecosystemStageDescription": "阶段描述",
         "ecosystemStagePoint": "产品卖点",
-        "ecosystemStagePointsHint": "最多 3 条简短的产品卖点，描述和卖点仅保留备用，不会显示在弧形展示中。",
+        "ecosystemStagePointsHint": "最多 3 条简短的产品佐证要点。描述和要点显示在弧形下方的面板中。",
         "ecosystemStageImage": "阶段图片",
         "ecosystemStageImageHint": "以半圆形照片显示在弧形上，方形裁剪效果最佳。留空则使用默认阶段照片。请使用已上传或素材库中的图片（JPG、PNG、WebP、AVIF 或 GIF）。",
         "ecosystemStageImageInvalid": "此图片无法使用，保存时将被清除。请选择已上传或素材库中的 JPG、PNG、WebP、AVIF 或 GIF 图片，且不带查询字符串。",
@@ -2568,7 +2574,11 @@
         "statN": "数据 {index}",
         "addStat": "添加数据",
         "showConnections": "显示连接箭头",
-        "showConnectionsHint": "显示或隐藏地图上连接各地点的绿色箭头。"
+        "showConnectionsHint": "显示或隐藏地图上连接各地点的绿色箭头。",
+        "ctaImage": "背景图片",
+        "metaSection": "页面元数据",
+        "metaTitle": "页面标题（SEO）",
+        "metaDescription": "页面描述（SEO）"
       }
     },
     "about": {
@@ -2590,7 +2600,8 @@
         "removeValue": "移除价值观",
         "sectionTitle": "区块标题",
         "pending": "待确认",
-        "customAccent": "自定义（{color}）"
+        "customAccent": "自定义（{color}）",
+        "impactEyebrow": "Eyebrow（可选）"
       },
       "impactTitle": "Oboya 数字",
       "pendingMetricsHint": "待确认指标在网站上显示为 XX，直到设置经验证的数值。",
@@ -2672,7 +2683,9 @@
           "vision": "愿景",
           "values": "价值观"
         }
-      }
+      },
+      "discardTitle": "放弃未保存的更改？",
+      "discardBody": "自上次保存以来的所有编辑都将丢失。"
     },
     "news": {
       "title": "新闻中心",
@@ -2687,11 +2700,15 @@
       "save": "保存资讯页",
       "saved": "资讯页设置已保存",
       "saveFailed": "保存资讯页设置失败",
-      "loadFailed": "无法加载资讯页设置"
+      "loadFailed": "无法加载资讯页设置",
+      "seoSection": "SEO",
+      "metaTitle": "页面标题（浏览器和搜索）",
+      "metaDescription": "页面描述（搜索）",
+      "metaDescriptionHint": "留空则使用主视觉副标题作为描述。"
     },
     "oboyaTerra": {
       "title": "Oboya Terra",
-      "description": "编辑 /oboya-terra 页面的产品板块和“浏览产品”按钮。",
+      "description": "编辑 /oboya-terra 的页面元数据、主视觉、产品区块、“探索”按钮、“为什么”板块和结尾行动号召。",
       "blocks": "板块",
       "block": "板块 {index}",
       "addBlock": "添加板块",
@@ -2707,12 +2724,37 @@
       "anySubcategory": "任意子分类",
       "category": "分类",
       "subcategory": "子分类",
-      "exploreSection": "“浏览产品”按钮",
+      "exploreSection": "探索产品板块",
       "maxBlocks": "最多 12 个板块。",
       "save": "保存 Oboya Terra 页面",
       "saved": "Oboya Terra 页面已保存",
       "saveFailed": "保存 Oboya Terra 页面失败",
-      "loadFailed": "无法加载 Oboya Terra 页面"
+      "loadFailed": "无法加载 Oboya Terra 页面",
+      "metaSection": "页面元数据",
+      "metaTitle": "页面标题（SEO）",
+      "metaDescription": "页面描述（SEO）",
+      "heroSection": "主视觉",
+      "heroTitle": "标题",
+      "heroBody": "简介文字",
+      "heroBodyHint": "空行 = 新段落。",
+      "heroImage": "主视觉图片",
+      "exploreTitle": "章节标题",
+      "exploreCta": "按钮文字",
+      "whySection": "为什么选择 Oboya Terra",
+      "whyTitle": "章节标题",
+      "whyItem": "第 {index} 项",
+      "addWhyItem": "添加项目",
+      "removeWhyItem": "移除项目",
+      "itemTitle": "标题",
+      "itemBody": "文字",
+      "imageAlt": "图片描述（替代文本）",
+      "ctaSection": "结尾行动号召",
+      "ctaTitle": "标题",
+      "ctaBody": "文字",
+      "ctaButton": "按钮文字",
+      "ctaHref": "按钮链接",
+      "ctaHrefHint": "站内页面以 / 开头，外部链接以 https:// 开头。",
+      "ctaImage": "背景图片"
     },
     "contactTeam": {
       "title": "联系团队",
@@ -2795,7 +2837,13 @@
       "deleteFaqTitle": "删除此常见问题？",
       "deleteFaqConfirm": "“{question}”将被永久删除。",
       "deleteCategoryTitle": "删除此分类？",
-      "deleteCategoryConfirm": "分类“{name}”及其 {count, plural, other {# 条常见问题}}将被永久删除。"
+      "deleteCategoryConfirm": "分类“{name}”及其 {count, plural, other {# 条常见问题}}将被永久删除。",
+      "heroSection": "主视觉",
+      "heroTitle": "主视觉标题",
+      "heroSubtitle": "主视觉副标题",
+      "saveHero": "保存主视觉",
+      "heroSaved": "常见问题主视觉已保存",
+      "heroSaveFailed": "保存常见问题主视觉失败"
     },
     "solutions": {
       "title": "解决方案",

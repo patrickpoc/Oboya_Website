@@ -124,6 +124,47 @@ export default function NewsPageAdmin() {
 
           <Card>
             <CardHeader>
+              <CardTitle>{t("seoSection")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LocaleFieldTabs value={locale} onChange={setLocale}>
+                {(loc) => (
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label>{t("metaTitle")}</Label>
+                      <Input
+                        value={settings.metaTitle[loc]}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            metaTitle: { ...settings.metaTitle, [loc]: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>{t("metaDescription")}</Label>
+                      <textarea
+                        value={settings.metaDescription[loc]}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            metaDescription: { ...settings.metaDescription, [loc]: e.target.value },
+                          })
+                        }
+                        rows={3}
+                        className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                      />
+                      <p className="text-xs text-muted-foreground">{t("metaDescriptionHint")}</p>
+                    </div>
+                  </div>
+                )}
+              </LocaleFieldTabs>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle>{t("listing")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">

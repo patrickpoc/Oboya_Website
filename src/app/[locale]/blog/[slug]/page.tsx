@@ -24,11 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await readBlogPostBySlug(slug);
   if (!post || isExternalPost(post)) return { title: "Not Found" };
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const seo = post.seo as Partial<typeof post.seo> | undefined;
+  const loc = locale as "en";
 
   const news = isNewsPost(post, await readBlogCategories());
   return {
-    title: pickLocalized(post.title, locale),
-    description: pickLocalized(post.excerpt, locale),
+    title: str(seo?.title?.[loc]) || pickLocalized(post.title, locale),
+    description:
+      str(seo?.description?.[loc]) || pickLocalized(post.excerpt, locale),
     alternates: { canonical: `/${locale}/${news ? "news" : "blog"}/${slug}` },
   };
 }

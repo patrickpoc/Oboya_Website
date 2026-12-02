@@ -17,6 +17,11 @@ import {
   readCmsDocumentData,
   writeCmsDocumentData,
 } from "@/lib/cms/server/cms-document.server";
+import {
+  DEFAULT_FAQS_PAGE_SETTINGS,
+  normalizeFaqsPageSettings,
+  type FaqsPageSettings,
+} from "@/lib/cms/repositories/faqs-page-settings";
 import { readCmsDocumentChecked } from "@/lib/cms/server/strict-read";
 export const FAQS_DOC_ID = "faqs";
 
@@ -25,9 +30,13 @@ type FaqsDoc = {
   faqs: CmsFaqItem[];
   /** Ids of deleted categories/FAQs, so seed merging never resurrects them. */
   deletedIds?: string[];
+  /** Hero copy of the public FAQs page. */
+  page?: FaqsPageSettings;
 };
 
 let deletedIds = new Set<string>();
+/** Kept so that saving a category or FAQ writes the hero back instead of dropping it. */
+let pageSettings: FaqsPageSettings = normalizeFaqsPageSettings(DEFAULT_FAQS_PAGE_SETTINGS);
 
 function isFaqsDoc(value: unknown): value is FaqsDoc {
   if (!value || typeof value !== "object") return false;
@@ -65,6 +74,7 @@ async function persistCurrent(): Promise<FaqsDoc> {
     categories: getCategories(),
     faqs: getFaqs(),
     deletedIds: [...deletedIds],
+    page: pageSettings,
   };
   await writeCmsDocumentData(FAQS_DOC_ID, "website", doc);
   return doc;
@@ -78,16 +88,22 @@ export async function readFaqsDurable(): Promise<FaqsDoc> {
   const remote = await readCmsDocumentData(FAQS_DOC_ID);
   if (isFaqsDoc(remote)) {
     replaceFaqsCache(mergeMissingSeeds(remote).doc);
+    pageSettings = normalizeFaqsPageSettings(remote.page);
   }
-  return { categories: getCategories(), faqs: getFaqs() };
+  return { categories: getCategories(), faqs: getFaqs(), page: pageSettings };
 }
 
 /** Save baseline: throws on a failed read; the cache changes only on success. */
 export async function readFaqsStrict(): Promise<FaqsDoc> {
   const remote = await readCmsDocumentChecked(FAQS_DOC_ID, isFaqsDoc);
-  if (remote) replaceFaqsCache(mergeMissingSeeds(remote).doc);
-  else deletedIds = new Set();
-  return { categories: getCategories(), faqs: getFaqs() };
+  if (remote) {
+    replaceFaqsCache(mergeMissingSeeds(remote).doc);
+    pageSettings = normalizeFaqsPageSettings(remote.page);
+  } else {
+    deletedIds = new Set();
+    pageSettings = normalizeFaqsPageSettings(undefined);
+  }
+  return { categories: getCategories(), faqs: getFaqs(), page: pageSettings };
 }
 
 export async function saveFaqCategoryDurable(
@@ -125,4 +141,11 @@ export async function deleteFaqItemDurable(id: string): Promise<boolean> {
   if (ok) deletedIds.add(id);
   if (ok) await persistCurrent();
   return ok;
+}
+
+export async function saveFaqsPageDurable(page: FaqsPageSettings): Promise<FaqsPageSettings> {
+  await readFaqsStrict();
+  pageSettings = normalizeFaqsPageSettings(page);
+  await persistCurrent();
+  return pageSettings;
 }

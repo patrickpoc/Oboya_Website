@@ -19,14 +19,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   RESULT_BULLETS_MAX,
   RESULT_BULLET_MAX_LENGTH,
-  type CaseStudyRegion,
   type CmsCaseStudy,
 } from "@/lib/cms/repositories/case-studies-repository";
 import type { CmsLocale, CmsStatus } from "@/lib/cms/types";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
 import { PendingChangeBanner } from "@/components/admin/approvals/PendingChangeBanner";
 
-const REGIONS: CaseStudyRegion[] = ["europe", "americas", "asia", "other"];
 
 function emptyStudy(): CmsCaseStudy {
   return {
@@ -414,22 +412,6 @@ export default function CaseStudyEditPage() {
                   value={study.industry}
                   onChange={(e) => setStudy({ ...study, industry: e.target.value })}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("region")}</Label>
-                <select
-                  value={study.region}
-                  onChange={(e) =>
-                    setStudy({ ...study, region: e.target.value as CaseStudyRegion })
-                  }
-                  className="h-8 w-full rounded-lg border border-input px-2.5 text-sm capitalize"
-                >
-                  {REGIONS.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
-                    </option>
-                  ))}
-                </select>
               </div>
               <div className="space-y-1.5">
                 <Label>{tCommon("status")}</Label>

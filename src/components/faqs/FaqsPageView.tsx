@@ -23,9 +23,11 @@ interface FaqsPageViewProps {
   locale: string;
   categories: CmsFaqCategory[];
   faqs: CmsFaqItem[];
+  heroTitle: string;
+  heroSubtitle: string;
 }
 
-export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
+export function FaqsPageView({ locale, categories, faqs, heroTitle, heroSubtitle }: FaqsPageViewProps) {
   const t = useTranslations("faqsPage");
   const [search, setSearch] = useState("");
 
@@ -65,7 +67,7 @@ export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
 
   return (
     <>
-      <PageIntroBanner title={t("heroTitle")} body={t("heroSubtitle")} />
+      <PageIntroBanner title={heroTitle} body={heroSubtitle} />
 
       <section className="bg-white py-[clamp(2.5rem,6vw,4.5rem)]">
         <Container size="wide">

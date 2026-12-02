@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { ImageField } from "@/components/admin/media/ImageField";
 import type {
   AboutImpactStatIcon,
   AboutPageSettings,
@@ -22,18 +21,6 @@ const ICON_OPTIONS: AboutImpactStatIcon[] = [
   "package",
   "calendar",
 ];
-
-/** Brand palette accents for collapsed Numbers panels. */
-const ACCENT_OPTIONS = [
-  { labelKey: "mainBlue" as const, value: "#004F7C" },
-  { labelKey: "lightBlue" as const, value: "#009CD4" },
-  { labelKey: "darkBlue" as const, value: "#01203F" },
-  { labelKey: "mainGreen" as const, value: "#4DAF4E" },
-  { labelKey: "lightGreen" as const, value: "#75C566" },
-  { labelKey: "orangeRed" as const, value: "#ea5744" },
-  { labelKey: "darkYellow" as const, value: "#909B03" },
-  { labelKey: "lightYellow" as const, value: "#DBE64C" },
-] as const;
 
 export type AboutSectionEditorProps = {
   settings: AboutPageSettings;
@@ -134,6 +121,27 @@ export function ImpactSectionEditor({
           }
         />
         <LocalizedField
+          label={t("fields.impactEyebrow")}
+          locale={locale}
+          value={impact.eyebrow?.[locale] ?? ""}
+          onChange={(v) =>
+            setSettings({
+              ...settings,
+              impact: {
+                ...impact,
+                eyebrow: {
+                  en: "",
+                  "pt-BR": "",
+                  es: "",
+                  "zh-CN": "",
+                  ...impact.eyebrow,
+                  [locale]: v,
+                },
+              },
+            })
+          }
+        />
+        <LocalizedField
           label={tCommon("description")}
           locale={locale}
           multiline
@@ -151,7 +159,6 @@ export function ImpactSectionEditor({
 
         <p className="text-xs text-muted-foreground">
           {t("pendingMetricsHint")}
-          {t("fields.accentHint")}
         </p>
 
         {impact.stats.map((stat, index) => (
@@ -224,86 +231,6 @@ export function ImpactSectionEditor({
                 </select>
               </div>
             </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>{tCommon("accentColor")}</Label>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="size-8 shrink-0 rounded-md border"
-                    style={{ backgroundColor: stat.accentColor }}
-                    aria-hidden
-                  />
-                  <select
-                    value={stat.accentColor}
-                    onChange={(e) =>
-                      updateStat(index, { accentColor: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
-                  >
-                    {ACCENT_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {t(`palette.${opt.labelKey}`)} ({opt.value})
-                      </option>
-                    ))}
-                    {!ACCENT_OPTIONS.some((o) => o.value === stat.accentColor) ? (
-                      <option value={stat.accentColor}>
-                        {t("fields.customAccent", { color: stat.accentColor })}
-                      </option>
-                    ) : null}
-                  </select>
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label>{tCommon("objectPosition")}</Label>
-                <Input
-                  value={stat.objectPosition ?? "center center"}
-                  onChange={(e) =>
-                    updateStat(index, { objectPosition: e.target.value })
-                  }
-                  placeholder={tCommon("objectPositionPlaceholder")}
-                />
-              </div>
-            </div>
-
-            <ImageField
-              label={tCommon("panelImage")}
-              value={stat.image?.src ?? ""}
-              onChange={(url) =>
-                updateStat(index, {
-                  image: {
-                    src: url,
-                    alt: stat.image?.alt ?? {
-                      en: "",
-                      "pt-BR": "",
-                      es: "",
-                      "zh-CN": "",
-                    },
-                  },
-                })
-              }
-            />
-            <LocalizedField
-              label={tCommon("imageAlt")}
-              locale={locale}
-              value={stat.image?.alt?.[locale] ?? ""}
-              onChange={(v) =>
-                updateStat(index, {
-                  image: {
-                    src: stat.image?.src ?? "",
-                    alt: {
-                      ...(stat.image?.alt ?? {
-                        en: "",
-                        "pt-BR": "",
-                        es: "",
-                        "zh-CN": "",
-                      }),
-                      [locale]: v,
-                    },
-                  },
-                })
-              }
-            />
           </div>
         ))}
       </CardContent>

@@ -69,6 +69,7 @@ export async function CaseStudiesPageContent({
                   ],
                   result: { label: pickLocalized(s.resultLabel, locale), value: results },
                   resultBullets: bullets,
+                  metric: pickLocalized(study.metric, locale).trim(),
                   imageSrc: coverSrc(study.coverImage),
                   imageAlt: title,
                   href: `/case-studies/${study.slug}`,

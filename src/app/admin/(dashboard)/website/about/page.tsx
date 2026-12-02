@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { EditorGuard, ErrorState, FormSkeleton } from "@/components/admin/common";
@@ -10,6 +10,15 @@ import { ImpactSectionEditor } from "@/components/admin/about/ImpactSectionEdito
 import { OtherSectionsEditor } from "@/components/admin/about/OtherSectionsEditor";
 import { ValuesSectionEditor } from "@/components/admin/about/ValuesSectionEditor";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { Can } from "@/components/admin/permissions/Can";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
@@ -25,8 +34,15 @@ export default function AboutPageAdmin() {
   const [locale, setLocale] = useState<CmsLocale>("en");
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [saved, setSaved] = useState<AboutPageSettings | null>(null);
   const [saving, setSaving] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
   const notifyPending = usePendingApprovalNotice();
+
+  const dirty = useMemo(
+    () => settings !== null && saved !== null && JSON.stringify(settings) !== JSON.stringify(saved),
+    [settings, saved]
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -34,7 +50,9 @@ export default function AboutPageAdmin() {
     try {
       const res = await fetch("/api/cms/about?forEdit=1", { cache: "no-store" });
       if (!res.ok) throw new Error(tCommon("loadFailed"));
-      setSettings(await res.json());
+      const loaded = (await res.json()) as AboutPageSettings;
+      setSettings(loaded);
+      setSaved(loaded);
     } catch {
       setLoadFailed(true);
       toast.error(t("loadFailed"));
@@ -63,7 +81,9 @@ export default function AboutPageAdmin() {
       if (!res.ok) {
         throw new Error(data.error ?? tCommon("saveFailed"));
       }
-      setSettings(withoutApprovalMeta(data));
+      const next = withoutApprovalMeta(data);
+      setSettings(next);
+      setSaved(next);
       if (!notifyPending(data)) toast.success(t("saved"));
     } catch (error) {
       toast.error(
@@ -94,13 +114,28 @@ export default function AboutPageAdmin() {
           title={t("title")}
           description={t("description")}
           actions={
-            <Button
-              onClick={() => void handleSave()}
-              disabled={saving}
-              className="rounded-full bg-oboya-green hover:bg-oboya-green/90"
-            >
-              {saving ? tCommon("saving") : tCommon("save")}
-            </Button>
+            <div className="flex items-center gap-3">
+              <span
+                className={cn(
+                  "hidden items-center gap-1.5 text-xs font-medium sm:inline-flex",
+                  dirty ? "text-oboya-orange" : "text-muted-foreground"
+                )}
+                role="status"
+              >
+                <span
+                  className={cn("size-2 rounded-full", dirty ? "bg-oboya-orange" : "bg-oboya-green")}
+                  aria-hidden
+                />
+                {dirty ? tCommon("unsavedChanges") : tCommon("allChangesSaved")}
+              </span>
+              <Button
+                onClick={() => void handleSave()}
+                disabled={saving}
+                className="rounded-full bg-oboya-green hover:bg-oboya-green/90"
+              >
+                {saving ? tCommon("saving") : tCommon("save")}
+              </Button>
+            </div>
           }
         />
 
@@ -144,7 +179,36 @@ export default function AboutPageAdmin() {
             </div>
           )}
         </LocaleFieldTabs>
-        <EditorGuard dirty saving={saving} onSave={() => void handleSave()} />
+        <EditorGuard
+          dirty={dirty}
+          saving={saving}
+          onSave={() => void handleSave()}
+          onDiscard={() => setDiscardOpen(true)}
+        />
+
+        <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t("discardTitle")}</DialogTitle>
+              <DialogDescription>{t("discardBody")}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDiscardOpen(false)}>
+                {tCommon("cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  if (saved) setSettings(saved);
+                  setDiscardOpen(false);
+                }}
+              >
+                {tCommon("discard")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Can>
   );

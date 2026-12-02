@@ -213,6 +213,16 @@ export function SolutionsExplorer({
                   <h2 className="mt-2.5 font-display text-[0.975rem] font-semibold leading-snug text-oboya-blue-dark md:mt-3 md:text-[1.05rem]">
                     {pickLocalized(card.title, locale)}
                   </h2>
+                  {(() => {
+                    const tags = (card.tags ?? [])
+                      .map((tag) => pickLocalized(tag, locale).trim())
+                      .filter(Boolean);
+                    return tags.length ? (
+                      <p className="mt-1 font-body text-xs text-oboya-blue-dark/70">
+                        {tags.join(" · ")}
+                      </p>
+                    ) : null;
+                  })()}
                 </Link>
               </motion.article>
             );

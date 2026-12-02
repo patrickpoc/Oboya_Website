@@ -64,7 +64,7 @@ export function OtherSectionsEditor({ settings, setSettings, locale }: Props) {
   );
 
   const order = settings.sectionOrder;
-  const { hero, institutionalImage, callout, culture, timeline, mission, vision, people, honors, labels, meta } = settings;
+  const { hero, institutionalImage, callout, culture, mission, vision, labels, meta } = settings;
 
   const missionBlock = (key: "mission" | "vision", block: AboutPageSettings["mission"]) => (
     <SectionCard title={t(key)}>
@@ -107,7 +107,6 @@ export function OtherSectionsEditor({ settings, setSettings, locale }: Props) {
 
       <SectionCard title={t("hero")}>
         {toggle("hero")}
-        <LocField label={t("heroEyebrow")} value={hero.eyebrow} locale={locale} onChange={(v) => edit((d) => void (d.hero.eyebrow = v))} />
         <LocField label={t("heroTitle")} value={hero.title} locale={locale} onChange={(v) => edit((d) => void (d.hero.title = v))} />
         <LocField label={t("heroBody")} value={hero.body} locale={locale} multiline onChange={(v) => edit((d) => void (d.hero.body = v))} />
         <LocField label={t("metaTitle")} value={meta.title} locale={locale} onChange={(v) => edit((d) => void (d.meta.title = v))} />
@@ -205,79 +204,6 @@ export function OtherSectionsEditor({ settings, setSettings, locale }: Props) {
 
       {missionBlock("mission", mission)}
       {missionBlock("vision", vision)}
-
-      <SectionCard title={t("timeline")} note={t("notShown")}>
-        {toggle("timeline")}
-        <LocField label={t("timelinePrev")} value={timeline.prevLabel} locale={locale} onChange={(v) => edit((d) => void (d.timeline.prevLabel = v))} />
-        <LocField label={t("timelineNext")} value={timeline.nextLabel} locale={locale} onChange={(v) => edit((d) => void (d.timeline.nextLabel = v))} />
-        {timeline.events.map((ev, i) => (
-          <ListItem
-            key={ev.id}
-            index={i}
-            count={timeline.events.length}
-            onMove={(to) => edit((d) => void (d.timeline.events = moveItem(d.timeline.events, i, to)))}
-            onRemove={() => edit((d) => void d.timeline.events.splice(i, 1))}
-          >
-            <TextField label={t("year")} value={ev.year} onChange={(v) => edit((d) => void (d.timeline.events[i].year = v))} />
-            <LocField label={tCommon("description")} value={ev.description} locale={locale} multiline onChange={(v) => edit((d) => void (d.timeline.events[i].description = v))} />
-          </ListItem>
-        ))}
-        <AddButton onClick={() => edit((d) => void d.timeline.events.push({ id: newItemId(), year: "", description: emptyLoc() }))} />
-      </SectionCard>
-
-      <SectionCard title={t("people")} note={t("notShown")}>
-        {toggle("people")}
-        <LocField label={t("eyebrow")} value={people.eyebrow} locale={locale} onChange={(v) => edit((d) => void (d.people.eyebrow = v))} />
-        <LocField label={tCommon("title")} value={people.title} locale={locale} onChange={(v) => edit((d) => void (d.people.title = v))} />
-        <LocField label={tCommon("description")} value={people.description} locale={locale} multiline onChange={(v) => edit((d) => void (d.people.description = v))} />
-        <p className="text-sm font-medium">{t("peopleHighlights")}</p>
-        {people.highlights.map((h, i) => (
-          <ListItem
-            key={h.id}
-            index={i}
-            count={people.highlights.length}
-            onMove={(to) => edit((d) => void (d.people.highlights = moveItem(d.people.highlights, i, to)))}
-            onRemove={() => edit((d) => void d.people.highlights.splice(i, 1))}
-          >
-            <LocField label={t("highlightText")} value={h.text} locale={locale} onChange={(v) => edit((d) => void (d.people.highlights[i].text = v))} />
-          </ListItem>
-        ))}
-        <AddButton onClick={() => edit((d) => void d.people.highlights.push({ id: newItemId(), text: emptyLoc() }))} />
-        {people.items.map((p, i) => (
-          <ListItem
-            key={p.id}
-            index={i}
-            count={people.items.length}
-            onMove={(to) => edit((d) => void (d.people.items = moveItem(d.people.items, i, to)))}
-            onRemove={() => edit((d) => void d.people.items.splice(i, 1))}
-          >
-            <TextField label={t("personName")} value={p.name} onChange={(v) => edit((d) => void (d.people.items[i].name = v))} />
-            <LocField label={t("personRole")} value={p.role} locale={locale} onChange={(v) => edit((d) => void (d.people.items[i].role = v))} />
-            <LocField label={t("personBio")} value={p.bio} locale={locale} multiline onChange={(v) => edit((d) => void (d.people.items[i].bio = v))} />
-            <ImageField label={tCommon("image")} value={p.image} onChange={(src) => edit((d) => void (d.people.items[i].image = src))} />
-          </ListItem>
-        ))}
-        <AddButton onClick={() => edit((d) => void d.people.items.push({ id: newItemId(), name: "", role: emptyLoc(), image: "" }))} />
-      </SectionCard>
-
-      <SectionCard title={t("honors")} note={t("notShown")}>
-        {toggle("honors")}
-        <LocField label={tCommon("title")} value={honors.title} locale={locale} onChange={(v) => edit((d) => void (d.honors.title = v))} />
-        {honors.items.map((h, i) => (
-          <ListItem
-            key={h.id}
-            index={i}
-            count={honors.items.length}
-            onMove={(to) => edit((d) => void (d.honors.items = moveItem(d.honors.items, i, to)))}
-            onRemove={() => edit((d) => void d.honors.items.splice(i, 1))}
-          >
-            <TextField label={t("honorName")} value={h.name} onChange={(v) => edit((d) => void (d.honors.items[i].name = v))} />
-            <ImageField label={tCommon("image")} value={h.image} onChange={(src) => edit((d) => void (d.honors.items[i].image = src))} />
-            <TextField label={t("honorHref")} value={h.href ?? ""} onChange={(v) => edit((d) => void (d.honors.items[i].href = v))} />
-          </ListItem>
-        ))}
-        <AddButton onClick={() => edit((d) => void d.honors.items.push({ id: newItemId(), name: "", image: "" }))} />
-      </SectionCard>
 
       <SectionCard title={t("labels")}>
         <LocField label={t("cultureCtaDefault")} value={labels.cultureCtaLabel} locale={locale} onChange={(v) => edit((d) => void (d.labels.cultureCtaLabel = v))} />

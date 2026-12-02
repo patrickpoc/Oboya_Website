@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Leaf,
@@ -69,6 +70,9 @@ export function HomeEcosystemSection({
   const slot = useCallback((i: number, a: number) => wrap(i - a + half, count) - half, [half, count]);
   const { active, prev } = state;
   const isLast = active === count - 1;
+  const openingLine = pick(data.openingLine).trim();
+  const slogan = pick(data.slogan).trim();
+  const showSlogan = Boolean(slogan) && slogan.toLowerCase() !== openingLine.toLowerCase();
   const bodyP3 = data.bodyP3;
   const bodyParagraphs = [pick(data.bodyP1), pick(data.bodyP2), bodyP3 ? pick(bodyP3) : ""].filter(
     (p, i) => i < 2 || p.trim(),
@@ -214,6 +218,10 @@ export function HomeEcosystemSection({
   };
 
   const activeStage = stages[active];
+  const stageDescription = activeStage ? pick(activeStage.description).trim() : "";
+  const stagePoints = activeStage
+    ? activeStage.points.map((pt) => pick(pt.text).trim()).filter(Boolean).slice(0, 3)
+    : [];
   const label = (i: number) => pick(stages[i].label);
   const spring = still
     ? { duration: 0 }
@@ -228,6 +236,11 @@ export function HomeEcosystemSection({
       data-eco-active={activeStage?.id}
       className="relative z-10 overflow-x-clip bg-oboya-blue-dark pt-8 lg:pt-10"
     >
+      {openingLine ? (
+        <p className="mx-auto mb-6 max-w-3xl px-[var(--container-padding)] text-center font-display text-[clamp(1rem,1.6vw,1.25rem)] font-light leading-[1.5] text-white/90 text-balance">
+          {openingLine}
+        </p>
+      ) : null}
       <div
         ref={frameRef}
         className="relative mx-auto w-full max-w-[var(--container-max)] touch-pan-y [container-type:inline-size]"
@@ -372,6 +385,39 @@ export function HomeEcosystemSection({
         ) : null}
       </div>
 
+      {stageDescription || stagePoints.length > 0 ? (
+        <div className="relative z-10 mx-auto w-full max-w-3xl px-[var(--container-padding)] pt-8 pb-8 text-center md:pb-10">
+          <motion.div
+            key={activeStage?.id}
+            aria-live="polite"
+            initial={still ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: still ? 0 : 0.4, ease: "easeOut" }}
+          >
+            {stageDescription ? (
+              <p className="font-body text-[clamp(0.975rem,1.4vw,1.125rem)] font-light leading-[1.65] text-white/90 text-pretty">
+                {stageDescription}
+              </p>
+            ) : null}
+            {stagePoints.length > 0 ? (
+              <ul
+                className={cn(
+                  "mx-auto flex w-fit list-none flex-col gap-2 p-0 text-left",
+                  stageDescription && "mt-4",
+                )}
+              >
+                {stagePoints.map((text, i) => (
+                  <li key={i} className="flex items-start gap-2.5 font-body text-[0.9375rem] leading-[1.5] text-white">
+                    <Check className="mt-0.5 size-4 shrink-0 text-oboya-green-light" strokeWidth={2.5} aria-hidden />
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </motion.div>
+        </div>
+      ) : null}
+
       {/* Closing line bar */}
       <div className="relative z-20 bg-oboya-blue px-[var(--container-padding)] py-6 text-center md:py-8">
         <p className="mx-auto max-w-4xl font-display text-[clamp(0.975rem,1.4vw,1.125rem)] font-light leading-[1.65] text-white text-balance">
@@ -394,6 +440,11 @@ export function HomeEcosystemSection({
                 {paragraph}
               </p>
             ))}
+            {showSlogan ? (
+              <p className="font-display text-[clamp(1rem,1.6vw,1.25rem)] font-light leading-[1.5] text-oboya-green-light">
+                {slogan}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

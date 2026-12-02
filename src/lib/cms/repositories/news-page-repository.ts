@@ -1,9 +1,17 @@
 import type { CmsLocale, LocalizedString } from "@/lib/cms/types";
+import en from "../../../../messages/en/newsPage.json";
+import ptBR from "../../../../messages/pt-BR/newsPage.json";
+import es from "../../../../messages/es/newsPage.json";
+import zhCN from "../../../../messages/zh-CN/newsPage.json";
 
 export interface NewsPageSettings {
   title: LocalizedString;
   subtitle: LocalizedString;
   intro: LocalizedString;
+  /** Browser/search title; defaults come from messages/{locale}/newsPage.json. */
+  metaTitle: LocalizedString;
+  /** Search description; empty means the site uses `subtitle`. */
+  metaDescription: LocalizedString;
   postsPerPage: number;
   updatedAt: string;
 }
@@ -29,22 +37,31 @@ export const NEWS_PAGE_DEFAULT_TEXT = {
     "es": "Manténgase al día con los avances de las operaciones globales de Oboya, sus alianzas estratégicas, eventos e iniciativas de innovación.",
     "zh-CN": "随时了解 Oboya 全球业务、战略合作、活动及创新举措的最新进展。",
   },
-} satisfies Record<"title" | "subtitle" | "intro", LocalizedString>;
+  metaTitle: {
+    "en": en.metaTitle,
+    "pt-BR": ptBR.metaTitle,
+    "es": es.metaTitle,
+    "zh-CN": zhCN.metaTitle,
+  },
+  metaDescription: { "en": "", "pt-BR": "", "es": "", "zh-CN": "" },
+} satisfies Record<"title" | "subtitle" | "intro" | "metaTitle" | "metaDescription", LocalizedString>;
 
 const defaultSettings = (): NewsPageSettings => ({
   title: { ...NEWS_PAGE_DEFAULT_TEXT.title },
   subtitle: { ...NEWS_PAGE_DEFAULT_TEXT.subtitle },
   intro: { ...NEWS_PAGE_DEFAULT_TEXT.intro },
+  metaTitle: { ...NEWS_PAGE_DEFAULT_TEXT.metaTitle },
+  metaDescription: { ...NEWS_PAGE_DEFAULT_TEXT.metaDescription },
   postsPerPage: 6,
   updatedAt: new Date().toISOString(),
 });
 
-function normalizeLocalized(value: unknown, defaults: LocalizedString): LocalizedString {
+function normalizeLocalized(value: unknown, defaults: LocalizedString, max?: number): LocalizedString {
   const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const out = {} as LocalizedString;
   for (const locale of LOCALES) {
     const raw = source[locale];
-    out[locale] = typeof raw === "string" && raw.trim() ? raw : defaults[locale];
+    out[locale] = typeof raw === "string" && raw.trim() ? (max ? raw.slice(0, max) : raw) : defaults[locale];
   }
   return out;
 }
@@ -57,6 +74,8 @@ export function normalizeNewsPageSettings(input: unknown): NewsPageSettings {
     title: normalizeLocalized(raw.title, NEWS_PAGE_DEFAULT_TEXT.title),
     subtitle: normalizeLocalized(raw.subtitle, NEWS_PAGE_DEFAULT_TEXT.subtitle),
     intro: normalizeLocalized(raw.intro, NEWS_PAGE_DEFAULT_TEXT.intro),
+    metaTitle: normalizeLocalized(raw.metaTitle, NEWS_PAGE_DEFAULT_TEXT.metaTitle, 300),
+    metaDescription: normalizeLocalized(raw.metaDescription, NEWS_PAGE_DEFAULT_TEXT.metaDescription, 1000),
     postsPerPage: Number.isFinite(perPage) && perPage > 0 ? perPage : 6,
     updatedAt: validUpdatedAt(raw.updatedAt),
   };

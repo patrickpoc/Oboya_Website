@@ -6,16 +6,18 @@ interface HomeCtaProps {
   title: string;
   description: string;
   buttonLabel: string;
+  href: string;
+  imageSrc: string;
 }
 
-export function HomeCta({ title, description, buttonLabel }: HomeCtaProps) {
+export function HomeCta({ title, description, buttonLabel, href, imageSrc }: HomeCtaProps) {
   return (
     <SolutionsCta
       title={title}
       description={description}
       buttonLabel={buttonLabel}
-      href="/contact"
-      imageSrc="/assets/homepage/cta-flowers-field.jpg"
+      href={href}
+      imageSrc={imageSrc}
       size="compact"
     />
   );

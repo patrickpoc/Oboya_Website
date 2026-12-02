@@ -3,7 +3,7 @@ import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { SolutionsExplorer } from "@/components/solutions/SolutionsExplorer";
 import { SolutionsCta } from "@/components/solutions/SolutionsCta";
 import { pickLocalized } from "@/lib/cms/utils";
-import { readSolutionsPageSettingsDurable } from "@/lib/cms/server/solutions-page.server";
+import { readSolutionsPageSettings } from "@/lib/cms/readers";
 import { readSolutionsFeaturedCaseStudies } from "@/lib/cms/readers";
 import { splitCaseStudyExcerpt } from "@/lib/case-studies/excerpt";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,7 +12,7 @@ const FALLBACK_COVER = "/assets/homepage/greenhouse-technology.webp";
 
 export async function SolutionsPageContent() {
   const locale = await getLocale();
-  const settings = await readSolutionsPageSettingsDurable();
+  const settings = await readSolutionsPageSettings();
   const t = await getTranslations("solutionsPage.featured");
   const dateFmt = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",

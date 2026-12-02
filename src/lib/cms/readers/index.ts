@@ -4,10 +4,16 @@
  */
 
 import { cache } from "react";
+import {
+  normalizeFaqsPageSettings,
+  type FaqsPageSettings,
+} from "@/lib/cms/repositories/faqs-page-settings";
 import { getShopCatalog, getProductById as getShopProductById } from "@/lib/shop/catalog";
 import { readMapLocations } from "@/lib/map-locations.server";
 import { getCmsProducts, getCmsProductById } from "@/lib/cms/repositories/product-repository";
 import { readBlogPostsDurable } from "@/lib/cms/server/blog-posts.server";
+import { readBlogAuthorsDurable } from "@/lib/cms/server/blog-authors.server";
+import { resolveBlogPostAuthor } from "@/lib/cms/blog-author-resolve";
 import { readBlogCategoriesDurable } from "@/lib/cms/server/blog-categories.server";
 import { readLegalPageSettingsDurable } from "@/lib/cms/server/legal-pages.server";
 import { localizeLegalPage, type LegalPageKind } from "@/lib/cms/repositories/legal-pages-repository";
@@ -104,17 +110,22 @@ export function readProductById(id: string) {
   return getShopProductById(id);
 }
 
+const readBlogPostsResolved = cache(async () => {
+  const [posts, authors] = await Promise.all([readBlogPostsDurable(), readBlogAuthorsDurable()]);
+  return posts.map((p) => ({ ...p, author: resolveBlogPostAuthor(p, authors) }));
+});
+
 export async function readBlogPosts() {
   const { sortBlogPostsForDisplay } = await import(
     "@/lib/cms/repositories/blog-repository"
   );
   return sortBlogPostsForDisplay(
-    (await readBlogPostsDurable()).filter((p) => p.status === "published")
+    (await readBlogPostsResolved()).filter((p) => p.status === "published")
   );
 }
 
 export const readBlogPostBySlug = cache(async (slug: string) => {
-  const post = (await readBlogPostsDurable()).find((p) => p.slug === slug);
+  const post = (await readBlogPostsResolved()).find((p) => p.slug === slug);
   return post?.status === "published" ? post : undefined;
 });
 
@@ -165,6 +176,8 @@ export async function readCaseStudies() {
 }
 
 /** Per Solutions filter id: published featured case studies, ordered (raw localized fields). */
+export const readSolutionsPageSettings = cache(async () => readSolutionsPageSettingsDurable());
+
 export async function readSolutionsFeaturedCaseStudies() {
   const [settings, studies] = await Promise.all([
     readSolutionsPageSettingsDurable(),
@@ -184,6 +197,11 @@ export function readSiteSettings() {
 }
 
 const readFaqsDoc = cache(async () => readFaqsDurable());
+
+/** Hero copy of the FAQs page (defaults equal the messages files). */
+export async function readFaqsPage(): Promise<FaqsPageSettings> {
+  return (await readFaqsDoc()).page ?? normalizeFaqsPageSettings(undefined);
+}
 
 export async function readFaqCategories() {
   return (await readFaqsDoc()).categories;

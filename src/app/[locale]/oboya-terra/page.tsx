@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OboyaTerraPageContent } from "@/components/oboya-terra/OboyaTerraPageContent";
 import { readOboyaTerraSettings } from "@/lib/cms/readers";
-import { oboyaTerraShopHref } from "@/lib/cms/repositories/oboya-terra-repository";
+import { localizeOboyaTerraPage, oboyaTerraShopHref } from "@/lib/cms/repositories/oboya-terra-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/constants/site";
@@ -18,9 +18,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "oboyaTerraPage" });
-  const title = t("metaTitle");
-  const description = t("heroBody").split("\n\n")[1];
+  const { metaTitle: title, metaDescription: description } = localizeOboyaTerraPage(
+    await readOboyaTerraSettings(),
+    locale
+  );
 
   return {
     title,
@@ -48,7 +49,7 @@ export default async function OboyaTerraPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <OboyaTerraPageContent blocks={blocks} exploreHref={oboyaTerraShopHref(settings.exploreShop)} />
+      <OboyaTerraPageContent content={localizeOboyaTerraPage(settings, locale)} blocks={blocks} exploreHref={oboyaTerraShopHref(settings.exploreShop)} />
     </SiteLayout>
   );
 }

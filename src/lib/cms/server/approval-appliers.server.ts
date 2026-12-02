@@ -27,6 +27,7 @@ import type { CareersPageSettings } from "@/lib/cms/repositories/careers-page-re
 import type { BlogPageSettings } from "@/lib/cms/repositories/blog-page-repository";
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import type { CmsFaqCategory, CmsFaqItem } from "@/lib/cms/repositories/faqs-repository";
+import type { FaqsPageSettings } from "@/lib/cms/repositories/faqs-page-settings";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import { readProductByIdStrict } from "@/lib/cms/server/products.server";
@@ -48,6 +49,7 @@ export type BulkUpdatePayload = { products: CmsProduct[] };
 export type FaqPayload =
   | { op: "save"; type: "category"; data: CmsFaqCategory }
   | { op: "save"; type: "faq"; data: CmsFaqItem }
+  | { op: "save"; type: "page"; data: FaqsPageSettings }
   | { op: "delete"; type: "category" | "faq"; id: string };
 export type DeleteByIdPayload = { id: string };
 
@@ -429,6 +431,10 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       return {
         async detectConflicts(req) {
           const payload = req.payloadProposed as FaqPayload;
+          if (payload.op === "save" && payload.type === "page") {
+            const page = (await faqs.readFaqsStrict()).page ?? null;
+            return deepEqual(page, req.snapshotBefore ?? null) ? [] : ["faq"];
+          }
           const id = payload.op === "delete" ? payload.id : payload.data.id;
           const current = await findCurrent(payload.type, id);
           return deepEqual(current, req.snapshotBefore ?? null) ? [] : ["faq"];
@@ -438,6 +444,8 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
           if (payload.op === "delete") {
             if (payload.type === "category") await faqs.deleteFaqCategoryDurable(payload.id);
             else await faqs.deleteFaqItemDurable(payload.id);
+          } else if (payload.type === "page") {
+            await faqs.saveFaqsPageDurable(payload.data);
           } else if (payload.type === "category") {
             await faqs.saveFaqCategoryDurable(payload.data);
           } else {

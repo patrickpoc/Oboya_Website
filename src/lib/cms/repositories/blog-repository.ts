@@ -2,6 +2,7 @@ import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { blogPosts } from "@/constants/content-data";
 import { BLOG_SEED_I18N } from "@/lib/cms/blog-i18n";
 import { normalizeRegionSelection, type RegionSelection } from "@/lib/regions";
+import { sanitizeSiteImageUrl } from "@/lib/cms/media-url";
 import { normalizeExternalUrl } from "@/lib/cms/news-external";
 
 export const BLOG_CROP_IDS = ["flowers", "vegetables", "fruits"] as const;
@@ -17,6 +18,8 @@ export interface CmsBlogPost {
   excerpt: LocalizedString;
   body: LocalizedString;
   author: string;
+  /** Id of a blog author; when it matches, the public site shows that author's current name. */
+  authorId?: string;
   categoryId: string;
   featuredImage?: string;
   relatedPostIds: string[];
@@ -75,6 +78,23 @@ const LEGACY_CATEGORY: Record<string, string> = {
 };
 const SEED_FEATURED_SLUG = "2025-exhibition-overview";
 
+function seoLoc(value: unknown, max: number) {
+  const src = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const pick = (l: string) => (typeof src[l] === "string" ? (src[l] as string).trim().slice(0, max) : "");
+  return { en: pick("en"), "pt-BR": pick("pt-BR"), es: pick("es"), "zh-CN": pick("zh-CN") };
+}
+
+/** Per-locale trimmed strings (title max 200, description max 500); ogImage only when it passes the image sanitizer. */
+export function normalizeBlogSeo(value: unknown): SeoFields {
+  const src = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const ogImage = sanitizeSiteImageUrl(src.ogImage);
+  return {
+    title: seoLoc(src.title, 200),
+    description: seoLoc(src.description, 500),
+    ...(ogImage ? { ogImage } : {}),
+  };
+}
+
 /** Fills defaults / drops invalid values for posts read from storage. */
 export function normalizeBlogPost(post: CmsBlogPost): CmsBlogPost {
   const raw: unknown = (post as { crops?: unknown }).crops;
@@ -82,8 +102,12 @@ export function normalizeBlogPost(post: CmsBlogPost): CmsBlogPost {
     ? BLOG_CROP_IDS.filter((id) => raw.includes(id))
     : [];
   const kind: BlogPostKind = post.kind === "external" ? "external" : "article";
+  const rawAuthorId: unknown = (post as { authorId?: unknown }).authorId;
+  const authorId = typeof rawAuthorId === "string" ? rawAuthorId.trim().slice(0, 120) : "";
   const base = {
     ...post,
+    authorId: authorId || undefined,
+    seo: normalizeBlogSeo((post as { seo?: unknown }).seo),
     categoryId: LEGACY_CATEGORY[post.categoryId] ?? post.categoryId,
     crops,
     featured: (post as { featured?: unknown }).featured === true,

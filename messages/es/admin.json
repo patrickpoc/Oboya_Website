@@ -1534,7 +1534,9 @@
           "empty": "Vacío",
           "identical": "Igual a otro idioma"
         }
-      }
+      },
+      "seoHint": "Opcional. Sustituye el título y la descripción de la página en los resultados de búsqueda para este idioma; vacío usa el título y el extracto de la publicación.",
+      "authorNotRegistered": "{name} — autor no registrado"
     },
     "authors": {
       "title": "Autores del blog",
@@ -2490,7 +2492,11 @@
         },
         "settings": {
           "title": "Ajustes",
-          "description": "Visibilidad de secciones y animaciones de la homepage."
+          "description": "Metadatos de la página, visibilidad de las secciones y animaciones de la página de inicio."
+        },
+        "cta": {
+          "title": "CTA final",
+          "description": "Título, texto, botón e imagen de fondo de la banda final de llamada a la acción."
         }
       },
       "fields": {
@@ -2536,7 +2542,7 @@
         "ecosystemStageLabel": "Etiqueta de la etapa",
         "ecosystemStageDescription": "Descripción de la etapa",
         "ecosystemStagePoint": "Punto destacado",
-        "ecosystemStagePointsHint": "Hasta 3 puntos destacados breves sobre los productos. La descripción y los puntos se conservan para uso futuro y no se muestran en el arco.",
+        "ecosystemStagePointsHint": "Hasta 3 puntos breves de prueba del producto. La descripción y los puntos se muestran en un panel bajo el arco.",
         "ecosystemStageImage": "Imagen de la etapa",
         "ecosystemStageImageHint": "Se muestra como foto en medio círculo sobre el arco; un recorte cuadrado funciona mejor. Si está vacío, se usa la foto predeterminada de la etapa. Use una imagen subida o de la biblioteca (JPG, PNG, WebP, AVIF o GIF).",
         "ecosystemStageImageInvalid": "Esta imagen no se puede usar y se eliminará al guardar. Elija un JPG, PNG, WebP, AVIF o GIF subido o de la biblioteca, sin query string.",
@@ -2568,7 +2574,11 @@
         "statN": "Estadística {index}",
         "addStat": "Añadir estadística",
         "showConnections": "Mostrar flechas de conexión",
-        "showConnectionsHint": "Muestra u oculta las flechas verdes que unen las ubicaciones en el mapa."
+        "showConnectionsHint": "Muestra u oculta las flechas verdes que unen las ubicaciones en el mapa.",
+        "ctaImage": "Imagen de fondo",
+        "metaSection": "Metadatos de la página",
+        "metaTitle": "Título de la página (SEO)",
+        "metaDescription": "Descripción de la página (SEO)"
       }
     },
     "about": {
@@ -2590,7 +2600,8 @@
         "removeValue": "Quitar valor",
         "sectionTitle": "Título de sección",
         "pending": "Pendiente",
-        "customAccent": "Personalizado ({color})"
+        "customAccent": "Personalizado ({color})",
+        "impactEyebrow": "Eyebrow (opcional)"
       },
       "impactTitle": "Oboya en Números",
       "pendingMetricsHint": "Las métricas pendientes muestran XX en el sitio hasta que se defina un valor verificado. ",
@@ -2672,7 +2683,9 @@
           "vision": "Visión",
           "values": "Valores"
         }
-      }
+      },
+      "discardTitle": "¿Descartar los cambios sin guardar?",
+      "discardBody": "Se perderán todas las ediciones desde el último guardado."
     },
     "news": {
       "title": "Sala de prensa",
@@ -2687,11 +2700,15 @@
       "save": "Guardar página de noticias",
       "saved": "Ajustes de la página de noticias guardados",
       "saveFailed": "Error al guardar los ajustes de la página de noticias",
-      "loadFailed": "No se pudieron cargar los ajustes de la página de noticias"
+      "loadFailed": "No se pudieron cargar los ajustes de la página de noticias",
+      "seoSection": "SEO",
+      "metaTitle": "Título de la página (navegador y buscadores)",
+      "metaDescription": "Descripción de la página (buscadores)",
+      "metaDescriptionHint": "Déjalo vacío para usar el subtítulo del hero como descripción."
     },
     "oboyaTerra": {
       "title": "Oboya Terra",
-      "description": "Edite los bloques de productos y el botón Explorar productos en /oboya-terra.",
+      "description": "Edita los metadatos de la página, el hero, los bloques de productos, el botón Explorar, la sección Por qué y la llamada a la acción final en /oboya-terra.",
       "blocks": "Bloques",
       "block": "Bloque {index}",
       "addBlock": "Añadir bloque",
@@ -2707,12 +2724,37 @@
       "anySubcategory": "Cualquier subcategoría",
       "category": "Categoría",
       "subcategory": "Subcategoría",
-      "exploreSection": "Botón Explorar productos",
+      "exploreSection": "Sección Explorar Productos",
       "maxBlocks": "Máximo de 12 bloques.",
       "save": "Guardar página Oboya Terra",
       "saved": "Página Oboya Terra guardada",
       "saveFailed": "Error al guardar la página Oboya Terra",
-      "loadFailed": "No se pudo cargar la página Oboya Terra"
+      "loadFailed": "No se pudo cargar la página Oboya Terra",
+      "metaSection": "Metadatos de la página",
+      "metaTitle": "Título de la página (SEO)",
+      "metaDescription": "Descripción de la página (SEO)",
+      "heroSection": "Hero",
+      "heroTitle": "Titular",
+      "heroBody": "Texto de introducción",
+      "heroBodyHint": "Línea en blanco = nuevo párrafo.",
+      "heroImage": "Imagen del hero",
+      "exploreTitle": "Título de la sección",
+      "exploreCta": "Etiqueta del botón",
+      "whySection": "Por qué Oboya Terra",
+      "whyTitle": "Título de la sección",
+      "whyItem": "Elemento {index}",
+      "addWhyItem": "Añadir elemento",
+      "removeWhyItem": "Quitar elemento",
+      "itemTitle": "Título",
+      "itemBody": "Texto",
+      "imageAlt": "Descripción de la imagen (texto alternativo)",
+      "ctaSection": "Llamada a la acción final",
+      "ctaTitle": "Título",
+      "ctaBody": "Texto",
+      "ctaButton": "Etiqueta del botón",
+      "ctaHref": "Enlace del botón",
+      "ctaHrefHint": "Empieza con / para una página de este sitio o con https:// para un enlace externo.",
+      "ctaImage": "Imagen de fondo"
     },
     "contactTeam": {
       "title": "Equipo de contacto",
@@ -2795,7 +2837,13 @@
       "deleteFaqTitle": "¿Eliminar esta FAQ?",
       "deleteFaqConfirm": "\"{question}\" se eliminará de forma permanente.",
       "deleteCategoryTitle": "¿Eliminar esta categoría?",
-      "deleteCategoryConfirm": "La categoría \"{name}\" y {count, plural, one {# FAQ} other {# FAQs}} se eliminarán de forma permanente."
+      "deleteCategoryConfirm": "La categoría \"{name}\" y {count, plural, one {# FAQ} other {# FAQs}} se eliminarán de forma permanente.",
+      "heroSection": "Hero",
+      "heroTitle": "Título del hero",
+      "heroSubtitle": "Subtítulo del hero",
+      "saveHero": "Guardar hero",
+      "heroSaved": "Hero de las FAQ guardado",
+      "heroSaveFailed": "Error al guardar el hero de las FAQ"
     },
     "solutions": {
       "title": "Soluciones",

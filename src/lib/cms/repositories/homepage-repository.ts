@@ -1,8 +1,17 @@
 import type { LocalizedString } from "@/lib/cms/types";
-import { HOME_I18N } from "@/lib/cms/homepage-i18n";
+import { HOME_I18N, homeLoc } from "@/lib/cms/homepage-i18n";
 import { LEGACY_HOME_COPY as LEGACY } from "@/lib/cms/homepage-legacy";
 import { mergeLocalized } from "@/lib/cms/utils";
+import { sanitizeCmsHref } from "@/lib/cms/sanitize-href";
 import { sanitizeSiteImageUrl } from "@/lib/cms/media-url";
+import metaEn from "../../../../messages/en/metadata.json";
+import metaPt from "../../../../messages/pt-BR/metadata.json";
+import metaEs from "../../../../messages/es/metadata.json";
+import metaZh from "../../../../messages/zh-CN/metadata.json";
+import ctaEn from "../../../../messages/en/homeCta.json";
+import ctaPt from "../../../../messages/pt-BR/homeCta.json";
+import ctaEs from "../../../../messages/es/homeCta.json";
+import ctaZh from "../../../../messages/zh-CN/homeCta.json";
 
 export const sanitizeHomeEcosystemImage = sanitizeSiteImageUrl;
 
@@ -199,6 +208,19 @@ export interface HomepageSettings {
     title: LocalizedString;
     logos: HomepagePartnerLogo[];
   };
+  /** Page <title>/<meta description>; defaults come from messages/{locale}/metadata.json. */
+  meta: {
+    title: LocalizedString;
+    description: LocalizedString;
+  };
+  /** Closing call-to-action band; defaults come from messages/{locale}/homeCta.json. */
+  cta: {
+    title: LocalizedString;
+    description: LocalizedString;
+    buttonLabel: LocalizedString;
+    href: string;
+    image: string;
+  };
   updatedAt: string;
 }
 
@@ -212,6 +234,15 @@ const emptyLoc = (): LocalizedString => ({
 const H = HOME_I18N;
 const E = H.homeEcosystem;
 const C = H.challenges;
+
+const msgLoc = (pick: (l: 0 | 1 | 2 | 3) => string): LocalizedString =>
+  homeLoc(pick(0), pick(1), pick(2), pick(3));
+const META_MSGS = [metaEn, metaPt, metaEs, metaZh];
+const CTA_MSGS = [ctaEn, ctaPt, ctaEs, ctaZh];
+
+export const HOME_CTA_DEFAULT_HREF = "/contact";
+export const HOME_CTA_DEFAULT_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
+const MAX_CTA_TEXT = 1000;
 
 const defaultSettings = (): HomepageSettings => ({
   animations: { enabled: true },
@@ -452,6 +483,17 @@ const defaultSettings = (): HomepageSettings => ({
       { id: "iso", name: "ISO 9001:2015", image: "/assets/homepage/cert-iso-9001.png", href: "" },
     ],
   },
+  meta: {
+    title: msgLoc((l) => META_MSGS[l].title),
+    description: msgLoc((l) => META_MSGS[l].description),
+  },
+  cta: {
+    title: msgLoc((l) => CTA_MSGS[l].title),
+    description: msgLoc((l) => CTA_MSGS[l].description),
+    buttonLabel: msgLoc((l) => CTA_MSGS[l].button),
+    href: HOME_CTA_DEFAULT_HREF,
+    image: HOME_CTA_DEFAULT_IMAGE,
+  },
   updatedAt: new Date().toISOString(),
 });
 
@@ -476,6 +518,38 @@ function asLoc(v: unknown): LocalizedString | undefined {
   return out;
 }
 
+
+/** Per-locale: a blank or missing value takes the default for that locale. */
+function fillLoc(v: unknown, def: LocalizedString): LocalizedString {
+  const r = asRecord(v) ?? {};
+  const out = emptyLoc();
+  for (const k of LOCALE_KEYS) {
+    const raw = r[k];
+    out[k] = typeof raw === "string" && raw.trim() ? raw.slice(0, MAX_CTA_TEXT) : def[k];
+  }
+  return out;
+}
+
+function migrateMetaCta(
+  raw: { meta?: unknown; cta?: unknown },
+  defaults: Pick<HomepageSettings, "meta" | "cta">
+): Pick<HomepageSettings, "meta" | "cta"> {
+  const meta = asRecord(raw.meta) ?? {};
+  const cta = asRecord(raw.cta) ?? {};
+  return {
+    meta: {
+      title: fillLoc(meta.title, defaults.meta.title),
+      description: fillLoc(meta.description, defaults.meta.description),
+    },
+    cta: {
+      title: fillLoc(cta.title, defaults.cta.title),
+      description: fillLoc(cta.description, defaults.cta.description),
+      buttonLabel: fillLoc(cta.buttonLabel, defaults.cta.buttonLabel),
+      href: sanitizeCmsHref(cta.href, defaults.cta.href),
+      image: sanitizeSiteImageUrl(cta.image) || defaults.cta.image,
+    },
+  };
+}
 
 const isBlankLoc = (v: LocalizedString) => LOCALE_KEYS.every((k) => !v[k].trim());
 
@@ -1019,6 +1093,7 @@ function migrateSettings(settings: HomepageSettings): HomepageSettings {
     },
     latestNews: { ...defaults.latestNews, ...withoutLegacy.latestNews },
     partners: { ...defaults.partners, ...withoutLegacy.partners },
+    ...migrateMetaCta(withoutLegacy as { meta?: unknown; cta?: unknown }, defaults),
     sections: {
       ...defaults.sections,
       hero: {
