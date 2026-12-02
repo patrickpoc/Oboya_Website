@@ -13,6 +13,7 @@ interface GlobalPresenceProps {
   mapAlt: string;
   title?: string;
   showConnections?: boolean;
+  showPinDots?: boolean;
 }
 
 export function GlobalPresence({
@@ -21,6 +22,7 @@ export function GlobalPresence({
   mapAlt,
   title,
   showConnections = true,
+  showPinDots = false,
 }: GlobalPresenceProps) {
   const t = useTranslations("globalPresence");
   const heading = title ?? t("title");
@@ -51,6 +53,7 @@ export function GlobalPresence({
             locations={locations}
             connections={connections}
             showConnections={showConnections}
+            showPinDots={showPinDots}
             mapAlt={mapAlt}
           />
         </motion.div>

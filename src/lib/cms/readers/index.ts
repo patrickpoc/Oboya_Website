@@ -14,6 +14,9 @@ import { localizeLegalPage, type LegalPageKind } from "@/lib/cms/repositories/le
 import { readInnovationPageSettingsDurable } from "@/lib/cms/server/innovation-page.server";
 import { localizeInnovationPage } from "@/lib/cms/repositories/innovation-page-repository";
 import { readOboyaTerraSettingsDurable } from "@/lib/cms/server/oboya-terra.server";
+import { readCaseStudiesPageSettingsDurable } from "@/lib/cms/server/case-studies-page.server";
+import { readBlogPageSettingsDurable } from "@/lib/cms/server/blog-page.server";
+import { readCareersPageSettingsDurable } from "@/lib/cms/server/careers-page.server";
 import { readNewsPageSettingsDurable } from "@/lib/cms/server/news-page.server";
 import { readHeaderSettingsDurable } from "@/lib/cms/server/header.server";
 import { readFooterSettingsDurable } from "@/lib/cms/server/footer.server";
@@ -22,7 +25,10 @@ import { localizeFooter } from "@/lib/cms/repositories/footer-repository";
 import { readHomepageSettingsDurable } from "@/lib/cms/server/homepage.server";
 import { readAboutPageSettingsDurable } from "@/lib/cms/server/about-page.server";
 import { getAboutRenderOrder } from "@/lib/cms/repositories/about-page-repository";
+import { readSolutionsPageSettingsDurable } from "@/lib/cms/server/solutions-page.server";
+import { resolveFeaturedCaseStudies } from "@/lib/cms/solutions-featured";
 import { readCaseStudiesDurable } from "@/lib/cms/server/case-studies.server";
+import { readContactPageSettingsDurable } from "@/lib/cms/server/contact-page.server";
 import { readContactTeamDurable } from "@/lib/cms/server/contact-team.server";
 import type { ContactPerson } from "@/lib/cms/repositories/contact-team-repository";
 import { readFaqsDurable } from "@/lib/cms/server/faqs.server";
@@ -125,6 +131,10 @@ export const readInnovationPage = cache(async (locale: string) =>
 export const readLegalPage = cache(async (kind: LegalPageKind, locale: string) =>
   localizeLegalPage(await readLegalPageSettingsDurable(kind), locale)
 );
+export const readCaseStudiesPageSettings = cache(async () => readCaseStudiesPageSettingsDurable());
+export const readBlogPageSettings = cache(async () => readBlogPageSettingsDurable());
+/** Careers (/work) static copy, list items, filter toggles and option labels. Tolerant: defaults equal current messages. */
+export const readCareersPageSettings = cache(async () => readCareersPageSettingsDurable());
 export const readNewsPageSettings = cache(async () => readNewsPageSettingsDurable());
 
 /** Site header, locale-resolved (tolerant read; defaults equal the previous hard-coded header). */
@@ -154,6 +164,15 @@ export async function readCaseStudies() {
   return (await readCaseStudiesDurable()).filter((c) => c.status === "published");
 }
 
+/** Per Solutions filter id: published featured case studies, ordered (raw localized fields). */
+export async function readSolutionsFeaturedCaseStudies() {
+  const [settings, studies] = await Promise.all([
+    readSolutionsPageSettingsDurable(),
+    readCaseStudiesDurable(),
+  ]);
+  return resolveFeaturedCaseStudies(settings, studies);
+}
+
 export const readCaseStudyBySlug = cache(async (slug: string) =>
   (await readCaseStudiesDurable()).find(
     (c) => c.slug === slug && c.status === "published"
@@ -173,6 +192,9 @@ export async function readFaqCategories() {
 export async function readFaqs() {
   return (await readFaqsDoc()).faqs.filter((f) => f.status === "published");
 }
+
+/** Contact page static copy, images and team filters. Tolerant: defaults equal current messages. */
+export const readContactPageSettings = cache(async () => readContactPageSettingsDurable());
 
 /** Enabled contact-team people for the public Contact page (defaults when nothing stored). */
 export async function readContactTeam(): Promise<ContactPerson[]> {

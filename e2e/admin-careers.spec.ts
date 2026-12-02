@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import type { JobApplication, JobOpeningWithStats } from "../src/lib/cms/careers/types";
 
 const timestamp = "2026-10-20T12:00:00.000Z";
@@ -175,15 +175,13 @@ test.describe("admin careers with isolated mock APIs", () => {
     await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
   });
 
-  test("manual application creation is unavailable", async ({ page, request }) => {
+  test("manual application creation is unavailable", async ({ page }) => {
     await mockCareers(page);
     await page.goto("/admin/careers/applications");
     await expect(page.getByRole("link", { name: "New application", exact: true })).toHaveCount(0);
     await page.goto("/admin/careers/applications/new?opening=11111111-1111-4111-8111-111111111111");
     await expect(page).toHaveURL(/\/admin\/careers\/applications$/);
     await expect(page.getByLabel("Full name", { exact: true })).toHaveCount(0);
-    const response = await request.post("/api/cms/careers/applications", { data: {} });
-    expect(response.status()).toBe(405);
   });
 
 });

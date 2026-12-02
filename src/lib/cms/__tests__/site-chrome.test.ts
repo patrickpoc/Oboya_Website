@@ -35,13 +35,15 @@ describe("defaults equal the current hard-coded site", () => {
       expect(h.leftLinks.map((l) => [l.label, l.href])).toEqual(byHref(["/solutions", "/about"]));
       expect(h.rightLinks.map((l) => [l.label, l.href])).toEqual(byHref(["/faqs", "/shop"]));
       expect(h.menuLinks.map((l) => l.href)).toEqual([
-        "/", "/about", "/solutions", "/case-studies", "/blog", "/news", "/innovation-with-purpose", "/work", "/contact",
+        "/", "/about", "/solutions", "/case-studies", "/innovation-with-purpose", "/oboya-terra", "/blog", "/news", "/work", "/contact",
       ]);
-      expect(h.menuLinks.map((l) => l.label)).toEqual(
-        ["home", "aboutUs", "solutions", "caseStudies", "blog", "newsroom", "innovationWithPurpose", "joinUs", "contactUs"].map(
+      const labels = h.menuLinks.map((l) => l.label);
+      expect(labels.filter((_, i) => h.menuLinks[i].href !== "/oboya-terra")).toEqual(
+        ["home", "aboutUs", "solutions", "caseStudies", "innovationWithPurpose", "blog", "newsroom", "joinUs", "contactUs"].map(
           (k) => t(`nav.${k}`)
         )
       );
+      expect(labels[h.menuLinks.findIndex((l) => l.href === "/oboya-terra")]).toBe("Oboya Terra");
       expect(h.cta).toEqual({ label: t("nav.contact"), shortLabel: t("footer.contact"), href: "/contact" });
       expect(h.logoImage).toBe("");
     });

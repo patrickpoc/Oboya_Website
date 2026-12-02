@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { normalizeContactTeam } from "@/lib/cms/repositories/contact-team-repository";
 import { readContactTeam } from "@/lib/cms/readers";
 import {
+  assertTeamRegions,
+  readContactPageSettingsStrict,
+} from "@/lib/cms/server/contact-page.server";
+import {
   readContactTeamStrict,
   saveContactTeamDurable,
 } from "@/lib/cms/server/contact-team.server";
@@ -34,12 +38,13 @@ export async function PUT(request: Request) {
   const auth = await cmsGuard("website", "edit");
   if ("response" in auth) return auth.response;
   try {
-    const input: unknown = await request.json();
+    const input: unknown = await request.json().catch(() => null);
     if (!Array.isArray(input)) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
     // Normalize before the approval gate so approvers see what will be saved.
     const body = normalizeContactTeam(input);
+    assertTeamRegions(body, (await readContactPageSettingsStrict()).filters.map((f) => f.id));
     return await gateSettingsDocument({
       user: auth.user,
       changeType: "website.contact_team",

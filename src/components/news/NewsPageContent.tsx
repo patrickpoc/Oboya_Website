@@ -18,6 +18,8 @@ import { categoriesForScope, type BlogCategory } from "@/lib/cms/repositories/bl
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 import { cn } from "@/lib/utils";
+import { matchesRegion } from "@/lib/regions";
+import { RegionFilter, useRegionFilter } from "@/components/blog/RegionFilter";
 
 type CategoryFilter = "all" | string;
 
@@ -68,6 +70,8 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
     window.history.replaceState(null, "", url);
   };
 
+  const { available, region, selectRegion } = useRegionFilter(posts);
+
   const categoryMap = useMemo(
     () => new Map(categories.map((c) => [c.id, pickLocalized(c.name, locale)])),
     [categories, locale]
@@ -77,9 +81,10 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
     const sorted = sortBlogPostsForDisplay(
       posts.filter((post) => !isExternalPost(post) || externalHref(post))
     );
-    if (category === "all") return sorted;
-    return sorted.filter((post) => post.categoryId === category);
-  }, [posts, category]);
+    return sorted.filter(
+      (post) => (category === "all" || post.categoryId === category) && matchesRegion(post, region)
+    );
+  }, [posts, category, region]);
 
   const featuredPost = pickFeaturedPost(filteredPosts);
   const gridPosts = filteredPosts.filter((p) => p !== featuredPost);
@@ -127,9 +132,23 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
             })}
           </nav>
 
+          <RegionFilter
+            available={available}
+            value={region}
+            onChange={(id) => {
+              selectRegion(id);
+              setCurrentPage(1);
+            }}
+            locale={locale}
+            label={t("regionLabel")}
+            allLabel={t("regionAll")}
+            tone="blue"
+            className="-mt-4 md:-mt-6"
+          />
+
           {filteredPosts.length === 0 ? (
             <p className="py-16 text-center text-muted-foreground">
-              {category === "all" ? t("emptyAll") : t("empty")}
+              {category === "all" && !region ? t("emptyAll") : t("empty")}
             </p>
           ) : (
             <div className="space-y-8 md:space-y-10">

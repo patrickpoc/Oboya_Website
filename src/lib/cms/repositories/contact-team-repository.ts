@@ -1,6 +1,7 @@
 import { sanitizeSiteImageUrl } from "@/lib/cms/media-url";
 import { isValidEmail } from "@/lib/security/email";
 
+/** Default region ids (seed of the editable filters in the contact-page doc). */
 export const CONTACT_REGION_IDS = [
   "north-america",
   "latin-america",
@@ -18,7 +19,8 @@ export interface ContactPerson {
   phone: string;
   /** ISO-3166 alpha-2, used for the flag. */
   countryCode: string;
-  region: ContactRegionId;
+  /** Id of a filter in the contact-page settings. */
+  region: string;
   photo?: string;
   enabled: boolean;
   sortOrder: number;
@@ -34,6 +36,11 @@ export const DEFAULT_CONTACT_TEAM: ContactPerson[] = [
 
 const MAX_PEOPLE = 100;
 const MAX_TEXT = 120;
+const REGION_SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const regionRank = (id: string) => {
+  const i = (CONTACT_REGION_IDS as readonly string[]).indexOf(id);
+  return i < 0 ? CONTACT_REGION_IDS.length : i;
+};
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /**
@@ -50,9 +57,9 @@ export function normalizeContactTeam(raw: unknown): ContactPerson[] {
     const r = item as Record<string, unknown>;
     const id = str(r.id);
     const name = str(r.name);
-    const region = r.region as ContactRegionId;
+    const region = str(r.region).toLowerCase();
     if (!id || !name || id.length > MAX_TEXT || name.length > MAX_TEXT || seen.has(id)) continue;
-    if (!CONTACT_REGION_IDS.includes(region)) continue;
+    if (!REGION_SLUG.test(region)) continue;
     seen.add(id);
     const email = str(r.email);
     const phone = str(r.phone);
@@ -77,7 +84,8 @@ export function normalizeContactTeam(raw: unknown): ContactPerson[] {
   }
   return people.sort(
     (a, b) =>
-      CONTACT_REGION_IDS.indexOf(a.region) - CONTACT_REGION_IDS.indexOf(b.region) ||
+      regionRank(a.region) - regionRank(b.region) ||
+      a.region.localeCompare(b.region) ||
       a.sortOrder - b.sortOrder
   );
 }

@@ -173,3 +173,19 @@ describe("placeholder emails", () => {
     expect(d.locations[0].offices[0].email).toBe("");
   });
 });
+
+describe("showPinDots", () => {
+  const base = { viewBox: { width: 1, height: 1 }, locations: [] };
+
+  it("defaults to false for missing/invalid values and non-objects", () => {
+    expect(normalizeMapLocations(base).showPinDots).toBe(false);
+    expect(normalizeMapLocations({ ...base, showPinDots: "yes" }).showPinDots).toBe(false);
+    expect(normalizeMapLocations(null).showPinDots).toBe(false);
+  });
+
+  it("round-trips true through normalize", () => {
+    const once = normalizeMapLocations({ ...base, showPinDots: true });
+    expect(once.showPinDots).toBe(true);
+    expect(normalizeMapLocations(JSON.parse(JSON.stringify(once))).showPinDots).toBe(true);
+  });
+});

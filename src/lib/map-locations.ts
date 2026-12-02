@@ -106,6 +106,8 @@ export type MapLocationsData = {
   viewBox: { width: number; height: number };
   locations: MapLocation[];
   connections?: MapConnection[];
+  /** Show the green pin dot under flags on the public map. Default false (flags only). */
+  showPinDots?: boolean;
 };
 
 export type ResolvedMapOffice = {
@@ -363,6 +365,7 @@ export function normalizeMapLocations(data: unknown): MapLocationsData {
     return {
       viewBox: { width: MAP_VIEWBOX.width, height: MAP_VIEWBOX.height },
       locations: [],
+      showPinDots: false,
     };
   }
 
@@ -392,6 +395,7 @@ export function normalizeMapLocations(data: unknown): MapLocationsData {
           .filter((location): location is MapLocation => location !== null)
       : [],
     ...(connections && connections.length > 0 ? { connections } : {}),
+    showPinDots: payload.showPinDots === true,
   };
 }
 

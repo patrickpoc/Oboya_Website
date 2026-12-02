@@ -58,7 +58,7 @@ export function normalizeNewsPageSettings(input: unknown): NewsPageSettings {
     subtitle: normalizeLocalized(raw.subtitle, NEWS_PAGE_DEFAULT_TEXT.subtitle),
     intro: normalizeLocalized(raw.intro, NEWS_PAGE_DEFAULT_TEXT.intro),
     postsPerPage: Number.isFinite(perPage) && perPage > 0 ? perPage : 6,
-    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
+    updatedAt: validUpdatedAt(raw.updatedAt),
   };
 }
 
@@ -77,4 +77,10 @@ export function saveNewsPageSettings(settings: NewsPageSettings): NewsPageSettin
   const updated = { ...normalizeNewsPageSettings(settings), updatedAt: new Date().toISOString() };
   cache = updated;
   return updated;
+}
+
+function validUpdatedAt(value: unknown): string {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value))
+    ? value.slice(0, 40)
+    : new Date().toISOString();
 }

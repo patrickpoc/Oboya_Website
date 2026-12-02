@@ -2016,5 +2016,6 @@
         }
       ]
     }
-  ]
+  ],
+  "showPinDots": false
 }

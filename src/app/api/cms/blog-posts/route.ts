@@ -11,6 +11,7 @@ import {
 import { revalidateBlogPages } from "@/lib/cms/revalidate-site";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import type { LocalizedString } from "@/lib/cms/types";
+import { normalizeRegionSelection } from "@/lib/regions";
 import { slugify } from "@/lib/cms/slugify";
 import {
   pendingApprovalResponse,
@@ -83,7 +84,11 @@ async function handlePOST(request: Request) {
   }
 
   const slug = slugify(body.slug || body.title?.en || body.id || "post");
-  const post: CmsBlogPost = { ...body, slug: slug || `post-${Date.now()}` };
+  const post: CmsBlogPost = {
+    ...body,
+    slug: slug || `post-${Date.now()}`,
+    regions: normalizeRegionSelection(body.regions),
+  };
   // Reject invalid external-link items before they become a change request.
   try {
     const existing = await findPost(post.id);

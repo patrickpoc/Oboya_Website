@@ -61,6 +61,7 @@ export async function AboutPageContent({ locale }: AboutPageContentProps) {
         connections={mapData.connections}
         mapAlt={tPresence("mapAlt")}
         showConnections={homepage.globalPresence.showConnections !== false}
+        showPinDots={mapData.showPinDots === true}
         title={pickLocalized(homepage.globalPresence.title, locale)}
       />
     ),

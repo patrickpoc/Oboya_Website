@@ -39,5 +39,7 @@
   },
   "backToBlog": "返回博客",
   "categoryAll": "全部",
-  "externalLinkLabel": "{title}（{source}，在新标签页中打开）"
+  "externalLinkLabel": "{title}（{source}，在新标签页中打开）",
+  "regionLabel": "地区",
+  "regionAll": "所有地区"
 }

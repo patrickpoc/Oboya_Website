@@ -11,7 +11,8 @@ import {
   getPageConfig,
   getPageSlug,
 } from "@/constants/pages";
-import { readAboutPage, readContactTeam, readLegalPage } from "@/lib/cms/readers";
+import { readAboutPage, readContactPageSettings, readContactTeam, readLegalPage } from "@/lib/cms/readers";
+import { resolveContactView } from "@/lib/cms/server/contact-page-view.server";
 import { defaultSettings } from "@/lib/cms/repositories/about-page/defaults";
 import { pickLocalized } from "@/lib/cms/utils";
 import {
@@ -59,6 +60,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (cmsDesc && cmsDesc !== pickLocalized(base.description, locale)) description = cmsDesc;
   }
 
+  if (config.template === "contact") {
+    const { text } = resolveContactView(await readContactPageSettings(), locale);
+    title = text.metaTitle;
+    description = text.metaDescription;
+  }
+
   return {
     title,
     description,
@@ -93,7 +100,10 @@ export default async function InnerPage({ params }: PageProps) {
   if (config.template === "contact") {
     return (
       <SiteLayout>
-        <ContactPageContent team={await readContactTeam()} />
+        <ContactPageContent
+          team={await readContactTeam()}
+          view={resolveContactView(await readContactPageSettings(), locale)}
+        />
       </SiteLayout>
     );
   }

@@ -16,6 +16,8 @@ interface CaseStudyContentBlockProps {
   facts: CaseStudyFact[];
   /** Headline result sentence, shown as its own block under a divider. */
   result?: CaseStudyFact;
+  /** Short result bullets; when non-empty they replace the result text. */
+  resultBullets?: string[];
   imageSrc: string;
   imageAlt: string;
   href: string;
@@ -27,6 +29,7 @@ export function CaseStudyContentBlock({
   title,
   facts,
   result,
+  resultBullets = [],
   imageSrc,
   imageAlt,
   href,
@@ -35,7 +38,7 @@ export function CaseStudyContentBlock({
 }: CaseStudyContentBlockProps) {
   const imageLeft = imagePosition === "left";
   const shortFacts = facts.filter((fact) => fact.value);
-  const hasResult = Boolean(result?.value);
+  const hasResult = Boolean(result?.value) || resultBullets.length > 0;
 
   return (
     <article className="grid grid-cols-12 items-center gap-x-3 gap-y-4 sm:items-stretch sm:gap-x-5 md:gap-x-7 lg:gap-x-10">
@@ -95,9 +98,25 @@ export function CaseStudyContentBlock({
                 >
                   {result.label}:
                 </dt>
-                <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark/80 text-pretty">
-                  {result.value}
-                </dd>
+                {resultBullets.length > 0 ? (
+                  <dd className="col-span-2">
+                    <ul className="space-y-1.5 text-oboya-blue-dark/80">
+                      {resultBullets.map((item, i) => (
+                        <li key={i} className="flex gap-2.5 text-pretty">
+                          <span
+                            aria-hidden
+                            className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-oboya-green"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                ) : (
+                  <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark/80 text-pretty">
+                    {result.value}
+                  </dd>
+                )}
               </div>
             )}
           </dl>

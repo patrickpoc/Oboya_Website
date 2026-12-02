@@ -22,6 +22,7 @@ import {
 import { CV_MAX_BYTES, CV_MIME_TYPES, isValidHttpUrl, validateCvFile } from "@/lib/cms/careers/validation";
 import { getWorldCountryByCode } from "@/lib/contact/world-countries";
 import { cn } from "@/lib/utils";
+import { fill, optLabel, type CareersView } from "./careers-view";
 import { formatBytes, languageName } from "./opening-format";
 
 const LANGUAGE_CODES = ["en", "pt", "es", "zh", "fr", "de", "it", "nl", "sv", "no", "pl", "ru", "ar", "hi", "ja", "ko", "tr"];
@@ -73,9 +74,13 @@ async function postJson(url: string, body: unknown) {
   return { res, data };
 }
 
-export function ApplicationForm({ opening }: { opening: { slug: string; title: string } | null }) {
+export function ApplicationForm({ opening, c }: { opening: { slug: string; title: string } | null; c: CareersView }) {
   const t = useTranslations("workWithUsPage.apply");
   const tl = useTranslations("workWithUsPage.labels");
+  const x = c.text;
+  const statusText = (p: Phase) =>
+    p === "submitting" ? x.statusSubmitting : p === "uploading" ? x.statusUploading : p === "confirming" ? x.statusConfirming : "";
+  const field_ = (k: string) => x[`field${k[0].toUpperCase()}${k.slice(1)}` as keyof typeof x];
   const tc = useTranslations("contact");
   const locale = useLocale();
   const router = useRouter();
@@ -285,15 +290,15 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
     return (
       <div className="rounded-xl border border-oboya-green/30 bg-oboya-green/5 px-6 py-8" role="status">
         <h2 ref={successRef} tabIndex={-1} className="font-display text-2xl font-semibold text-oboya-blue-dark outline-none">
-          {t("success.title")}
+          {x.successTitle}
         </h2>
-        <p className="mt-3 text-sm text-oboya-blue-dark/80">{t("success.description")}</p>
-        {!opening || consentTalentPool ? <p className="mt-2 text-sm text-oboya-blue-dark/80">{t("success.talentPoolNote")}</p> : null}
+        <p className="mt-3 text-sm text-oboya-blue-dark/80">{x.successDescription}</p>
+        {!opening || consentTalentPool ? <p className="mt-2 text-sm text-oboya-blue-dark/80">{x.successTalentPoolNote}</p> : null}
         <Link
           href="/work"
           className="mt-6 inline-flex min-h-11 items-center rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
         >
-          {t("success.backToOpenings")}
+          {x.successBackToOpenings}
         </Link>
       </div>
     );
@@ -307,8 +312,8 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
     ) : null;
   const label = (key: string, name: string, required = false) => (
     <label htmlFor={`apply-${name}`} className="text-sm font-semibold text-oboya-blue-dark">
-      {t(`fields.${key}` as never)}
-      {required ? <span aria-hidden> *</span> : <span className="ml-1 text-xs font-normal text-oboya-blue-dark/50">({t("fields.optional")})</span>}
+      {field_(key)}
+      {required ? <span aria-hidden> *</span> : <span className="ml-1 text-xs font-normal text-oboya-blue-dark/50">({x.fieldOptional})</span>}
     </label>
   );
   const row = "grid gap-8 lg:grid-cols-2";
@@ -325,7 +330,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
         </div>
 
         <section>
-          <h2 className={legend}>{t("sections.personal")}</h2>
+          <h2 className={legend}>{x.formPersonal}</h2>
           <div className="flex flex-col gap-8">
             <div className={row}>
               <div className={col}>
@@ -346,7 +351,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                   <PhoneCountrySelect
                     value={phoneCountry}
                     onChange={setPhoneCountry}
-                    label={t("fields.phoneCountry")}
+                    label={x.fieldPhoneCountry}
                     searchPlaceholder={tc("phoneCountrySearch")}
                     emptyLabel={tc("phoneCountryEmpty")}
                     id="apply-phoneCountry"
@@ -369,7 +374,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                   id="apply-countryCode"
                   value={countryCode}
                   onChange={setCountryCode}
-                  label={t("fields.country")}
+                  label={x.fieldCountry}
                   placeholder={tc("countryPlaceholder")}
                   otherLabel={tc("countryOther")}
                   searchPlaceholder={tc("countrySearch")}
@@ -398,7 +403,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
         </section>
 
         <section>
-          <h2 className={legend}>{t("sections.professional")}</h2>
+          <h2 className={legend}>{x.formProfessional}</h2>
           <div className="flex flex-col gap-8">
             <div className={row}>
               <div className={col}>
@@ -420,12 +425,12 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                 {label("salaryExpectation", "salaryExpectation")}
                 <div className="flex flex-wrap items-end gap-3">
                   <input {...field("salaryExpectation")} type="number" inputMode="decimal" min={0} className={cn(underlineField, "min-w-32 flex-1")} />
-                  <select {...field("salaryCurrency")} id="apply-salaryCurrency" aria-label={t("fields.salaryCurrency")} className={cn(underlineField, "w-24 shrink-0")}>
-                    {CURRENCIES.map((c) => (
-                      <option key={c}>{c}</option>
+                  <select {...field("salaryCurrency")} id="apply-salaryCurrency" aria-label={x.fieldSalaryCurrency} className={cn(underlineField, "w-24 shrink-0")}>
+                    {CURRENCIES.map((cur) => (
+                      <option key={cur}>{cur}</option>
                     ))}
                   </select>
-                  <select {...field("salaryPeriod")} id="apply-salaryPeriod" aria-label={t("fields.salaryPeriod")} className={cn(underlineField, "w-28 shrink-0")}>
+                  <select {...field("salaryPeriod")} id="apply-salaryPeriod" aria-label={x.fieldSalaryPeriod} className={cn(underlineField, "w-28 shrink-0")}>
                     {SALARY_PERIODS.map((p) => (
                       <option key={p} value={p}>
                         {tl(`salaryPeriod.${p}`)}
@@ -452,7 +457,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
         </section>
 
         <section>
-          <h2 className={legend}>{t("sections.preferences")}</h2>
+          <h2 className={legend}>{x.formPreferences}</h2>
           <div className="flex flex-col gap-8">
             <div className={row}>
               <div className={col}>
@@ -461,7 +466,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                   <option value="" />
                   {WORK_AUTHORIZATIONS.map((w) => (
                     <option key={w} value={w}>
-                      {tl(`workAuthorization.${w}`)}
+                      {optLabel(c, "workAuthorization", w)}
                     </option>
                   ))}
                 </select>
@@ -472,7 +477,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                   <option value="" />
                   {WORK_MODELS.map((w) => (
                     <option key={w} value={w}>
-                      {tl(`workModel.${w}`)}
+                      {optLabel(c, "workModel", w)}
                     </option>
                   ))}
                 </select>
@@ -483,8 +488,8 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                 {label("willingToRelocate", "willingToRelocate")}
                 <select {...field("willingToRelocate")}>
                   <option value="" />
-                  <option value="yes">{t("fields.yes")}</option>
-                  <option value="no">{t("fields.no")}</option>
+                  <option value="yes">{x.fieldYes}</option>
+                  <option value="no">{x.fieldNo}</option>
                 </select>
               </div>
               <div className={col}>
@@ -493,7 +498,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                   <option value="" />
                   {HEARD_FROM_OPTIONS.map((h) => (
                     <option key={h} value={h}>
-                      {t(`heardFrom.${h}`)}
+                      {optLabel(c, "heardFrom", h)}
                     </option>
                   ))}
                 </select>
@@ -515,39 +520,39 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
         </section>
 
         <section>
-          <h2 className={legend}>{t("sections.languages")}</h2>
+          <h2 className={legend}>{x.formLanguages}</h2>
           <div className="flex flex-col gap-4">
             {languages.map((l, i) => (
               <div key={i} className="flex items-end gap-3">
                 <select
-                  aria-label={t("fields.languageCode")}
+                  aria-label={x.fieldLanguageCode}
                   value={l.code}
-                  onChange={(e) => setLanguages((prev) => prev.map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))}
+                  onChange={(e) => setLanguages((prev) => prev.map((l, j) => (j === i ? { ...l, code: e.target.value } : l)))}
                   className={underlineField}
                 >
-                  {LANGUAGE_CODES.map((c) => (
-                    <option key={c} value={c}>
-                      {languageName(c, locale)}
+                  {LANGUAGE_CODES.map((lc) => (
+                    <option key={lc} value={lc}>
+                      {languageName(lc, locale)}
                     </option>
                   ))}
                 </select>
                 <select
-                  aria-label={t("fields.languageLevel")}
+                  aria-label={x.fieldLanguageLevel}
                   value={l.level}
                   onChange={(e) =>
-                    setLanguages((prev) => prev.map((x, j) => (j === i ? { ...x, level: e.target.value as LanguageLevel } : x)))
+                    setLanguages((prev) => prev.map((l, j) => (j === i ? { ...l, level: e.target.value as LanguageLevel } : l)))
                   }
                   className={underlineField}
                 >
                   {LANGUAGE_LEVELS.map((lv) => (
                     <option key={lv} value={lv}>
-                      {tl(`languageLevel.${lv}`)}
+                      {optLabel(c, "languageLevel", lv)}
                     </option>
                   ))}
                 </select>
                 <button
                   type="button"
-                  aria-label={t("fields.removeLanguage")}
+                  aria-label={x.fieldRemoveLanguage}
                   onClick={() => setLanguages((prev) => prev.filter((_, j) => j !== i))}
                   className="flex size-10 shrink-0 items-center justify-center rounded-full text-oboya-blue-dark/60 hover:bg-oboya-soft-white hover:text-oboya-orange"
                 >
@@ -562,14 +567,14 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
                 className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium text-oboya-blue underline-offset-2 hover:underline"
               >
                 <Plus className="size-4" aria-hidden />
-                {t("fields.addLanguage")}
+                {x.fieldAddLanguage}
               </button>
             ) : null}
           </div>
         </section>
 
         <section>
-          <h2 className={legend}>{t("sections.documents")}</h2>
+          <h2 className={legend}>{x.formDocuments}</h2>
           <label
             htmlFor="apply-cv"
             onDragOver={(e) => e.preventDefault()}
@@ -585,13 +590,13 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
           >
             <Upload className="size-6 text-oboya-green" aria-hidden />
             <span className="text-sm font-semibold text-oboya-blue-dark">
-              {t("fields.cv")} <span aria-hidden>*</span>
+              {x.fieldCv} <span aria-hidden>*</span>
             </span>
             <span className="text-sm text-oboya-blue-dark/80">
-              {file ? t("fields.cvSelected", { name: file.name, size: formatBytes(file.size) }) : t("fields.cvDrop")}
+              {file ? t("fields.cvSelected", { name: file.name, size: formatBytes(file.size) }) : x.fieldCvDrop}
             </span>
-            {file ? <span className="text-xs font-medium text-oboya-blue underline">{t("fields.cvReplace")}</span> : null}
-            <span className="text-xs text-oboya-blue-dark/60">{t("fields.cvHint", { size: formatBytes(CV_MAX_BYTES) })}</span>
+            {file ? <span className="text-xs font-medium text-oboya-blue underline">{x.fieldCvReplace}</span> : null}
+            <span className="text-xs text-oboya-blue-dark/60">{fill(x.fieldCvHint, { size: formatBytes(CV_MAX_BYTES) })}</span>
             <input
               id="apply-cv"
               name="cv"
@@ -610,7 +615,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
         </section>
 
         <section>
-          <h2 className={legend}>{t("sections.consent")}</h2>
+          <h2 className={legend}>{x.formConsent}</h2>
           <div className="flex flex-col gap-3">
             <p className="text-xs leading-relaxed text-oboya-blue-dark/70">
               {t("fields.privacyNotice")}{" "}
@@ -647,7 +652,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
 
       <div className="flex flex-col gap-3">
         <div aria-live="polite" className="flex flex-col gap-3">
-          {busy ? <p className="text-sm text-oboya-blue-dark/80">{t(`status.${phase}` as never)}</p> : null}
+          {busy ? <p className="text-sm text-oboya-blue-dark/80">{statusText(phase)}</p> : null}
           {formError ? (
             <p className="text-sm text-oboya-orange">
               {formError === "validation" ? t("validation.summary") : t(`errors.${formError}` as never)}
@@ -660,7 +665,7 @@ export function ApplicationForm({ opening }: { opening: { slug: string; title: s
             disabled={busy}
             className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase transition-colors hover:bg-oboya-blue-dark hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue disabled:opacity-60 sm:w-auto"
           >
-            {busy ? t(`status.${phase}` as never) : pending ? t("status.retryUpload") : t("submit")}
+            {busy ? statusText(phase) : pending ? x.statusRetryUpload : x.applySubmit}
           </button>
         </div>
       </div>

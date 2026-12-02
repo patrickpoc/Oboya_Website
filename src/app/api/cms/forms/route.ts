@@ -190,7 +190,7 @@ export async function POST(request: Request) {
     const email = String(body.email ?? "").trim();
     const phone = String(body.phone ?? "").trim();
     const countryCode = String(body.countryCode ?? "").trim();
-    const countryName = String(body.countryName ?? "").trim();
+    const countryName = String(body.countryName ?? "").trim().slice(0, 120);
     const company = String(body.company ?? "").trim();
     const subject = String(body.subject ?? "").trim();
     const message = String(body.message ?? "").trim();

@@ -5,6 +5,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3000);
 
 export default defineConfig({
   testDir: "e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -22,7 +23,9 @@ export default defineConfig({
     timeout: 300_000,
     env: {
       NEXT_TELEMETRY_DISABLED: "1",
-      // Empty values win over .env.local so the smoke run stays on local JSON.
+      // Fail closed: app code treats Supabase as unconfigured and the service-role client throws.
+      OBOYA_E2E_OFFLINE: "1",
+      // Empty values win over .env.local (Next never overrides already-set env vars).
       NEXT_PUBLIC_SUPABASE_URL: "",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
       SUPABASE_SERVICE_ROLE_KEY: "",

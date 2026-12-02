@@ -1,8 +1,9 @@
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { Briefcase, Building2, Laptop, MapPin, Signal } from "lucide-react";
 import { CountryFlag } from "@/components/ui/country-flag";
 import type { PublicJobOpening } from "@/lib/cms/careers/public";
 import { cn } from "@/lib/utils";
+import { optLabel, type CareersView } from "./careers-view";
 import { locationLabel } from "./opening-format";
 
 type Props = {
@@ -10,10 +11,10 @@ type Props = {
   /** "dark" is for the blue hero, "light" for cards. */
   tone?: "light" | "dark";
   className?: string;
+  c: CareersView;
 };
 
-export function OpeningMetaChips({ opening, tone = "light", className }: Props) {
-  const t = useTranslations("workWithUsPage");
+export function OpeningMetaChips({ opening, tone = "light", className, c }: Props) {
   const locale = useLocale();
   const location = locationLabel(opening, locale);
   const chip = cn(
@@ -41,19 +42,19 @@ export function OpeningMetaChips({ opening, tone = "light", className }: Props) 
       {opening.workModel ? (
         <li className={chip}>
           <Laptop className="size-3.5" aria-hidden />
-          {t(`labels.workModel.${opening.workModel}`)}
+          {optLabel(c, "workModel", opening.workModel)}
         </li>
       ) : null}
       {opening.employmentType ? (
         <li className={chip}>
           <Briefcase className="size-3.5" aria-hidden />
-          {t(`labels.employmentType.${opening.employmentType}`)}
+          {optLabel(c, "employmentType", opening.employmentType)}
         </li>
       ) : null}
       {opening.seniority ? (
         <li className={chip}>
           <Signal className="size-3.5" aria-hidden />
-          {t(`labels.seniority.${opening.seniority}`)}
+          {optLabel(c, "seniority", opening.seniority)}
         </li>
       ) : null}
     </ul>

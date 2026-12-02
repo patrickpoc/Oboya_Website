@@ -2,10 +2,11 @@ import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { PublicJobOpening } from "@/lib/cms/careers/public";
+import type { CareersView } from "./careers-view";
 import { OpeningMetaChips } from "./OpeningMetaChips";
 import { PostedDate } from "./PostedDate";
 
-export function OpeningCard({ opening }: { opening: PublicJobOpening }) {
+export function OpeningCard({ opening, c }: { opening: PublicJobOpening; c: CareersView }) {
   const t = useTranslations("workWithUsPage.card");
   return (
     <li>
@@ -25,10 +26,10 @@ export function OpeningCard({ opening }: { opening: PublicJobOpening }) {
         {opening.summary ? (
           <p className="line-clamp-2 text-sm leading-relaxed text-oboya-blue-dark/70">{opening.summary}</p>
         ) : null}
-        <OpeningMetaChips opening={opening} />
+        <OpeningMetaChips opening={opening} c={c} />
         <div className="flex items-center justify-between gap-3 text-xs text-oboya-blue-dark/60">
           <PostedDate iso={opening.postedAt} />
-          <span className="sr-only">{t("viewOpening")}</span>
+          <span className="sr-only">{c.text.cardViewOpening}</span>
           {opening.positions > 1 ? <span>{t("positions", { count: opening.positions })}</span> : null}
         </div>
       </Link>

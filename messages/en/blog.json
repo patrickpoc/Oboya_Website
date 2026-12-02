@@ -39,5 +39,7 @@
       "p3": "Localized assortments help chains tailor pack sizes to regional demand."
     }
   },
-  "categoryAll": "All"
+  "categoryAll": "All",
+  "regionLabel": "Region",
+  "regionAll": "All regions"
 }

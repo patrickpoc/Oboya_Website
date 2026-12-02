@@ -1,3 +1,4 @@
+import { hasFlag } from "country-flag-icons";
 export const countryFlagOptions = [
   { code: "US", label: "United States" },
   { code: "MX", label: "Mexico" },
@@ -86,15 +87,13 @@ const labelAliases: Record<string, CountryFlagCode> = {
   singapura: "SG",
 };
 
-export function getCountryCode(value: string): CountryFlagCode | "" {
+export function getCountryCode(value: string): string {
   const trimmed = value.trim();
   if (!trimmed) return "";
 
   if (/^[A-Za-z]{2}$/.test(trimmed)) {
     const upper = trimmed.toUpperCase() as CountryFlagCode;
-    return countryFlagOptions.some((option) => option.code === upper)
-      ? upper
-      : "";
+    return hasFlag(upper) ? upper : "";
   }
 
   const fromEmoji = emojiToCodeMap.get(trimmed);

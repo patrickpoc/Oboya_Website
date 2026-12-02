@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const locales = ["en", "pt-BR", "es", "zh-CN"] as const;
 
@@ -89,15 +89,18 @@ test.describe("public smoke", () => {
   test.describe("mobile drawer", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test("lists Innovation With Purpose then Join Us after Newsroom", async ({ page }) => {
+    test("lists the menu in the agreed order", async ({ page }) => {
       await page.goto("/en/about", { waitUntil: "domcontentloaded" });
       await page.getByRole("button", { name: "Open menu" }).first().click();
       const links = page.getByRole("navigation", { name: /menu/i }).getByRole("link");
       const labels = (await links.allTextContents()).map((l) => l.trim());
-      const shop = labels.indexOf("Newsroom");
-      expect(shop, labels.join("|")).toBeGreaterThanOrEqual(0);
-      expect(labels[shop + 1]).toBe("Innovation With Purpose");
-      expect(labels[shop + 2]).toBe("Join Us");
+      const expected = [
+        "Home", "About Us", "Solutions", "Case Studies", "Innovation With Purpose",
+        "Oboya Terra", "Blog", "Newsroom", "Join Us", "Contact Us",
+      ];
+      const positions = expected.map((label) => labels.indexOf(label));
+      expect(positions.every((p) => p >= 0), labels.join("|")).toBe(true);
+      expect([...positions].sort((a, b) => a - b), labels.join("|")).toEqual(positions);
     });
   });
 

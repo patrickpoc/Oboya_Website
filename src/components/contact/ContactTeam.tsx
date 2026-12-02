@@ -1,13 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Container } from "@/components/ui/container";
 import { CountryFlag } from "@/components/ui/country-flag";
-import {
-  CONTACT_REGION_IDS as CONTACT_REGIONS,
-  type ContactPerson,
-} from "@/lib/cms/repositories/contact-team-repository";
+import type { ContactView } from "@/lib/cms/contact-page-view";
+import type { ContactPerson } from "@/lib/cms/repositories/contact-team-repository";
 import { cn } from "@/lib/utils";
 
 const ALL = "all";
@@ -21,19 +18,20 @@ function initials(name: string) {
     .join("");
 }
 
-export function ContactTeam({ team }: { team: ContactPerson[] }) {
-  const t = useTranslations("contact.team");
-  const regions = useMemo(
-    () => CONTACT_REGIONS.filter((r) => team.some((p) => p.region === r)),
-    [team]
-  );
+export function ContactTeam({ team, view }: { team: ContactPerson[]; view: ContactView }) {
+  const t = view.text;
+  const known = new Set(view.regionIds);
+  const visible = team.filter((p) => known.has(p.region));
+  const tabs = [
+    { id: ALL, label: t.teamAll },
+    ...view.filters.filter((f) => visible.some((p) => p.region === f.id)),
+  ];
   const [selected, setSelected] = useState<string>(ALL);
-  const active = selected === ALL ? ALL : regions.find((r) => r === selected) ?? ALL;
+  const active = tabs.some((x) => x.id === selected) ? selected : ALL;
 
-  if (!regions.length) return null;
+  if (tabs.length < 2) return null;
 
-  const people = active === ALL ? team : team.filter((p) => p.region === active);
-  const tabs = [ALL, ...regions];
+  const people = active === ALL ? visible : visible.filter((p) => p.region === active);
 
   return (
     <section className="pb-20 pt-14 md:pb-28" aria-labelledby="contact-team-title">
@@ -42,10 +40,10 @@ export function ContactTeam({ team }: { team: ContactPerson[] }) {
           id="contact-team-title"
           className="mx-auto mb-10 max-w-3xl text-center font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.02em] text-oboya-blue-dark text-balance md:mb-12"
         >
-          {t("title")}
+          {t.teamTitle}
         </h2>
-        <div role="group" aria-label={t("title")} className="flex flex-wrap gap-2">
-          {tabs.map((region) => (
+        <div role="group" aria-label={t.teamTitle} className="flex flex-wrap gap-2">
+          {tabs.map(({ id: region, label }) => (
             <button
               key={region}
               type="button"
@@ -58,7 +56,7 @@ export function ContactTeam({ team }: { team: ContactPerson[] }) {
                   : "bg-oboya-soft-white text-oboya-blue-dark hover:bg-oboya-blue/10"
               )}
             >
-              {region === ALL ? t("all") : t(`regions.${region}`)}
+              {label}
             </button>
           ))}
         </div>

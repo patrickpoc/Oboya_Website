@@ -1,5 +1,6 @@
 import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { caseStudies } from "@/constants/content-data";
+import { normalizeRegionSelection, type RegionSelection } from "@/lib/regions";
 
 export type CaseStudyRegion = "europe" | "americas" | "asia" | "other";
 
@@ -20,11 +21,15 @@ export interface CmsCaseStudy {
   solution: LocalizedString;
   implementation: LocalizedString;
   results: LocalizedString;
+  /** Ordered short bullets shown under "Results:" on list cards (falls back to `results` when empty). */
+  resultBullets: LocalizedString[];
   client: string;
   timeline: LocalizedString;
   industry: string;
   country: string;
   region: CaseStudyRegion;
+  /** Public region filter targeting (see regions.ts). Missing = all regions. */
+  regions?: RegionSelection;
   segment: string;
   coverImage: string;
   images: string[];
@@ -346,6 +351,7 @@ function seed(): CmsCaseStudy[] {
       solution: copy?.solution ?? emptyLoc(),
       implementation: copy?.implementation ?? emptyLoc(),
       results: copy?.results ?? emptyLoc(),
+      resultBullets: [],
       client: copy?.client ?? "",
       timeline: copy?.timeline ?? emptyLoc(),
       industry: c.industry,
@@ -380,10 +386,28 @@ export function toLocalizedText(raw: unknown): LocalizedString {
   return { en: get("en"), "pt-BR": get("pt-BR"), es: get("es"), "zh-CN": get("zh-CN") };
 }
 
+export const RESULT_BULLETS_MAX = 6;
+export const RESULT_BULLET_MAX_LENGTH = 160;
+
+/** Back-compat (missing -> []), trims, caps length/count, drops items blank in every locale. */
+export function normalizeResultBullets(raw: unknown): LocalizedString[] {
+  if (!Array.isArray(raw)) return [];
+  const clip = (v: string) => v.trim().slice(0, RESULT_BULLET_MAX_LENGTH).trim();
+  return raw
+    .map((item) => {
+      const l = toLocalizedText(item);
+      return { en: clip(l.en), "pt-BR": clip(l["pt-BR"]), es: clip(l.es), "zh-CN": clip(l["zh-CN"]) };
+    })
+    .filter((l) => l.en || l["pt-BR"] || l.es || l["zh-CN"])
+    .slice(0, RESULT_BULLETS_MAX);
+}
+
 export function normalizeCaseStudy(study: CmsCaseStudy): CmsCaseStudy {
   const t = (study.testimonial ?? {}) as Partial<Record<keyof CmsCaseStudyTestimonial, unknown>>;
   return {
     ...study,
+    regions: normalizeRegionSelection((study as { regions?: unknown }).regions),
+    resultBullets: normalizeResultBullets((study as { resultBullets?: unknown }).resultBullets),
     testimonial: {
       quote: toLocalizedText(t.quote),
       author: toLocalizedText(t.author),

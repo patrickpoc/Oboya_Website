@@ -9,6 +9,10 @@ import {
   readCmsDocumentData,
   writeCmsDocumentData,
 } from "@/lib/cms/server/cms-document.server";
+import {
+  assertTeamRegions,
+  readContactPageSettingsStrict,
+} from "@/lib/cms/server/contact-page.server";
 import { readCmsDocumentChecked } from "@/lib/cms/server/strict-read";
 
 export const CONTACT_TEAM_DOC_ID = "contact-team";
@@ -32,6 +36,7 @@ export async function saveContactTeamDurable(
 ): Promise<ContactPerson[]> {
   await readContactTeamStrict();
   const saved = normalizeContactTeam(team);
+  assertTeamRegions(saved, (await readContactPageSettingsStrict()).filters.map((f) => f.id));
   await writeCmsDocumentData(CONTACT_TEAM_DOC_ID, "website", saved);
   return saved;
 }

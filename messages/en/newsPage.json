@@ -11,5 +11,7 @@
   "nextPage": "Next page",
   "detailPlaceholder": "Full article content will appear here once added in the dashboard.",
   "intro": "Stay up to date on developments across Oboya's global operations, strategic partnerships, events, and innovation initiatives.",
-  "categoryAll": "All"
+  "categoryAll": "All",
+  "regionLabel": "Region",
+  "regionAll": "All regions"
 }

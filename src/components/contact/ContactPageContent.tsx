@@ -13,6 +13,7 @@ import {
 } from "@/components/contact/ContactFieldControls";
 import { ContactIntroStep } from "@/components/contact/ContactIntroStep";
 import { ContactTeam } from "@/components/contact/ContactTeam";
+import type { ContactView } from "@/lib/cms/contact-page-view";
 import type { ContactPerson } from "@/lib/cms/repositories/contact-team-repository";
 import { ContactThankYouDialog } from "@/components/contact/ContactThankYouDialog";
 import { Container } from "@/components/ui/container";
@@ -31,9 +32,14 @@ function isFormDeepLink() {
   return new URLSearchParams(search).get("step") === "form" || hash === "#form";
 }
 
-export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
+export function ContactPageContent({
+  team = [],
+  view,
+}: {
+  team?: ContactPerson[];
+  view: ContactView;
+}) {
   const t = useTranslations("contact");
-  const tPages = useTranslations("pages.contact");
 
   const [step, setStep] = useState<"intro" | "form">("intro");
   const [thanksOpen, setThanksOpen] = useState(false);
@@ -97,7 +103,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
     setError(null);
 
     if (!countryCode) {
-      setError(t("countryPlaceholder"));
+      setError(view.text.countryPlaceholder);
       return;
     }
 
@@ -112,7 +118,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
     const formData = new FormData(form);
     const country =
       countryCode === OTHER_COUNTRY_CODE
-        ? { code: OTHER_COUNTRY_CODE, name: t("countryOther") }
+        ? { code: OTHER_COUNTRY_CODE, name: view.text.countryOther }
         : getWorldCountryByCode(countryCode);
 
     const local = phoneLocal.trim().replace(/^0+/, "");
@@ -159,8 +165,8 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
   if (step === "intro") {
     return (
       <div className="bg-white">
-        <ContactIntroStep onStart={startRequest} />
-        <ContactTeam team={team} />
+        <ContactIntroStep onStart={startRequest} view={view} />
+        <ContactTeam team={team} view={view} />
       </div>
     );
   }
@@ -170,10 +176,10 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
       <section className="bg-oboya-blue-dark pb-36 pt-16 md:pb-44 md:pt-20">
         <Container className="text-center">
           <p className="text-sm font-medium tracking-wide text-white/80">
-            {tPages("title")}
+            {view.text.heroTitle}
           </p>
           <h1 ref={formHeadingRef} tabIndex={-1} className="mx-auto mt-6 outline-none max-w-3xl font-display text-[length:var(--text-heading)] leading-[var(--text-heading-leading)] text-white">
-            {tPages("description")}
+            {view.text.heroDescription}
           </h1>
         </Container>
       </section>
@@ -183,7 +189,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
           <div className="grid overflow-hidden rounded-sm bg-white shadow-[var(--shadow-card)] md:grid-cols-[minmax(240px,0.38fr)_1fr]">
             <aside className="flex flex-col gap-8 bg-oboya-soft-white px-4 py-8 sm:px-8 md:px-10 md:py-12">
               <h2 className="font-display text-xl font-semibold text-oboya-blue-dark md:text-2xl">
-                {t("sidebarTitle")}
+                {view.text.sidebarTitle}
               </h2>
 
               <div className="flex items-center gap-4">
@@ -192,7 +198,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-oboya-green transition-opacity hover:opacity-80"
-                  aria-label={t("linkedin")}
+                  aria-label={view.text.linkedinLabel}
                 >
                   <LinkedInIcon className="size-5" />
                 </a>
@@ -201,7 +207,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-oboya-green transition-opacity hover:opacity-80"
-                  aria-label={t("instagram")}
+                  aria-label={view.text.instagramLabel}
                 >
                   <InstagramIcon className="size-5" />
                 </a>
@@ -217,7 +223,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                 >
                   <div className="relative h-36 sm:h-44">
                     <Image
-                      src="/assets/homepage/wheel-growing.jpg"
+                      src={view.images.formImage}
                       alt=""
                       fill
                       sizes="(min-width: 768px) 60vw, 100vw"
@@ -236,14 +242,14 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                   </div>
                   <div className="flex flex-col gap-5 px-6 py-8 text-oboya-blue-dark sm:px-10 sm:py-10">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-green">
-                      {t("sent.eyebrow")}
+                      {view.text.sentEyebrow}
                     </p>
                     <h3 className="font-display text-[length:clamp(1.5rem,2.4vw,1.875rem)] font-light leading-[1.2]">
-                      {t("sent.title")}
+                      {view.text.sentTitle}
                     </h3>
                     <span aria-hidden className="h-0.5 w-12 bg-oboya-orange" />
                     <p className="max-w-prose text-base leading-relaxed text-oboya-blue-dark/80">
-                      {t("success")}
+                      {view.text.success}
                     </p>
                     <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
                       <button
@@ -251,7 +257,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         onClick={resetForm}
                         className="inline-flex min-h-11 items-center justify-center rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold text-oboya-blue-dark transition-colors hover:bg-oboya-blue-dark hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue-light"
                       >
-                        {t("sent.again")}
+                        {view.text.sentAgain}
                       </button>
                       <Link
                         href="/"
@@ -260,7 +266,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         <span className="flex size-8 items-center justify-center rounded-full border border-oboya-orange transition-colors group-hover:bg-oboya-orange group-hover:text-white">
                           <ChevronRight className="size-4" aria-hidden />
                         </span>
-                        {t("sent.home")}
+                        {view.text.sentHome}
                       </Link>
                     </div>
                   </div>
@@ -273,7 +279,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="firstName"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("field1")}
+                        {view.text.field1}
                       </label>
                       <input
                         id="firstName"
@@ -281,7 +287,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         type="text"
                         required
                         autoComplete="given-name"
-                        placeholder={t("field1Placeholder")}
+                        placeholder={view.text.field1Placeholder}
                         className={underlineField}
                       />
                     </div>
@@ -290,7 +296,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="lastName"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("field2")}
+                        {view.text.field2}
                       </label>
                       <input
                         id="lastName"
@@ -298,7 +304,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         type="text"
                         required
                         autoComplete="family-name"
-                        placeholder={t("field2Placeholder")}
+                        placeholder={view.text.field2Placeholder}
                         className={underlineField}
                       />
                     </div>
@@ -310,7 +316,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="email"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("email")}
+                        {view.text.email}
                       </label>
                       <input
                         id="email"
@@ -318,7 +324,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         type="email"
                         required
                         autoComplete="email"
-                        placeholder={t("emailPlaceholder")}
+                        placeholder={view.text.emailPlaceholder}
                         className={underlineField}
                       />
                     </div>
@@ -327,15 +333,15 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="phone"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("phone")}
+                        {view.text.phone}
                       </label>
                       <div className="flex items-end gap-3">
                         <PhoneCountrySelect
                           value={phoneCountryCode}
                           onChange={setPhoneCountryCode}
-                          label={t("phoneCountry")}
-                          searchPlaceholder={t("phoneCountrySearch")}
-                          emptyLabel={t("phoneCountryEmpty")}
+                          label={view.text.phoneCountry}
+                          searchPlaceholder={view.text.phoneCountrySearch}
+                          emptyLabel={view.text.phoneCountryEmpty}
                         />
                         <input
                           id="phone"
@@ -344,7 +350,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                           autoComplete="tel-national"
                           value={phoneLocal}
                           onChange={(event) => setPhoneLocal(event.target.value)}
-                          placeholder={t("phoneLocalPlaceholder")}
+                          placeholder={view.text.phoneLocalPlaceholder}
                           className={underlineField}
                         />
                       </div>
@@ -357,7 +363,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="company"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("company")}
+                        {view.text.company}
                       </label>
                       <input
                         id="company"
@@ -365,7 +371,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         type="text"
                         maxLength={COMPANY_MAX}
                         autoComplete="organization"
-                        placeholder={t("companyPlaceholder")}
+                        placeholder={view.text.companyPlaceholder}
                         className={underlineField}
                       />
                     </div>
@@ -374,16 +380,16 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         htmlFor="countryCode"
                         className="text-sm font-semibold text-oboya-blue-dark"
                       >
-                        {t("country")}
+                        {view.text.country}
                       </label>
                       <CountrySelect
                         value={countryCode}
                         onChange={setCountryCode}
-                        label={t("country")}
-                        placeholder={t("countryPlaceholder")}
-                        otherLabel={t("countryOther")}
-                        searchPlaceholder={t("countrySearch")}
-                        emptyLabel={t("countryEmpty")}
+                        label={view.text.country}
+                        placeholder={view.text.countryPlaceholder}
+                        otherLabel={view.text.countryOther}
+                        searchPlaceholder={view.text.countrySearch}
+                        emptyLabel={view.text.countryEmpty}
                       />
                     </div>
                   </div>
@@ -393,7 +399,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                       htmlFor="subject"
                       className="text-sm font-semibold text-oboya-blue-dark"
                     >
-                      {t("subject")}
+                      {view.text.subject}
                     </label>
                     <input
                       id="subject"
@@ -403,7 +409,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                       maxLength={SUBJECT_MAX}
                       value={subject}
                       onChange={(event) => setSubject(event.target.value)}
-                      placeholder={t("subjectPlaceholder")}
+                      placeholder={view.text.subjectPlaceholder}
                       className={underlineField}
                     />
                     <CharCount remaining={SUBJECT_MAX - subject.length} />
@@ -414,7 +420,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                       htmlFor="message"
                       className="text-sm font-semibold text-oboya-blue-dark"
                     >
-                      {t("message")}
+                      {view.text.message}
                     </label>
                     <textarea
                       id="message"
@@ -460,7 +466,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                         onChange={(event) => setMarketingOptIn(event.target.checked)}
                         className="mt-0.5 size-4 accent-oboya-blue-dark"
                       />
-                      <span>{t("marketingOptIn")}</span>
+                      <span>{view.text.marketingOptIn}</span>
                     </label>
                   </div>
 
@@ -476,7 +482,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
                       disabled={submitting}
                       className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase transition-colors hover:bg-oboya-blue-dark hover:text-white disabled:opacity-60 sm:w-auto"
                     >
-                      {submitting ? t("submitting") : t("submit")}
+                      {submitting ? view.text.submitting : view.text.submit}
                     </button>
                   </div>
                 </form>
@@ -485,7 +491,7 @@ export function ContactPageContent({ team = [] }: { team?: ContactPerson[] }) {
           </div>
         </Container>
       </section>
-      <ContactThankYouDialog open={thanksOpen} onOpenChange={setThanksOpen} />
+      <ContactThankYouDialog open={thanksOpen} onOpenChange={setThanksOpen} view={view} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { blogPosts } from "@/constants/content-data";
 import { BLOG_SEED_I18N } from "@/lib/cms/blog-i18n";
+import { normalizeRegionSelection, type RegionSelection } from "@/lib/regions";
 import { normalizeExternalUrl } from "@/lib/cms/news-external";
 
 export const BLOG_CROP_IDS = ["flowers", "vegetables", "fruits"] as const;
@@ -23,6 +24,8 @@ export interface CmsBlogPost {
   crops: BlogCropId[];
   /** Post shown in the featured slot of the blog. */
   featured: boolean;
+  /** Public region filter targeting (see regions.ts). Missing = all regions. */
+  regions?: RegionSelection;
   status: CmsStatus;
   publishedAt?: string;
   /** Manual listing order — lower appears first. Falls back to publishedAt. */
@@ -84,6 +87,7 @@ export function normalizeBlogPost(post: CmsBlogPost): CmsBlogPost {
     categoryId: LEGACY_CATEGORY[post.categoryId] ?? post.categoryId,
     crops,
     featured: (post as { featured?: unknown }).featured === true,
+    regions: normalizeRegionSelection((post as { regions?: unknown }).regions),
     kind,
   };
   if (kind === "article") {

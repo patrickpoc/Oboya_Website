@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { SolutionsExplorer } from "@/components/solutions/SolutionsExplorer";
 import { SolutionsCta } from "@/components/solutions/SolutionsCta";
-import { SolutionsFeatured } from "@/components/solutions/SolutionsFeatured";
 import { pickLocalized } from "@/lib/cms/utils";
 import { readSolutionsPageSettingsDurable } from "@/lib/cms/server/solutions-page.server";
-import { readCaseStudiesDurable } from "@/lib/cms/server/case-studies.server";
+import { readSolutionsFeaturedCaseStudies } from "@/lib/cms/readers";
 import { splitCaseStudyExcerpt } from "@/lib/case-studies/excerpt";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -19,19 +18,21 @@ export async function SolutionsPageContent() {
     dateStyle: "long",
     timeZone: "UTC",
   });
-  const featured = (await readCaseStudiesDurable())
-    .filter((s) => s.status === "published")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 2)
-    .map((s) => ({
-      id: s.id,
-      href: `/case-studies/${s.slug}`,
-      title: pickLocalized(s.title, locale),
-      date: dateFmt.format(new Date(s.createdAt)),
-      excerpt: splitCaseStudyExcerpt(pickLocalized(s.excerpt, locale))[0] ?? "",
-      category: s.industry,
-      imageSrc: s.coverImage || FALLBACK_COVER,
-    }));
+  const byFilter = await readSolutionsFeaturedCaseStudies();
+  const featuredByFilter = Object.fromEntries(
+    Object.entries(byFilter).map(([filterId, list]) => [
+      filterId,
+      list.slice(0, 4).map((s) => ({
+        id: s.id,
+        href: `/case-studies/${s.slug}`,
+        title: pickLocalized(s.title, locale),
+        date: dateFmt.format(new Date(s.createdAt)),
+        excerpt: splitCaseStudyExcerpt(pickLocalized(s.excerpt, locale))[0] ?? "",
+        category: s.industry,
+        imageSrc: s.coverImage || FALLBACK_COVER,
+      })),
+    ])
+  );
 
   return (
     <>
@@ -40,16 +41,16 @@ export async function SolutionsPageContent() {
         body={pickLocalized(settings.hero.body, locale)}
       />
       <Suspense fallback={null}>
-        <SolutionsExplorer settings={settings} />
-      </Suspense>
-      {featured.length > 0 ? (
-        <SolutionsFeatured
-          title={t("title")}
-          tagLabel={t("caseStudyTag")}
-          readLabel={t("readArticle")}
-          items={featured}
+        <SolutionsExplorer
+          settings={settings}
+          featuredByFilter={featuredByFilter}
+          featuredLabels={{
+            title: t("title"),
+            tagLabel: t("caseStudyTag"),
+            readLabel: t("readArticle"),
+          }}
         />
-      ) : null}
+      </Suspense>
       <SolutionsCta
         title={pickLocalized(settings.cta.title, locale)}
         description={pickLocalized(settings.cta.description, locale)}

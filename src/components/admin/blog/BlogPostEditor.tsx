@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
+import { RegionsField } from "@/components/admin/RegionsField";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { BLOG_CROP_IDS, type CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
@@ -407,6 +408,7 @@ export function BlogPostEditor({ scope }: { scope: BlogCategoryScope }) {
                 <p className="text-xs text-muted-foreground">{t("cropsHint")}</p>
               </div>
               )}
+              <RegionsField value={post.regions} onChange={(regions) => setPost({ ...post, regions })} />
               <div className="space-y-1.5">
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <Switch

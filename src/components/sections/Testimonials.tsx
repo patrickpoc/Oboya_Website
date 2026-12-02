@@ -28,6 +28,27 @@ function QuoteMark({ className }: { className?: string }) {
   );
 }
 
+/** Quote text with the opening/closing marks glued inline to the first/last word so neither wraps alone. */
+function QuoteText({ text }: { text: string }) {
+  const trimmed = text.trim();
+  const firstEnd = trimmed.search(/\s/);
+  const i = trimmed.search(/\S+$/);
+  const single = firstEnd === -1;
+  return (
+    <>
+      <span className="whitespace-nowrap">
+        <QuoteMark className="mr-1.5 inline-block h-3 w-auto align-baseline text-oboya-blue-light md:h-3.5" />
+        {single ? "" : trimmed.slice(0, firstEnd)}
+      </span>
+      {single ? "" : trimmed.slice(firstEnd, i)}
+      <span className="whitespace-nowrap">
+        {trimmed.slice(i)}
+        <QuoteMark className="ml-1.5 inline-block h-3 w-auto rotate-180 align-baseline text-oboya-blue-light md:h-3.5" />
+      </span>
+    </>
+  );
+}
+
 function cardsPerView(width: number) {
   if (width < 640) return 1;
   if (width < 1024) return 2;
@@ -202,20 +223,16 @@ export function Testimonials({
                 width: cardWidth > 0 ? cardWidth : "min(100%, 20rem)",
               }}
             >
-              <QuoteMark className="h-6 w-auto self-start text-oboya-blue-light md:h-7" />
-
-              <div className="mt-3 flex min-h-0 w-[90%] flex-1 flex-col gap-2.5">
+              <div className="flex min-h-0 w-[90%] flex-1 flex-col gap-2.5">
                 <div className="flex min-h-0 flex-1 gap-2.5">
                   <div
                     className="mt-0.5 w-px shrink-0 self-stretch bg-white/25"
                     aria-hidden
                   />
                   <p className="text-base leading-relaxed text-white/90 italic md:text-lg md:leading-relaxed">
-                    {pickLocalized(item.quote, locale)}
+                    <QuoteText text={pickLocalized(item.quote, locale)} />
                   </p>
                 </div>
-                {/* Closing mark: the opening one rotated 180°, right-aligned after the text. */}
-                <QuoteMark className="h-6 w-auto shrink-0 rotate-180 self-end text-oboya-blue-light md:h-7" />
               </div>
 
               <footer className="mt-auto w-[90%] pt-4">

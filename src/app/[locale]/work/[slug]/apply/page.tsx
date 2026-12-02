@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
+import { fill } from "@/components/work-with-us/careers-view";
+import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
+import { readCareersPageSettings } from "@/lib/cms/readers";
 import { ApplyShell } from "@/components/work-with-us/ApplyShell";
 import { getPublicOpeningBySlug } from "@/lib/cms/server/careers-public.server";
 
@@ -12,9 +15,9 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const opening = await getPublicOpeningBySlug(slug, locale);
-  const t = await getTranslations({ locale, namespace: "workWithUsPage.meta" });
+  const { text } = resolveCareersView(await readCareersPageSettings(), locale);
   return {
-    title: opening ? t("applyTitle", { title: opening.title }) : t("listTitle"),
+    title: opening ? fill(text.metaApplyTitle, { title: opening.title }) : text.metaListTitle,
     robots: { index: false, follow: true },
   };
 }
@@ -27,7 +30,10 @@ export default async function ApplyPage({ params }: Props) {
 
   return (
     <SiteLayout navbarSolidTone="dark">
-      <ApplyShell opening={{ slug: opening.slug, title: opening.title }} />
+      <ApplyShell
+        opening={{ slug: opening.slug, title: opening.title }}
+        c={resolveCareersView(await readCareersPageSettings(), locale)}
+      />
     </SiteLayout>
   );
 }

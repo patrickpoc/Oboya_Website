@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OpeningDetail } from "@/components/work-with-us/OpeningDetail";
+import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
+import { readCareersPageSettings } from "@/lib/cms/readers";
 import { routing } from "@/i18n/routing";
 import { getPublicOpeningBySlug, listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 
@@ -19,10 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const opening = await getPublicOpeningBySlug(slug, locale);
   if (!opening) {
-    const t = await getTranslations({ locale, namespace: "workWithUsPage.detail.notFound" });
-    return { title: t("title"), robots: { index: false } };
+    const { text } = resolveCareersView(await readCareersPageSettings(), locale);
+    return { title: text.notFoundTitle, robots: { index: false } };
   }
-  const description = opening.summary || (await getTranslations({ locale, namespace: "workWithUsPage.meta" }))("listDescription");
+  const description = opening.summary || resolveCareersView(await readCareersPageSettings(), locale).text.metaListDescription;
   return {
     title: opening.title,
     description,
@@ -37,12 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function OpeningPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [opening, all] = await Promise.all([getPublicOpeningBySlug(slug, locale), listPublicOpenings(locale)]);
+  const [opening, all, settings] = await Promise.all([
+    getPublicOpeningBySlug(slug, locale),
+    listPublicOpenings(locale),
+    readCareersPageSettings(),
+  ]);
   if (!opening) notFound();
 
   return (
     <SiteLayout navbarSolidTone="dark">
-      <OpeningDetail opening={opening} all={all} />
+      <OpeningDetail opening={opening} all={all} c={resolveCareersView(settings, locale)} />
     </SiteLayout>
   );
 }

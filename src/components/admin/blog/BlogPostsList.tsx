@@ -12,6 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { categoriesForScope, type BlogCategory, type BlogCategoryScope } from "@/lib/cms/repositories/blog-categories-repository";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import { sortBlogPostsForDisplay } from "@/lib/cms/repositories/blog-repository";
+import { useRegionsSummary } from "@/components/admin/RegionsField";
 import { cn } from "@/lib/utils";
 import { CMS_LOCALES } from "@/lib/cms/news-external";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
@@ -22,6 +23,7 @@ export function BlogPostsList({ scope }: { scope: BlogCategoryScope }) {
   const t = useTranslations("admin.blog.posts");
   const tNews = useTranslations("admin.blog.newsPosts");
   const tCommon = useTranslations("admin.common");
+  const regionsSummary = useRegionsSummary();
   const [posts, setPosts] = useState<CmsBlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -224,6 +226,7 @@ export function BlogPostsList({ scope }: { scope: BlogCategoryScope }) {
                     ) : null}
                   </>
                 ) : null}
+                <StatusPill tone="muted">{regionsSummary(post.regions)}</StatusPill>
                 {post.featured ? (
                   <StatusPill tone="info">{t("featuredBadge")}</StatusPill>
                 ) : null}

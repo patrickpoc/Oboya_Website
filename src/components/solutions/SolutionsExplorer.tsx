@@ -22,6 +22,10 @@ import {
   buildShopHrefForSolution,
   mergeShopFilterTargets,
 } from "@/lib/solutions/solutions-shop-linking";
+import {
+  SolutionsFeatured,
+  type FeaturedItem,
+} from "@/components/solutions/SolutionsFeatured";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -29,9 +33,15 @@ const focusRing =
 
 interface SolutionsExplorerProps {
   settings: SolutionsPageSettings;
+  featuredByFilter: Record<string, FeaturedItem[]>;
+  featuredLabels: { title: string; tagLabel: string; readLabel: string };
 }
 
-export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
+export function SolutionsExplorer({
+  settings,
+  featuredByFilter,
+  featuredLabels,
+}: SolutionsExplorerProps) {
   const t = useTranslations("solutionsPage.explorer");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
@@ -75,7 +85,10 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
           .map((c) => pickLocalized(c, locale))
           .filter(Boolean);
 
+  const featuredItems = featuredByFilter[activeCrop?.id ?? activeFilter] ?? [];
+
   return (
+    <>
     <section
       id="solutions-explorer"
       aria-labelledby="solutions-explorer-heading"
@@ -207,5 +220,9 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
         </motion.div>
       </Container>
     </section>
+    {featuredItems.length > 0 ? (
+      <SolutionsFeatured key={activeFilter} {...featuredLabels} items={featuredItems} />
+    ) : null}
+    </>
   );
 }

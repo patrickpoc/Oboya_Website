@@ -39,5 +39,7 @@
   },
   "backToBlog": "Volver al blog",
   "categoryAll": "Todas",
-  "externalLinkLabel": "{title} ({source}, se abre en una pestaña nueva)"
+  "externalLinkLabel": "{title} ({source}, se abre en una pestaña nueva)",
+  "regionLabel": "Región",
+  "regionAll": "Todas las regiones"
 }

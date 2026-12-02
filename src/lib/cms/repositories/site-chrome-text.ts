@@ -14,6 +14,7 @@ export const NAV_TEXT = {
   innovationWithPurpose: { "en": "Innovation With Purpose", "pt-BR": "Inovação com Propósito", "es": "Innovación con Propósito", "zh-CN": "使命驱动的创新" },
   joinUs: { "en": "Join Us", "pt-BR": "Trabalhe Conosco", "es": "Únete a Nosotros", "zh-CN": "加入我们" },
   contactUs: { "en": "Contact Us", "pt-BR": "Fale Conosco", "es": "Contáctenos", "zh-CN": "联系我们" },
+  oboyaTerra: { "en": "Oboya Terra", "pt-BR": "Oboya Terra", "es": "Oboya Terra", "zh-CN": "Oboya Terra" },
   contact: { "en": "Contact Us", "pt-BR": "Fale Conosco", "es": "Contáctenos", "zh-CN": "联系我们" },
 } satisfies Record<string, LocalizedString>;
 

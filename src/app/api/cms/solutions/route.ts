@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
-import type { SolutionsPageSettings } from "@/lib/cms/repositories/solutions-page-repository";
 import {
+  normalizeSolutionsPageSettings,
+  type SolutionsPageSettings,
+} from "@/lib/cms/repositories/solutions-page-repository";
+import {
+  assertFeaturedCaseStudiesValid,
   readSolutionsPageSettingsDurable,
   readSolutionsPageSettingsStrict,
   saveSolutionsPageSettingsDurable,
@@ -8,7 +12,12 @@ import {
 import { CmsReadError, isEditRead, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import { revalidateSolutionsPages } from "@/lib/cms/revalidate-site";
-import { gateSettingsDocument, stripApprovalMeta } from "@/lib/cms/server/approvals.server";
+import {
+  ApprovalError,
+  approvalErrorResponse,
+  gateSettingsDocument,
+  stripApprovalMeta,
+} from "@/lib/cms/server/approvals.server";
 
 export async function GET(request: Request) {
   try {
@@ -34,7 +43,14 @@ export async function PUT(request: Request) {
   if ("response" in auth) return auth.response;
 
   try {
-    const body = stripApprovalMeta((await request.json()) as SolutionsPageSettings);
+    const raw = await request.json().catch(() => null);
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new ApprovalError(400, "Invalid request body");
+    }
+    const body = normalizeSolutionsPageSettings(
+      stripApprovalMeta(raw as SolutionsPageSettings)
+    );
+    await assertFeaturedCaseStudiesValid(body, await readSolutionsPageSettingsStrict());
     return await gateSettingsDocument({
       user: auth.user,
       changeType: "website.solutions",
@@ -46,10 +62,6 @@ export async function PUT(request: Request) {
       revalidate: revalidateSolutionsPages,
     });
   } catch (error) {
-    if (error instanceof CmsReadError) return readFailureResponse(error);
-    const message =
-      error instanceof Error ? error.message : "Failed to save solutions settings";
-    console.error("Solutions save failed:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return approvalErrorResponse(error, "Failed to save solutions settings");
   }
 }

@@ -20,27 +20,37 @@ import {
 import { EMPLOYMENT_TYPES, SENIORITIES, type Seniority } from "@/lib/cms/careers/types";
 import { getWorldCountryByCode } from "@/lib/contact/world-countries";
 import { cn } from "@/lib/utils";
+import { fill, optLabel, type CareersView } from "./careers-view";
 import { OpeningCard } from "./OpeningCard";
 import { countryName } from "./opening-format";
 
 type Key = "country" | "q" | "city" | "department" | "employmentType" | "seniority" | "salary";
 
+const GRID_COLS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
+};
+
 const selectClass =
   "h-11 w-full rounded-sm border border-border/70 bg-white px-3 text-sm text-oboya-blue-dark outline-none focus-visible:border-oboya-blue focus-visible:ring-2 focus-visible:ring-oboya-blue/30";
 
-export function OpeningsList({ openings }: { openings: PublicJobOpening[] }) {
+export function OpeningsList({ openings, c }: { openings: PublicJobOpening[]; c: CareersView }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {openings.map((o) => (
-        <OpeningCard key={o.slug} opening={o} />
+        <OpeningCard key={o.slug} opening={o} c={c} />
       ))}
     </ul>
   );
 }
 
-export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
+export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c: CareersView }) {
   const t = useTranslations("workWithUsPage.board");
-  const tl = useTranslations("workWithUsPage.labels");
+  const x = c.text;
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -50,7 +60,8 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
   const rawCountry = (params.get("country") ?? "").toUpperCase();
   const rawSeniority = params.get("seniority") ?? "";
   const rawSalary = params.get("salary") ?? "";
-  const current: Record<Key, string> = {
+  const on = c.filters;
+  const raw: Record<Key, string> = {
     country: getWorldCountryByCode(rawCountry) ? rawCountry : "",
     q: params.get("q") ?? "",
     city: params.get("city") ?? "",
@@ -59,6 +70,11 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
     seniority: (SENIORITIES as readonly string[]).includes(rawSeniority) ? rawSeniority : "",
     salary: (SALARY_RANGE_IDS as readonly string[]).includes(rawSalary) ? rawSalary : "",
   };
+  // A switched-off filter ignores its URL param.
+  const current = Object.fromEntries(
+    (Object.keys(raw) as Key[]).map((k) => [k, k === "q" || on[k] ? raw[k] : ""])
+  ) as Record<Key, string>;
+  const visible = Object.values(on).filter(Boolean).length;
 
   const countries = useMemo(
     () =>
@@ -96,9 +112,9 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
   if (current.country) chips.push({ key: "country", label: countryName(current.country, locale) });
   if (current.city) chips.push({ key: "city", label: current.city });
   if (current.department) chips.push({ key: "department", label: current.department });
-  if (current.employmentType) chips.push({ key: "employmentType", label: tl(`employmentType.${current.employmentType}` as never) });
-  if (current.seniority) chips.push({ key: "seniority", label: tl(`seniority.${current.seniority}` as never) });
-  if (current.salary) chips.push({ key: "salary", label: t(`salary.${current.salary}` as never) });
+  if (current.employmentType) chips.push({ key: "employmentType", label: optLabel(c, "employmentType", current.employmentType) });
+  if (current.seniority) chips.push({ key: "seniority", label: optLabel(c, "seniority", current.seniority) });
+  if (current.salary) chips.push({ key: "salary", label: optLabel(c, "salary", current.salary) });
 
   const countryLabel = current.country ? countryName(current.country, locale) : "";
 
@@ -115,7 +131,7 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
       >
         <div className="relative flex-1">
           <label htmlFor="openings-q" className="sr-only">
-            {t("searchLabel")}
+            {x.searchLabel}
           </label>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-oboya-blue-dark/50" aria-hidden />
           <input
@@ -123,7 +139,7 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
             name="q"
             type="search"
             defaultValue={current.q}
-            placeholder={t("searchPlaceholder")}
+            placeholder={x.searchPlaceholder}
             autoComplete="off"
             className={cn(selectClass, "pl-9")}
           />
@@ -132,16 +148,16 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
           type="submit"
           className="h-11 rounded-full bg-oboya-blue-dark px-8 text-sm font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
         >
-          {t("searchSubmit")}
+          {x.searchSubmit}
         </button>
       </form>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <FilterSelect
+      <div className={cn("mt-4 grid grid-cols-2 gap-3", GRID_COLS[visible] ?? "lg:grid-cols-6")}>
+        {on.country ? <FilterSelect
           id="openings-country"
-          label={t("filters.country")}
+          label={x.filterCountry}
           value={current.country}
-          anyLabel={t("filters.allCountries")}
+          anyLabel={x.filterAllCountries}
           options={[
             ...countries.map((c) => ({ value: c.code, label: c.name })),
             ...(current.country && !countries.some((c) => c.code === current.country)
@@ -149,12 +165,12 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
               : []),
           ]}
           onChange={(v) => update({ country: v })}
-        />
-        <FilterSelect
+        /> : null}
+        {on.city ? <FilterSelect
           id="openings-city"
-          label={t("filters.city")}
+          label={x.filterCity}
           value={current.city}
-          anyLabel={t("filters.allCities")}
+          anyLabel={x.filterAllCities}
           options={[
             ...cities.map((c) => ({ value: c.name, label: c.name })),
             ...(current.city && !cities.some((c) => c.name === current.city)
@@ -162,52 +178,52 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
               : []),
           ]}
           onChange={(v) => update({ city: v })}
-        />
-        <FilterSelect
+        /> : null}
+        {on.department ? <FilterSelect
           id="openings-department"
-          label={t("filters.department")}
+          label={x.filterDepartment}
           value={current.department}
-          anyLabel={t("filters.allDepartments")}
+          anyLabel={x.filterAllDepartments}
           options={departments.map((d) => ({ value: d.name, label: d.name }))}
           onChange={(v) => update({ department: v })}
-        />
-        <FilterSelect
+        /> : null}
+        {on.employmentType ? <FilterSelect
           id="openings-type"
-          label={t("filters.employmentType")}
+          label={x.filterEmploymentType}
           value={current.employmentType}
-          anyLabel={t("filters.any")}
-          options={types.map((f) => ({ value: f.value, label: tl(`employmentType.${f.value}`) }))}
+          anyLabel={x.filterAny}
+          options={types.map((f) => ({ value: f.value, label: optLabel(c, "employmentType", f.value) }))}
           onChange={(v) => update({ employmentType: v })}
-        />
-        <FilterSelect
+        /> : null}
+        {on.seniority ? <FilterSelect
           id="openings-seniority"
-          label={t("filters.seniority")}
+          label={x.filterSeniority}
           value={current.seniority}
-          anyLabel={t("filters.any")}
-          options={seniorities.map((f) => ({ value: f.value, label: tl(`seniority.${f.value}`) }))}
+          anyLabel={x.filterAny}
+          options={seniorities.map((f) => ({ value: f.value, label: optLabel(c, "seniority", f.value) }))}
           onChange={(v) => update({ seniority: v })}
-        />
-        <FilterSelect
+        /> : null}
+        {on.salary ? <FilterSelect
           id="openings-salary"
-          label={t("filters.salaryRange")}
+          label={x.filterSalaryRange}
           value={current.salary}
-          anyLabel={t("filters.any")}
-          options={salaries.map((f) => ({ value: f.id, label: t(`salary.${f.id}`) }))}
+          anyLabel={x.filterAny}
+          options={salaries.map((f) => ({ value: f.id, label: optLabel(c, "salary", f.id) }))}
           onChange={(v) => update({ salary: v })}
-        />
+        /> : null}
       </div>
 
       {chips.length > 0 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={t("activeFilters")}>
-          {chips.map((c) => (
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={x.activeFilters}>
+          {chips.map((chip) => (
             <button
-              key={c.key}
+              key={chip.key}
               type="button"
-              onClick={() => update({ [c.key]: "" })}
-              aria-label={t("removeFilter", { label: c.label })}
+              onClick={() => update({ [chip.key]: "" })}
+              aria-label={fill(x.removeFilter, { label: chip.label })}
               className="inline-flex items-center gap-1.5 rounded-full bg-oboya-blue-dark px-3 py-1 text-xs font-medium text-white hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
             >
-              {c.label}
+              {chip.label}
               <X className="size-3" aria-hidden />
             </button>
           ))}
@@ -216,7 +232,7 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
             onClick={() => router.replace(pathname, { scroll: false })}
             className="text-xs font-medium text-oboya-blue underline-offset-2 hover:underline"
           >
-            {t("clearFilters")}
+            {x.clearFilters}
           </button>
         </div>
       ) : null}
@@ -226,13 +242,13 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
       </p>
 
       {results.length > 0 ? (
-        <OpeningsList openings={results} />
+        <OpeningsList openings={results} c={c} />
       ) : (
         <div className="rounded-sm border border-dashed border-border bg-white px-6 py-12 text-center">
           <p className="font-display text-lg font-semibold text-oboya-blue-dark">
-            {countryLabel ? t("empty.countryTitle", { country: countryLabel }) : t("empty.title")}
+            {countryLabel ? fill(x.emptyCountryTitle, { country: countryLabel }) : x.emptyTitle}
           </p>
-          <p className="mt-2 text-sm text-oboya-blue-dark/70">{t("empty.description")}</p>
+          <p className="mt-2 text-sm text-oboya-blue-dark/70">{x.emptyDescription}</p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {chips.length > 0 ? (
               <button
@@ -240,14 +256,14 @@ export function OpeningsBoard({ openings }: { openings: PublicJobOpening[] }) {
                 onClick={() => router.replace(pathname, { scroll: false })}
                 className="min-h-11 rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
               >
-                {t("empty.clearFilters")}
+                {x.emptyClearFilters}
               </button>
             ) : null}
             <Link
               href="/work/apply"
               className="inline-flex min-h-11 items-center rounded-full bg-oboya-green px-6 text-sm font-semibold tracking-wider text-white uppercase hover:bg-oboya-green/90"
             >
-              {t("empty.talentPoolCta")}
+              {x.emptyTalentPoolCta}
             </Link>
           </div>
         </div>

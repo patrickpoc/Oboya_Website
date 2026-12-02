@@ -11,5 +11,7 @@
   "nextPage": "下一页",
   "detailPlaceholder": "在后台添加后，完整文章内容将显示在此处。",
   "intro": "随时了解 Oboya 全球业务、战略合作、活动及创新举措的最新进展。",
-  "categoryAll": "全部"
+  "categoryAll": "全部",
+  "regionLabel": "地区",
+  "regionAll": "所有地区"
 }

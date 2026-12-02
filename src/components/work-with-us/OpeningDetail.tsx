@@ -4,14 +4,16 @@ import { siteConfig } from "@/constants/site";
 import { Link } from "@/i18n/navigation";
 import type { PublicJobOpening } from "@/lib/cms/careers/public";
 import { ApplyCard, MobileApplyBar } from "./ApplyCard";
+import type { CareersView } from "./careers-view";
 import { JobPostingJsonLd } from "./JobPostingJsonLd";
 import { OpeningMetaChips } from "./OpeningMetaChips";
 import { OpeningRichSection } from "./OpeningRichSection";
 import { OtherOpenings } from "./OtherOpenings";
 import { formatDate, formatMoney } from "./opening-format";
 
-export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all: PublicJobOpening[] }) {
+export function OpeningDetail({ opening, all, c }: { opening: PublicJobOpening; all: PublicJobOpening[]; c: CareersView }) {
   const t = useTranslations("workWithUsPage.detail");
+  const x = c.text;
   const tl = useTranslations("workWithUsPage.labels.salaryPeriod");
   const locale = useLocale();
   const url = `${siteConfig.url}/${locale}/work/${opening.slug}`;
@@ -27,11 +29,11 @@ export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all
   }
 
   const sections = [
-    { id: "sec-description", title: t("sections.description"), html: opening.descriptionHtml },
-    { id: "sec-responsibilities", title: t("sections.responsibilities"), html: opening.responsibilitiesHtml },
-    { id: "sec-requirements", title: t("sections.requirements"), html: opening.requirementsHtml },
-    { id: "sec-nice", title: t("sections.niceToHave"), html: opening.niceToHaveHtml },
-    { id: "sec-benefits", title: t("sections.benefits"), html: opening.benefitsHtml },
+    { id: "sec-description", title: x.sectionDescription, html: opening.descriptionHtml },
+    { id: "sec-responsibilities", title: x.sectionResponsibilities, html: opening.responsibilitiesHtml },
+    { id: "sec-requirements", title: x.sectionRequirements, html: opening.requirementsHtml },
+    { id: "sec-nice", title: x.sectionNiceToHave, html: opening.niceToHaveHtml },
+    { id: "sec-benefits", title: x.sectionBenefits, html: opening.benefitsHtml },
   ];
 
   return (
@@ -39,17 +41,17 @@ export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all
       <JobPostingJsonLd opening={opening} locale={locale} />
       <section className="bg-oboya-blue-dark pb-32 pt-10 md:pb-40 md:pt-14">
         <Container size="wide">
-          <nav aria-label={t("breadcrumbLabel")} className="text-sm text-white/70">
+          <nav aria-label={x.breadcrumbLabel} className="text-sm text-white/70">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
                 <Link href="/" className="hover:text-white hover:underline">
-                  {t("breadcrumbHome")}
+                  {x.breadcrumbHome}
                 </Link>
               </li>
               <li aria-hidden>/</li>
               <li>
                 <Link href="/work" className="hover:text-white hover:underline">
-                  {t("breadcrumbWork")}
+                  {x.breadcrumbWork}
                 </Link>
               </li>
               <li aria-hidden>/</li>
@@ -61,7 +63,7 @@ export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all
           <h1 className="mt-6 max-w-4xl font-display text-[length:var(--text-heading)] leading-[var(--text-heading-leading)] text-white">
             {opening.title}
           </h1>
-          <OpeningMetaChips opening={opening} tone="dark" className="mt-6" />
+          <OpeningMetaChips opening={opening} tone="dark" className="mt-6" c={c} />
           <p className="mt-5 text-sm text-white/70">
             {t("posted", { date: formatDate(opening.postedAt, locale) })}
             {opening.positions > 1 ? ` · ${t("positions", { count: opening.positions })}` : ""}
@@ -76,7 +78,7 @@ export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all
             {opening.summary ? (
               <section aria-labelledby="sec-summary" className="pb-6">
                 <h2 id="sec-summary" className="font-display text-xl font-semibold text-oboya-blue-dark md:text-2xl">
-                  {t("sections.summary")}
+                  {x.sectionSummary}
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-oboya-blue-dark/80">{opening.summary}</p>
               </section>
@@ -86,16 +88,16 @@ export function OpeningDetail({ opening, all }: { opening: PublicJobOpening; all
             ))}
             <div className="pt-6">
               <Link href="/work" className="text-sm font-medium text-oboya-blue underline-offset-2 hover:underline">
-                ← {t("backToOpenings")}
+                ← {x.detailBackToOpenings}
               </Link>
             </div>
           </article>
-          <ApplyCard opening={opening} salary={salary} url={url} />
+          <ApplyCard opening={opening} salary={salary} url={url} c={c} />
         </div>
       </Container>
 
-      <OtherOpenings current={opening} all={all} />
-      <MobileApplyBar slug={opening.slug} />
+      <OtherOpenings current={opening} all={all} c={c} />
+      <MobileApplyBar slug={opening.slug} c={c} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Check, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import type { ContactView } from "@/lib/cms/contact-page-view";
 import {
   InstagramIcon,
   LinkedInIcon,
@@ -23,21 +23,23 @@ const PILL =
 export function ContactThankYouDialog({
   open,
   onOpenChange,
+  view,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  view: ContactView;
 }) {
-  const t = useTranslations("contact.thanks");
+  const t = view.text;
   const social = [
     {
       href: siteConfig.social.instagram,
-      label: t("instagram"),
+      label: t.thanksInstagram,
       Icon: InstagramIcon,
       className: "bg-oboya-blue-dark text-white hover:bg-oboya-blue",
     },
     {
       href: siteConfig.social.linkedin,
-      label: t("linkedin"),
+      label: t.thanksLinkedin,
       Icon: LinkedInIcon,
       className: "bg-oboya-blue-dark text-white hover:bg-oboya-blue",
     },
@@ -51,7 +53,7 @@ export function ContactThankYouDialog({
       >
         <div className="relative h-44 sm:h-auto sm:min-h-[26rem]">
           <Image
-            src="/assets/homepage/cta-flowers-field.jpg"
+            src={view.images.thanksImage}
             alt=""
             fill
             sizes="(min-width: 640px) 320px, 100vw"
@@ -71,18 +73,18 @@ export function ContactThankYouDialog({
 
         <div className="flex flex-col justify-center gap-5 px-6 py-8 sm:px-10 sm:py-12 md:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-green">
-            {t("eyebrow")}
+            {t.thanksEyebrow}
           </p>
           <DialogTitle className="font-display text-[length:clamp(1.5rem,2.6vw,2rem)] font-light leading-[1.2] text-oboya-blue-dark">
-            {t("title")}
+            {t.thanksTitle}
           </DialogTitle>
           <span aria-hidden className="h-0.5 w-12 bg-oboya-orange" />
           <DialogDescription className="font-body text-base leading-relaxed text-oboya-blue-dark/80">
-            {t("body")}
+            {t.thanksBody}
           </DialogDescription>
 
           <div className="mt-2 flex flex-col gap-3 border-t border-oboya-blue-dark/10 pt-6">
-            <p className="text-sm font-semibold">{t("follow")}</p>
+            <p className="text-sm font-semibold">{t.thanksFollow}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
               {social.map(({ href, label, Icon, className }) => (
                 <a
@@ -104,7 +106,7 @@ export function ContactThankYouDialog({
           className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-oboya-blue-dark shadow-[var(--shadow-subtle)] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue-light"
         >
           <X className="size-4" aria-hidden />
-          <span className="sr-only">{t("close")}</span>
+          <span className="sr-only">{t.thanksClose}</span>
         </DialogClose>
       </DialogContent>
     </Dialog>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
+import { normalizeCaseStudy, type CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import {
   deleteCaseStudyDurable,
   readCaseStudiesStrict,
@@ -72,7 +72,12 @@ async function handleGET(request: Request) {
 async function handlePOST(request: Request) {
   const auth = await cmsGuard("case_studies", "edit");
   if ("response" in auth) return auth.response;
-  const body = stripApprovalMeta((await request.json()) as CmsCaseStudy);
+  const raw: unknown = await request.json().catch(() => null);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  // normalizeCaseStudy also normalizes `regions` (missing = all) before the approval gate.
+  const body = normalizeCaseStudy(stripApprovalMeta(raw as CmsCaseStudy));
   const gate = await submitOrApply({
     user: auth.user,
     changeType: "case_studies.upsert",

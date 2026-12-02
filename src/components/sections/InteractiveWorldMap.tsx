@@ -30,12 +30,20 @@ const FLAG_WIDTH_RATIO = 0.044;
 const FLAG_OFFSET_RATIO = 0.022;
 const FLAG_MIN_WIDTH_PX = 14;
 const FLAG_MAX_WIDTH_PX = 28;
+const ARROW_KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 export interface InteractiveWorldMapProps {
   locations: ResolvedMapLocation[];
   mapAlt: string;
   connections?: MapConnection[];
   showConnections?: boolean;
+  /** Public map: also show the green pin dot under flags (default: flags only). */
+  showPinDots?: boolean;
   editable?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
@@ -48,6 +56,7 @@ export function InteractiveWorldMap({
   mapAlt,
   connections,
   showConnections = true,
+  showPinDots = false,
   editable = false,
   selectedId = null,
   onSelect,
@@ -348,7 +357,7 @@ export function InteractiveWorldMap({
   );
 
   const handlePointerDown = useCallback(
-    (event: React.PointerEvent<SVGGElement>, id: string) => {
+    (event: React.PointerEvent<Element>, id: string) => {
       if (!editable || !onMove || !svgRef.current) return;
 
       event.preventDefault();
@@ -356,8 +365,14 @@ export function InteractiveWorldMap({
       onSelect?.(id);
       setDraggingId(id);
 
-      const target = event.currentTarget;
+      const target = event.currentTarget as SVGGElement;
       target.setPointerCapture(event.pointerId);
+
+      // Keep the grabbed point (flag or dot) under the cursor: remember pointer - pin.
+      const pin = locationsRef.current.find((item) => item.id === id);
+      const start = screenToSvg(svgRef.current, event.clientX, event.clientY);
+      const offsetX = pin ? start.x - pin.x : 0;
+      const offsetY = pin ? start.y - pin.y : 0;
 
       const handlePointerMove = (moveEvent: PointerEvent) => {
         if (!svgRef.current) return;
@@ -366,7 +381,11 @@ export function InteractiveWorldMap({
           moveEvent.clientX,
           moveEvent.clientY
         );
-        onMove(id, coords.x, coords.y);
+        onMove(
+          id,
+          Math.min(MAP_VIEWBOX.width, Math.max(0, coords.x - offsetX)),
+          Math.min(MAP_VIEWBOX.height, Math.max(0, coords.y - offsetY))
+        );
       };
 
       const handlePointerUp = () => {
@@ -397,7 +416,7 @@ export function InteractiveWorldMap({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}`}
-          className={cn("h-full w-full", editable && "cursor-crosshair")}
+          className={cn("h-full w-full", editable && "cursor-crosshair touch-none")}
           role="img"
           aria-label={mapAlt}
         >
@@ -446,11 +465,13 @@ export function InteractiveWorldMap({
             <g
               key={location.id}
               className={cn(
-                "outline-none focus:outline-none focus-visible:outline-none",
+                editable
+                  ? "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue-light"
+                  : "outline-none focus:outline-none focus-visible:outline-none",
                 editable ? "cursor-grab" : "cursor-pointer",
                 isDragging && "cursor-grabbing"
               )}
-              style={{ outline: "none" }}
+              style={editable ? undefined : { outline: "none" }}
               onMouseDown={(event) => {
                 // Prevent browser focus ring ("selection box") on click.
                 if (!editable) event.preventDefault();
@@ -465,6 +486,17 @@ export function InteractiveWorldMap({
               }}
               onPointerDown={(event) => handlePointerDown(event, location.id)}
               onKeyDown={(event) => {
+                const arrow = ARROW_KEYS[event.key];
+                if (editable && onMove && arrow) {
+                  event.preventDefault();
+                  const step = event.shiftKey ? 5 : 1;
+                  onMove(
+                    location.id,
+                    Math.min(MAP_VIEWBOX.width, Math.max(0, location.x + arrow[0] * step)),
+                    Math.min(MAP_VIEWBOX.height, Math.max(0, location.y + arrow[1] * step))
+                  );
+                  return;
+                }
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   if (editable) {
@@ -486,6 +518,9 @@ export function InteractiveWorldMap({
                 fill="transparent"
                 className="pointer-events-auto touch-manipulation"
               />
+              {/* Public map: the flag alone marks the country; the dot stays in the
+                  admin editor (placement) and for countries without a flag. */}
+              {editable || showPinDots || !location.flag ? (
               <circle
                 cx={location.x}
                 cy={location.y}
@@ -498,6 +533,7 @@ export function InteractiveWorldMap({
                   editable && isActive && "fill-oboya-blue-dark"
                 )}
               />
+              ) : null}
             </g>
           );
         })}
@@ -515,15 +551,21 @@ export function InteractiveWorldMap({
           <div
             key={`flag-${location.id}`}
             className={cn(
-              "pointer-events-none absolute z-[1] aspect-[3/2] -translate-x-1/2 -translate-y-full overflow-hidden rounded-[2px] border border-white/90 leading-none shadow-sm transition-transform duration-200 ease-out",
+              editable ? "pointer-events-auto cursor-grab touch-none" : "pointer-events-none",
+              "absolute z-[1] aspect-[3/2] -translate-x-1/2 overflow-hidden",
+              editable || showPinDots ? "-translate-y-full" : "-translate-y-1/2",
+              "rounded-[2px] border border-white/90 leading-none shadow-sm transition-transform duration-200 ease-out",
               isEmphasized && "z-[2] scale-[1.35]"
             )}
             style={{
               left: `${leftPercent}%`,
-              top: `calc(${topPercent}% - ${flagOffset}px)`,
+              top: editable || showPinDots ? `calc(${topPercent}% - ${flagOffset}px)` : `${topPercent}%`,
               width: `${flagWidth}px`,
             }}
             aria-hidden
+            onPointerDown={
+              editable ? (event) => handlePointerDown(event, location.id) : undefined
+            }
           >
             <CountryFlag code={location.flag} className="h-full w-full" />
           </div>
