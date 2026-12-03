@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 
@@ -10,16 +11,16 @@ export function LoremContent() {
     <section className="py-16 md:py-20">
       <Container size="narrow">
         <div className="flex flex-col gap-6">
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
+          <p className={`${BODY_CLASS} text-oboya-blue-dark`}>
             {t("loremP1")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
+          <p className={`${BODY_CLASS} text-oboya-blue-dark`}>
             {t("loremP2")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
+          <p className={`${BODY_CLASS} text-oboya-blue-dark`}>
             {t("loremP3")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
+          <p className={`${BODY_CLASS} text-oboya-blue-dark`}>
             {t("loremP4")}
           </p>
         </div>

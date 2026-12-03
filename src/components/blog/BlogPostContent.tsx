@@ -1,6 +1,6 @@
 "use client";
 
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useMemo } from "react";
@@ -92,11 +92,11 @@ export function BlogPostContent({
 
           {safeBody ? (
             <div
-              className="rich-text-content mt-10 max-w-none [&_a]:text-oboya-blue-light [&_img]:rounded-xl"
+              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light [&_img]:rounded-xl`}
               dangerouslySetInnerHTML={{ __html: safeBody }}
             />
           ) : (
-            <div className="mt-10 space-y-4 text-oboya-blue-dark">
+            <div className={`${BODY_CLASS} mt-10 space-y-4 text-oboya-blue-dark`}>
               {excerpt ? <p>{excerpt}</p> : null}
               <p>{detailPlaceholder}</p>
             </div>

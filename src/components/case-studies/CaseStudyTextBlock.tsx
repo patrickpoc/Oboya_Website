@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import { useMemo } from "react";
 import { sanitizeRichHtml } from "@/lib/cms/sanitize-rich-html.client";
 
@@ -32,11 +33,11 @@ export function CaseStudyTextBlock({
       </h2>
       {html ? (
         <div
-          className="rich-text-content mt-3 max-w-none font-body text-[0.9375rem] leading-[1.75] text-oboya-blue-dark md:text-base [&_p]:mb-4 [&_p:last-child]:mb-0"
+          className={`${BODY_CLASS} rich-text-content mt-3 max-w-none text-oboya-blue-dark [&_p]:mb-4 [&_p:last-child]:mb-0`}
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        <div className="mt-3 space-y-4 font-body text-[0.9375rem] leading-[1.75] text-oboya-blue-dark md:text-base">
+        <div className={`${BODY_CLASS} mt-3 space-y-4 text-oboya-blue-dark`}>
           {body
             .split(/\n\n+/)
             .map((paragraph) => paragraph.trim())

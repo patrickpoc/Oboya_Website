@@ -1,4 +1,4 @@
-import { SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
@@ -82,7 +82,7 @@ export function OpeningDetail({ opening, all, c }: { opening: PublicJobOpening; 
                 <h2 id="sec-summary" className={cn(SUBTITLE_CLASS, "text-oboya-blue-dark")}>
                   {x.sectionSummary}
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-oboya-blue-dark">{opening.summary}</p>
+                <p className={`${BODY_CLASS} mt-3 text-oboya-blue-dark`}>{opening.summary}</p>
               </section>
             ) : null}
             {sections.map((s) => (

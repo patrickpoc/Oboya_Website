@@ -1,4 +1,4 @@
-import { SUBTITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, SUBTITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 /** Server component: renders HTML that was sanitized on read (sanitizeRichHtml). Hidden when empty. */
 export function OpeningRichSection({ id, title, html }: { id: string; title: string; html: string }) {
@@ -9,7 +9,7 @@ export function OpeningRichSection({ id, title, html }: { id: string; title: str
         {title}
       </h2>
       <div
-        className="rich-text-content mt-3 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light"
+        className={`${BODY_CLASS} rich-text-content mt-3 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </section>

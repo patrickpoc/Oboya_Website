@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import type { ContactView } from "@/lib/cms/contact-page-view";
@@ -35,8 +36,8 @@ export function ContactIntroStep({ onStart, view }: { onStart: () => void; view:
               />
             </div>
             <div className="flex flex-col justify-center gap-5 px-6 py-10 text-oboya-blue-dark md:px-12 md:py-14">
-              <p className="text-base leading-relaxed">{t.introBody}</p>
-              <p className="text-base font-bold leading-relaxed">
+              <p className={BODY_CLASS}>{t.introBody}</p>
+              <p className={`${BODY_CLASS} font-bold`}>
                 {t.introEmphasis}
               </p>
               <button

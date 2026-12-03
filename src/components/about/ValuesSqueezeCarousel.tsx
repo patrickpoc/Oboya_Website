@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
@@ -195,7 +196,7 @@ export function ValuesSqueezeCarousel({
                     <h3 className="font-display text-lg font-semibold tracking-tight text-white sm:text-xl md:text-2xl">
                       {title}
                     </h3>
-                    <p className="overflow-hidden font-body text-sm leading-relaxed text-white/90 md:text-base">
+                    <p className={`${BODY_CLASS} overflow-hidden text-white/90`}>
                       {description}
                     </p>
                   </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, ChevronRight } from "lucide-react";
@@ -249,7 +249,7 @@ export function ContactPageContent({
                       {view.text.sentTitle}
                     </h3>
                     <span aria-hidden className="h-0.5 w-12 bg-oboya-orange" />
-                    <p className="max-w-prose text-base leading-relaxed text-oboya-blue-dark">
+                    <p className={`${BODY_CLASS} max-w-prose text-oboya-blue-dark`}>
                       {view.text.success}
                     </p>
                     <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">

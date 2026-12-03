@@ -1,4 +1,4 @@
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Fragment, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
@@ -86,7 +86,7 @@ export async function AboutPageContent({ locale }: AboutPageContentProps) {
               {pickLocalized(about.hero.title, locale)}
             </h1>
             {heroBody ? (
-              <div className="font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark text-pretty lg:col-span-7 lg:col-start-6">
+              <div className={cn(LEAD_CLASS, "text-oboya-blue-dark text-pretty lg:col-span-7 lg:col-start-6")}>
                 <p>{heroBody}</p>
               </div>
             ) : null}

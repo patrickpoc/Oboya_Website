@@ -1,4 +1,4 @@
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Fragment } from "react";
 import { getLocale } from "next-intl/server";
@@ -21,7 +21,7 @@ export async function CaseStudiesIntro() {
               </Fragment>
             ))}
           </h2>
-          <p className="col-span-6 font-body text-[0.9375rem] font-normal leading-relaxed tracking-normal text-oboya-blue-dark md:text-base lg:pt-0.5">
+          <p className={`${BODY_CLASS} col-span-6 tracking-normal text-oboya-blue-dark lg:pt-0.5`}>
             {pickLocalized(s.introBody, locale)}
           </p>
         </div>

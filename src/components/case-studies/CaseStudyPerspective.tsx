@@ -1,4 +1,4 @@
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 
@@ -36,7 +36,7 @@ export function CaseStudyPerspective({
 
         <figure className="relative mx-auto mt-10 max-w-4xl bg-oboya-blue px-8 py-10 shadow-[0_18px_50px_-28px_rgba(1,32,63,0.55)] md:mt-14 md:px-14 md:py-14">
           <blockquote className="relative">
-            <p className="font-body text-base leading-[1.75] text-white/95 italic md:text-lg md:leading-[1.8]">
+            <p className={`${BODY_CLASS} text-white/95 italic`}>
               <span className="whitespace-nowrap">
                 <span
                   aria-hidden

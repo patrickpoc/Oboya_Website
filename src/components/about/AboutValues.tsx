@@ -13,7 +13,7 @@ import { fadeInUp } from "@/lib/animations";
 import { pickLocalized } from "@/lib/cms/utils";
 import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
 import { cn } from "@/lib/utils";
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
 interface AboutValuesProps {
   data: AboutPageSettings["values"];
@@ -61,7 +61,7 @@ export function AboutValues({ data, locale }: AboutValuesProps) {
                   </span>
                   <FaqPlusMinusIcon />
                 </AccordionTrigger>
-                <AccordionContent className="pb-6 text-base font-normal leading-relaxed text-oboya-blue-dark normal-case tracking-normal sm:pb-7 sm:text-[1.0625rem] sm:leading-[1.7]">
+                <AccordionContent className={cn(BODY_CLASS, "pb-6 text-oboya-blue-dark normal-case tracking-normal sm:pb-7")}>
                   <div className="whitespace-pre-line">
                     {pickLocalized(item.description, locale)}
                   </div>

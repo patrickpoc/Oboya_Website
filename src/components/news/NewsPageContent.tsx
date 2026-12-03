@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
@@ -107,7 +108,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
 
       <section className="bg-oboya-soft-white py-10 md:py-14 lg:py-16">
         <Container>
-          <p className="mb-6 max-w-3xl font-body text-base text-oboya-blue-dark md:text-lg">
+          <p className={`${BODY_CLASS} mb-6 max-w-3xl text-oboya-blue-dark`}>
             {pickLocalized(settings.intro, locale) || t("intro")}
           </p>
           <nav aria-label={t("filterLabel")} className="mb-8 flex flex-wrap gap-2 md:mb-10">

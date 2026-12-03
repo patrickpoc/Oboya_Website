@@ -1,6 +1,6 @@
 "use client";
 
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { CircleCheck } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -168,7 +168,7 @@ export function OboyaTerraPageContent({
                     {item.title}
                   </h3>
                   <div className="mt-3 h-px w-14 bg-oboya-orange" aria-hidden />
-                  <p className="mt-4 max-w-md font-body text-[15px] leading-relaxed text-oboya-blue-dark">
+                  <p className={`${BODY_CLASS} mt-4 max-w-md text-oboya-blue-dark`}>
                     {item.body}
                   </p>
                 </div>
@@ -188,7 +188,7 @@ export function OboyaTerraPageContent({
           >
             {content.cta.title}
           </h2>
-          <p className="mt-6 font-body text-sm leading-relaxed text-white/90 md:text-[15px]">
+          <p className={`${BODY_CLASS} mt-6 text-white/90`}>
             {content.cta.body}
           </p>
           <Link

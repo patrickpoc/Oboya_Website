@@ -1,4 +1,4 @@
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
@@ -101,15 +101,15 @@ export default async function NewsArticlePage({ params }: Props) {
       <section className="bg-oboya-soft-white py-12 md:py-16">
         <Container size="narrow">
           {excerpt && (
-            <p className="text-lg leading-relaxed text-oboya-blue-dark">{excerpt}</p>
+            <p className={`${BODY_CLASS} text-oboya-blue-dark`}>{excerpt}</p>
           )}
           {body ? (
             <div
-              className="rich-text-content mt-8 max-w-none"
+              className={`${BODY_CLASS} rich-text-content mt-8 max-w-none text-oboya-blue-dark`}
               dangerouslySetInnerHTML={{ __html: body }}
             />
           ) : (
-            <div className="mt-8 space-y-4 text-oboya-blue-dark">
+            <div className={`${BODY_CLASS} mt-8 space-y-4 text-oboya-blue-dark`}>
               <p>{t("detailPlaceholder")}</p>
             </div>
           )}

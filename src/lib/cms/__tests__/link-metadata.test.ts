@@ -80,11 +80,21 @@ describe("parseLinkMetadata", () => {
 });
 
 describe("hostile input", () => {
+  // Timing on shared CI/dev machines is noisy, so check how the cost GROWS
+  // (linear ≈ 4x for 4x input; the old regex was quadratic ≈ 16x) plus a loose
+  // absolute ceiling, instead of a tight wall-clock limit.
   it.each(["<meta ", "<title>", "<meta content='", "<script type='application/ld+json'>"])("%s repeated 200KB finishes fast", (unit) => {
-    const html = `<html><head>${unit.repeat(Math.ceil(200_000 / unit.length))}`;
-    const start = Date.now();
-    parseLinkMetadata(html, BASE);
-    expect(Date.now() - start).toBeLessThan(1000);
+    const time = (bytes: number) => {
+      const html = `<html><head>${unit.repeat(Math.ceil(bytes / unit.length))}`;
+      const start = performance.now();
+      parseLinkMetadata(html, BASE);
+      return Math.max(performance.now() - start, 1);
+    };
+    time(20_000); // warm-up
+    const small = time(50_000);
+    const large = time(200_000);
+    expect(large).toBeLessThan(5000);
+    expect(large / small).toBeLessThan(10);
   });
   it("strips angle brackets from text and language", () => {
     const m = parseLinkMetadata(`<html lang="e<n>"><head><meta property="og:title" content="a &lt; b &gt; c"></head>`, BASE);

@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -170,7 +171,7 @@ export function AboutCorporateCulture({
                         <h3 className="font-display text-[clamp(1.05rem,1.6vw,1.25rem)] font-semibold leading-snug tracking-[-0.015em] text-white text-balance">
                           {itemTitle}
                         </h3>
-                        <p className="mt-3 flex-1 font-body text-[0.9375rem] leading-[1.6] text-white/80">
+                        <p className={`${BODY_CLASS} mt-3 flex-1 text-white/80`}>
                           {description}
                         </p>
                         <Link

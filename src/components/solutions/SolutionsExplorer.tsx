@@ -1,6 +1,6 @@
 "use client";
 
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -141,7 +141,7 @@ export function SolutionsExplorer({
           </h1>
           {/* No sector description under "All Crops". */}
           {activeFilter !== "all" && description ? (
-            <p className="max-w-lg font-body text-[0.9rem] leading-[1.6] text-oboya-blue-dark md:justify-self-end md:text-[0.975rem] md:leading-[1.65]">
+            <p className={`${BODY_CLASS} max-w-lg text-oboya-blue-dark md:justify-self-end`}>
               {description}
             </p>
           ) : null}

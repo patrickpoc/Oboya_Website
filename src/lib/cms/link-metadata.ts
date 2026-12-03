@@ -154,8 +154,18 @@ export function parseLinkMetadata(html: string, baseUrl: string): LinkMetadata {
 
   let publishedAt = toIso(meta["article:published_time"]);
   if (!publishedAt) {
-    for (const m of head.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
-      const body = m[1]!;
+    // Linear scan (a lazy regex up to </script> is quadratic when closings are missing).
+    const lowerHead = head.toLowerCase();
+    let from = 0;
+    for (const tag of findTags(head, "script")) {
+      const tagStart = lowerHead.indexOf(tag.toLowerCase(), from);
+      if (tagStart < 0) break;
+      const bodyStart = tagStart + tag.length;
+      const close = lowerHead.indexOf("</script", bodyStart);
+      if (close < 0) break; // no closing tag left anywhere: stop.
+      from = close;
+      if (!/type\s*=\s*["']application\/ld\+json["']/i.test(tag)) continue;
+      const body = head.slice(bodyStart, close);
       if (body.length > JSON_LD_MAX) continue;
       try {
         publishedAt = findJsonLdDate(JSON.parse(body));

@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -16,7 +17,7 @@ export function PageListing({ items }: PageListingProps) {
   return (
     <section className="py-16 md:py-20">
       <Container>
-        <p className="mb-10 max-w-2xl text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
+        <p className={`${BODY_CLASS} mb-10 max-w-2xl text-oboya-blue-dark`}>
           {tCommon("loremShort")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

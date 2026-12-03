@@ -1,3 +1,4 @@
+import { BODY_CLASS } from "@/components/ui/typography";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
@@ -116,7 +117,7 @@ function Block({
 
   if (block.type === "ul") {
     return (
-      <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
+      <ul className={`${BODY_CLASS} mt-3 list-disc space-y-1.5 pl-5 text-oboya-blue-dark`}>
         {block.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -126,7 +127,7 @@ function Block({
 
   if (block.type === "letters") {
     return (
-      <ol className="mt-3 list-none space-y-1.5 pl-0 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
+      <ol className={`${BODY_CLASS} mt-3 list-none space-y-1.5 pl-0 text-oboya-blue-dark`}>
         {block.items.map((item, index) => (
           <li key={item} className="flex gap-2">
             <span className="shrink-0 font-medium text-oboya-blue-dark">
@@ -178,7 +179,7 @@ export async function LegalDocument({
               {intro.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 48)}
-                  className="font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark"
+                  className={`${BODY_CLASS} text-oboya-blue-dark`}
                 >
                   {paragraph}
                 </p>

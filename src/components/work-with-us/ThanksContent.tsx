@@ -1,6 +1,6 @@
 "use client";
 
-import { SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 import { CheckCircle2, Clock, Mail, Search } from "lucide-react";
@@ -35,7 +35,7 @@ export function ThanksContent({ openingTitle, talentPool = false, c }: { opening
           >
             {talentPool ? t.thanksTalentPoolTitle : t.thanksTitle}
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-white/80">
+          <p className={`${BODY_CLASS} mx-auto mt-5 max-w-2xl text-white/80`}>
             {talentPool ? t.thanksTalentPoolLine : openingTitle ? fill(t.thanksOpeningLine, { title: openingTitle }) : t.thanksGenericLine}
           </p>
         </Container>

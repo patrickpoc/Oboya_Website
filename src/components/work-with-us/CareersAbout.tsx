@@ -1,4 +1,4 @@
-import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { CircleCheck } from "lucide-react";
@@ -13,7 +13,7 @@ export function CareersAbout({ c }: { c: CareersView }) {
             {c.text.whyTitle}
           </h2>
           <p className={cn(LEAD_CLASS, "mt-6 max-w-md text-white/85")}>{c.text.whyP1}</p>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85">{c.text.whyP2}</p>
+          <p className={`${BODY_CLASS} mt-4 max-w-md text-white/85`}>{c.text.whyP2}</p>
         </div>
         <ul className="grid content-center gap-x-10 gap-y-8 bg-oboya-soft-white px-[var(--container-padding)] py-14 sm:grid-cols-2 lg:px-16 lg:py-20">
           {c.benefits.map((b) => (
