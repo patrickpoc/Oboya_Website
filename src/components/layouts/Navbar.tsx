@@ -59,14 +59,13 @@ function ShopButton({
         size: "cta",
         variant,
         className: cn(
-          "gap-1.5 max-[420px]:w-8 max-[420px]:px-0 max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
+          "gap-1.5 max-lg:aspect-square max-lg:px-0 max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
           className,
         ),
       })}
     >
       <ShoppingCart className="size-4 shrink-0" aria-hidden />
-      <span className="max-[420px]:sr-only sm:hidden">{cta.shortLabel}</span>
-      <span className="hidden sm:inline">{cta.label}</span>
+      <span className="max-lg:sr-only">{cta.label}</span>
     </ChromeLink>
   );
 }

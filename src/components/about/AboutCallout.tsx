@@ -1,6 +1,6 @@
 "use client";
 
-import { TITLE_CLASS } from "@/components/ui/typography";
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { motion, useReducedMotion } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
 import { pickLocalized } from "@/lib/cms/utils";
@@ -56,7 +56,7 @@ export function AboutCallout({ data, locale }: AboutCalloutProps) {
         {paragraphs.length ? (
           <div
             className={cn(
-              "space-y-4 font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark text-pretty lg:col-span-7",
+              LEAD_CLASS, "space-y-4 text-oboya-blue-dark text-pretty lg:col-span-7",
               leadWithPeriod && "lg:col-start-6"
             )}
           >
