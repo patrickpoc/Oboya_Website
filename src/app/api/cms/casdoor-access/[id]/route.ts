@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getRoleDefinition } from "@/lib/cms/permissions/access-store";
 import {
   CasdoorLinkError,
@@ -6,17 +7,25 @@ import {
   rejectCasdoorRequest,
 } from "@/lib/cms/server/casdoor.server";
 import { cmsGuardSuperAdmin } from "@/lib/cms/server/require-cms-auth";
+import { publicApiError } from "@/lib/security/public-error";
 
 type Params = { params: Promise<{ id: string }> };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const bodySchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("approve"),
+    role: z.string().min(1).max(64),
+    note: z.string().trim().max(500).optional(),
+  }),
+  z.object({ action: z.literal("reject"), note: z.string().trim().max(500).optional() }),
+]);
 
-function errorStatus(error: CasdoorLinkError): number {
-  if (error.code === "not_found") return 404;
-  if (error.code === "conflict" || error.code === "policy") return 409;
-  if (error.code === "invalid_role") return 400;
-  return 500;
-}
+const CLIENT_MESSAGES: Partial<Record<CasdoorLinkError["code"], [string, number]>> = {
+  not_found: ["Request not found or already reviewed", 404],
+  conflict: ["This Casdoor account conflicts with an existing admin user", 409],
+  policy: ["This Casdoor account is not allowed by policy", 409],
+  invalid_role: ["Invalid role", 400],
+};
 
 /** Approve (with the role for a new account) or reject a Casdoor request. */
 export async function PATCH(request: Request, { params }: Params) {
@@ -24,47 +33,43 @@ export async function PATCH(request: Request, { params }: Params) {
   if ("response" in auth) return auth.response;
 
   const { id } = await params;
-  if (!UUID.test(id)) {
+  if (!z.guid().safeParse(id).success) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
 
-  let body: { action?: unknown; role?: unknown; note?: unknown };
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  }
-
-  const note =
-    typeof body.note === "string" && body.note.trim() ? body.note.trim().slice(0, 500) : null;
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  const body = parsed.data;
+  const note = body.note || null;
 
   try {
     if (body.action === "approve") {
-      const role = typeof body.role === "string" ? body.role : "";
-      if (!getRoleDefinition(role)?.active) {
+      if (!getRoleDefinition(body.role)?.active) {
         return NextResponse.json({ error: "Invalid role" }, { status: 400 });
       }
       const reviewed = await approveCasdoorRequest({
         requestId: id,
         actorId: auth.user.id,
-        role,
+        actorName: auth.user.name,
+        role: body.role,
         note,
       });
       return NextResponse.json({ ok: true, request: reviewed });
     }
 
-    if (body.action === "reject") {
-      const reviewed = await rejectCasdoorRequest({ requestId: id, actorId: auth.user.id, note });
-      return NextResponse.json({ ok: true, request: reviewed });
-    }
-
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    const reviewed = await rejectCasdoorRequest({
+      requestId: id,
+      actorId: auth.user.id,
+      actorName: auth.user.name,
+      note,
+    });
+    return NextResponse.json({ ok: true, request: reviewed });
   } catch (error) {
-    if (error instanceof CasdoorLinkError) {
-      console.error("Casdoor review failed:", error.message);
-      return NextResponse.json({ error: error.message }, { status: errorStatus(error) });
-    }
-    console.error("Casdoor review failed:", error);
-    return NextResponse.json({ error: "Failed to review the request" }, { status: 500 });
+    const mapped = error instanceof CasdoorLinkError ? CLIENT_MESSAGES[error.code] : undefined;
+    return publicApiError(
+      error,
+      mapped?.[0] ?? "Failed to review the request",
+      mapped?.[1] ?? 500
+    );
   }
 }

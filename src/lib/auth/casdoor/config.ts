@@ -6,6 +6,8 @@ import "server-only";
  * client component. The website uses its own Casdoor application, so the
  * client id and secret have no defaults; only the shared issuer does.
  */
+import { isHostedRuntime } from "@/lib/security/runtime";
+
 const DEFAULT_ISSUER = "https://oboss.psorai.eu.org";
 
 /** Routes live under /api so the locale/admin proxy never intercepts them. */
@@ -18,9 +20,17 @@ function clean(value: string | undefined, fallback = ""): string {
 
 export type CasdoorConfig = ReturnType<typeof getCasdoorConfig>;
 
+function originOf(value: string): string {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return "";
+  }
+}
+
 /**
- * `origin` is supplied by route handlers so local development works even when
- * NEXT_PUBLIC_SITE_URL is not set. Vercel deployments should set that variable.
+ * `origin` (the request origin) is only trusted in local development. Hosted
+ * deployments derive every URL from CASDOOR_REDIRECT_URI / NEXT_PUBLIC_SITE_URL.
  */
 export function getCasdoorConfig(origin?: string) {
   const issuer = clean(process.env.CASDOOR_ISSUER, DEFAULT_ISSUER).replace(/\/+$/, "");
@@ -32,11 +42,11 @@ export function getCasdoorConfig(origin?: string) {
   // use the issuer for everything.
   const apiOrigin = clean(process.env.CASDOOR_API_ORIGIN, issuer).replace(/\/+$/, "");
   const siteUrl = clean(process.env.NEXT_PUBLIC_SITE_URL).replace(/\/+$/, "");
-  const baseUrl = clean(origin).replace(/\/+$/, "") || siteUrl;
-  const redirectUri = clean(
-    process.env.CASDOOR_REDIRECT_URI,
-    baseUrl ? `${baseUrl}${CASDOOR_CALLBACK_PATH}` : ""
-  );
+  const redirectOverride = clean(process.env.CASDOOR_REDIRECT_URI);
+  const baseUrl = isHostedRuntime()
+    ? siteUrl || originOf(redirectOverride)
+    : clean(origin).replace(/\/+$/, "") || siteUrl;
+  const redirectUri = redirectOverride || (baseUrl ? `${baseUrl}${CASDOOR_CALLBACK_PATH}` : "");
   // Casdoor matches Redirect URLs by scheme/host/port/path, and the login page
   // must be registered for the post-logout hop. Keep the default query-free;
   // the signed-out notice is carried by a short-lived first-party cookie.
@@ -49,6 +59,7 @@ export function getCasdoorConfig(origin?: string) {
     issuer,
     clientId,
     clientSecret,
+    baseUrl,
     redirectUri,
     postLogoutUri,
     signupUrl: clean(process.env.CASDOOR_SIGNUP_URL),
@@ -66,13 +77,14 @@ export function getCasdoorConfig(origin?: string) {
 /**
  * Casdoor sign-in needs the client credentials plus the service role, because
  * sessions are minted through the Supabase admin API. Redirect URLs fall back
- * to the request origin, so they are checked per request by the routes.
+ * to the request origin in development, so they are checked per request.
  */
 export function isCasdoorConfigured(): boolean {
-  const { clientId, clientSecret } = getCasdoorConfig();
+  const { clientId, clientSecret, redirectUri } = getCasdoorConfig();
   return Boolean(
     clientId &&
       clientSecret &&
+      (!isHostedRuntime() || redirectUri) &&
       process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   );

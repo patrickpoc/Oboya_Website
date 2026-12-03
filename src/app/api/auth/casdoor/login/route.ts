@@ -28,7 +28,9 @@ function cookieOptions(secure: boolean) {
  */
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const origin = requestUrl.origin;
+  const config = getCasdoorConfig(requestUrl.origin);
+  // Hosted runtimes use the configured site URL, never the request origin.
+  const origin = config.baseUrl || requestUrl.origin;
 
   if (!isCasdoorConfigured()) {
     return NextResponse.redirect(`${origin}/admin/login?error=casdoor_unavailable`);
@@ -47,18 +49,19 @@ export async function GET(request: Request) {
     linkUserId = session.user.id;
   }
 
-  const config = getCasdoorConfig(origin);
   const state = createOAuthState();
+  const nonce = createOAuthState();
   const verifier = createCodeVerifier();
-  const secure = requestUrl.protocol === "https:";
+  const secure = origin.startsWith("https:");
 
   // Set the short-lived flow cookies on the redirect itself so they are
   // guaranteed to reach the browser before the cross-site Casdoor hop.
   const response = NextResponse.redirect(
-    buildAuthorizeUrl(config, { state, codeChallenge: createPkceChallenge(verifier) })
+    buildAuthorizeUrl(config, { state, nonce, codeChallenge: createPkceChallenge(verifier) })
   );
   const options = cookieOptions(secure);
   response.cookies.set("casdoor_oauth_state", state, options);
+  response.cookies.set("casdoor_nonce", nonce, options);
   response.cookies.set("casdoor_code_verifier", verifier, options);
   response.cookies.set("casdoor_next", next, options);
   response.cookies.set("casdoor_intent", linking ? "link" : "login", options);

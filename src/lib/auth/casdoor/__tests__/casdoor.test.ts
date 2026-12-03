@@ -24,13 +24,14 @@ describe("Casdoor OAuth helpers", () => {
           clientId: "website-client",
           redirectUri: "https://www.oboya.example/api/auth/casdoor/callback",
         },
-        { state: "state-123", codeChallenge: "challenge-456" }
+        { state: "state-123", codeChallenge: "challenge-456", nonce: "nonce-789" }
       )
     );
     expect(url.searchParams.get("response_type")).toBe("code");
     expect(url.searchParams.get("scope")).toBe("openid profile email");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("state")).toBe("state-123");
+    expect(url.searchParams.get("nonce")).toBe("nonce-789");
     expect(url.searchParams.get("redirect_uri")).toBe("https://www.oboya.example/api/auth/casdoor/callback");
   });
 
@@ -56,6 +57,7 @@ describe("Casdoor profile mapping", () => {
     ).toEqual({
       sub: "7a6b4a8a-b731-48da-bc44-36ae27338817",
       email: "alice@example.com",
+      emailVerified: false,
       displayName: "Alice Chen",
       avatar: "https://example.com/a.png",
       title: null,
@@ -75,9 +77,8 @@ describe("Casdoor profile mapping", () => {
   it("falls back to the Casdoor account endpoint and imports country/title", () => {
     expect(
       mapCasdoorProfile(
-        { address: "Shanghai" },
+        { sub: "sub-2", address: "Shanghai" },
         {
-          id: "sub-2",
           email: "bob@example.com",
           displayName: "Bob",
           title: "Sales Manager",
@@ -95,6 +96,7 @@ describe("Casdoor profile mapping", () => {
     ).toEqual({
       sub: "sub-2",
       email: "bob@example.com",
+      emailVerified: false,
       displayName: "Bob",
       avatar: null,
       title: "Sales Manager",
@@ -126,6 +128,15 @@ describe("Casdoor profile mapping", () => {
     });
   });
 
+  it("does not fall back from sub to the account id or name", () => {
+    expect(() => mapCasdoorProfile({ email: "x@oboya.cc" }, { id: "acc-1", name: "x" })).toThrow(/sub/);
+  });
+
+  it("only trusts email_verified when it is literally true", () => {
+    expect(mapCasdoorProfile({ sub: "s", email: "a@b.co", email_verified: "true" }).emailVerified).toBe(false);
+    expect(mapCasdoorProfile({ sub: "s", email: "a@b.co", email_verified: true }).emailVerified).toBe(true);
+  });
+
   it("rejects a profile without an email", () => {
     expect(() => mapCasdoorProfile({ sub: "sub-3" })).toThrow(/email/i);
   });
@@ -133,33 +144,48 @@ describe("Casdoor profile mapping", () => {
 
 describe("Casdoor profile fetch", () => {
   afterEach(() => vi.unstubAllGlobals());
-
-  it("falls back to ID token claims when userinfo omits email and sub", async () => {
-    const claims = { sub: "sub-9", email: "carol@oboya.cc", name: "Carol" };
-    const idToken = `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
+  const endpoints = {
+    userinfoUrl: "https://oboss.psorai.eu.org/api/userinfo",
+    accountUrl: "https://oboss.psorai.eu.org/api/get-account",
+  };
+  const stub = (userinfo: unknown, account: unknown, accountStatus = 200) =>
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation((url: string) =>
         Promise.resolve(
-          new Response(
-            JSON.stringify(url.includes("userinfo") ? {} : { status: "error" }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
-          )
+          new Response(JSON.stringify(url.includes("userinfo") ? userinfo : account), {
+            status: url.includes("userinfo") ? 200 : accountStatus,
+            headers: { "Content-Type": "application/json" },
+          })
         )
       )
     );
 
-    const profile = await fetchCasdoorProfile(
-      {
-        userinfoUrl: "https://oboss.psorai.eu.org/api/userinfo",
-        accountUrl: "https://oboss.psorai.eu.org/api/get-account",
-      },
-      "access-token",
-      idToken
-    );
-    expect(profile.sub).toBe("sub-9");
-    expect(profile.email).toBe("carol@oboya.cc");
-    expect(profile.displayName).toBe("Carol");
+  it("fills missing userinfo claims from the verified ID token, header-only token", async () => {
+    stub({ sub: "sub-9" }, { type: "normal-user" });
+    const profile = await fetchCasdoorProfile(endpoints, "access-token", {
+      sub: "sub-9",
+      email: "carol@oboya.cc",
+      name: "Carol",
+    });
+    expect(profile).toMatchObject({ sub: "sub-9", email: "carol@oboya.cc", displayName: "Carol" });
+    const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    for (const [url, init] of calls) {
+      expect(String(url)).not.toContain("accessToken");
+      expect(init.headers).toEqual({ Authorization: "Bearer access-token" });
+    }
+  });
+
+  it("rejects a userinfo subject that differs from the ID token", async () => {
+    stub({ sub: "someone-else", email: "x@oboya.cc" }, {});
+    await expect(
+      fetchCasdoorProfile(endpoints, "t", { sub: "sub-9", email: "carol@oboya.cc" })
+    ).rejects.toThrow(/subject/);
+  });
+
+  it("fails closed when the account lookup fails", async () => {
+    stub({ sub: "sub-9", email: "carol@oboya.cc" }, { status: "error" }, 500);
+    await expect(fetchCasdoorProfile(endpoints, "t", { sub: "sub-9" })).rejects.toThrow(/profile request failed/);
   });
 });
 
@@ -203,12 +229,24 @@ describe("Casdoor employee policy", () => {
     });
   });
 
-  it("rejects guest tags only when configured", () => {
+  it("rejects guest tags by default and can be disabled explicitly", () => {
     const guest = { ...profile, casdoorTags: ["guest-user"] };
     delete process.env.CASDOOR_FORBIDDEN_USER_TAGS;
-    expect(evaluateCasdoorPolicy(guest)).toEqual({ allowed: true });
-    process.env.CASDOOR_FORBIDDEN_USER_TAGS = "guest-user";
     expect(evaluateCasdoorPolicy(guest)).toMatchObject({ allowed: false, code: "account_type" });
+    process.env.CASDOOR_FORBIDDEN_USER_TAGS = "";
+    expect(evaluateCasdoorPolicy(guest)).toEqual({ allowed: true });
+  });
+
+  it("refuses every organization on a hosted runtime without an allowlist", () => {
+    delete process.env.CASDOOR_ALLOWED_ORGANIZATIONS;
+    vi.stubEnv("VERCEL", "1");
+    try {
+      expect(evaluateCasdoorPolicy(profile)).toMatchObject({ allowed: false, code: "organization" });
+      process.env.CASDOOR_ALLOWED_ORGANIZATIONS = "oboya";
+      expect(evaluateCasdoorPolicy(profile)).toEqual({ allowed: true });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("rejects email domains outside the allowlist", () => {

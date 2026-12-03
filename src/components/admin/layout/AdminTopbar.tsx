@@ -36,15 +36,10 @@ export function AdminTopbar({ onMenuClick }: AdminTopbarProps) {
     return crumb.label;
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("oboya-admin-user");
-    if (isSupabaseConfigured()) {
-      // Server-side sign-out also ends the Casdoor SSO session when the
-      // admin signed in through Casdoor.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full redirect into an API route, not a page
-      window.location.href = "/api/auth/casdoor/logout";
-      return;
-    }
+  const clearLocalUser = () => localStorage.removeItem("oboya-admin-user");
+
+  const handleLocalLogout = () => {
+    clearLocalUser();
     router.push("/admin/login");
   };
 
@@ -114,14 +109,26 @@ export function AdminTopbar({ onMenuClick }: AdminTopbarProps) {
         </div>
       </Link>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-        aria-label={t("common.logout")}
+      {/* Server-side POST sign-out also ends the Casdoor SSO session. */}
+      <form
+        method="post"
+        action="/api/auth/casdoor/logout"
+        onSubmit={(event) => {
+          clearLocalUser();
+          if (!isSupabaseConfigured()) {
+            event.preventDefault();
+            handleLocalLogout();
+          }
+        }}
       >
-        <LogOut className="size-4" />
-      </button>
+        <button
+          type="submit"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+          aria-label={t("common.logout")}
+        >
+          <LogOut className="size-4" />
+        </button>
+      </form>
     </header>
   );
 }

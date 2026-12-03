@@ -46,9 +46,10 @@ export async function POST(request: Request) {
 
     // An account created by Casdoor sign-in has no password to confirm until
     // it sets its first one; every other account must prove the current one.
+    // Only app_metadata (service-role written) is trusted: user_metadata can
+    // be edited by the user through supabase.auth.updateUser.
     const firstPassword =
-      user.user_metadata?.casdoor_created === true &&
-      user.user_metadata?.has_password !== true;
+      user.app_metadata?.casdoor_created === true && user.app_metadata?.has_password !== true;
 
     if (!firstPassword) {
       if (!currentPassword) {

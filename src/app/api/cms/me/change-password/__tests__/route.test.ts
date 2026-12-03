@@ -5,10 +5,11 @@ vi.mock("server-only", () => ({}));
 const signInWithPassword = vi.fn();
 const updateUser = vi.fn();
 let metadata: Record<string, unknown> = {};
+let userMetadata: Record<string, unknown> = {};
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: {
-      getUser: async () => ({ data: { user: { id: "u1", email: "a@oboya.cc", user_metadata: metadata } } }),
+      getUser: async () => ({ data: { user: { id: "u1", email: "a@oboya.cc", user_metadata: userMetadata, app_metadata: metadata } } }),
       signInWithPassword,
       updateUser,
     },
@@ -33,6 +34,7 @@ describe("POST /api/cms/me/change-password", () => {
     signInWithPassword.mockResolvedValue({ error: null });
     updateUser.mockResolvedValue({ error: null });
     metadata = {};
+    userMetadata = {};
   });
 
   it("requires and verifies the current password for ordinary accounts", async () => {
@@ -67,5 +69,20 @@ describe("POST /api/cms/me/change-password", () => {
     const { POST } = await import("../route");
     expect((await POST(post({ password: "next-password-1" }))).status).toBe(400);
     expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("does not trust user-writable user_metadata to skip the current password", async () => {
+    userMetadata = { casdoor_created: true };
+    const { POST } = await import("../route");
+    expect((await POST(post({ password: "first-password-1" }))).status).toBe(400);
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("does not let user_metadata.has_password override app_metadata", async () => {
+    metadata = { casdoor_created: true };
+    userMetadata = { has_password: true };
+    const { POST } = await import("../route");
+    expect((await POST(post({ password: "first-password-1" }))).status).toBe(200);
   });
 });

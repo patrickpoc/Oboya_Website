@@ -5,10 +5,9 @@
 -- creates a review request and opens no Supabase session until a super admin
 -- approves it in Admin -> Users.
 --
--- All writes go through the service-role client (route handlers guarded by
--- requireSuperAdmin / the verified OIDC callback). Authenticated sessions may
--- only read their own Casdoor binding, which the session guard needs to honour
--- back-channel logouts. Idempotent: safe to run more than once.
+-- Every table here is service-role only (RLS on, no policies, no grants for
+-- anon/authenticated): route handlers guarded by requireSuperAdmin or the
+-- verified OIDC callback do all reads and writes. Idempotent: safe to re-run.
 
 begin;
 set local lock_timeout = '5s';
@@ -27,22 +26,17 @@ create unique index if not exists cms_casdoor_sessions_user_uniq
 
 alter table public.cms_casdoor_sessions enable row level security;
 
+-- No policies: authenticated users cannot read or write the binding.
 drop policy if exists "casdoor sessions readable by owner" on public.cms_casdoor_sessions;
-create policy "casdoor sessions readable by owner"
-  on public.cms_casdoor_sessions
-  for select
-  to authenticated
-  using (user_id = auth.uid());
-
 revoke all on public.cms_casdoor_sessions from anon, authenticated;
-grant select on public.cms_casdoor_sessions to authenticated;
 
 -- Review queue. Identity/profile columns are a snapshot of the verified OIDC
 -- response (userinfo + get-account) at request time.
 create table if not exists public.cms_casdoor_access_requests (
   id uuid primary key default gen_random_uuid(),
   sub text not null,
-  user_id uuid not null references auth.users (id) on delete cascade,
+  -- Null for a first Casdoor sign-in: the auth user is created on approval.
+  user_id uuid references auth.users (id) on delete cascade,
   email text not null,
   display_name text not null default '',
   title text,
@@ -78,10 +72,12 @@ create index if not exists cms_casdoor_requests_pending_idx
   on public.cms_casdoor_access_requests (status, created_at desc)
   where status = 'pending';
 
--- A rejected/approved/revoked request may be retried, but never two pending
--- requests for the same identity/target pair.
+alter table public.cms_casdoor_access_requests alter column user_id drop not null;
+
+-- At most one pending request per Casdoor identity.
+drop index if exists public.cms_casdoor_requests_pending_uniq;
 create unique index if not exists cms_casdoor_requests_pending_uniq
-  on public.cms_casdoor_access_requests (sub, user_id)
+  on public.cms_casdoor_access_requests (sub)
   where status = 'pending';
 
 -- No policies: only the service role reads or writes the review queue.
@@ -97,9 +93,53 @@ alter table public.cms_user_profiles
   add column if not exists avatar_url text;
 
 alter table public.cms_user_profiles
+  drop constraint if exists cms_user_profiles_avatar_url_check;
+alter table public.cms_user_profiles
+  add constraint cms_user_profiles_avatar_url_check
+  check (avatar_url is null or (avatar_url ~ '^https://' and char_length(avatar_url) <= 500));
+
+alter table public.cms_user_profiles
   drop constraint if exists cms_user_profiles_country_code_check;
 alter table public.cms_user_profiles
   add constraint cms_user_profiles_country_code_check
   check (country_code is null or country_code ~ '^[A-Z]{2}$');
+
+-- Back-channel logout tokens already used (`jti`), so a captured token cannot
+-- be replayed. Rows expire after a few minutes and are pruned on insert.
+create table if not exists public.cms_casdoor_logout_tokens (
+  jti text primary key,
+  expires_at timestamptz not null
+);
+create index if not exists cms_casdoor_logout_tokens_expires_idx
+  on public.cms_casdoor_logout_tokens (expires_at);
+alter table public.cms_casdoor_logout_tokens enable row level security;
+revoke all on public.cms_casdoor_logout_tokens from anon, authenticated;
+
+-- Email lookup without paging auth.admin.listUsers (service role only).
+create or replace function public.cms_casdoor_find_user_id_by_email(p_email text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select id from auth.users where lower(email) = lower(p_email) limit 1;
+$$;
+
+-- Back-channel logout: deleting auth.sessions cascades to refresh tokens, so
+-- every token of the user stops working on every device.
+create or replace function public.cms_casdoor_revoke_user_sessions(p_user_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.sessions where user_id = p_user_id;
+$$;
+
+revoke all on function public.cms_casdoor_find_user_id_by_email(text) from public, anon, authenticated;
+revoke all on function public.cms_casdoor_revoke_user_sessions(uuid) from public, anon, authenticated;
+grant execute on function public.cms_casdoor_find_user_id_by_email(text) to service_role;
+grant execute on function public.cms_casdoor_revoke_user_sessions(uuid) to service_role;
 
 commit;

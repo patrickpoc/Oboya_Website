@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { StatusPill } from "@/components/admin/common";
@@ -140,7 +141,11 @@ export function CasdoorAccessQueue({
                   </div>
                 </div>
                 {request.targetExisting && (
-                  <p className="rounded-lg bg-oboya-orange/10 px-3 py-2 text-xs text-oboya-orange" role="note">
+                  <p
+                    className="flex items-start gap-2 rounded-lg border border-oboya-orange bg-oboya-orange/10 px-3 py-2 text-xs text-oboya-blue-dark"
+                    role="note"
+                  >
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-oboya-orange" aria-hidden />
                     {t("existingWarning")}
                   </p>
                 )}

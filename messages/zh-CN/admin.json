@@ -2878,6 +2878,8 @@
       "casdoor_pending": "您的 Casdoor 账号正在等待超级管理员审批。",
       "casdoor_rejected": "您的 Casdoor 访问申请已被拒绝。",
       "casdoor_inactive": "您的后台账号未启用，请联系管理员。",
+      "casdoor_link_required": "请先使用密码登录，然后在个人资料中关联 Casdoor。",
+      "casdoor_email_unverified": "您的 Casdoor 邮箱尚未验证。",
       "casdoor_conflict": "该 Casdoor 账号已关联到其他后台用户。",
       "casdoor_already_linked": "该后台账号已关联了另一个 Casdoor 账号。",
       "casdoor_domain_not_allowed": "您的 Casdoor 邮箱域名不在允许范围内。",

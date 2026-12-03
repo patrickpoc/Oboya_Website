@@ -519,12 +519,13 @@ export async function clearMustChangePassword(userId: string): Promise<void> {
       app_metadata: {
         ...(existingAuth.user?.app_metadata ?? {}),
         must_change_password: false,
+        // Lets a Casdoor-created account unlink Casdoor once it has a password.
+        // app_metadata is service-role only; user_metadata is user-writable.
+        has_password: true,
       },
       user_metadata: {
         ...(existingAuth.user?.user_metadata ?? {}),
         must_change_password: false,
-        // Lets a Casdoor-created account unlink Casdoor once it has a password.
-        has_password: true,
       },
     });
   }

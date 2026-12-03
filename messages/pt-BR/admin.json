@@ -2878,6 +2878,8 @@
       "casdoor_pending": "Sua conta do Casdoor aguarda a aprovação de um Super Admin.",
       "casdoor_rejected": "Sua solicitação de acesso pelo Casdoor foi recusada.",
       "casdoor_inactive": "Sua conta do painel está inativa. Fale com um administrador.",
+      "casdoor_link_required": "Entre com sua senha e vincule o Casdoor no seu Perfil.",
+      "casdoor_email_unverified": "O e-mail da sua conta Casdoor não foi verificado.",
       "casdoor_conflict": "Esta conta do Casdoor está vinculada a outro usuário do painel.",
       "casdoor_already_linked": "Esta conta do painel já está vinculada a outra conta do Casdoor.",
       "casdoor_domain_not_allowed": "O domínio do seu e-mail do Casdoor não é permitido.",

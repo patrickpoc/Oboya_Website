@@ -54,7 +54,7 @@ export async function DELETE() {
   if (!isServiceRoleConfigured()) return unavailable();
 
   try {
-    await unlinkCasdoorAccount(auth.user.id);
+    await unlinkCasdoorAccount(auth.user.id, auth.user.name);
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof CasdoorLinkError && error.code === "no_password") {

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getCasdoorConfig, isCasdoorConfigured } from "@/lib/auth/casdoor/config";
+import { verifyCasdoorIdToken } from "@/lib/auth/casdoor/id-token";
 import { safeEqual } from "@/lib/auth/casdoor/pkce";
 import type { CasdoorPolicyCode } from "@/lib/auth/casdoor/policy";
 import { fetchCasdoorProfile, type CasdoorProfile } from "@/lib/auth/casdoor/profile";
@@ -10,10 +11,13 @@ import {
   requestCasdoorLink,
 } from "@/lib/cms/server/casdoor.server";
 import { safeAdminNext } from "@/lib/security/admin-next";
+import { clientIpFromRequest } from "@/lib/security/client-ip";
+import { checkInMemoryRateLimit } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const OAUTH_COOKIES = [
   "casdoor_oauth_state",
+  "casdoor_nonce",
   "casdoor_code_verifier",
   "casdoor_next",
   "casdoor_intent",
@@ -33,6 +37,8 @@ const LINK_ERRORS: Partial<Record<CasdoorLinkError["code"], string>> = {
   pending: "casdoor_pending",
   rejected: "casdoor_rejected",
   inactive: "casdoor_inactive",
+  link_required: "casdoor_link_required",
+  email_unverified: "casdoor_email_unverified",
   conflict: "casdoor_conflict",
   already_linked: "casdoor_already_linked",
 };
@@ -159,8 +165,10 @@ async function exchangeCode(
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const origin = url.origin;
-  const secure = url.protocol === "https:";
+  const config = getCasdoorConfig(url.origin);
+  // Hosted runtimes use the configured site URL, never the request origin.
+  const origin = config.baseUrl || url.origin;
+  const secure = origin.startsWith("https:");
 
   const cookieStore = await cookies();
   const linking = cookieStore.get("casdoor_intent")?.value === "link";
@@ -172,12 +180,16 @@ export async function GET(request: Request) {
     );
 
   if (!isCasdoorConfigured()) return fail("casdoor_unavailable");
+  const limited = checkInMemoryRateLimit(`casdoor-callback:${clientIpFromRequest(request)}`, {
+    max: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limited.ok) return fail("casdoor_failed");
   if (url.searchParams.get("error")) return fail("casdoor_denied");
   const code = url.searchParams.get("code");
   if (!code) return fail("casdoor_oauth_state");
 
   // RFC 9207: Casdoor appends `iss`; reject a response from a different issuer.
-  const config = getCasdoorConfig(origin);
   const issuerParam = url.searchParams.get("iss");
   if (issuerParam && issuerParam.replace(/\/+$/, "") !== config.issuer) {
     return fail("casdoor_oauth_state");
@@ -185,6 +197,7 @@ export async function GET(request: Request) {
 
   const state = cookieStore.get("casdoor_oauth_state")?.value;
   const verifier = cookieStore.get("casdoor_code_verifier")?.value;
+  const nonce = cookieStore.get("casdoor_nonce")?.value;
   const next = cookieStore.get("casdoor_next")?.value ?? null;
   const linkUserId = cookieStore.get("casdoor_link_user")?.value;
   if (!safeEqual(state, url.searchParams.get("state")) || !verifier) {
@@ -211,7 +224,9 @@ export async function GET(request: Request) {
 
   let profile: CasdoorProfile;
   try {
-    profile = await fetchCasdoorProfile(config, tokens.access_token, tokens.id_token);
+    if (!tokens.id_token) throw new Error("Casdoor returned no ID token");
+    const claims = await verifyCasdoorIdToken(config, tokens.id_token, nonce);
+    profile = await fetchCasdoorProfile(config, tokens.access_token, claims);
   } catch (error) {
     console.error("Casdoor profile fetch failed:", error);
     return fail("casdoor_oauth_profile");
@@ -257,7 +272,7 @@ export async function GET(request: Request) {
   } catch (error) {
     // A rejected or unapproved Casdoor identity must never keep a Supabase
     // session, even if somebody was signed in before starting the flow.
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     if (error instanceof CasdoorLinkError) {
       if (error.code === "policy" && error.policyCode) return fail(POLICY_ERRORS[error.policyCode]);
       const mapped = LINK_ERRORS[error.code];
@@ -268,7 +283,7 @@ export async function GET(request: Request) {
   }
 
   // Never carry a previous admin identity into the newly created session.
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   const { error: verifyError } = await supabase.auth.verifyOtp({
     email: seed.email,
     token: seed.otp,

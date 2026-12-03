@@ -32,7 +32,7 @@ export function safeEqual(left: string | null | undefined, right: string | null 
 
 export function buildAuthorizeUrl(
   config: CasdoorAuthorizeTarget,
-  options: { state: string; codeChallenge: string }
+  options: { state: string; codeChallenge: string; nonce: string }
 ): string {
   const params = new URLSearchParams({
     client_id: config.clientId,
@@ -40,6 +40,7 @@ export function buildAuthorizeUrl(
     redirect_uri: config.redirectUri,
     scope: CASDOOR_SCOPES.join(" "),
     state: options.state,
+    nonce: options.nonce,
     code_challenge_method: "S256",
     code_challenge: options.codeChallenge,
   });

@@ -3,6 +3,8 @@
  * pure policy helpers can be unit tested without loading the server-only
  * configuration module that holds the client secret.
  */
+import { isHostedRuntime } from "@/lib/security/runtime";
+
 function envList(name: string, fallback: readonly string[]): string[] {
   const raw = process.env[name];
   if (raw === undefined) return [...fallback];
@@ -24,11 +26,11 @@ export function getCasdoorAllowedUserTypes(): string[] {
 
 /**
  * Casdoor's real guest marker is the user `tag`: auto-created guests have
- * Type=normal-user but Tag=guest-user. Empty by default: the tag is recorded
- * for admin review but does not block access unless explicitly configured.
+ * Type=normal-user but Tag=guest-user. Blocked by default; set the variable
+ * to an empty value to disable.
  */
 export function getCasdoorForbiddenUserTags(): string[] {
-  return envList("CASDOOR_FORBIDDEN_USER_TAGS", []);
+  return envList("CASDOOR_FORBIDDEN_USER_TAGS", ["guest-user"]);
 }
 
 /** Returns the offending tag, or null when no tag is forbidden. */
@@ -60,5 +62,8 @@ export function isCasdoorUserTypeAllowed(type: string | null): boolean {
 }
 
 export function isCasdoorOrganizationAllowed(organization: string | null): boolean {
+  // Hosted deployments must name the allowed Casdoor organizations: an empty
+  // list would admit every organization on a shared Casdoor instance.
+  if (isHostedRuntime() && getCasdoorAllowedOrganizations().length === 0) return false;
   return allowed(organization, getCasdoorAllowedOrganizations());
 }

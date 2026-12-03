@@ -2878,6 +2878,8 @@
       "casdoor_pending": "Your Casdoor account is waiting for Super Admin approval.",
       "casdoor_rejected": "Your Casdoor access request was rejected.",
       "casdoor_inactive": "Your admin account is inactive. Contact an administrator.",
+      "casdoor_link_required": "Sign in with your password, then link Casdoor from your Profile.",
+      "casdoor_email_unverified": "Your Casdoor email address is not verified.",
       "casdoor_conflict": "This Casdoor account is linked to a different admin user.",
       "casdoor_already_linked": "This admin account is already linked to a different Casdoor account.",
       "casdoor_domain_not_allowed": "Your Casdoor email domain is not allowed.",

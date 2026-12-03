@@ -45,7 +45,7 @@ Next.js 16 (App Router) · React 19 · next-intl (en, pt-BR, es, zh-CN) · Supab
 | Shop / RFQ / checkout | `src/app/[locale]/{shop,checkout}/**`, `src/components/{shop,checkout}`, `src/contexts/ShopContext.tsx`, `src/contexts/shop/**`, `src/lib/shop`, `src/app/api/shop/**`, `data/shop` | `builder-shop` |
 | Admin CMS | `src/app/admin/**`, `src/components/admin/**`, `src/app/api/cms/**`, `src/lib/cms/**`, `data/cms` | `builder-admin` |
 | Translations | `messages/{locale}/*.json` | `i18n` (only agent allowed to edit non-`en` files) |
-| Database / security | `supabase/**`, `src/lib/supabase`, `src/lib/security`, `src/app/auth`, `src/app/api/cron` | any builder, but always triggers `security-reviewer` |
+| Database / security | `supabase/**`, `src/lib/supabase`, `src/lib/security`, `src/lib/auth/casdoor`, `src/app/auth`, `src/app/api/cron` | any builder, but always triggers `security-reviewer` |
 | Shared UI | `src/components/ui`, `src/hooks`, `src/types` | one builder at a time — declare in the plan |
 
 # Commands

@@ -7,6 +7,8 @@
 export type CasdoorProfile = {
   sub: string;
   email: string;
+  /** Casdoor `email_verified`; required before a new account is requested. */
+  emailVerified: boolean;
   displayName: string;
   avatar: string | null;
   title: string | null;
@@ -113,7 +115,7 @@ function stringList(value: unknown): string[] {
 }
 
 export function mapCasdoorProfile(userInfo: JsonRecord, account: JsonRecord | null = null): CasdoorProfile {
-  const sub = text(userInfo.sub) || text(account?.id) || text(account?.name);
+  const sub = text(userInfo.sub);
   const email = text(userInfo.email) || text(account?.email);
   const displayName =
     text(userInfo.name) ||
@@ -130,6 +132,7 @@ export function mapCasdoorProfile(userInfo: JsonRecord, account: JsonRecord | nu
   return {
     sub,
     email: email.toLowerCase(),
+    emailVerified: userInfo.email_verified === true && text(userInfo.email) !== "",
     displayName: displayName || sub,
     avatar: optional(userInfo.picture) || optional(account?.avatar),
     title: optional(userInfo.title) || optional(account?.title),
@@ -172,56 +175,39 @@ function unwrapAccount(value: JsonRecord): JsonRecord {
 }
 
 /**
- * The ID token arrives directly from Casdoor's token endpoint over TLS. Its
- * claims are a safe fallback when /api/userinfo omits email or sub (a common
- * Casdoor token-format setting); it is never used as proof by itself because
- * the code exchange has already authenticated it.
+ * `idClaims` are the claims of an ID token the caller already verified (JWKS
+ * signature, issuer, audience, expiry, nonce). Userinfo must belong to the
+ * same subject; claims only fill what userinfo omits.
  */
-function decodeIdTokenClaims(idToken: string | null | undefined): JsonRecord {
-  if (!idToken) return {};
-  const parts = idToken.split(".");
-  if (parts.length < 2) return {};
-  try {
-    const value: unknown = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-    return value && typeof value === "object" && !Array.isArray(value)
-      ? (value as JsonRecord)
-      : {};
-  } catch {
-    return {};
-  }
-}
-
 export async function fetchCasdoorProfile(
   endpoints: { userinfoUrl: string; accountUrl: string },
   accessToken: string,
-  idToken?: string | null
+  idClaims: JsonRecord
 ): Promise<CasdoorProfile> {
+  const headers = { Authorization: `Bearer ${accessToken}` };
   const userInfo = await readJson(
     await fetch(endpoints.userinfoUrl, {
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers,
       cache: "no-store",
       signal: AbortSignal.timeout(PROFILE_TIMEOUT_MS),
     })
   );
-  // Userinfo claims win; only missing fields are filled from the ID token.
-  const claims: JsonRecord = { ...decodeIdTokenClaims(idToken), ...userInfo };
-
-  // Always try the account endpoint: OIDC scopes do not expose Casdoor's
-  // user type/tags, which decide whether this is an employee or a customer.
-  let account: JsonRecord | null = null;
-  try {
-    account = unwrapAccount(
-      await readJson(
-        await fetch(`${endpoints.accountUrl}?accessToken=${encodeURIComponent(accessToken)}`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-          cache: "no-store",
-          signal: AbortSignal.timeout(PROFILE_TIMEOUT_MS),
-        })
-      )
-    );
-  } catch {
-    // Keep the OIDC claims; policy fields stay null and fail closed.
+  if (!text(idClaims.sub) || text(userInfo.sub) !== text(idClaims.sub)) {
+    throw new Error("Casdoor userinfo subject does not match the ID token");
   }
+  const claims: JsonRecord = { ...idClaims, ...userInfo };
+
+  // The account endpoint carries user type/tags, which decide whether this is
+  // an employee or a customer. If it cannot be read, fail closed.
+  const account = unwrapAccount(
+    await readJson(
+      await fetch(endpoints.accountUrl, {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(PROFILE_TIMEOUT_MS),
+      })
+    )
+  );
 
   return mapCasdoorProfile(claims, account);
 }

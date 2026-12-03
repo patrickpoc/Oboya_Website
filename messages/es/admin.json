@@ -2878,6 +2878,8 @@
       "casdoor_pending": "Tu cuenta de Casdoor está pendiente de aprobación por un Super Admin.",
       "casdoor_rejected": "Se rechazó tu solicitud de acceso con Casdoor.",
       "casdoor_inactive": "Tu cuenta de administración está inactiva. Contacta con un administrador.",
+      "casdoor_link_required": "Inicia sesión con tu contraseña y vincula Casdoor desde tu Perfil.",
+      "casdoor_email_unverified": "El correo de tu cuenta de Casdoor no está verificado.",
       "casdoor_conflict": "Esta cuenta de Casdoor está vinculada a otro usuario del panel.",
       "casdoor_already_linked": "Esta cuenta del panel ya está vinculada a otra cuenta de Casdoor.",
       "casdoor_domain_not_allowed": "El dominio de tu correo de Casdoor no está permitido.",

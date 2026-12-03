@@ -30,6 +30,8 @@ const CASDOOR_ERRORS = new Set([
   "casdoor_pending",
   "casdoor_rejected",
   "casdoor_inactive",
+  "casdoor_link_required",
+  "casdoor_email_unverified",
   "casdoor_conflict",
   "casdoor_already_linked",
   "casdoor_domain_not_allowed",
@@ -182,7 +184,7 @@ export function AdminLoginForm({
             {casdoor.signupUrl && (
               <a
                 href={casdoor.signupUrl}
-                className="block text-xs text-oboya-green hover:underline"
+                className="block text-xs text-oboya-blue hover:underline"
                 rel="noopener noreferrer"
               >
                 {tCasdoor("signUp")}

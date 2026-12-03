@@ -6,19 +6,21 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Admin sign-out. Always drops the Supabase session. When the session came
+ * Admin sign-out (POST only, so a cross-site link or image cannot log an admin
+ * out). Always drops the Supabase session. When the session came
  * from Casdoor (an id_token is on file), the browser continues to Casdoor's
  * OIDC end-session endpoint so the single sign-on session ends as well;
  * Casdoor only redirects back to URLs registered on the application.
  */
-export async function GET(request: Request) {
+export async function POST(request: Request) {
   const url = new URL(request.url);
-  const origin = url.origin;
-  const secure = url.protocol === "https:";
+  const config = getCasdoorConfig(url.origin);
+  const origin = config.baseUrl || url.origin;
+  const secure = origin.startsWith("https:");
 
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
 
   const cookieStore = await cookies();
@@ -26,7 +28,6 @@ export async function GET(request: Request) {
 
   let target = `${origin}/admin/login`;
   if (idToken && isCasdoorConfigured()) {
-    const config = getCasdoorConfig(origin);
     const logoutUrl = new URL(config.logoutUrl);
     logoutUrl.searchParams.set("id_token_hint", idToken);
     logoutUrl.searchParams.set("post_logout_redirect_uri", config.postLogoutUri);
@@ -34,7 +35,8 @@ export async function GET(request: Request) {
     target = logoutUrl.toString();
   }
 
-  const response = NextResponse.redirect(target);
+  // 303 turns the POST into a GET on the redirect target.
+  const response = NextResponse.redirect(target, 303);
   response.cookies.set("casdoor_id_token", "", {
     httpOnly: true,
     sameSite: "lax",
