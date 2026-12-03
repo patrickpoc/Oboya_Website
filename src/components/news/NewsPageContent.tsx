@@ -143,7 +143,6 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
             label={t("regionLabel")}
             allLabel={t("regionAll")}
             tone="blue"
-            className="-mt-4 md:-mt-6"
           />
 
           {filteredPosts.length === 0 ? (

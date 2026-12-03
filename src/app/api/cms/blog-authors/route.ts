@@ -7,6 +7,7 @@ import {
   saveBlogAuthorDurable,
 } from "@/lib/cms/server/blog-authors.server";
 import { revalidateBlogPages } from "@/lib/cms/revalidate-site";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 
 async function handleGET() {
@@ -19,7 +20,18 @@ async function handlePOST(request: Request) {
   const auth = await cmsGuard("blog", "edit");
   if ("response" in auth) return auth.response;
   const body = (await request.json()) as BlogAuthor;
+  const before = (await readBlogAuthorsStrict()).find((a) => a.id === body.id);
   const saved = await saveBlogAuthorDurable(body);
+  await auditChange({
+    user: auth.user,
+    module: "blog",
+    entityType: "blog_author",
+    entityId: body.id,
+    label: body.name,
+    action: before ? "update" : "create",
+    before,
+    after: body,
+  });
   revalidateBlogPages();
   return NextResponse.json(saved, { status: 201 });
 }
@@ -32,7 +44,17 @@ async function handleDELETE(request: Request) {
   if (!id) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }
+  const before = (await readBlogAuthorsStrict()).find((a) => a.id === id);
   await deleteBlogAuthorDurable(id);
+  await auditChange({
+    user: auth.user,
+    module: "blog",
+    entityType: "blog_author",
+    entityId: id,
+    label: before?.name ?? id,
+    action: "delete",
+    before,
+  });
   revalidateBlogPages();
   return NextResponse.json({ ok: true });
 }

@@ -9,6 +9,7 @@ import {
 } from "@/lib/map-locations.server";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import { revalidateMapPages } from "@/lib/cms/revalidate-site";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
 import { NextResponse } from "next/server";
 
 export async function GET() {
@@ -36,7 +37,18 @@ export async function PUT(request: Request) {
       return NextResponse.json({ errors }, { status: 400 });
     }
 
+    const before = await readMapLocations().catch(() => undefined);
     await writeMapLocations(body);
+    await auditChange({
+      user: auth.user,
+      module: "global_presence",
+      entityType: "map_locations",
+      entityId: "map-locations",
+      label: "Global Presence map",
+      action: "update",
+      before,
+      after: body,
+    });
     revalidateMapPages();
 
     return NextResponse.json({ ok: true });

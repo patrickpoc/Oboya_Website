@@ -37,7 +37,7 @@ export function AboutCallout({ data, locale }: AboutCalloutProps) {
       aria-labelledby={leadWithPeriod ? "about-callout-heading" : undefined}
     >
       <motion.div
-        className="mx-auto grid w-full max-w-[var(--container-max)] gap-6 px-[var(--container-padding)] py-[clamp(4rem,9vw,7rem)] lg:grid-cols-12 lg:gap-12"
+        className="mx-auto grid w-full max-w-[var(--container-max)] gap-6 px-[var(--container-padding)] pt-[calc(clamp(1rem,3vw,2rem)+clamp(2.5rem,6vw,4.5rem)-1px)] pb-[clamp(4rem,9vw,7rem)] lg:grid-cols-12 lg:gap-12"
         initial={reduceMotion ? false : "hidden"}
         whileInView={reduceMotion ? undefined : "visible"}
         viewport={{ once: true, margin: "-80px" }}

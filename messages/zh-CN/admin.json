@@ -229,7 +229,7 @@
     "emailTemplates": "邮件模板",
     "analytics": "分析",
     "backups": "备份",
-    "auditLogs": "审计日志",
+    "auditLogs": "日志",
     "solutions": "解决方案",
     "accessControl": "访问控制",
     "accessRolesMatrix": "角色与矩阵",
@@ -2241,9 +2241,58 @@
     }
   },
   "audit": {
-    "title": "审计日志",
-    "description": "跟踪系统中的管理操作。",
-    "loadFailed": "无法加载审计日志"
+    "title": "日志",
+    "description": "谁在何时何处修改了网站内容的哪些部分。仅超级管理员可见。",
+    "loadFailed": "无法加载审计日志",
+    "searchPlaceholder": "搜索项目、用户或详情",
+    "when": "时间",
+    "who": "操作人",
+    "where": "位置",
+    "what": "变更内容",
+    "allModules": "网站模块",
+    "allActions": "所有操作",
+    "allUsers": "所有用户",
+    "from": "从",
+    "to": "至",
+    "noChanges": "未记录字段详情",
+    "expand": "显示详情",
+    "collapse": "隐藏详情",
+    "before": "变更前",
+    "after": "变更后",
+    "moreChanges": "另有 {count} 项变更未显示",
+    "open": "打开",
+    "unknownUser": "已删除用户",
+    "modules": {
+      "website": "网站",
+      "blog": "新闻中心",
+      "case_studies": "案例研究",
+      "careers": "招聘",
+      "media": "媒体",
+      "global_presence": "全球业务布局",
+      "marketplace": "市场",
+      "forms": "表单",
+      "users": "用户",
+      "settings": "设置",
+      "dashboard": "仪表盘",
+      "analytics": "分析",
+      "audit_logs": "日志"
+    },
+    "actions": {
+      "create": "已创建",
+      "update": "已更新",
+      "delete": "已删除",
+      "publish": "已发布",
+      "import": "已导入",
+      "export": "已导出",
+      "approval_submitted": "已提交审批",
+      "approval_approved": "已批准",
+      "approval_approved_forced": "已批准（强制）",
+      "approval_rejected": "已拒绝",
+      "approval_in_review": "审核中",
+      "approval_conflict": "冲突",
+      "approval_apply_failed": "应用失败",
+      "approval_cancelled": "已取消"
+    }
   },
   "globalPresence": {
     "countries": {
@@ -2395,7 +2444,9 @@
         "moveUp": "上移",
         "moveDown": "下移",
         "empty": "暂无链接。"
-      }
+      },
+      "shopCtaSection": "商店按钮",
+      "shopCtaHint": "行动号召按钮旁的第二个按钮。短标签用于小屏幕。"
     },
     "footer": {
       "title": "页脚",

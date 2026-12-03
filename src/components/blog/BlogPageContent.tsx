@@ -125,7 +125,6 @@ export function BlogPageContent({ posts, categories, locale, settings }: BlogPag
             label={t("regionLabel")}
             allLabel={t("regionAll")}
             tone="green"
-            className="-mt-4 md:-mt-6"
           />
 
           {filteredPosts.length === 0 ? (

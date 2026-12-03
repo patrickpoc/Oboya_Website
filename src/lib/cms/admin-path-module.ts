@@ -15,10 +15,10 @@ const PREFIXES: Array<{ prefix: string; module: CmsModule }> = [
   { prefix: "/admin/dashboard", module: "dashboard" },
 ];
 
+/** Super-admin-only areas: access control and the website change log. */
 export function isAccessControlPath(pathname: string): boolean {
-  return (
-    pathname === "/admin/access-control" ||
-    pathname.startsWith("/admin/access-control/")
+  return ["/admin/access-control", "/admin/audit-logs"].some(
+    (base) => pathname === base || pathname.startsWith(`${base}/`)
   );
 }
 

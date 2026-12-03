@@ -227,10 +227,11 @@ export const adminNavigation: AdminNavItem[] = [
   },
   {
     labelKey: "auditLogs",
-    label: "Audit Logs",
+    label: "Logs",
     href: "/admin/audit-logs",
     icon: History,
     module: "audit_logs",
+    superAdminOnly: true,
   },
 ];
 

@@ -229,7 +229,7 @@
     "emailTemplates": "Plantillas de email",
     "analytics": "Analytics",
     "backups": "Copias de seguridad",
-    "auditLogs": "Registros de auditoría",
+    "auditLogs": "Registros",
     "solutions": "Soluciones",
     "accessControl": "Control de acceso",
     "accessRolesMatrix": "Roles y matriz",
@@ -2241,9 +2241,58 @@
     }
   },
   "audit": {
-    "title": "Registros de auditoría",
-    "description": "Sigue las acciones administrativas del sistema.",
-    "loadFailed": "No se pudieron cargar los registros de auditoría"
+    "title": "Registros",
+    "description": "Quién cambió qué, dónde y cuándo en el contenido del sitio web. Visible solo para Super Admins.",
+    "loadFailed": "No se pudieron cargar los registros de auditoría",
+    "searchPlaceholder": "Buscar elemento, usuario o detalles",
+    "when": "Cuándo",
+    "who": "Quién",
+    "where": "Dónde",
+    "what": "Qué cambió",
+    "allModules": "Módulos del sitio web",
+    "allActions": "Todas las acciones",
+    "allUsers": "Todos los usuarios",
+    "from": "Desde",
+    "to": "Hasta",
+    "noChanges": "Sin detalles de campos registrados",
+    "expand": "Mostrar detalles",
+    "collapse": "Ocultar detalles",
+    "before": "Antes",
+    "after": "Después",
+    "moreChanges": "+{count} cambios más no mostrados",
+    "open": "Abrir",
+    "unknownUser": "Usuario eliminado",
+    "modules": {
+      "website": "Sitio web",
+      "blog": "Sala de prensa",
+      "case_studies": "Casos de Estudio",
+      "careers": "Carreras",
+      "media": "Multimedia",
+      "global_presence": "Presencia Global",
+      "marketplace": "Marketplace",
+      "forms": "Formularios",
+      "users": "Usuarios",
+      "settings": "Ajustes",
+      "dashboard": "Panel",
+      "analytics": "Analítica",
+      "audit_logs": "Registros"
+    },
+    "actions": {
+      "create": "Creado",
+      "update": "Actualizado",
+      "delete": "Eliminado",
+      "publish": "Publicado",
+      "import": "Importado",
+      "export": "Exportado",
+      "approval_submitted": "Enviado a aprobación",
+      "approval_approved": "Aprobado",
+      "approval_approved_forced": "Aprobado (forzado)",
+      "approval_rejected": "Rechazado",
+      "approval_in_review": "En revisión",
+      "approval_conflict": "Conflicto",
+      "approval_apply_failed": "Error al aplicar",
+      "approval_cancelled": "Cancelado"
+    }
   },
   "globalPresence": {
     "countries": {
@@ -2395,7 +2444,9 @@
         "moveUp": "Mover arriba",
         "moveDown": "Mover abajo",
         "empty": "Sin enlaces."
-      }
+      },
+      "shopCtaSection": "Botón de la tienda",
+      "shopCtaHint": "Segundo botón junto a la llamada a la acción. La etiqueta corta se usa en pantallas pequeñas."
     },
     "footer": {
       "title": "Pie de página",

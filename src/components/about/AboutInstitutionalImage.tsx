@@ -20,7 +20,7 @@ export function AboutInstitutionalImage({
   return (
     <section
       aria-label={alt}
-      className="w-full bg-white pt-[clamp(2.5rem,6vw,4.5rem)] pb-[clamp(3.5rem,8vw,6rem)]"
+      className="w-full bg-white pt-[clamp(2.5rem,6vw,4.5rem)]"
     >
       {/* Full bleed: edge to edge on both sides. */}
       <div>

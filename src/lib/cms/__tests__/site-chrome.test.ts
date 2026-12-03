@@ -45,6 +45,8 @@ describe("defaults equal the current hard-coded site", () => {
       );
       expect(labels[h.menuLinks.findIndex((l) => l.href === "/oboya-terra")]).toBe("Oboya Terra");
       expect(h.cta).toEqual({ label: t("nav.contact"), shortLabel: t("footer.contact"), href: "/contact" });
+      expect(h.shopCta?.href).toBe("/shop");
+      expect(localizeHeader(defaultHeaderSettings(), "pt-BR").shopCta).toEqual({ label: "Loja", shortLabel: "Loja", href: "/shop" });
       expect(h.logoImage).toBe("");
     });
 
@@ -93,6 +95,10 @@ describe("backwards-compatible normalize", () => {
     expect(h.rightLinks).toEqual([]);
     expect(h.cta.enabled).toBe(false);
     expect(h.cta.label.en).toBe("Contact Us");
+    // back-compat: saved header without shopCta gets the default
+    expect(h.shopCta.enabled).toBe(true);
+    expect(h.shopCta.href).toBe("/shop");
+    expect(h.shopCta.label["zh-CN"]).toBe("商店");
   });
 
   it("blank email hides it, absent email keeps the default", () => {
@@ -146,6 +152,8 @@ describe("link validation", () => {
       "cta.href",
     ]);
     expect(findHeaderInvalidLinks({ cta: { enabled: false, href: "" } })).toEqual([]);
+    expect(findHeaderInvalidLinks({ shopCta: { href: "nope" } })).toEqual(["shopCta.href"]);
+    expect(findHeaderInvalidLinks({ shopCta: { enabled: false, href: "" } })).toEqual([]);
     const bad = findFooterInvalidLinks({
       social: [{ network: "x", url: "http://x.com" }, { network: "nope", url: "https://a.com" }],
       columns: [{ title: { en: "" }, links: [{ href: "/ok", label: { en: "x" } }, { href: "bad", label: { en: "x" } }] }],

@@ -46,15 +46,6 @@ export function CapabilitiesSectionEditor({
             patchCapabilities({ eyebrow: updateLocalizedField(section.eyebrow, l, v) })
           }
         />
-        <LocalizedInput
-          label={tCommon("title")}
-          locale={locale}
-          value={section.title[locale]}
-          onChange={(l, v) =>
-            patchCapabilities({ title: updateLocalizedField(section.title, l, v) })
-          }
-          multiline
-        />
         <div className="grid gap-3 sm:grid-cols-2">
           <LocalizedInput
             label={t("fields.ctaLabel")}

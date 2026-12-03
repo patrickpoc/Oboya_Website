@@ -87,7 +87,6 @@ export function Capabilities({
 
   const title = pickLocalized(slide.title, locale);
   const description = pickLocalized(slide.description, locale);
-  const sectionTitle = pickLocalized(data.title, locale).trim();
   const sectionCta = pickLocalized(data.ctaLabel, locale).trim();
   const slideCta = (slide.ctaLabel && pickLocalized(slide.ctaLabel, locale).trim()) || sectionCta;
   const linkClass =
@@ -103,10 +102,10 @@ export function Capabilities({
           variants={fadeInUp}
           className="mb-8 md:mb-10"
         >
-          <div className="mb-5 flex items-center gap-4">
-            <p className="shrink-0 text-base font-semibold tracking-wide sm:text-lg md:text-[1.25rem] text-oboya-blue-dark">
+          <div className="flex items-center gap-4">
+            <h2 className="shrink-0 text-base font-semibold tracking-wide sm:text-lg md:text-[1.25rem] text-oboya-blue-dark">
               {pickLocalized(data.eyebrow, locale)}
-            </p>
+            </h2>
             <div className="h-px flex-1 bg-oboya-blue-dark/25" aria-hidden />
             {data.ctaHref && sectionCta && data.ctaHref !== slide.href ? (
               <Link
@@ -117,11 +116,6 @@ export function Capabilities({
               </Link>
             ) : null}
           </div>
-          {sectionTitle ? (
-            <h2 className="max-w-3xl font-display text-[clamp(1.5rem,3vw,2.25rem)] font-light leading-[1.25] tracking-tight text-oboya-blue-dark text-balance">
-              {sectionTitle}
-            </h2>
-          ) : null}
         </motion.div>
 
         <div

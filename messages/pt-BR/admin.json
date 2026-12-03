@@ -229,7 +229,7 @@
     "emailTemplates": "Templates de e-mail",
     "analytics": "Analytics",
     "backups": "Backups",
-    "auditLogs": "Logs de auditoria",
+    "auditLogs": "Logs",
     "solutions": "Soluções",
     "accessControl": "Controle de acesso",
     "accessRolesMatrix": "Funções e matriz",
@@ -2241,9 +2241,58 @@
     }
   },
   "audit": {
-    "title": "Logs de auditoria",
-    "description": "Acompanhe ações administrativas no sistema.",
-    "loadFailed": "Não foi possível carregar os logs de auditoria"
+    "title": "Logs",
+    "description": "Quem alterou o quê, onde e quando no conteúdo do site. Visível apenas para Super Admins.",
+    "loadFailed": "Não foi possível carregar os logs de auditoria",
+    "searchPlaceholder": "Buscar item, usuário ou detalhes",
+    "when": "Quando",
+    "who": "Quem",
+    "where": "Onde",
+    "what": "O que mudou",
+    "allModules": "Módulos do site",
+    "allActions": "Todas as ações",
+    "allUsers": "Todos os usuários",
+    "from": "De",
+    "to": "Até",
+    "noChanges": "Nenhum detalhe de campo registrado",
+    "expand": "Mostrar detalhes",
+    "collapse": "Ocultar detalhes",
+    "before": "Antes",
+    "after": "Depois",
+    "moreChanges": "+{count} outras alterações não exibidas",
+    "open": "Abrir",
+    "unknownUser": "Usuário excluído",
+    "modules": {
+      "website": "Site",
+      "blog": "Newsroom",
+      "case_studies": "Estudos de Caso",
+      "careers": "Carreiras",
+      "media": "Mídia",
+      "global_presence": "Presença Global",
+      "marketplace": "Marketplace",
+      "forms": "Formulários",
+      "users": "Usuários",
+      "settings": "Configurações",
+      "dashboard": "Painel",
+      "analytics": "Análises",
+      "audit_logs": "Logs"
+    },
+    "actions": {
+      "create": "Criado",
+      "update": "Atualizado",
+      "delete": "Excluído",
+      "publish": "Publicado",
+      "import": "Importado",
+      "export": "Exportado",
+      "approval_submitted": "Enviado para aprovação",
+      "approval_approved": "Aprovado",
+      "approval_approved_forced": "Aprovado (forçado)",
+      "approval_rejected": "Rejeitado",
+      "approval_in_review": "Em revisão",
+      "approval_conflict": "Conflito",
+      "approval_apply_failed": "Falha ao aplicar",
+      "approval_cancelled": "Cancelado"
+    }
   },
   "globalPresence": {
     "countries": {
@@ -2395,7 +2444,9 @@
         "moveUp": "Mover para cima",
         "moveDown": "Mover para baixo",
         "empty": "Nenhum link."
-      }
+      },
+      "shopCtaSection": "Botão da loja",
+      "shopCtaHint": "Segundo botão ao lado da chamada para ação. O rótulo curto é usado em telas pequenas."
     },
     "footer": {
       "title": "Rodapé",

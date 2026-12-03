@@ -43,14 +43,6 @@ export function HeaderEditor() {
                   <ImageField label={t("logoImage")} value={settings.logoImage} onChange={(logoImage) => patch({ logoImage })} optional />
                 </SectionCard>
 
-                <SectionCard title={t("leftLinks")} note={t("leftLinksHint")}>
-                  <LinkListEditor links={settings.leftLinks} onChange={(leftLinks) => patch({ leftLinks })} locale={loc} idPrefix="left" />
-                </SectionCard>
-
-                <SectionCard title={t("rightLinks")} note={t("rightLinksHint")}>
-                  <LinkListEditor links={settings.rightLinks} onChange={(rightLinks) => patch({ rightLinks })} locale={loc} idPrefix="right" />
-                </SectionCard>
-
                 <SectionCard title={t("menuLinks")} note={t("menuLinksHint")}>
                   <LinkListEditor links={settings.menuLinks} onChange={(menuLinks) => patch({ menuLinks })} locale={loc} idPrefix="menu" />
                 </SectionCard>
@@ -64,6 +56,17 @@ export function HeaderEditor() {
                   <LocalizedInput label={t("ctaLabel")} value={settings.cta.label} locale={loc} onChange={(label) => patch({ cta: { ...settings.cta, label } })} />
                   <LocalizedInput label={t("ctaShortLabel")} value={settings.cta.shortLabel} locale={loc} onChange={(shortLabel) => patch({ cta: { ...settings.cta, shortLabel } })} />
                   <HrefInput value={settings.cta.href} onChange={(href) => patch({ cta: { ...settings.cta, href } })} />
+                </SectionCard>
+
+                <SectionCard title={t("shopCtaSection")} note={t("shopCtaHint")}>
+                  <ToggleRow
+                    label={t("ctaEnabled")}
+                    checked={settings.shopCta.enabled}
+                    onChange={(enabled) => patch({ shopCta: { ...settings.shopCta, enabled } })}
+                  />
+                  <LocalizedInput label={t("ctaLabel")} value={settings.shopCta.label} locale={loc} onChange={(label) => patch({ shopCta: { ...settings.shopCta, label } })} />
+                  <LocalizedInput label={t("ctaShortLabel")} value={settings.shopCta.shortLabel} locale={loc} onChange={(shortLabel) => patch({ shopCta: { ...settings.shopCta, shortLabel } })} />
+                  <HrefInput value={settings.shopCta.href} onChange={(href) => patch({ shopCta: { ...settings.shopCta, href } })} />
                 </SectionCard>
 
                 <SectionCard title={t("languageSection")}>

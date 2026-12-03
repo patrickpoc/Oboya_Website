@@ -22,6 +22,7 @@ export interface HeaderSettings {
   /** Links inside the full menu sheet. */
   menuLinks: HeaderLink[];
   cta: { enabled: boolean; label: LocalizedString; shortLabel: LocalizedString; href: string };
+  shopCta: { enabled: boolean; label: LocalizedString; shortLabel: LocalizedString; href: string };
   showLanguageSwitcher: boolean;
   updatedAt: string;
 }
@@ -63,6 +64,12 @@ export function defaultHeaderSettings(): HeaderSettings {
       shortLabel: { ...FOOTER_TEXT.contact },
       href: "/contact",
     },
+    shopCta: {
+      enabled: true,
+      label: { en: "Shop", "pt-BR": "Loja", es: "Tienda", "zh-CN": "商店" },
+      shortLabel: { en: "Shop", "pt-BR": "Loja", es: "Tienda", "zh-CN": "商店" },
+      href: "/shop",
+    },
     showLanguageSwitcher: true,
     updatedAt: new Date().toISOString(),
   };
@@ -73,6 +80,7 @@ export function normalizeHeaderSettings(input: unknown): HeaderSettings {
   const raw = obj(input);
   const d = defaultHeaderSettings();
   const cta = obj(raw.cta);
+  const shopCta = obj(raw.shopCta);
   return {
     logoImage: sanitizeSiteImageUrl(raw.logoImage),
     leftLinks: normalizeLinks(raw.leftLinks, d.leftLinks, "left"),
@@ -83,6 +91,12 @@ export function normalizeHeaderSettings(input: unknown): HeaderSettings {
       label: localizedText(cta.label, d.cta.label),
       shortLabel: localizedText(cta.shortLabel, d.cta.shortLabel),
       href: sanitizeChromeHref(cta.href) || d.cta.href,
+    },
+    shopCta: {
+      enabled: shopCta.enabled !== false,
+      label: localizedText(shopCta.label, d.shopCta.label),
+      shortLabel: localizedText(shopCta.shortLabel, d.shopCta.shortLabel),
+      href: sanitizeChromeHref(shopCta.href) || d.shopCta.href,
     },
     showLanguageSwitcher: raw.showLanguageSwitcher !== false,
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
@@ -98,6 +112,7 @@ export function findHeaderInvalidLinks(input: unknown): string[] {
     { path: "menuLinks", value: raw.menuLinks },
   ]);
   if (raw.cta !== undefined && obj(raw.cta).enabled !== false && !sanitizeChromeHref(obj(raw.cta).href)) bad.push("cta.href");
+  if (raw.shopCta !== undefined && obj(raw.shopCta).enabled !== false && !sanitizeChromeHref(obj(raw.shopCta).href)) bad.push("shopCta.href");
   return bad;
 }
 
@@ -135,6 +150,9 @@ export function localizeHeader(settings: HeaderSettings, locale: string) {
     menuLinks: publicLinks(settings.menuLinks, locale),
     cta: settings.cta.enabled
       ? { label: pick(settings.cta.label, locale), shortLabel: pick(settings.cta.shortLabel, locale), href: settings.cta.href }
+      : null,
+    shopCta: settings.shopCta.enabled
+      ? { label: pick(settings.shopCta.label, locale), shortLabel: pick(settings.shopCta.shortLabel, locale), href: settings.shopCta.href }
       : null,
     showLanguageSwitcher: settings.showLanguageSwitcher,
   };

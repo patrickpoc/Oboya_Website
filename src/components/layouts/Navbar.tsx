@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { getMainNavigation } from "@/constants/navigation";
 import { ChromeLink } from "@/components/layouts/ChromeLink";
 import type { readSiteHeader } from "@/lib/cms/readers";
-import type { NavItem } from "@/types";
 import { useScrollPosition } from "@/hooks/use-scroll-position";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/layouts/navbar/NavLanguage";
@@ -16,7 +16,6 @@ import {
   usePastTransitionMarker,
   useStoryExitHandoff,
 } from "@/components/layouts/navbar/useNavChrome";
-import { NavDropdown } from "@/components/layouts/navbar/DesktopNav";
 import { HeroMenuButton } from "@/components/layouts/navbar/MobileNav";
 
 /** Shared bar geometry so the menu button sits identically on every variant. */
@@ -40,6 +39,36 @@ interface NavbarProps {
   solidTone?: "light" | "dark";
   /** Element id that ends storytelling (default: about-continue). */
   storyExitId?: string;
+}
+
+const SHOP_LIGHT = "border-white bg-transparent text-white hover:bg-white/10 hover:text-white";
+
+function ShopButton({
+  cta,
+  className,
+  variant,
+}: {
+  cta: { label: string; shortLabel: string; href: string };
+  className: string;
+  variant?: "outline";
+}) {
+  return (
+    <ChromeLink
+      href={cta.href}
+      className={buttonVariants({
+        size: "cta",
+        variant,
+        className: cn(
+          "gap-1.5 max-[420px]:w-8 max-[420px]:px-0 max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
+          className,
+        ),
+      })}
+    >
+      <ShoppingCart className="size-4 shrink-0" aria-hidden />
+      <span className="max-[420px]:sr-only sm:hidden">{cta.shortLabel}</span>
+      <span className="hidden sm:inline">{cta.label}</span>
+    </ChromeLink>
+  );
 }
 
 export function Navbar({
@@ -75,20 +104,12 @@ export function Navbar({
   const useLightChrome = isOverlay || isDarkSolid;
 
   const mainNavigation = getMainNavigation((key) => t(key));
-  // Visible text links: Solutions · About | logo | FAQ · Shop. Everything else lives in the menu sheet.
-  const pick = (hrefs: string[]) =>
-    hrefs.flatMap((h) => mainNavigation.filter((item) => item.href === h));
-  const withChildren = (links: { label: string; href: string }[]): NavItem[] =>
-    links.map((l) => ({
-      label: l.label,
-      href: l.href,
-      children: mainNavigation.find((item) => item.href === l.href)?.children,
-    }));
-  const leftNav = header ? withChildren(header.leftLinks) : pick(["/solutions", "/about"]);
-  const rightNav = header ? withChildren(header.rightLinks) : pick(["/faqs", "/shop"]);
   const cta = header
     ? header.cta
     : { label: t("nav.contact"), shortLabel: t("footer.contact"), href: "/contact" };
+  const shopCta = header
+    ? header.shopCta
+    : { label: t("nav.shop"), shortLabel: t("nav.shop"), href: "/shop" };
   const showLang = header ? header.showLanguageSwitcher : true;
   const menuLinks = header?.menuLinks;
   const logoSrc = header?.logoImage || undefined;
@@ -119,16 +140,6 @@ export function Navbar({
       >
         <div className="flex items-center gap-5 justify-self-start xl:gap-8">
           {menuButton("dark")}
-          <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {leftNav.map((item) => (
-              <NavDropdown
-                key={item.href}
-                item={item}
-                light={false}
-                align="start"
-              />
-            ))}
-          </div>
         </div>
 
         <Logo
@@ -140,14 +151,7 @@ export function Navbar({
 
         <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
           <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {rightNav.map((item) => (
-              <NavDropdown
-                key={item.href}
-                item={item}
-                light={false}
-                align="end"
-              />
-            ))}
+            {shopCta && <ShopButton cta={shopCta} className="bg-oboya-blue-dark text-white hover:bg-oboya-blue" />}
             {cta && (
               <ChromeLink
                 href={cta.href}
@@ -163,6 +167,7 @@ export function Navbar({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
+            {shopCta && <ShopButton cta={shopCta} className="bg-oboya-blue-dark text-white hover:bg-oboya-blue" />}
             {showLang && <LanguageSwitcher light={false} />}
           </div>
         </div>
@@ -190,16 +195,6 @@ export function Navbar({
               >
                 <div className="flex items-center gap-5 justify-self-start xl:gap-8">
                   {menuButton("light")}
-                  <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-                    {leftNav.map((item) => (
-                      <NavDropdown
-                        key={item.href}
-                        item={item}
-                        light
-                        align="start"
-                      />
-                    ))}
-                  </div>
                 </div>
 
                 <Logo
@@ -211,14 +206,7 @@ export function Navbar({
 
                 <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
                   <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-                    {rightNav.map((item) => (
-                      <NavDropdown
-                        key={item.href}
-                        item={item}
-                        light
-                        align="end"
-                      />
-                    ))}
+                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
                     {cta && (
                       <ChromeLink
                         href={cta.href}
@@ -236,6 +224,7 @@ export function Navbar({
                   </div>
 
                   <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
+                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
                     {showLang && <LanguageSwitcher light />}
                   </div>
                 </div>
@@ -267,7 +256,7 @@ export function Navbar({
               className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-transparent"
             >
               <nav
-                className={cn("pointer-events-auto", NAV_BAR)}
+                className={cn("pointer-events-auto", NAV_BAR, "max-[359px]:grid-cols-[auto_1fr_auto]")}
                 aria-label={t("nav.mainNav")}
               >
                 <div className="min-w-0 justify-self-start">
@@ -283,23 +272,26 @@ export function Navbar({
                   src={logoSrc}
                   variant="light"
                   priority
-                  className="col-start-2 justify-self-center"
+                  className="col-start-2 justify-self-center max-[420px]:[&_img]:h-6 max-[380px]:[&_img]:h-5"
                 />
                 <div className="min-w-0 justify-self-end">
-                  {cta && (
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
+                    {cta && (
                     <ChromeLink
                       href={cta.href}
                       className={buttonVariants({
                         size: "cta",
                         variant: "outline",
                         className:
-                          "max-sm:h-8 max-sm:min-h-8 max-sm:px-2.5 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
+                          "max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
                       })}
                     >
                       <span className="sm:hidden">{cta.shortLabel}</span>
                       <span className="hidden sm:inline">{cta.label}</span>
                     </ChromeLink>
                   )}
+                  </div>
                 </div>
               </nav>
             </motion.header>
@@ -332,16 +324,6 @@ export function Navbar({
       >
         <div className="flex items-center gap-5 justify-self-start xl:gap-8">
           {menuButton(useLightChrome ? "light" : "dark")}
-          <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {leftNav.map((item) => (
-              <NavDropdown
-                key={item.href}
-                item={item}
-                light={useLightChrome}
-                align="start"
-              />
-            ))}
-          </div>
         </div>
 
         <Logo
@@ -352,14 +334,7 @@ export function Navbar({
         />
 
         <div className="hidden items-center gap-5 justify-self-end lg:flex xl:gap-8">
-          {rightNav.map((item) => (
-            <NavDropdown
-              key={item.href}
-              item={item}
-              light={useLightChrome}
-              align="end"
-            />
-          ))}
+          {shopCta && <ShopButton cta={shopCta} className="bg-oboya-green text-white hover:bg-oboya-green/90" />}
           {cta && (
             <ChromeLink
               href={cta.href}
@@ -375,6 +350,7 @@ export function Navbar({
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2 lg:hidden">
+          {shopCta && <ShopButton cta={shopCta} className="bg-oboya-green text-white hover:bg-oboya-green/90" />}
           {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
       </nav>
