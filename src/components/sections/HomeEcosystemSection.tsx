@@ -1,5 +1,6 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -33,6 +34,8 @@ const ICONS: Record<string, LucideIcon> = {
 
 const SWIPE_THRESHOLD = 48;
 const SPRING_MS = 700;
+const WRAP_MS = 1225; // ~1.75 steps
+const COMPACT_PX = 430; // below this only the active pill shows its label
 const PILL_HALF_H = 24;
 const PILL_GAP = 10;
 
@@ -58,17 +61,21 @@ export function HomeEcosystemSection({
   const locked = useRef(false);
   const lockTimer = useRef<number | undefined>(undefined);
   const [width, setWidth] = useState(0);
-  const [state, setState] = useState({ active: 0, prev: 0, wraps: [] as number[] });
-  const pillRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [dims, setDims] = useState<{ w: number[]; h: number } | null>(null);
+  const [state, setState] = useState({ active: 0, prev: 0, wrapping: false, dir: 1 });
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [dims, setDims] = useState<{ w: number[]; h: number; hMin: number; hMax: number } | null>(null);
 
   const pick = (v: HomepageSettings["homeEcosystem"]["title"]) => pickLocalized(v, locale);
   const stages = data.stages;
   const count = stages.length;
   const half = Math.floor(count / 2);
-  const slot = useCallback((i: number, a: number) => wrap(i - a + half, count) - half, [half, count]);
+  // Linear (no wrap-around): earlier stages sit left of the active one, later stages right.
+  const slot = (i: number, a: number) => i - a;
   const { active, prev } = state;
   const isLast = active === count - 1;
+  const openingLine = pick(data.openingLine).trim();
+  const slogan = pick(data.slogan).trim();
+  const showSlogan = Boolean(slogan) && slogan.toLowerCase() !== openingLine.toLowerCase();
   const bodyP3 = data.bodyP3;
   const bodyParagraphs = [pick(data.bodyP1), pick(data.bodyP2), bodyP3 ? pick(bodyP3) : ""].filter(
     (p, i) => i < 2 || p.trim(),
@@ -93,8 +100,10 @@ export function HomeEcosystemSection({
       const els = pillRefs.current.slice(0, count);
       if (els.some((e) => !e)) return;
       const w = els.map((e) => e!.offsetWidth);
-      const h = els[0]!.offsetHeight;
-      setDims((p) => (p && p.h === h && p.w.every((x, i) => x === w[i]) ? p : { w, h }));
+      const hs = els.map((e) => e!.offsetHeight);
+      const h = Math.max(...hs);
+      const hMin = Math.min(...hs);
+      setDims((p) => (p && p.h === h && p.hMin === hMin && p.w.every((x, i) => x === w[i]) ? p : { w, h, hMin, hMax: h }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -103,37 +112,50 @@ export function HomeEcosystemSection({
     return () => ro.disconnect();
   }, [width, locale, count, stages]);
 
-  const go = useCallback(
-    (dir: 1 | -1) => {
+  const goTo = useCallback(
+    (next: number) => {
       if (locked.current || count < 2) return;
       if (!still) {
         locked.current = true;
+        const ms = Math.abs(next - active) === count - 1 ? WRAP_MS : SPRING_MS;
         lockTimer.current = window.setTimeout(() => {
           locked.current = false;
-        }, SPRING_MS);
+          setState((s) => (s.wrapping ? { ...s, wrapping: false } : s));
+        }, ms);
       }
       setState((s) => {
-        const next = wrap(s.active + dir, count);
-        const wraps = Array.from({ length: count }, (_, i) =>
-          (s.wraps[i] ?? 0) + (Math.abs(slot(i, next) - slot(i, s.active)) > 1 ? 1 : 0),
-        );
-        return { active: next, prev: s.active, wraps };
+        if (next === s.active) return s;
+        // Wrap: leaving pills keep rotating out of one arc end while entering ones come in from the other.
+        const isWrap = Math.abs(next - s.active) === count - 1;
+        const dir = next < s.active ? -1 : 1;
+        return { active: next, prev: s.active, wrapping: isWrap && !still, dir };
       });
     },
-    [count, slot, still],
+    [count, still, active],
+  );
+  const go = useCallback(
+    (dir: 1 | -1) => goTo(wrap(active + dir, count)),
+    [goTo, active, count],
   );
 
   const m = useMemo(() => {
     const w = Math.max(width, 320);
-    const mobile = w < 1024;
+    const wide = w >= 1024;
+    const compact = w <= COMPACT_PX;
     const rad = Math.PI / 180;
-    const R0 = mobile ? 0.48 * w : Math.min(0.375 * w, 500);
-    const baseStep = mobile ? 0 : 27;
-    const photoFor = (R: number) => (mobile ? (w < 640 ? 0.4 * R : R - 105) : R - 150);
-    const haloFor = (R: number) => photoFor(R) + (mobile ? (w < 640 ? 8 : 14) : 32);
+    const R0 = Math.min(0.375 * w, 500);
+    const baseStep = compact ? 18 : 27;
+    // Same composition on every width: arc, dome and halo scale with the frame width.
+    const photoFor = (R: number) => R * 0.6875;
+    const haloFor = (R: number) => photoFor(R) + 0.0667 * R;
 
     // Per-slot angles (index = |slot|), content-aware: each pair keeps a clear gap at every stage.
-    const layout = (R: number, r: number) => {
+    // Compact: only the active (slot 0) pill is wide; the others are icon-only circles.
+    const pw = (idx: number, k: number) =>
+      compact && dims ? (k === 0 ? Math.max(...dims.w) : Math.min(...dims.w)) : dims!.w[idx];
+    const ph = (k: number) => (compact && dims ? (k === 0 ? dims.hMax : dims.hMin) : dims!.h);
+    const gap = compact ? 5 : PILL_GAP;
+    const layout = (R: number, r: number, haloK: number) => {
       if (!dims) return null;
       const angles = [0];
       for (let k = 0; k < r; k++) {
@@ -142,11 +164,11 @@ export function HomeEcosystemSection({
           let good = true;
           for (let a = 0; a < count && good; a++) {
             for (const sg of [1, -1]) {
-              const wi = dims.w[wrap(a + sg * k, count)];
-              const wj = dims.w[wrap(a + sg * (k + 1), count)];
+              const wi = pw(wrap(a + sg * k, count), k);
+              const wj = pw(wrap(a + sg * (k + 1), count), k + 1);
               const dx = R * (Math.sin(t * rad) - Math.sin(angles[k] * rad));
               const dy = R * (Math.cos(angles[k] * rad) - Math.cos(t * rad));
-              if (dx < (wi + wj) / 2 + PILL_GAP && dy < dims.h + PILL_GAP) good = false;
+              if (dx < (wi + wj) / 2 + gap && dy < ph(k) + gap) good = false;
             }
           }
           if (good) break;
@@ -155,37 +177,39 @@ export function HomeEcosystemSection({
         angles.push(t);
       }
       // Every resting pill: inside the viewport, above the slogan bar, clear of the halo.
-      const haloR = haloFor(R);
+      const haloR = haloFor(R) * haloK;
       for (let a = 0; a < count; a++) {
         for (let k = -r; k <= r; k++) {
-          const wi = dims.w[wrap(a + k, count)];
+          const wi = pw(wrap(a + k, count), Math.abs(k));
           const th = angles[Math.abs(k)] * rad;
           const cx = R * Math.sin(th);
           const cy = R * Math.cos(th);
-          if (cx + wi / 2 > w / 2 - 8) return null;
-          if (cy < dims.h / 2 + 12) return null;
-          if (Math.hypot(Math.max(cx - wi / 2, 0), cy - dims.h / 2) < haloR + 4) return null;
+          if (cx + wi / 2 > w / 2 - (wide ? 8 : 3)) return null;
+          const hk = ph(Math.abs(k));
+          if (cy < hk / 2 + (wide ? 12 : 1)) return null;
+          if (Math.hypot(Math.max(cx - wi / 2, 0), cy - hk / 2) < haloR + 4) return null;
         }
       }
       return angles;
     };
 
-    // Widest visible set that fits (7, else 5, else 3); on mobile try progressively smaller radii.
+    // Widest visible set that fits (7, else 5, else 3); .
     let R = R0;
     let reach = 1;
-    let angles = [0, mobile ? 40 : baseStep];
+    let angles = [0, baseStep];
     search: for (let r = Math.min(half, 3); r >= 1; r--) {
-      for (const f of mobile ? [1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.54, 0.48] : [1]) {
-        const found = layout(R0 * f, r);
+      // Narrow frames: let pills overlap the dome halo slightly rather than shrink the dome.
+      for (const haloK of wide ? [1] : [0.94, 0.85, 0.75, 0.65, 0.55]) {
+        const found = layout(R0, r, haloK);
         if (found) {
-          R = R0 * f;
+          R = R0;
           reach = r;
           angles = found;
           break search;
         }
       }
     }
-    if (!dims) reach = mobile ? 1 : half;
+    if (!dims) reach = half;
     const angleOf = (s: number) => {
       const k = Math.abs(s);
       const last = angles.length - 1;
@@ -194,9 +218,9 @@ export function HomeEcosystemSection({
     };
     const photoR = photoFor(R);
     const haloR = haloFor(R);
-    const height = R + PILL_HALF_H + 16;
+    const height = R + (dims ? dims.hMax / 2 : PILL_HALF_H) + 16;
     const arc = describeArc(w / 2, height, R, -90, 90);
-    return { w, mobile, R, angleOf, photoR, haloR, reach, height, arc };
+    return { w, R, angleOf, photoR, haloR, reach, height, arc };
   }, [width, half, dims, count]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -220,7 +244,7 @@ export function HomeEcosystemSection({
     : ({ type: "spring", duration: SPRING_MS / 1000, bounce: 0.12 } as const);
 
   const navBtn =
-    "flex size-10 items-center sm:size-12 justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80";
+    "flex size-9 items-center sm:size-12 justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80";
 
   return (
     <section
@@ -241,9 +265,14 @@ export function HomeEcosystemSection({
       >
         {activeStage ? (
           <div
-            style={width ? { height: m.height } : undefined}
+            style={
+              {
+                ...(width ? { height: m.height } : null),
+                "--eco-fs": "clamp(9px, calc(9px + (100cqw - 320px) * 0.0071), 14px)",
+              } as React.CSSProperties
+            }
             className={cn(
-              "relative z-0 [clip-path:inset(-200px_-200px_0_-200px)] h-[calc(48cqw+40px)] w-full lg:h-[calc(min(37.5cqw,500px)+40px)]",
+              "relative z-0 [clip-path:inset(-200px_-200px_0_-200px)] h-[calc(46cqw+40px)] w-full lg:h-[calc(min(37.5cqw,500px)+40px)]",
               !width && "invisible",
             )}
           >
@@ -299,43 +328,72 @@ export function HomeEcosystemSection({
             <ol className="absolute inset-0 m-0 list-none p-0">
               {stages.map((stage, i) => {
                 const s = slot(i, active);
-                const wrapped = Math.abs(s - slot(i, prev)) > 1;
                 const angle = m.angleOf(s);
                 const visible = Math.abs(s) <= m.reach;
                 const Icon = ICONS[stage.id] ?? Sprout;
                 const isActive = s === 0;
+                const shown = visible;
+                const oldVisible = Math.abs(i - prev) <= m.reach;
+                // Wrap keyframes: [old slot, out past the exiting end, in from the entering end, new slot].
+                const D = 50;
+                const E = 90;
+                const aOld = m.angleOf(i - prev);
+                const wrapRot =
+                  state.wrapping && !still
+                    ? [aOld, aOld + state.dir * D, angle - state.dir * E, angle]
+                    : null;
+                const wrapOpacity = [oldVisible ? 1 : 0, 0, 0, visible ? 1 : 0];
+                const wrapTransition = {
+                  duration: WRAP_MS / 1000,
+                  times: [0, 0.35, 0.4, 1],
+                  ease: "easeInOut" as const,
+                };
                 return (
                   <motion.li
-                    key={`${stage.id}-${state.wraps[i] ?? 0}`}
+                    key={stage.id}
                     className="absolute left-1/2 size-0"
                     style={{ top: m.height }}
                     initial={{ rotate: angle }}
-                    animate={{ rotate: angle }}
-                    transition={wrapped ? { duration: 0 } : spring}
+                    animate={{ rotate: wrapRot ?? angle }}
+                    transition={wrapRot ? wrapTransition : spring}
                     aria-current={isActive ? "step" : undefined}
                   >
-                    <motion.div
-                      ref={(el: HTMLDivElement | null) => {
+                    <motion.button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      tabIndex={shown ? 0 : -1}
+                      aria-hidden={shown ? undefined : true}
+                      ref={(el: HTMLButtonElement | null) => {
                         pillRefs.current[i] = el;
                       }}
                       className={cn(
-                        "absolute left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-l-full rounded-tr-full rounded-br-[4px] py-1 pl-1 pr-1.5 text-[9px] max-[379px]:text-[8px] font-semibold text-white transition-colors duration-500 sm:gap-2 sm:pr-4 sm:text-xs lg:text-sm",
+                        "absolute left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.5em] w-max cursor-pointer rounded-l-full rounded-tr-full rounded-br-[4px] py-[3px] pl-[3px] pr-[0.8em] text-[length:var(--eco-fs)] leading-[1.15] font-semibold text-white transition-colors duration-500",
                         isActive
                           ? "bg-oboya-blue-light shadow-[0_0_28px_color-mix(in_srgb,var(--oboya-blue-light)_55%,transparent)]"
-                          : "bg-oboya-blue",
+                          : "bg-oboya-blue @max-[430px]:pr-[3px]",
                       )}
-                      style={{ top: -m.R }}
-                      initial={{ rotate: -angle, opacity: wrapped && !still ? 0 : visible ? 1 : 0 }}
-                      animate={{ rotate: -angle, opacity: visible ? 1 : 0 }}
-                      transition={wrapped ? { rotate: { duration: 0 }, opacity: { duration: still ? 0 : 0.5 } } : spring}
+                      initial={{ rotate: -angle, opacity: visible ? 1 : 0 }}
+                      animate={{
+                        rotate: wrapRot ? wrapRot.map((a) => -a) : -angle,
+                        opacity: wrapRot ? wrapOpacity : visible ? 1 : 0,
+                      }}
+                      transition={wrapRot ? wrapTransition : spring}
+                      aria-label={label(i)}
+                      title={label(i)}
+                      style={{ top: -m.R, pointerEvents: shown ? undefined : "none" }}
                     >
-                      <span className="flex size-[18px] shrink-0 sm:size-9 items-center justify-center rounded-full bg-oboya-blue-dark">
-                        <Icon className="size-2.5 text-oboya-green-light sm:size-[18px]" strokeWidth={2} aria-hidden />
+                      <span className="flex size-[max(2.4em,18px)] shrink-0 items-center @max-[430px]:size-7 justify-center rounded-full bg-oboya-blue-dark">
+                        <Icon className="size-[1.3em] text-oboya-green-light" strokeWidth={2} aria-hidden />
                       </span>
-                      <span>
+                      <span
+                        className={cn(
+                          "max-w-[4.4em] text-balance @4xl:max-w-none @4xl:whitespace-nowrap",
+                          !isActive && "@max-[430px]:hidden",
+                        )}
+                      >
                         {label(i)}
                       </span>
-                    </motion.div>
+                    </motion.button>
                   </motion.li>
                 );
               })}
@@ -345,7 +403,7 @@ export function HomeEcosystemSection({
               role="group"
               aria-label={t("controls")}
               onKeyDown={onKeyDown}
-              className="absolute bottom-3 left-1/2 sm:bottom-5 z-10 flex -translate-x-1/2 gap-2 sm:gap-3"
+              className="absolute bottom-2 left-1/2 sm:bottom-5 z-10 flex -translate-x-1/2 gap-1.5 sm:gap-3"
             >
               <button
                 type="button"
@@ -382,18 +440,23 @@ export function HomeEcosystemSection({
       <div className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-12 px-[var(--container-padding)] py-[var(--section-y)] md:gap-14">
         {/* Header row: title and body close the section, under the plate and rail */}
         <div className="grid grid-cols-12 gap-x-6 gap-y-6 border-t border-white/15 pt-10 md:pt-12">
-          <h2 className="col-span-12 max-w-xl whitespace-pre-line font-display text-[clamp(1.45rem,2.8vw,2.25rem)] font-light leading-[1.3] tracking-tight text-white text-balance lg:col-span-5">
+          <h2 className={cn(TITLE_CLASS, "col-span-12 max-w-xl whitespace-pre-line text-white text-balance lg:col-span-5")}>
             {pick(data.title)}
           </h2>
           <div className="col-span-12 flex flex-col gap-4 lg:col-span-7 lg:pt-1">
             {bodyParagraphs.map((paragraph, index) => (
               <p
                 key={index}
-                className="font-body text-[clamp(0.975rem,1.4vw,1.125rem)] font-light leading-[1.65] text-white/90 text-pretty"
+                className={cn(LEAD_CLASS, "text-white/90 text-pretty")}
               >
                 {paragraph}
               </p>
             ))}
+            {showSlogan ? (
+              <p className="font-display text-[clamp(1rem,1.6vw,1.25rem)] font-light leading-[1.5] text-oboya-green-light">
+                {slogan}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

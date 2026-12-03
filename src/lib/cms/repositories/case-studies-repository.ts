@@ -1,12 +1,13 @@
 import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { caseStudies } from "@/constants/content-data";
+import { normalizeRegionSelection, type RegionSelection } from "@/lib/regions";
 
 export type CaseStudyRegion = "europe" | "americas" | "asia" | "other";
 
 export interface CmsCaseStudyTestimonial {
   quote: LocalizedString;
-  author: string;
-  company: string;
+  author: LocalizedString;
+  company: LocalizedString;
 }
 
 export interface CmsCaseStudy {
@@ -20,11 +21,15 @@ export interface CmsCaseStudy {
   solution: LocalizedString;
   implementation: LocalizedString;
   results: LocalizedString;
+  /** Ordered short bullets shown under "Results:" on list cards (falls back to `results` when empty). */
+  resultBullets: LocalizedString[];
   client: string;
   timeline: LocalizedString;
   industry: string;
   country: string;
   region: CaseStudyRegion;
+  /** Public region filter targeting (see regions.ts). Missing = all regions. */
+  regions?: RegionSelection;
   segment: string;
   coverImage: string;
   images: string[];
@@ -53,8 +58,8 @@ const loc = (en: string, pt = en, es = en, zh = en): LocalizedString => ({
 
 const emptyTestimonial = (): CmsCaseStudyTestimonial => ({
   quote: emptyLoc(),
-  author: "",
-  company: "",
+  author: emptyLoc(),
+  company: emptyLoc(),
 });
 
 type SeedEntry = {
@@ -133,8 +138,8 @@ const seedContent: Record<string, SeedEntry> = {
         "Gracias, Oboya Horticulture, por el esfuerzo, las respuestas rápidas, el seguimiento constante y el compromiso de encontrar la solución adecuada.",
         "感谢 Oboya Horticulture 的投入、快速响应、持续跟进，以及找到合适方案的承诺。"
       ),
-      author: "Procurement Manager",
-      company: "LVG Plants",
+      author: loc("Procurement Manager"),
+      company: loc("LVG Plants"),
     },
   },
   case2: {
@@ -196,8 +201,8 @@ const seedContent: Record<string, SeedEntry> = {
         "El proyecto muestra cómo las soluciones de logística integrada ayudan a los floricultores a mejorar la productividad y el desempeño operativo en poscosecha.",
         "该项目表明，一体化物流方案可以帮助花卉种植者提高采后生产率，并加强运营表现。"
       ),
-      author: "Operations Team",
-      company: "Elite Flowers Colombia",
+      author: loc("Operations Team"),
+      company: loc("Elite Flowers Colombia"),
     },
   },
   case3: {
@@ -259,8 +264,8 @@ const seedContent: Record<string, SeedEntry> = {
         "El piloto con los sistemas RFID y AGV de Oboya Horticulture nos está dando información valiosa. Ya vemos el potencial de más trazabilidad y de un movimiento de palés más eficiente cuando esté totalmente implementado.",
         "与 Oboya Horticulture 的 RFID 和 AGV 系统试点带来了宝贵洞察。我们已经看到，全面实施后可追溯性会更好，托盘搬运也会更高效。"
       ),
-      author: "Operations Team",
-      company: "Elite Flowers Colombia",
+      author: loc("Operations Team"),
+      company: loc("Elite Flowers Colombia"),
     },
   },
   case4: {
@@ -327,8 +332,8 @@ const seedContent: Record<string, SeedEntry> = {
         "La máquina me ha ayudado muchísimo. Antes usábamos ligas y cinta, que podían causar molestias e incluso lesiones en las manos. Hoy el proceso es más rápido, más cómodo y mucho más seguro. Para mí, esta máquina es una bendición.",
         "这台机器帮了我很大的忙。以前我们用橡皮筋和胶带，手会不舒服，甚至受伤。现在流程更快、更舒服，也安全得多。对我来说，这台机器是一件幸事。"
       ),
-      author: "Betty Mesa",
-      company: "Flor de Azama Farm – Falcon Farms",
+      author: loc("Betty Mesa"),
+      company: loc("Flor de Azama Farm – Falcon Farms"),
     },
   },
 };
@@ -346,6 +351,7 @@ function seed(): CmsCaseStudy[] {
       solution: copy?.solution ?? emptyLoc(),
       implementation: copy?.implementation ?? emptyLoc(),
       results: copy?.results ?? emptyLoc(),
+      resultBullets: [],
       client: copy?.client ?? "",
       timeline: copy?.timeline ?? emptyLoc(),
       industry: c.industry,
@@ -372,8 +378,46 @@ export function getCaseStudies(): CmsCaseStudy[] {
   return cache;
 }
 
+/** Back-compat: legacy plain strings become the value for every locale. */
+export function toLocalizedText(raw: unknown): LocalizedString {
+  if (typeof raw === "string") return loc(raw);
+  const src = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const get = (k: string) => (typeof src[k] === "string" ? (src[k] as string) : "");
+  return { en: get("en"), "pt-BR": get("pt-BR"), es: get("es"), "zh-CN": get("zh-CN") };
+}
+
+export const RESULT_BULLETS_MAX = 6;
+export const RESULT_BULLET_MAX_LENGTH = 160;
+
+/** Back-compat (missing -> []), trims, caps length/count, drops items blank in every locale. */
+export function normalizeResultBullets(raw: unknown): LocalizedString[] {
+  if (!Array.isArray(raw)) return [];
+  const clip = (v: string) => v.trim().slice(0, RESULT_BULLET_MAX_LENGTH).trim();
+  return raw
+    .map((item) => {
+      const l = toLocalizedText(item);
+      return { en: clip(l.en), "pt-BR": clip(l["pt-BR"]), es: clip(l.es), "zh-CN": clip(l["zh-CN"]) };
+    })
+    .filter((l) => l.en || l["pt-BR"] || l.es || l["zh-CN"])
+    .slice(0, RESULT_BULLETS_MAX);
+}
+
+export function normalizeCaseStudy(study: CmsCaseStudy): CmsCaseStudy {
+  const t = (study.testimonial ?? {}) as Partial<Record<keyof CmsCaseStudyTestimonial, unknown>>;
+  return {
+    ...study,
+    regions: normalizeRegionSelection((study as { regions?: unknown }).regions),
+    resultBullets: normalizeResultBullets((study as { resultBullets?: unknown }).resultBullets),
+    testimonial: {
+      quote: toLocalizedText(t.quote),
+      author: toLocalizedText(t.author),
+      company: toLocalizedText(t.company),
+    },
+  };
+}
+
 export function replaceCaseStudiesCache(studies: CmsCaseStudy[]) {
-  cache = studies.map((s) => ({ ...s }));
+  cache = studies.map((s) => normalizeCaseStudy(s));
 }
 
 export function getCaseStudyById(id: string): CmsCaseStudy | undefined {
@@ -383,7 +427,7 @@ export function getCaseStudyById(id: string): CmsCaseStudy | undefined {
 export function saveCaseStudy(study: CmsCaseStudy): CmsCaseStudy {
   const items = getCaseStudies();
   const idx = items.findIndex((c) => c.id === study.id);
-  const updated = { ...study, updatedAt: new Date().toISOString() };
+  const updated = { ...normalizeCaseStudy(study), updatedAt: new Date().toISOString() };
   if (idx >= 0) items[idx] = updated;
   else items.push(updated);
   cache = items;

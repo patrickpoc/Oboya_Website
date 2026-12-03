@@ -18,17 +18,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { withoutApprovalMeta } from "@/lib/cms/approvals/client";
+import { OBOYA_TERRA_MAX_WHY_ITEMS } from "@/lib/cms/repositories/oboya-terra-repository";
 import type {
   OboyaTerraBlock,
   OboyaTerraSettings,
   OboyaTerraShopTarget,
+  OboyaTerraWhyItem,
 } from "@/lib/cms/repositories/oboya-terra-repository";
-import type { CmsLocale } from "@/lib/cms/types";
+import type { CmsLocale, LocalizedString } from "@/lib/cms/types";
 import type { ShopCategory } from "@/lib/shop/types";
 import { normalizeCategories } from "@/lib/shop/filter-groups";
 
 const MAX_BLOCKS = 12;
 const SELECT_CLASS = "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm";
+
+function LocField({
+  label,
+  value,
+  locale,
+  onChange,
+  multiline,
+  hint,
+}: {
+  label: string;
+  value: LocalizedString;
+  locale: CmsLocale;
+  onChange: (next: LocalizedString) => void;
+  multiline?: boolean;
+  hint?: string;
+}) {
+  const set = (v: string) => onChange({ ...value, [locale]: v });
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {multiline ? (
+        <Textarea rows={4} value={value[locale]} onChange={(e) => set(e.target.value)} />
+      ) : (
+        <Input value={value[locale]} onChange={(e) => set(e.target.value)} />
+      )}
+    </div>
+  );
+}
 
 function ShopTargetFields({
   value,
@@ -148,6 +179,22 @@ export default function OboyaTerraAdmin() {
       blocks: settings.blocks.map((b, i) => (i === index ? { ...b, ...patch } : b)),
     });
 
+  const emptyLoc = (): LocalizedString => ({ "en": "", "pt-BR": "", "es": "", "zh-CN": "" });
+  const updateWhy = (index: number, patch: Partial<OboyaTerraWhyItem>) =>
+    setSettings({
+      ...settings,
+      why: {
+        ...settings.why,
+        items: settings.why.items.map((it, i) => (i === index ? { ...it, ...patch } : it)),
+      },
+    });
+  const moveWhy = (index: number, delta: number) => {
+    const items = [...settings.why.items];
+    const [item] = items.splice(index, 1);
+    items.splice(index + delta, 0, item);
+    setSettings({ ...settings, why: { ...settings.why, items } });
+  };
+
   const move = (index: number, delta: number) => {
     const blocks = [...settings.blocks];
     const [item] = blocks.splice(index, 1);
@@ -180,6 +227,61 @@ export default function OboyaTerraAdmin() {
         <PendingChangeBanner entityType="oboya_terra" entityId="oboya-terra-page" />
 
         <div className="grid max-w-3xl gap-6">
+          <LocaleFieldTabs value={locale} onChange={setLocale}>
+            {(loc) => (
+              <div className="grid gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("metaSection")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={t("metaTitle")}
+                      value={settings.meta.title}
+                      locale={loc}
+                      onChange={(title) => setSettings({ ...settings, meta: { ...settings.meta, title } })}
+                    />
+                    <LocField
+                      label={t("metaDescription")}
+                      value={settings.meta.description}
+                      locale={loc}
+                      multiline
+                      onChange={(description) =>
+                        setSettings({ ...settings, meta: { ...settings.meta, description } })
+                      }
+                    />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("heroSection")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={t("heroTitle")}
+                      value={settings.hero.title}
+                      locale={loc}
+                      onChange={(title) => setSettings({ ...settings, hero: { ...settings.hero, title } })}
+                    />
+                    <LocField
+                      label={t("heroBody")}
+                      hint={t("heroBodyHint")}
+                      value={settings.hero.body}
+                      locale={loc}
+                      multiline
+                      onChange={(body) => setSettings({ ...settings, hero: { ...settings.hero, body } })}
+                    />
+                    <ImageField
+                      label={t("heroImage")}
+                      value={settings.hero.image}
+                      onChange={(image) => setSettings({ ...settings, hero: { ...settings.hero, image } })}
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </LocaleFieldTabs>
+
           {settings.blocks.map((block, index) => (
             <Card key={block.id}>
               <CardHeader className="flex-row items-center justify-between gap-2">
@@ -282,18 +384,191 @@ export default function OboyaTerraAdmin() {
             )}
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("exploreSection")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ShopTargetFields
-                value={settings.exploreShop}
-                categories={categories}
-                onChange={(exploreShop) => setSettings({ ...settings, exploreShop })}
-              />
-            </CardContent>
-          </Card>
+          <LocaleFieldTabs value={locale} onChange={setLocale}>
+            {(loc) => (
+              <div className="grid gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("exploreSection")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={t("exploreTitle")}
+                      value={settings.explore.title}
+                      locale={loc}
+                      onChange={(title) =>
+                        setSettings({ ...settings, explore: { ...settings.explore, title } })
+                      }
+                    />
+                    <LocField
+                      label={t("exploreCta")}
+                      value={settings.explore.cta}
+                      locale={loc}
+                      onChange={(cta) => setSettings({ ...settings, explore: { ...settings.explore, cta } })}
+                    />
+                    <ShopTargetFields
+                      value={settings.exploreShop}
+                      categories={categories}
+                      onChange={(exploreShop) => setSettings({ ...settings, exploreShop })}
+                    />
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("whySection")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={t("whyTitle")}
+                      value={settings.why.title}
+                      locale={loc}
+                      onChange={(title) => setSettings({ ...settings, why: { ...settings.why, title } })}
+                    />
+                    {settings.why.items.map((item, index) => (
+                      <div key={item.id} className="space-y-4 rounded-lg border p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-medium">{t("whyItem", { index: index + 1 })}</p>
+                          <div className="flex gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("moveUp")}
+                              disabled={index === 0}
+                              onClick={() => moveWhy(index, -1)}
+                            >
+                              <ArrowUp className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("moveDown")}
+                              disabled={index === settings.why.items.length - 1}
+                              onClick={() => moveWhy(index, 1)}
+                            >
+                              <ArrowDown className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("removeWhyItem")}
+                              disabled={settings.why.items.length <= 1}
+                              onClick={() =>
+                                setSettings({
+                                  ...settings,
+                                  why: {
+                                    ...settings.why,
+                                    items: settings.why.items.filter((_, i) => i !== index),
+                                  },
+                                })
+                              }
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
+                        </div>
+                        <LocField
+                          label={t("itemTitle")}
+                          value={item.title}
+                          locale={loc}
+                          onChange={(title) => updateWhy(index, { title })}
+                        />
+                        <LocField
+                          label={t("itemBody")}
+                          value={item.body}
+                          locale={loc}
+                          multiline
+                          onChange={(body) => updateWhy(index, { body })}
+                        />
+                        <LocField
+                          label={t("imageAlt")}
+                          value={item.imageAlt}
+                          locale={loc}
+                          onChange={(imageAlt) => updateWhy(index, { imageAlt })}
+                        />
+                        <ImageField
+                          label={t("imageLabel")}
+                          value={item.image}
+                          onChange={(image) => updateWhy(index, { image })}
+                        />
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={settings.why.items.length >= OBOYA_TERRA_MAX_WHY_ITEMS}
+                      onClick={() =>
+                        setSettings({
+                          ...settings,
+                          why: {
+                            ...settings.why,
+                            items: [
+                              ...settings.why.items,
+                              {
+                                id: `why-${Date.now().toString(36)}`,
+                                title: emptyLoc(),
+                                body: emptyLoc(),
+                                imageAlt: emptyLoc(),
+                                image: settings.why.items[0]?.image ?? "",
+                              },
+                            ],
+                          },
+                        })
+                      }
+                    >
+                      <Plus className="size-4" />
+                      {t("addWhyItem")}
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("ctaSection")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={t("ctaTitle")}
+                      value={settings.cta.title}
+                      locale={loc}
+                      onChange={(title) => setSettings({ ...settings, cta: { ...settings.cta, title } })}
+                    />
+                    <LocField
+                      label={t("ctaBody")}
+                      value={settings.cta.body}
+                      locale={loc}
+                      multiline
+                      onChange={(body) => setSettings({ ...settings, cta: { ...settings.cta, body } })}
+                    />
+                    <LocField
+                      label={t("ctaButton")}
+                      value={settings.cta.button}
+                      locale={loc}
+                      onChange={(button) => setSettings({ ...settings, cta: { ...settings.cta, button } })}
+                    />
+                    <div className="space-y-1.5">
+                      <Label>{t("ctaHref")}</Label>
+                      <p className="text-xs text-muted-foreground">{t("ctaHrefHint")}</p>
+                      <Input
+                        value={settings.cta.href}
+                        onChange={(e) =>
+                          setSettings({ ...settings, cta: { ...settings.cta, href: e.target.value } })
+                        }
+                      />
+                    </div>
+                    <ImageField
+                      label={t("ctaImage")}
+                      value={settings.cta.image}
+                      onChange={(image) => setSettings({ ...settings, cta: { ...settings.cta, image } })}
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </LocaleFieldTabs>
 
           <Button onClick={handleSave} className="w-fit rounded-full bg-oboya-green">
             {t("save")}

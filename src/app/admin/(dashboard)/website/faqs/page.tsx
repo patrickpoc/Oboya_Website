@@ -32,6 +32,7 @@ import type {
   CmsFaqCategory,
   CmsFaqItem,
 } from "@/lib/cms/repositories/faqs-repository";
+import type { FaqsPageSettings } from "@/lib/cms/repositories/faqs-page-settings";
 import type { CmsLocale } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
@@ -45,6 +46,16 @@ async function persistCategory(category: CmsFaqCategory) {
     body: JSON.stringify({ type: "category", data: category }),
   });
   if (!res.ok) throw new Error("saveCategoryFailed");
+  return (await res.json().catch(() => null)) as unknown;
+}
+
+async function persistPage(page: FaqsPageSettings) {
+  const res = await fetch("/api/cms/faqs", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "page", data: page }),
+  });
+  if (!res.ok) throw new Error("saveHeroFailed");
   return (await res.json().catch(() => null)) as unknown;
 }
 
@@ -75,6 +86,7 @@ export default function FaqsAdminPage() {
   const tCommon = useTranslations("admin.common");
   const [categories, setCategories] = useState<CmsFaqCategory[]>([]);
   const [faqs, setFaqs] = useState<CmsFaqItem[]>([]);
+  const [page, setPage] = useState<FaqsPageSettings | null>(null);
   const [locale, setLocale] = useState<CmsLocale>("en");
   const [drawerMode, setDrawerMode] = useState<DrawerMode>(null);
   const [editingCategory, setEditingCategory] = useState<CmsFaqCategory | null>(
@@ -95,7 +107,9 @@ export default function FaqsAdminPage() {
     const data = (await res.json()) as {
       categories: CmsFaqCategory[];
       faqs: CmsFaqItem[];
+      page?: FaqsPageSettings;
     };
+    if (data.page) setPage(data.page);
     setCategories(Array.isArray(data.categories) ? data.categories : []);
     setFaqs(Array.isArray(data.faqs) ? data.faqs : []);
   };
@@ -177,6 +191,17 @@ export default function FaqsAdminPage() {
     setDrawerMode(null);
     setEditingCategory(null);
     setEditingFaq(null);
+  };
+
+  const handleSaveHero = async () => {
+    if (!page) return;
+    try {
+      const payload = await persistPage(page);
+      await refresh();
+      if (!notifyPending(payload)) toast.success(t("heroSaved"));
+    } catch {
+      toast.error(t("heroSaveFailed"));
+    }
   };
 
   const handleSaveCategory = async () => {
@@ -340,6 +365,52 @@ export default function FaqsAdminPage() {
             </div>
           }
         />
+
+        {page ? (
+          <Card className="mb-6 max-w-3xl">
+            <CardHeader>
+              <CardTitle>{t("heroSection")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <LocaleFieldTabs value={locale} onChange={setLocale}>
+                {(loc) => (
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label>{t("heroTitle")}</Label>
+                      <Input
+                        value={page.heroTitle[loc]}
+                        onChange={(e) =>
+                          setPage({ ...page, heroTitle: { ...page.heroTitle, [loc]: e.target.value } })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>{t("heroSubtitle")}</Label>
+                      <Textarea
+                        rows={2}
+                        value={page.heroSubtitle[loc]}
+                        onChange={(e) =>
+                          setPage({
+                            ...page,
+                            heroSubtitle: { ...page.heroSubtitle, [loc]: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </LocaleFieldTabs>
+              <Can module="website" action="edit">
+                <Button
+                  onClick={() => void handleSaveHero()}
+                  className="rounded-full bg-oboya-green text-white hover:bg-oboya-green/90"
+                >
+                  {t("saveHero")}
+                </Button>
+              </Can>
+            </CardContent>
+          </Card>
+        ) : null}
 
         <div className="grid gap-6 lg:grid-cols-[minmax(240px,280px)_1fr]">
           <Card>

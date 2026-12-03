@@ -22,9 +22,21 @@ import {
   moveMediaFolder,
   renameMediaFolder,
 } from "@/lib/cms/repositories/media-repository";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
 import { cmsGuard, cmsGuardAny } from "@/lib/cms/server/require-cms-auth";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+
+function logMedia(
+  user: Parameters<typeof auditChange>[0]["user"],
+  action: string,
+  id: string,
+  label: string,
+  details: string,
+  entityType = "media_asset"
+) {
+  return auditChange({ user, module: "media", entityType, entityId: id, label, action, details });
+}
 
 export async function GET(request: Request) {
   const auth = await cmsGuard("media", "view");
@@ -107,7 +119,17 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Asset id is required" }, { status: 400 });
     }
 
+    const name = getMediaAssets().find((a) => a.id === id)?.name;
     const removed = await removeMediaAsset({ id, url });
+    await auditChange({
+      user: auth.user,
+      module: "media",
+      entityType: "media_asset",
+      entityId: id,
+      label: name ?? id,
+      action: "delete",
+      details: url ? `Deleted ${url.slice(0, 200)}` : undefined,
+    });
     return NextResponse.json({ ok: true, removed });
   } catch (error) {
     const message =
@@ -176,6 +198,7 @@ export async function POST(request: Request) {
           size: Number(body.size) || 0,
           folder: body.folder,
         });
+        await logMedia(auth.user, "create", asset.id, asset.name, `Uploaded ${asset.type} (${asset.mimeType})`);
         return NextResponse.json({ ok: true, asset });
       }
 
@@ -192,6 +215,7 @@ export async function POST(request: Request) {
           body.parentId ?? "folder-root"
         );
         const folders = await saveMediaFoldersDurable(getMediaFolders());
+        await logMedia(auth.user, "create", folder.id, folder.name, "Created folder", "media_folder");
         return NextResponse.json({ ok: true, folder, folders });
       }
 
@@ -208,6 +232,7 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: "Folder not found" }, { status: 404 });
         }
         const folders = await saveMediaFoldersDurable(getMediaFolders());
+        await logMedia(auth.user, "update", folder.id, folder.name, "Renamed folder", "media_folder");
         return NextResponse.json({ ok: true, folder, folders });
       }
 
@@ -227,6 +252,7 @@ export async function POST(request: Request) {
           );
         }
         const folders = await saveMediaFoldersDurable(getMediaFolders());
+        await logMedia(auth.user, "update", folder.id, folder.name, "Moved folder", "media_folder");
         return NextResponse.json({ ok: true, folder, folders });
       }
 
@@ -261,6 +287,16 @@ export async function POST(request: Request) {
           updatedAt: new Date().toISOString(),
         };
         await persistMediaAssetRow(asset);
+        await auditChange({
+          user: auth.user,
+          module: "media",
+          entityType: "media_asset",
+          entityId: asset.id,
+          label: asset.name,
+          action: "update",
+          before: { tags: current.tags ?? [] },
+          after: { tags },
+        });
         return NextResponse.json({ ok: true, asset });
       }
 
@@ -292,6 +328,16 @@ export async function POST(request: Request) {
           updatedAt: new Date().toISOString(),
         };
         await persistMediaAssetRow(asset);
+        await auditChange({
+          user: auth.user,
+          module: "media",
+          entityType: "media_asset",
+          entityId: asset.id,
+          label: asset.name,
+          action: "update",
+          before: { folder: current.folder },
+          after: { folder: asset.folder },
+        });
         return NextResponse.json({ ok: true, asset });
       }
 
@@ -330,6 +376,7 @@ export async function POST(request: Request) {
       ? await storeMediaViaSupabaseServer({ file, mime, kind, folder })
       : await storeMediaLocally({ file, mime, kind, folder });
 
+    await logMedia(auth.user, "create", asset.id, asset.name, `Uploaded ${kind} (${mime})`);
     return NextResponse.json({ ok: true, asset });
   } catch (error) {
     if (error instanceof CmsReadError) return readFailureResponse(error);

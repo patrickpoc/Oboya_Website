@@ -79,5 +79,7 @@
   "filterAllCountries": "全部国家",
   "carouselEyebrow": "按市场浏览",
   "byCountryTitle": "按国家探索案例",
-  "metaTitle": "案例研究"
+  "metaTitle": "案例研究",
+  "regionLabel": "地区",
+  "regionAll": "所有地区"
 }

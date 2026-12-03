@@ -9,6 +9,8 @@ interface LogoProps {
   priority?: boolean;
   href?: string;
   intl?: boolean;
+  /** CMS logo override; defaults to the built-in asset. */
+  src?: string;
 }
 
 export function Logo({
@@ -17,13 +19,14 @@ export function Logo({
   priority,
   href = "/",
   intl = true,
+  src,
 }: LogoProps) {
   const LinkComponent = intl ? IntlLink : NextLink;
 
   return (
     <LinkComponent href={href} className={cn("relative block shrink-0", className)} aria-label="Oboya Horticulture">
       <Image
-        src="/assets/logo.svg"
+        src={src || "/assets/logo.svg"}
         alt="Oboya Horticulture"
         width={160}
         height={39}

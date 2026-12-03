@@ -22,8 +22,12 @@ import type { SolutionsPageSettings } from "@/lib/cms/repositories/solutions-pag
 import type { LegalPageSettings } from "@/lib/cms/repositories/legal-pages-repository";
 import type { InnovationPageSettings } from "@/lib/cms/repositories/innovation-page-repository";
 import type { OboyaTerraSettings } from "@/lib/cms/repositories/oboya-terra-repository";
+import type { CaseStudiesPageSettings } from "@/lib/cms/repositories/case-studies-page-repository";
+import type { CareersPageSettings } from "@/lib/cms/repositories/careers-page-repository";
+import type { BlogPageSettings } from "@/lib/cms/repositories/blog-page-repository";
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import type { CmsFaqCategory, CmsFaqItem } from "@/lib/cms/repositories/faqs-repository";
+import type { FaqsPageSettings } from "@/lib/cms/repositories/faqs-page-settings";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import { readProductByIdStrict } from "@/lib/cms/server/products.server";
@@ -45,6 +49,7 @@ export type BulkUpdatePayload = { products: CmsProduct[] };
 export type FaqPayload =
   | { op: "save"; type: "category"; data: CmsFaqCategory }
   | { op: "save"; type: "faq"; data: CmsFaqItem }
+  | { op: "save"; type: "page"; data: FaqsPageSettings }
   | { op: "delete"; type: "category" | "faq"; id: string };
 export type DeleteByIdPayload = { id: string };
 
@@ -339,6 +344,54 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       );
     }
 
+    case "website.header":
+    case "website.footer": {
+      const isHeader = changeType === "website.header";
+      const { revalidateSiteLayout } = await import("@/lib/cms/revalidate-site");
+      if (isHeader) {
+        const m = await import("@/lib/cms/server/header.server");
+        return settingsDoc(m.readHeaderSettingsStrict, m.saveHeaderSettingsDurable, revalidateSiteLayout);
+      }
+      const m = await import("@/lib/cms/server/footer.server");
+      return settingsDoc(m.readFooterSettingsStrict, m.saveFooterSettingsDurable, revalidateSiteLayout);
+    }
+
+    case "case_studies.page": {
+      const { readCaseStudiesPageSettingsStrict, saveCaseStudiesPageSettingsDurable } = await import(
+        "@/lib/cms/server/case-studies-page.server"
+      );
+      const { revalidateCaseStudiesPages } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc<CaseStudiesPageSettings>(
+        readCaseStudiesPageSettingsStrict,
+        saveCaseStudiesPageSettingsDurable,
+        revalidateCaseStudiesPages
+      );
+    }
+
+    case "blog.page": {
+      const { readBlogPageSettingsStrict, saveBlogPageSettingsDurable } = await import(
+        "@/lib/cms/server/blog-page.server"
+      );
+      const { revalidateBlogPage } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc<BlogPageSettings>(
+        readBlogPageSettingsStrict,
+        saveBlogPageSettingsDurable,
+        revalidateBlogPage
+      );
+    }
+
+    case "careers.page": {
+      const { readCareersPageSettingsStrict, saveCareersPageSettingsDurable } = await import(
+        "@/lib/cms/server/careers-page.server"
+      );
+      const { revalidateCareersPage } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc<CareersPageSettings>(
+        readCareersPageSettingsStrict,
+        saveCareersPageSettingsDurable,
+        revalidateCareersPage
+      );
+    }
+
     case "website.news_page": {
       const { readNewsPageSettingsStrict, saveNewsPageSettingsDurable } = await import(
         "@/lib/cms/server/news-page.server"
@@ -359,6 +412,14 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       return settingsDoc(readContactTeamStrict, saveContactTeamDurable, revalidateContactPages);
     }
 
+    case "website.contact_page": {
+      const { readContactPageSettingsStrict, saveContactPageSettingsDurable } = await import(
+        "@/lib/cms/server/contact-page.server"
+      );
+      const { revalidateContactPages } = await import("@/lib/cms/revalidate-site");
+      return settingsDoc(readContactPageSettingsStrict, saveContactPageSettingsDurable, revalidateContactPages);
+    }
+
     case "website.faqs": {
       const faqs = await import("@/lib/cms/server/faqs.server");
       const { revalidateFaqPages } = await import("@/lib/cms/revalidate-site");
@@ -370,6 +431,10 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
       return {
         async detectConflicts(req) {
           const payload = req.payloadProposed as FaqPayload;
+          if (payload.op === "save" && payload.type === "page") {
+            const page = (await faqs.readFaqsStrict()).page ?? null;
+            return deepEqual(page, req.snapshotBefore ?? null) ? [] : ["faq"];
+          }
           const id = payload.op === "delete" ? payload.id : payload.data.id;
           const current = await findCurrent(payload.type, id);
           return deepEqual(current, req.snapshotBefore ?? null) ? [] : ["faq"];
@@ -379,6 +444,8 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
           if (payload.op === "delete") {
             if (payload.type === "category") await faqs.deleteFaqCategoryDurable(payload.id);
             else await faqs.deleteFaqItemDurable(payload.id);
+          } else if (payload.type === "page") {
+            await faqs.saveFaqsPageDurable(payload.data);
           } else if (payload.type === "category") {
             await faqs.saveFaqCategoryDurable(payload.data);
           } else {
@@ -514,6 +581,28 @@ export async function currentVsProposed(req: ChangeRequest): Promise<ChangeDiffE
       const { readOboyaTerraSettingsStrict } = await import("@/lib/cms/server/oboya-terra.server");
       return diffJson(await readOboyaTerraSettingsStrict(), req.payloadProposed);
     }
+    case "website.header": {
+      const { readHeaderSettingsStrict } = await import("@/lib/cms/server/header.server");
+      return diffJson(await readHeaderSettingsStrict(), req.payloadProposed);
+    }
+    case "website.footer": {
+      const { readFooterSettingsStrict } = await import("@/lib/cms/server/footer.server");
+      return diffJson(await readFooterSettingsStrict(), req.payloadProposed);
+    }
+    case "case_studies.page": {
+      const { readCaseStudiesPageSettingsStrict } = await import(
+        "@/lib/cms/server/case-studies-page.server"
+      );
+      return diffJson(await readCaseStudiesPageSettingsStrict(), req.payloadProposed);
+    }
+    case "blog.page": {
+      const { readBlogPageSettingsStrict } = await import("@/lib/cms/server/blog-page.server");
+      return diffJson(await readBlogPageSettingsStrict(), req.payloadProposed);
+    }
+    case "careers.page": {
+      const { readCareersPageSettingsStrict } = await import("@/lib/cms/server/careers-page.server");
+      return diffJson(await readCareersPageSettingsStrict(), req.payloadProposed);
+    }
     case "website.news_page": {
       const { readNewsPageSettingsStrict } = await import("@/lib/cms/server/news-page.server");
       return diffJson(await readNewsPageSettingsStrict(), req.payloadProposed);
@@ -521,6 +610,10 @@ export async function currentVsProposed(req: ChangeRequest): Promise<ChangeDiffE
     case "website.contact_team": {
       const { readContactTeamStrict } = await import("@/lib/cms/server/contact-team.server");
       return diffJson(await readContactTeamStrict(), req.payloadProposed);
+    }
+    case "website.contact_page": {
+      const { readContactPageSettingsStrict } = await import("@/lib/cms/server/contact-page.server");
+      return diffJson(await readContactPageSettingsStrict(), req.payloadProposed);
     }
     case "blog.upsert": {
       const blog = await import("@/lib/cms/server/blog-posts.server");

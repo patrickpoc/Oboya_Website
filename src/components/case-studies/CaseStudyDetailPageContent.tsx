@@ -4,6 +4,7 @@ import { CaseStudyHeroImage } from "@/components/case-studies/CaseStudyHeroImage
 import { CaseStudyPerspective } from "@/components/case-studies/CaseStudyPerspective";
 import { CaseStudyStorySection } from "@/components/case-studies/CaseStudyStorySection";
 import { CaseStudyTextBlock } from "@/components/case-studies/CaseStudyTextBlock";
+import { readCaseStudiesPageSettings } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 
@@ -25,7 +26,11 @@ export async function CaseStudyDetailPageContent({
   study,
   locale,
 }: CaseStudyDetailPageContentProps) {
-  const t = await getTranslations("caseStudies");
+  const [t, s] = await Promise.all([
+    getTranslations("caseStudies"),
+    readCaseStudiesPageSettings(),
+  ]);
+  const resultLabel = pickLocalized(s.resultLabel, locale);
   const title = pickLocalized(study.title, locale);
   const challenge = pickLocalized(study.challenge, locale);
   const solution = pickLocalized(study.solution, locale);
@@ -41,12 +46,15 @@ export async function CaseStudyDetailPageContent({
       <CaseStudyDetailHero
         title={title}
         backLabel={t("backToHub")}
-        clientLabel={t("factClient")}
+        clientLabel={pickLocalized(s.factClient, locale)}
         client={study.client}
-        industryLabel={t("factIndustry")}
+        industryLabel={pickLocalized(s.factIndustry, locale)}
         industry={study.industry}
-        countryLabel={t("factCountry")}
+        countryLabel={pickLocalized(s.factCountry, locale)}
         country={study.country}
+        timelineLabel={t("factTimeline")}
+        timeline={pickLocalized(study.timeline, locale).trim()}
+        metric={pickLocalized(study.metric, locale).trim()}
       />
 
       <CaseStudyHeroImage src={study.coverImage} alt={title} />
@@ -62,21 +70,21 @@ export async function CaseStudyDetailPageContent({
 
       <CaseStudyStorySection
         imageSrc={storyImage(study, 1)}
-        imageAlt={`${title} — ${t("resultLabel")}`}
+        imageAlt={`${title} — ${resultLabel}`}
         imagePosition="left"
       >
         <CaseStudyTextBlock
           label={t("implementationLabel")}
           body={implementation}
         />
-        <CaseStudyTextBlock label={t("resultLabel")} body={results} />
+        <CaseStudyTextBlock label={resultLabel} body={results} />
       </CaseStudyStorySection>
 
       <CaseStudyPerspective
         title={t("clientPerspective")}
         quote={quote}
-        author={study.testimonial?.author ?? ""}
-        company={study.testimonial?.company ?? ""}
+        author={study.testimonial ? pickLocalized(study.testimonial.author, locale) : ""}
+        company={study.testimonial ? pickLocalized(study.testimonial.company, locale) : ""}
       />
     </>
   );

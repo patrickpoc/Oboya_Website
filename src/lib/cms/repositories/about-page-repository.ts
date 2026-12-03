@@ -1,5 +1,6 @@
 export {
   type AboutSectionId,
+  type AboutOrderableSectionId,
   type AboutSectionToggle,
   type AboutHeadlineSegment,
   type AboutTimelineEvent,
@@ -17,4 +18,6 @@ export {
   replaceAboutPageSettingsCache,
   saveAboutPageSettings,
   resetAboutPageSettings,
+  getAboutRenderOrder,
+  sanitizeAboutLink,
 } from "@/lib/cms/repositories/about-page";

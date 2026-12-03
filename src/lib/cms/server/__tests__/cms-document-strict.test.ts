@@ -105,7 +105,7 @@ describe("reviewChangeRequest with a failing baseline read", () => {
       policyRequiresApproval: () => true,
       reviewableChangeTypes: () => [],
     }));
-    vi.doMock("@/lib/cms/server/audit-logs.server", () => ({ addAuditLogDurable: vi.fn() }));
+    vi.doMock("@/lib/cms/server/audit-logs.server", () => ({ addAuditLogDurable: vi.fn(), auditChange: vi.fn() }));
     vi.doMock("@/lib/cms/server/approval-appliers.server", () => ({
       getApplier: async () => ({
         detectConflicts: async () => [],

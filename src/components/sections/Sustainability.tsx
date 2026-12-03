@@ -48,7 +48,7 @@ export function Sustainability() {
                     <Icon className="size-5" />
                   </div>
                   <h3 className="mb-2 font-semibold text-oboya-blue-dark">{pillar.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="text-sm leading-relaxed text-oboya-blue-dark">
                     {pillar.description}
                   </p>
                 </motion.div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useMemo } from "react";
 import { Link } from "@/i18n/navigation";
@@ -58,7 +60,7 @@ export function BlogPostContent({
           <p className="mt-8 text-xs font-semibold tracking-[0.14em] text-oboya-green uppercase">
             {categoryLabel}
           </p>
-          <h1 className="mt-4 max-w-4xl font-display text-3xl leading-tight font-black tracking-tight text-balance md:text-4xl lg:text-5xl">
+          <h1 className={cn(TITLE_CLASS, "mt-4 max-w-4xl text-balance")}>
             {title}
           </h1>
           <p className="mt-6 text-sm text-white/75">
@@ -90,11 +92,11 @@ export function BlogPostContent({
 
           {safeBody ? (
             <div
-              className="rich-text-content mt-10 max-w-none [&_a]:text-oboya-blue-light [&_img]:rounded-xl"
+              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light [&_img]:rounded-xl`}
               dangerouslySetInnerHTML={{ __html: safeBody }}
             />
           ) : (
-            <div className="mt-10 space-y-4 text-muted-foreground">
+            <div className={`${BODY_CLASS} mt-10 space-y-4 text-oboya-blue-dark`}>
               {excerpt ? <p>{excerpt}</p> : null}
               <p>{detailPlaceholder}</p>
             </div>

@@ -16,6 +16,10 @@ interface CaseStudyContentBlockProps {
   facts: CaseStudyFact[];
   /** Headline result sentence, shown as its own block under a divider. */
   result?: CaseStudyFact;
+  /** Short result bullets; when non-empty they replace the result text. */
+  resultBullets?: string[];
+  /** Short highlight metric, hidden when empty. */
+  metric?: string;
   imageSrc: string;
   imageAlt: string;
   href: string;
@@ -27,6 +31,8 @@ export function CaseStudyContentBlock({
   title,
   facts,
   result,
+  resultBullets = [],
+  metric,
   imageSrc,
   imageAlt,
   href,
@@ -35,7 +41,7 @@ export function CaseStudyContentBlock({
 }: CaseStudyContentBlockProps) {
   const imageLeft = imagePosition === "left";
   const shortFacts = facts.filter((fact) => fact.value);
-  const hasResult = Boolean(result?.value);
+  const hasResult = Boolean(result?.value) || resultBullets.length > 0;
 
   return (
     <article className="grid grid-cols-12 items-center gap-x-3 gap-y-4 sm:items-stretch sm:gap-x-5 md:gap-x-7 lg:gap-x-10">
@@ -75,13 +81,18 @@ export function CaseStudyContentBlock({
           {title}
         </h3>
         <div className="mt-3 h-0.5 w-10 bg-oboya-orange sm:w-12" aria-hidden />
+        {metric ? (
+          <p className="mt-3 font-display text-[1.0625rem] font-semibold leading-snug text-oboya-green">
+            {metric}
+          </p>
+        ) : null}
 
         {(shortFacts.length > 0 || hasResult) && (
           <dl className="mt-4 grid max-w-[26rem] grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-l-2 border-oboya-green/60 pl-4 font-body text-[0.875rem] leading-[1.5] sm:mt-5 md:text-[0.9375rem]">
             {shortFacts.map((fact) => (
               <div key={fact.label} className="contents">
                 <dt className="font-semibold text-oboya-blue-dark">{fact.label}:</dt>
-                <dd className="text-oboya-blue">{fact.value}</dd>
+                <dd className="text-oboya-blue-dark">{fact.value}</dd>
               </div>
             ))}
             {hasResult && result && (
@@ -95,9 +106,25 @@ export function CaseStudyContentBlock({
                 >
                   {result.label}:
                 </dt>
-                <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark/80 text-pretty">
-                  {result.value}
-                </dd>
+                {resultBullets.length > 0 ? (
+                  <dd className="col-span-2">
+                    <ul className="space-y-1.5 text-oboya-blue-dark">
+                      {resultBullets.map((item, i) => (
+                        <li key={i} className="flex gap-2.5 text-pretty">
+                          <span
+                            aria-hidden
+                            className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-oboya-green"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                ) : (
+                  <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark text-pretty">
+                    {result.value}
+                  </dd>
+                )}
               </div>
             )}
           </dl>

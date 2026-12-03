@@ -39,6 +39,8 @@ import {
   MasterDetailLayout,
   StatusPill,
 } from "@/components/admin/common";
+import { defaultMapPosition } from "@/lib/country-centroids";
+import { CountryFlagPicker } from "@/components/admin/CountryFlagPicker";
 import { MapConnectionsToggle } from "@/components/admin/homepage/MapConnectionsToggle";
 import overseasSeedJson from "@/../data/cms/overseas-companies.json";
 import {
@@ -46,13 +48,13 @@ import {
   parseOverseasSeed,
 } from "@/lib/cms/map-overseas-import";
 import {
-  countryFlagOptions,
   getCountryCode,
   suggestFlagByCountryName,
 } from "@/constants/country-flags";
 import { localeLabels, locales, type Locale } from "@/i18n/routing";
 import {
   createEmptyLocation,
+  slugifyId,
   createEmptyOffice,
   MAP_OFFICE_FIELDS,
   MAP_VIEWBOX,
@@ -201,6 +203,10 @@ export function MapLocationEditor() {
     [data, selectedId]
   );
 
+  const onMapCodes = useMemo(
+    () => (data?.locations ?? []).map((item) => getCountryCode(item.flag)).filter(Boolean),
+    [data]
+  );
   const serialized = useMemo(() => (data ? JSON.stringify(data) : null), [data]);
   const dirty = snapshot !== null && serialized !== null && serialized !== snapshot;
 
@@ -279,13 +285,30 @@ export function MapLocationEditor() {
     [updateLocation]
   );
 
-  const addLocation = useCallback(
-    (x?: number, y?: number) => {
-      if (!data) return;
+  const addCountry = useCallback(
+    (code: string) => {
+      if (!data || !code) return;
+      const existing = data.locations.find((item) => getCountryCode(item.flag) === code);
+      if (existing) {
+        selectLocation(existing);
+        setQuery("");
+        return;
+      }
       const location = createEmptyLocation(data.locations.map((item) => item.id));
-      if (x !== undefined && y !== undefined) {
-        location.x = x;
-        location.y = y;
+      location.id = slugifyId(code.toLowerCase(), data.locations.map((item) => item.id));
+      location.flag = code;
+      const position = defaultMapPosition(code);
+      if (position) {
+        location.x = position.x;
+        location.y = position.y;
+      }
+      location.offices = [createEmptyOffice(location.id, [])];
+      for (const locale of locales) {
+        let name = "";
+        try {
+          name = new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? "";
+        } catch {}
+        location.translations[locale] = { country: name };
       }
       setData({ ...data, locations: [...data.locations, location] });
       selectLocation(location);
@@ -297,10 +320,10 @@ export function MapLocationEditor() {
 
   const handleMapClick = useCallback(
     (x: number, y: number) => {
-      addLocation(x, y);
+      if (selectedId) updateLocation(selectedId, (location) => ({ ...location, x, y }));
       setPlacing(false);
     },
-    [addLocation]
+    [selectedId, updateLocation]
   );
 
   const handleMove = useCallback(
@@ -436,15 +459,22 @@ export function MapLocationEditor() {
           <Button type="button" variant="outline" size="sm" onClick={() => setImportOpen(true)}>
             {t("importOverseas")}
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => addLocation()}>
-            <Plus className="size-4" aria-hidden />
-            {t("addLocation")}
-          </Button>
+          <CountryFlagPicker
+            value=""
+            hideClear
+            className="w-52"
+            placeholder={t("addLocation")}
+            markedCodes={onMapCodes}
+            markedLabel={t("onMap")}
+            onChange={addCountry}
+            onSelectMarked={addCountry}
+          />
           <Button
             type="button"
             variant={placing ? "default" : "outline"}
             size="sm"
             aria-pressed={placing}
+            disabled={!selectedId}
             onClick={() => setPlacing((current) => !current)}
             title={t("placeOnMapHint")}
           >
@@ -603,16 +633,16 @@ export function MapLocationEditor() {
             </ul>
 
             <div className="border-t border-border/60 p-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start"
-                onClick={() => addLocation()}
-              >
-                <Plus className="size-4" aria-hidden />
-                {t("addLocation")}
-              </Button>
+              <CountryFlagPicker
+                value=""
+                hideClear
+                className="w-full"
+                placeholder={t("addLocation")}
+                markedCodes={onMapCodes}
+                markedLabel={t("onMap")}
+                onChange={addCountry}
+                onSelectMarked={addCountry}
+              />
             </div>
           </div>
         }
@@ -627,6 +657,16 @@ export function MapLocationEditor() {
                   </h2>
                   <p className="text-xs text-muted-foreground">{t("mapHint")}</p>
                 </div>
+                <SwitchRow
+                  id="map-show-pin-dots"
+                  label={t("showPinDotsLabel")}
+                  hint={t("showPinDotsHint")}
+                  checked={data.showPinDots === true}
+                  onCheckedChange={(checked) =>
+                    setData((current) => (current ? { ...current, showPinDots: checked } : current))
+                  }
+                  compact
+                />
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   {t("previewLocale")}
                   <select
@@ -676,6 +716,7 @@ export function MapLocationEditor() {
                 <CountrySection
                   location={selectedLocation}
                   allIds={data.locations.map((item) => item.id)}
+                  onMapCodes={onMapCodes}
                   issues={locationIssues(selectedLocation)}
                   onChange={(updater) => updateLocation(selectedLocation.id, updater)}
                   onRename={(nextId) => {
@@ -751,10 +792,16 @@ export function MapLocationEditor() {
                 title={t("noSelection")}
                 description={t("selectCountryHint")}
                 action={
-                  <Button type="button" onClick={() => addLocation()}>
-                    <Plus className="size-4" aria-hidden />
-                    {t("addLocation")}
-                  </Button>
+                  <CountryFlagPicker
+                    value=""
+                    hideClear
+                    className="w-52"
+                    placeholder={t("addLocation")}
+                    markedCodes={onMapCodes}
+                    markedLabel={t("onMap")}
+                    onChange={addCountry}
+                    onSelectMarked={addCountry}
+                  />
                 }
               />
             )}
@@ -829,6 +876,7 @@ export function MapLocationEditor() {
 function CountrySection({
   location,
   allIds,
+  onMapCodes,
   issues,
   onChange,
   onRename,
@@ -836,6 +884,7 @@ function CountrySection({
 }: {
   location: MapLocation;
   allIds: string[];
+  onMapCodes: string[];
   issues: IssueKey[];
   onChange: (updater: (location: MapLocation) => MapLocation) => void;
   onRename: (nextId: string) => void;
@@ -920,23 +969,14 @@ function CountrySection({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="country-flag">{t("flag")}</Label>
-          <select
+          <CountryFlagPicker
             id="country-flag"
-            value={flagCode || (unknownFlag ?? "")}
-            onChange={(event) => {
-              const flag = event.target.value;
-              onChange((current) => ({ ...current, flag }));
-            }}
-            className="h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground"
-          >
-            <option value="">{tCommon("noFlag")}</option>
-            {unknownFlag && <option value={unknownFlag}>{unknownFlag}</option>}
-            {countryFlagOptions.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label} ({option.code})
-              </option>
-            ))}
-          </select>
+            value={flagCode || ""}
+            onChange={(flag) => onChange((current) => ({ ...current, flag }))}
+            markedCodes={onMapCodes.filter((code) => code !== flagCode)}
+            markedLabel={t("onMap")}
+          />
+          {unknownFlag && <p className="text-xs text-oboya-orange">{unknownFlag}</p>}
           <p className="text-xs text-muted-foreground">{t("flagHint")}</p>
         </div>
 

@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { CaseStudiesPageContent } from "@/components/case-studies/CaseStudiesPageContent";
-import { readCaseStudies } from "@/lib/cms/readers";
+import { pickLocalized } from "@/lib/cms/utils";
+import { readCaseStudies, readCaseStudiesPageSettings } from "@/lib/cms/readers";
 import { routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "caseStudies" });
+  const s = await readCaseStudiesPageSettings();
 
   return {
-    title: t("metaTitle"),
-    description: t("description"),
+    title: pickLocalized(s.metaTitle, locale),
+    description: pickLocalized(s.metaDescription, locale),
     alternates: {
       languages: Object.fromEntries(
         routing.locales.map((loc) => [loc, `/${loc}/case-studies`])

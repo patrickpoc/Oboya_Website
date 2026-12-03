@@ -54,7 +54,7 @@ export function AboutPeople({ data, locale }: AboutPeopleProps) {
             </motion.h2>
             <motion.p
               variants={fadeInUp}
-              className="mt-4 max-w-md font-body text-[1.0625rem] leading-relaxed text-oboya-blue-dark/60"
+              className="mt-4 max-w-md font-body text-[1.0625rem] leading-relaxed text-oboya-blue-dark"
             >
               {pickLocalized(data.description, locale)}
             </motion.p>
@@ -75,7 +75,7 @@ export function AboutPeople({ data, locale }: AboutPeopleProps) {
                   >
                     <Check className="size-3 stroke-[2.5]" />
                   </span>
-                  <span className="font-body text-[1.0625rem] leading-snug text-oboya-blue-dark/80">
+                  <span className="font-body text-[1.0625rem] leading-snug text-oboya-blue-dark">
                     {pickLocalized(item.text, locale)}
                   </span>
                 </motion.li>

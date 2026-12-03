@@ -139,7 +139,7 @@ describe("about page legacy image upgrade", () => {
     s.culture.items[0].image = LEGACY_CULTURE_IMAGE_SRC;
     const out = normalizeAboutPageSettings(s);
     expect(out.institutionalImage.src).toBe("/assets/about/oboya-facility.jpg");
-    expect(out.mission.images[0]).toEqual(d.mission.images[0]);
+    expect(out.mission.images[0]).toMatchObject(d.mission.images[0]);
     expect(out.vision.images[0].src).toBe("/assets/about/vision-team.jpg");
     expect(out.culture.items[0].image).toBe("/assets/about/culture-aerial-logistics.jpg");
 

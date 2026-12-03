@@ -13,6 +13,7 @@ import { fadeInUp } from "@/lib/animations";
 import { pickLocalized } from "@/lib/cms/utils";
 import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
 import { cn } from "@/lib/utils";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
 interface AboutValuesProps {
   data: AboutPageSettings["values"];
@@ -25,15 +26,15 @@ export function AboutValues({ data, locale }: AboutValuesProps) {
   return (
     <section className="border-t border-oboya-green/35 bg-oboya-soft-white py-[clamp(4.5rem,10vw,8rem)]">
       <Container>
-        <motion.h2
+        <motion.h3
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
           variants={fadeInUp}
-          className="mb-10 font-display text-[clamp(2.25rem,5vw,3.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark md:mb-12"
+          className={cn(TITLE_CLASS, "mb-10 text-oboya-blue-dark md:mb-12")}
         >
           {title}
-        </motion.h2>
+        </motion.h3>
 
         <motion.div
           initial="hidden"
@@ -60,7 +61,7 @@ export function AboutValues({ data, locale }: AboutValuesProps) {
                   </span>
                   <FaqPlusMinusIcon />
                 </AccordionTrigger>
-                <AccordionContent className="pb-6 text-base font-normal leading-relaxed text-oboya-blue-dark/60 normal-case tracking-normal sm:pb-7 sm:text-[1.0625rem] sm:leading-[1.7]">
+                <AccordionContent className={cn(BODY_CLASS, "pb-6 text-oboya-blue-dark normal-case tracking-normal sm:pb-7")}>
                   <div className="whitespace-pre-line">
                     {pickLocalized(item.description, locale)}
                   </div>

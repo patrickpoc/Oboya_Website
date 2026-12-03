@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { InnovationPageContent as InnovationData } from "@/lib/cms/repositories/innovation-page-repository";
 
 const H2_CLASS =
-  "text-center font-display text-[clamp(2.2rem,4vw,3rem)] font-light leading-[1.1] text-oboya-green text-balance";
+  cn(TITLE_CLASS, "text-center text-oboya-green text-balance");
 
 function Reveal({ className, children }: { className?: string; children: React.ReactNode }) {
   const reduce = useReducedMotion();
@@ -70,7 +71,7 @@ export function InnovationPageContent({ content: c }: { content: InnovationData 
                     {v.title}
                   </h3>
                   <div className="mt-3 h-px w-14 bg-oboya-orange" aria-hidden />
-                  <p className="mt-4 max-w-md font-body text-[15px] leading-relaxed text-oboya-blue-dark">
+                  <p className={`${BODY_CLASS} mt-4 max-w-md text-oboya-blue-dark`}>
                     {v.body}
                   </p>
                 </div>
@@ -137,11 +138,11 @@ export function InnovationPageContent({ content: c }: { content: InnovationData 
         <Reveal className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-6 py-[clamp(4rem,10vw,7rem)] text-center">
           <h2
             id="commitment-title"
-            className="font-display text-[clamp(2rem,3.6vw,2.6rem)] font-light leading-[1.15] text-white"
+            className={cn(TITLE_CLASS, "text-white")}
           >
             {c.commitmentTitle}
           </h2>
-          <p className="mt-6 font-body text-sm leading-relaxed text-white/90 md:text-[15px]">
+          <p className={`${BODY_CLASS} mt-6 text-white/90`}>
             {c.commitmentBody}
           </p>
           <a

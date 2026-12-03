@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
 import {
   fadeInUp,
@@ -86,6 +87,10 @@ export function Capabilities({
 
   const title = pickLocalized(slide.title, locale);
   const description = pickLocalized(slide.description, locale);
+  const sectionCta = pickLocalized(data.ctaLabel, locale).trim();
+  const slideCta = (slide.ctaLabel && pickLocalized(slide.ctaLabel, locale).trim()) || sectionCta;
+  const linkClass =
+    "inline-flex min-h-10 items-center font-body text-base font-semibold text-white underline decoration-white/60 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80";
 
   return (
     <section className="bg-oboya-soft-white py-[var(--section-y)]">
@@ -97,11 +102,19 @@ export function Capabilities({
           variants={fadeInUp}
           className="mb-8 md:mb-10"
         >
-          <div className="mb-5 flex items-center gap-4">
-            <p className="shrink-0 text-base font-semibold tracking-wide sm:text-lg md:text-[1.25rem] text-oboya-blue-dark">
+          <div className="flex items-center gap-4">
+            <h2 className="shrink-0 text-base font-semibold tracking-wide sm:text-lg md:text-[1.25rem] text-oboya-blue-dark">
               {pickLocalized(data.eyebrow, locale)}
-            </p>
+            </h2>
             <div className="h-px flex-1 bg-oboya-blue-dark/25" aria-hidden />
+            {data.ctaHref && sectionCta && data.ctaHref !== slide.href ? (
+              <Link
+                href={data.ctaHref}
+                className="shrink-0 text-sm font-semibold text-oboya-blue underline underline-offset-4 hover:text-oboya-blue-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue-light sm:text-base"
+              >
+                {sectionCta}
+              </Link>
+            ) : null}
           </div>
         </motion.div>
 
@@ -155,7 +168,7 @@ export function Capabilities({
             {/* Title — top left */}
             <div className="absolute top-0 left-0 z-10 max-w-[min(100%,28rem)] p-6 sm:p-8 md:max-w-lg md:p-10 lg:p-12">
               <AnimatePresence mode="wait">
-                <motion.h2
+                <motion.h3
                   key={`${slide.id}-title`}
                   initial={animationsEnabled ? { opacity: 0, y: 10 } : false}
                   animate={{ opacity: 1, y: 0 }}
@@ -164,7 +177,7 @@ export function Capabilities({
                   className="font-display text-[clamp(1.65rem,3.2vw,2.65rem)] font-light leading-[1.3] tracking-tight text-white text-balance"
                 >
                   {title}
-                </motion.h2>
+                </motion.h3>
               </AnimatePresence>
             </div>
 
@@ -186,6 +199,15 @@ export function Capabilities({
                   {description}
                 </motion.p>
               </AnimatePresence>
+              {slide.href && slideCta ? (
+                <Link
+                  href={slide.href}
+                  aria-label={`${slideCta}: ${title}`}
+                  className={`mt-3 ${linkClass}`}
+                >
+                  {slideCta}
+                </Link>
+              ) : null}
             </div>
 
             {/* Carousel controls — bottom right */}

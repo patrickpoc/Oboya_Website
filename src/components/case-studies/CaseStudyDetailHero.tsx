@@ -12,6 +12,9 @@ interface CaseStudyDetailHeroProps {
   industry: string;
   countryLabel: string;
   country: string;
+  timelineLabel?: string;
+  timeline?: string;
+  metric?: string;
 }
 
 export function CaseStudyDetailHero({
@@ -23,13 +26,16 @@ export function CaseStudyDetailHero({
   industry,
   countryLabel,
   country,
+  timelineLabel,
+  timeline,
+  metric,
 }: CaseStudyDetailHeroProps) {
   return (
     <section className="bg-white pt-[clamp(3.5rem,8vw,5.5rem)] pb-[clamp(2.5rem,5vw,3.5rem)]">
       <Container>
         <Link
           href="/case-studies"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-oboya-blue-dark/70 transition-colors hover:text-oboya-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-green/60 focus-visible:ring-offset-2 md:mb-10"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-oboya-blue-dark transition-colors hover:text-oboya-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-green/60 focus-visible:ring-offset-2 md:mb-10"
         >
           <ArrowLeft className="size-4" aria-hidden />
           {backLabel}
@@ -45,6 +51,9 @@ export function CaseStudyDetailHero({
           industry={industry}
           countryLabel={countryLabel}
           country={country}
+          timelineLabel={timelineLabel}
+          timeline={timeline}
+          metric={metric}
         />
       </Container>
     </section>

@@ -116,6 +116,25 @@ export function revalidateLegalPages(kind: "terms" | "privacy") {
   });
 }
 
+export function revalidateCaseStudiesPages() {
+  forEachLocale((locale) => {
+    revalidatePath(`/${locale}/case-studies`);
+  });
+}
+
+export function revalidateBlogPage() {
+  forEachLocale((locale) => {
+    revalidatePath(`/${locale}/blog`);
+  });
+}
+
+export function revalidateCareersPage() {
+  forEachLocale((locale) => {
+    revalidatePath(`/${locale}/work`);
+    revalidatePath(`/${locale}/work`, "layout");
+  });
+}
+
 export function revalidateNewsPages() {
   forEachLocale((locale) => {
     revalidatePath(`/${locale}/news`);

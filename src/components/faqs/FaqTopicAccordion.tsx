@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import {
   Accordion,
   AccordionContent,
@@ -38,7 +39,7 @@ export function FaqTopicAccordion({ items, locale }: FaqTopicAccordionProps) {
             </span>
             <FaqPlusMinusIcon />
           </AccordionTrigger>
-          <AccordionContent className="pb-6 text-base font-normal leading-relaxed text-oboya-blue-dark/60 normal-case tracking-normal sm:pb-7 sm:text-[1.0625rem] sm:leading-[1.7]">
+          <AccordionContent className={`${BODY_CLASS} pb-6 text-oboya-blue-dark normal-case tracking-normal sm:pb-7`}>
             <div className="space-y-3 whitespace-pre-line">
               {pickLocalized(faq.answer, locale)}
             </div>

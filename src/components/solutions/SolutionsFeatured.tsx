@@ -75,7 +75,7 @@ export function SolutionsFeatured({
                     <h3 className="font-body text-[15px] font-semibold text-oboya-blue-dark">
                       {item.title}
                     </h3>
-                    <p className="mt-2 font-body text-sm text-oboya-blue">
+                    <p className="mt-2 font-body text-sm text-oboya-blue-dark">
                       {item.date}
                     </p>
                     <p className="mt-3 line-clamp-3 font-body text-sm leading-relaxed text-oboya-blue-dark">

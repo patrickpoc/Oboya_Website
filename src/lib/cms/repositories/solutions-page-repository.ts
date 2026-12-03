@@ -18,7 +18,20 @@ export interface SolutionsPageCrop {
   sectorTitle: LocalizedString;
   /** Ordered “challenges we help address” bullets (max 8). */
   challenges: LocalizedString[];
+  /** Ordered case study ids featured under this filter (max MAX_FEATURED_CASE_STUDIES). */
+  featuredCaseStudyIds: string[];
   shop: ShopFilterTarget;
+}
+
+export const MAX_FEATURED_CASE_STUDIES = 4;
+
+export function normalizeFeaturedCaseStudyIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item === "string" && item.trim()) seen.add(item.trim());
+  }
+  return [...seen].slice(0, MAX_FEATURED_CASE_STUDIES);
 }
 
 const MAX_CHALLENGES = 8;
@@ -97,6 +110,7 @@ function defaultCrops(): SolutionsPageCrop[] {
         "从育苗到零售终端，支持花卉种植者、出口商、分销商和零售商。"
       ),
       sectorTitle: L("every crop", "cada cultura", "cada cultivo", "每种作物"),
+      featuredCaseStudyIds: [],
       challenges: defaultChallenges("all"),
       shop: {},
     },
@@ -110,6 +124,7 @@ function defaultCrops(): SolutionsPageCrop[] {
         "从育苗到零售终端，支持花卉种植者、出口商、分销商和零售商。"
       ),
       sectorTitle: L("Floriculture", "Floricultura", "Floricultura", "花卉种植"),
+      featuredCaseStudyIds: [],
       challenges: defaultChallenges("flowers"),
       shop: { cultures: ["flowers"] },
     },
@@ -128,6 +143,7 @@ function defaultCrops(): SolutionsPageCrop[] {
         "Hortalizas y hierbas",
         "蔬菜与香草"
       ),
+      featuredCaseStudyIds: [],
       challenges: defaultChallenges("vegetables"),
       shop: { cultures: ["vegetables"] },
     },
@@ -141,6 +157,7 @@ function defaultCrops(): SolutionsPageCrop[] {
         "在整个供应链中保护品质、改善流转并提升绩效。"
       ),
       sectorTitle: L("Fruits", "Frutas", "Frutas", "水果"),
+      featuredCaseStudyIds: [],
       challenges: defaultChallenges("fruits"),
       shop: { cultures: ["fruits"] },
     },
@@ -410,12 +427,12 @@ function normalizeLocalized(
 ): LocalizedString {
   if (!isObject(value)) return { ...fallback };
   return {
-    en: typeof value.en === "string" && value.en.trim() ? value.en : fallback.en,
+    en: typeof value.en === "string" && value.en.trim() ? value.en.slice(0, 2000) : fallback.en,
     "pt-BR":
-      typeof value["pt-BR"] === "string" ? value["pt-BR"] : fallback["pt-BR"],
-    es: typeof value.es === "string" ? value.es : fallback.es,
+      typeof value["pt-BR"] === "string" ? value["pt-BR"].slice(0, 2000) : fallback["pt-BR"],
+    es: typeof value.es === "string" ? value.es.slice(0, 2000) : fallback.es,
     "zh-CN":
-      typeof value["zh-CN"] === "string" ? value["zh-CN"] : fallback["zh-CN"],
+      typeof value["zh-CN"] === "string" ? value["zh-CN"].slice(0, 2000) : fallback["zh-CN"],
   };
 }
 
@@ -496,6 +513,9 @@ export function normalizeSolutionsPageSettings(
                   fallback.sectorTitle
                 ),
                 challenges: normalizeChallenges(crop.challenges, "all"),
+                featuredCaseStudyIds: normalizeFeaturedCaseStudyIds(
+                  crop.featuredCaseStudyIds
+                ),
                 shop: normalizeShop(crop.shop),
               };
             }
@@ -512,6 +532,9 @@ export function normalizeSolutionsPageSettings(
               challenges: normalizeChallenges(
                 crop.challenges,
                 typeof crop.id === "string" ? crop.id : fallback.id
+              ),
+              featuredCaseStudyIds: normalizeFeaturedCaseStudyIds(
+                crop.featuredCaseStudyIds
               ),
               shop: normalizeShop(crop.shop),
             };

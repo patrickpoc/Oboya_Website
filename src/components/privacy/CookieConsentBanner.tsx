@@ -45,7 +45,7 @@ export function CookieConsentBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-oboya-blue-dark">{t("title")}</p>
-          <p className="mt-1 text-sm leading-relaxed text-oboya-blue-dark/80">
+          <p className="mt-1 text-sm leading-relaxed text-oboya-blue-dark">
             {t.rich("body", {
               accept: (chunks) => (
                 <span className="font-semibold text-oboya-blue-dark">{chunks}</span>

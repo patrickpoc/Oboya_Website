@@ -1,9 +1,15 @@
 import type { CmsStatus, LocalizedString, SeoFields } from "@/lib/cms/types";
 import { blogPosts } from "@/constants/content-data";
 import { BLOG_SEED_I18N } from "@/lib/cms/blog-i18n";
+import { normalizeRegionSelection, type RegionSelection } from "@/lib/regions";
+import { sanitizeSiteImageUrl } from "@/lib/cms/media-url";
+import { normalizeExternalUrl } from "@/lib/cms/news-external";
 
 export const BLOG_CROP_IDS = ["flowers", "vegetables", "fruits"] as const;
 export type BlogCropId = (typeof BLOG_CROP_IDS)[number];
+
+export const BLOG_POST_KINDS = ["article", "external"] as const;
+export type BlogPostKind = (typeof BLOG_POST_KINDS)[number];
 
 export interface CmsBlogPost {
   id: string;
@@ -12,6 +18,8 @@ export interface CmsBlogPost {
   excerpt: LocalizedString;
   body: LocalizedString;
   author: string;
+  /** Id of a blog author; when it matches, the public site shows that author's current name. */
+  authorId?: string;
   categoryId: string;
   featuredImage?: string;
   relatedPostIds: string[];
@@ -19,6 +27,8 @@ export interface CmsBlogPost {
   crops: BlogCropId[];
   /** Post shown in the featured slot of the blog. */
   featured: boolean;
+  /** Public region filter targeting (see regions.ts). Missing = all regions. */
+  regions?: RegionSelection;
   status: CmsStatus;
   publishedAt?: string;
   /** Manual listing order — lower appears first. Falls back to publishedAt. */
@@ -27,6 +37,16 @@ export interface CmsBlogPost {
   seo: SeoFields;
   createdAt: string;
   updatedAt: string;
+  /** Missing = "article". "external" = press coverage that links to another site. */
+  kind?: BlogPostKind;
+  /** external only: https URL of the original article. */
+  externalUrl?: string;
+  /** external only: outlet name shown on the card. */
+  sourceName?: string;
+  /** external only: language of the original article (BCP-47, informational). */
+  sourceLanguage?: string;
+  /** external only: original og:image URL, kept for traceability and never rendered. */
+  imageSourceUrl?: string;
 }
 
 const emptyLoc = (): LocalizedString => ({ en: "", "pt-BR": "", es: "", "zh-CN": "" });
@@ -58,17 +78,58 @@ const LEGACY_CATEGORY: Record<string, string> = {
 };
 const SEED_FEATURED_SLUG = "2025-exhibition-overview";
 
+function seoLoc(value: unknown, max: number) {
+  const src = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const pick = (l: string) => (typeof src[l] === "string" ? (src[l] as string).trim().slice(0, max) : "");
+  return { en: pick("en"), "pt-BR": pick("pt-BR"), es: pick("es"), "zh-CN": pick("zh-CN") };
+}
+
+/** Per-locale trimmed strings (title max 200, description max 500); ogImage only when it passes the image sanitizer. */
+export function normalizeBlogSeo(value: unknown): SeoFields {
+  const src = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const ogImage = sanitizeSiteImageUrl(src.ogImage);
+  return {
+    title: seoLoc(src.title, 200),
+    description: seoLoc(src.description, 500),
+    ...(ogImage ? { ogImage } : {}),
+  };
+}
+
 /** Fills defaults / drops invalid values for posts read from storage. */
 export function normalizeBlogPost(post: CmsBlogPost): CmsBlogPost {
   const raw: unknown = (post as { crops?: unknown }).crops;
   const crops = Array.isArray(raw)
     ? BLOG_CROP_IDS.filter((id) => raw.includes(id))
     : [];
-  return {
+  const kind: BlogPostKind = post.kind === "external" ? "external" : "article";
+  const rawAuthorId: unknown = (post as { authorId?: unknown }).authorId;
+  const authorId = typeof rawAuthorId === "string" ? rawAuthorId.trim().slice(0, 120) : "";
+  const base = {
     ...post,
+    authorId: authorId || undefined,
+    seo: normalizeBlogSeo((post as { seo?: unknown }).seo),
     categoryId: LEGACY_CATEGORY[post.categoryId] ?? post.categoryId,
     crops,
     featured: (post as { featured?: unknown }).featured === true,
+    regions: normalizeRegionSelection((post as { regions?: unknown }).regions),
+    kind,
+  };
+  if (kind === "article") {
+    delete base.externalUrl;
+    delete base.sourceName;
+    delete base.sourceLanguage;
+    delete base.imageSourceUrl;
+    return base;
+  }
+  const externalUrl = normalizeExternalUrl(post.externalUrl);
+  const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+  const imageSourceUrl = normalizeExternalUrl(post.imageSourceUrl);
+  return {
+    ...base,
+    externalUrl: externalUrl ?? undefined,
+    sourceName: text(post.sourceName, 120),
+    sourceLanguage: text(post.sourceLanguage, 20),
+    imageSourceUrl: imageSourceUrl ?? undefined,
   };
 }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
@@ -38,10 +40,10 @@ export function Innovation() {
           <p className="mb-4 text-sm font-medium tracking-[0.2em] text-white/60 uppercase">
             {t("eyebrow")}
           </p>
-          <h2 className="font-display text-[var(--text-heading)] leading-[var(--text-heading-leading)] font-semibold tracking-tight text-white text-balance">
+          <h2 className={cn(TITLE_CLASS, "text-white text-balance")}>
             {t("title")}
           </h2>
-          <p className="mt-6 text-[var(--text-body)] leading-[var(--text-body-leading)] text-white/70">
+          <p className={cn(LEAD_CLASS, "mt-6 text-white/70")}>
             {t("description")}
           </p>
         </motion.div>

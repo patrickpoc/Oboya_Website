@@ -11,5 +11,7 @@
   "nextPage": "Página siguiente",
   "detailPlaceholder": "El contenido completo del artículo aparecerá aquí cuando se añada en el panel.",
   "intro": "Manténgase al día con los avances de las operaciones globales de Oboya, sus alianzas estratégicas, eventos e iniciativas de innovación.",
-  "categoryAll": "Todas"
+  "categoryAll": "Todas",
+  "regionLabel": "Región",
+  "regionAll": "Todas las regiones"
 }

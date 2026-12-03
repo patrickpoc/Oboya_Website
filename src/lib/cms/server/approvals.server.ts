@@ -19,7 +19,8 @@ import {
   type ReviewDecision,
 } from "@/lib/cms/approvals/types";
 import type { CmsUser } from "@/lib/cms/types";
-import { addAuditLogDurable } from "@/lib/cms/server/audit-logs.server";
+import { addAuditLogDurable, auditChange } from "@/lib/cms/server/audit-logs.server";
+import { isWebsiteAuditModule, summarizeAuditChanges } from "@/lib/cms/audit/changes";
 import { readApprovalPoliciesDurable } from "@/lib/cms/server/approval-policies.server";
 import {
   getChangeRequest,
@@ -54,7 +55,7 @@ export async function requiresApprovalFor(
 }
 
 async function audit(
-  user: Pick<CmsUser, "id" | "name">,
+  user: Pick<CmsUser, "id" | "name"> & { email?: string },
   request: ChangeRequest,
   action: string,
   details?: string
@@ -63,9 +64,16 @@ async function audit(
     await addAuditLogDurable({
       userId: user.id,
       userName: user.name,
+      userEmail: (user as Partial<CmsUser>).email,
       action: `approval.${action}`,
       module: request.module,
       resourceId: request.entityId,
+      entityType: request.entityType,
+      entityLabel: request.entityLabel,
+      changes: summarizeAuditChanges(
+        Object.fromEntries(request.diff.entries.map((e) => [e.path, e.before])),
+        Object.fromEntries(request.diff.entries.map((e) => [e.path, e.after]))
+      ),
       details: [request.changeType, request.entityLabel, details].filter(Boolean).join(" | "),
     });
   } catch (error) {
@@ -137,7 +145,30 @@ export async function submitOrApply<T>(
   }
 ): Promise<GateResult<T>> {
   if (!(await requiresApprovalFor(input.user, input.changeType))) {
-    return { applied: true, result: await input.apply() };
+    const def = getChangeType(input.changeType);
+    if (!def || !isWebsiteAuditModule(def.module)) {
+      return { applied: true, result: await input.apply() };
+    }
+    let before: unknown = input.snapshot;
+    if (before === undefined && input.loadSnapshot) {
+      try {
+        before = await input.loadSnapshot();
+      } catch {
+        before = undefined;
+      }
+    }
+    const result = await input.apply();
+    await auditChange({
+      user: input.user,
+      module: def.module,
+      entityType: def.entityType,
+      entityId: input.entityId,
+      label: input.entityLabel,
+      action: input.action === "update" && !before ? "create" : input.action,
+      before: before ?? undefined,
+      after: input.action === "delete" ? undefined : input.payload,
+    });
+    return { applied: true, result };
   }
   const snapshot = input.loadSnapshot ? await input.loadSnapshot() : input.snapshot ?? null;
   const diff = typeof input.diff === "function" ? input.diff(snapshot) : input.diff;

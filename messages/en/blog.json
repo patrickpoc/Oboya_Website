@@ -1,4 +1,5 @@
 {
+  "externalLinkLabel": "{title} ({source}, opens in a new tab)",
   "eyebrow": "Blog",
   "title": "Insights for a Changing Industry",
   "description": "Ideas, trends, innovations, and practical knowledge from across the horticultural supply chain.",
@@ -38,5 +39,7 @@
       "p3": "Localized assortments help chains tailor pack sizes to regional demand."
     }
   },
-  "categoryAll": "All"
+  "categoryAll": "All",
+  "regionLabel": "Region",
+  "regionAll": "All regions"
 }

@@ -12,18 +12,19 @@ import { LocaleFieldTabs, emptyLocalizedString } from "@/components/admin/forms/
 import { ImageField } from "@/components/admin/media/ImageField";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { RegionsField } from "@/components/admin/RegionsField";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
-  type CaseStudyRegion,
+  RESULT_BULLETS_MAX,
+  RESULT_BULLET_MAX_LENGTH,
   type CmsCaseStudy,
 } from "@/lib/cms/repositories/case-studies-repository";
 import type { CmsLocale, CmsStatus } from "@/lib/cms/types";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
 import { PendingChangeBanner } from "@/components/admin/approvals/PendingChangeBanner";
 
-const REGIONS: CaseStudyRegion[] = ["europe", "americas", "asia", "other"];
 
 function emptyStudy(): CmsCaseStudy {
   return {
@@ -36,6 +37,7 @@ function emptyStudy(): CmsCaseStudy {
     solution: emptyLocalizedString(),
     implementation: emptyLocalizedString(),
     results: emptyLocalizedString(),
+    resultBullets: [],
     client: "",
     timeline: emptyLocalizedString(),
     industry: "",
@@ -48,8 +50,8 @@ function emptyStudy(): CmsCaseStudy {
     downloads: [],
     testimonial: {
       quote: emptyLocalizedString(),
-      author: "",
-      company: "",
+      author: emptyLocalizedString(),
+      company: emptyLocalizedString(),
     },
     status: "draft",
     seo: { title: emptyLocalizedString(), description: emptyLocalizedString() },
@@ -91,14 +93,15 @@ export default function CaseStudyEditPage() {
         setStudy({
           ...existing,
           metric: existing.metric ?? emptyLocalizedString(),
+          resultBullets: existing.resultBullets ?? [],
           implementation: existing.implementation ?? emptyLocalizedString(),
           timeline: existing.timeline ?? emptyLocalizedString(),
           client: existing.client ?? "",
           images: existing.images?.length ? existing.images : ["", ""],
           testimonial: existing.testimonial ?? {
             quote: emptyLocalizedString(),
-            author: "",
-            company: "",
+            author: emptyLocalizedString(),
+            company: emptyLocalizedString(),
           },
         });
       } catch {
@@ -137,6 +140,14 @@ export default function CaseStudyEditPage() {
     while (next.length <= index) next.push("");
     next[index] = url;
     setStudy({ ...study, images: next });
+  };
+
+  const bullets = study.resultBullets ?? [];
+  const setBullets = (next: typeof bullets) => setStudy({ ...study, resultBullets: next });
+  const moveBullet = (i: number, dir: -1 | 1) => {
+    const next = [...bullets];
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    setBullets(next);
   };
 
   return (
@@ -261,6 +272,39 @@ export default function CaseStudyEditPage() {
                       }
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label>{t("bullets")}</Label>
+                    <p className="text-xs text-muted-foreground">{t("bulletsHint")}</p>
+                    {bullets.map((item, i) => (
+                      <div key={i} className="flex items-center gap-1.5">
+                        <Input
+                          value={item[loc]}
+                          maxLength={RESULT_BULLET_MAX_LENGTH}
+                          onChange={(e) =>
+                            setBullets(bullets.map((b, j) => (j === i ? { ...b, [loc]: e.target.value } : b)))
+                          }
+                        />
+                        <Button type="button" variant="outline" size="sm" disabled={i === 0} aria-label={t("bulletUp")} onClick={() => moveBullet(i, -1)}>
+                          ↑
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" disabled={i === bullets.length - 1} aria-label={t("bulletDown")} onClick={() => moveBullet(i, 1)}>
+                          ↓
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" aria-label={t("bulletRemove")} onClick={() => setBullets(bullets.filter((_, j) => j !== i))}>
+                          ×
+                        </Button>
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={bullets.length >= RESULT_BULLETS_MAX}
+                      onClick={() => setBullets([...bullets, emptyLocalizedString()])}
+                    >
+                      {t("bulletAdd")}
+                    </Button>
+                  </div>
                   <div className="space-y-1.5">
                     <Label>{t("clientQuote")}</Label>
                     <Textarea
@@ -278,6 +322,36 @@ export default function CaseStudyEditPage() {
                         })
                       }
                       rows={4}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{t("authorName")}</Label>
+                    <Input
+                      value={study.testimonial.author[loc]}
+                      onChange={(e) =>
+                        setStudy({
+                          ...study,
+                          testimonial: {
+                            ...study.testimonial,
+                            author: { ...study.testimonial.author, [loc]: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{tCommon("company")}</Label>
+                    <Input
+                      value={study.testimonial.company[loc]}
+                      onChange={(e) =>
+                        setStudy({
+                          ...study,
+                          testimonial: {
+                            ...study.testimonial,
+                            company: { ...study.testimonial.company, [loc]: e.target.value },
+                          },
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -331,28 +405,13 @@ export default function CaseStudyEditPage() {
                   onChange={(e) => setStudy({ ...study, country: e.target.value })}
                 />
               </div>
+              <RegionsField value={study.regions} onChange={(regions) => setStudy({ ...study, regions })} />
               <div className="space-y-1.5">
                 <Label>{t("industry")}</Label>
                 <Input
                   value={study.industry}
                   onChange={(e) => setStudy({ ...study, industry: e.target.value })}
                 />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("region")}</Label>
-                <select
-                  value={study.region}
-                  onChange={(e) =>
-                    setStudy({ ...study, region: e.target.value as CaseStudyRegion })
-                  }
-                  className="h-8 w-full rounded-lg border border-input px-2.5 text-sm capitalize"
-                >
-                  {REGIONS.map((region) => (
-                    <option key={region} value={region}>
-                      {region}
-                    </option>
-                  ))}
-                </select>
               </div>
               <div className="space-y-1.5">
                 <Label>{tCommon("status")}</Label>
@@ -371,37 +430,6 @@ export default function CaseStudyEditPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("testimonialAttribution")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-1.5">
-                <Label>{t("authorName")}</Label>
-                <Input
-                  value={study.testimonial.author}
-                  onChange={(e) =>
-                    setStudy({
-                      ...study,
-                      testimonial: { ...study.testimonial, author: e.target.value },
-                    })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{tCommon("company")}</Label>
-                <Input
-                  value={study.testimonial.company}
-                  onChange={(e) =>
-                    setStudy({
-                      ...study,
-                      testimonial: { ...study.testimonial, company: e.target.value },
-                    })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
       <EditorGuard dirty saving={saving} onSave={() => void handleSave()} />

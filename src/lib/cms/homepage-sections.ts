@@ -5,8 +5,8 @@ export const HOMEPAGE_SECTION_SLUGS = [
   "businessSolutions",
   "challenges",
   "testimonials",
-  "latestNews",
   "partners",
+  "cta",
   "globalPresence",
   "settings",
 ] as const;
@@ -46,17 +46,17 @@ export const HOMEPAGE_SECTION_META: Record<
     title: "Testimonials",
     description: "Customer quotes, authors, and roles.",
   },
-  latestNews: {
-    title: "Latest News",
-    description: "Eyebrow, headline, and number of blog posts shown.",
-  },
   partners: {
     title: "Partners & Collaborations",
     description: "Partner logos, names, and optional links.",
   },
+  cta: {
+    title: "Closing CTA",
+    description: "Headline, text, button and background image of the closing call-to-action band.",
+  },
   settings: {
     title: "Settings",
-    description: "Section visibility and homepage animations.",
+    description: "Page metadata, section visibility and homepage animations.",
   },
 };
 

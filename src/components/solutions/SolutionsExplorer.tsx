@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -22,6 +23,10 @@ import {
   buildShopHrefForSolution,
   mergeShopFilterTargets,
 } from "@/lib/solutions/solutions-shop-linking";
+import {
+  SolutionsFeatured,
+  type FeaturedItem,
+} from "@/components/solutions/SolutionsFeatured";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -29,9 +34,15 @@ const focusRing =
 
 interface SolutionsExplorerProps {
   settings: SolutionsPageSettings;
+  featuredByFilter: Record<string, FeaturedItem[]>;
+  featuredLabels: { title: string; tagLabel: string; readLabel: string };
 }
 
-export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
+export function SolutionsExplorer({
+  settings,
+  featuredByFilter,
+  featuredLabels,
+}: SolutionsExplorerProps) {
   const t = useTranslations("solutionsPage.explorer");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
@@ -75,7 +86,10 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
           .map((c) => pickLocalized(c, locale))
           .filter(Boolean);
 
+  const featuredItems = featuredByFilter[activeCrop?.id ?? activeFilter] ?? [];
+
   return (
+    <>
     <section
       id="solutions-explorer"
       aria-labelledby="solutions-explorer-heading"
@@ -121,13 +135,13 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
         >
           <h1
             id="solutions-explorer-heading"
-            className="font-display text-[clamp(1.55rem,3.2vw,2.35rem)] font-light leading-[1.12] tracking-[-0.02em] text-oboya-blue-dark text-balance"
+            className={cn(TITLE_CLASS, "text-oboya-blue-dark text-balance")}
           >
             {heading}
           </h1>
           {/* No sector description under "All Crops". */}
           {activeFilter !== "all" && description ? (
-            <p className="max-w-lg font-body text-[0.9rem] leading-[1.6] text-oboya-blue-dark/65 md:justify-self-end md:text-[0.975rem] md:leading-[1.65]">
+            <p className={`${BODY_CLASS} max-w-lg text-oboya-blue-dark md:justify-self-end`}>
               {description}
             </p>
           ) : null}
@@ -200,6 +214,16 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
                   <h2 className="mt-2.5 font-display text-[0.975rem] font-semibold leading-snug text-oboya-blue-dark md:mt-3 md:text-[1.05rem]">
                     {pickLocalized(card.title, locale)}
                   </h2>
+                  {(() => {
+                    const tags = (card.tags ?? [])
+                      .map((tag) => pickLocalized(tag, locale).trim())
+                      .filter(Boolean);
+                    return tags.length ? (
+                      <p className="mt-1 font-body text-xs text-oboya-blue-dark">
+                        {tags.join(" · ")}
+                      </p>
+                    ) : null;
+                  })()}
                 </Link>
               </motion.article>
             );
@@ -207,5 +231,9 @@ export function SolutionsExplorer({ settings }: SolutionsExplorerProps) {
         </motion.div>
       </Container>
     </section>
+    {featuredItems.length > 0 ? (
+      <SolutionsFeatured key={activeFilter} {...featuredLabels} items={featuredItems} />
+    ) : null}
+    </>
   );
 }

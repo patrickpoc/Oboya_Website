@@ -77,6 +77,7 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "oboyaTerra", label: "Oboya Terra", href: "/admin/website/oboya-terra" },
       { labelKey: "innovation", label: "Innovation with Purpose", href: "/admin/website/innovation" },
       { labelKey: "contactTeam", label: "Contact team", href: "/admin/website/contact-team" },
+      { labelKey: "contactPage", label: "Contact page", href: "/admin/website/contact-page" },
       { labelKey: "faqs", label: "FAQs", href: "/admin/website/faqs" },
       { labelKey: "terms", label: "Terms & Conditions", href: "/admin/website/terms" },
       { labelKey: "privacy", label: "Privacy Policy", href: "/admin/website/privacy" },
@@ -118,7 +119,10 @@ export const adminNavigation: AdminNavItem[] = [
     label: "Case Studies",
     icon: Briefcase,
     module: "case_studies",
-    children: [{ labelKey: "allCases", label: "All Cases", href: "/admin/case-studies" }],
+    children: [
+      { labelKey: "allCases", label: "All Cases", href: "/admin/case-studies" },
+      { labelKey: "pageSettings", label: "Page settings", href: "/admin/case-studies/page-settings" },
+    ],
   },
   {
     labelKey: "blog",
@@ -129,14 +133,18 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "posts", label: "Posts", href: "/admin/blog/posts" },
       { labelKey: "categories", label: "Categories", href: "/admin/blog/categories" },
       { labelKey: "authors", label: "Authors", href: "/admin/blog/authors" },
+      { labelKey: "pageSettings", label: "Page settings", href: "/admin/blog/page-settings" },
     ],
   },
   {
     labelKey: "newsPage",
     label: "Newsroom",
     icon: Megaphone,
-    href: "/admin/blog/news",
     module: "blog",
+    children: [
+      { labelKey: "posts", label: "Posts", href: "/admin/blog/news" },
+      { labelKey: "categories", label: "Categories", href: "/admin/blog/news/categories" },
+    ],
   },
   {
     labelKey: "careers",
@@ -146,6 +154,7 @@ export const adminNavigation: AdminNavItem[] = [
     children: [
       { labelKey: "jobOpenings", label: "Job Openings", href: "/admin/careers/openings" },
       { labelKey: "applications", label: "Applications", href: "/admin/careers/applications" },
+      { labelKey: "pageSettings", label: "Page settings", href: "/admin/careers/page-settings" },
     ],
   },
   {
@@ -218,10 +227,11 @@ export const adminNavigation: AdminNavItem[] = [
   },
   {
     labelKey: "auditLogs",
-    label: "Audit Logs",
+    label: "Logs",
     href: "/admin/audit-logs",
     icon: History,
     module: "audit_logs",
+    superAdminOnly: true,
   },
 ];
 

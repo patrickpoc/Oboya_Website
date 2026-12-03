@@ -1,4 +1,4 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { NewsPageContent } from "@/components/news/NewsPageContent";
@@ -7,6 +7,7 @@ import {
   readBlogPosts,
   readNewsPageSettings,
 } from "@/lib/cms/readers";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -14,11 +15,12 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const settings = await readNewsPageSettings();
-  const t = await getTranslations({ locale, namespace: "newsPage" });
 
   return {
-    title: t("metaTitle"),
-    description: pickLocalized(settings.subtitle, locale),
+    title: pickLocalized(settings.metaTitle, locale),
+    description:
+      settings.metaDescription[locale as keyof typeof settings.metaDescription]?.trim() ||
+      pickLocalized(settings.subtitle, locale),
     alternates: {
       canonical: `/${locale}/news`,
     },
@@ -31,12 +33,13 @@ export default async function NewsIndexPage({ params }: Props) {
 
   const posts = await readBlogPosts();
   const categories = await readBlogCategories();
+  const newsPosts = posts.filter((p) => isNewsPost(p, categories));
   const settings = await readNewsPageSettings();
 
   return (
     <SiteLayout>
       <NewsPageContent
-        posts={posts}
+        posts={newsPosts}
         categories={categories}
         settings={settings}
         locale={locale}

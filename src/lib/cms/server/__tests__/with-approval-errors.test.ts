@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
-vi.mock("@/lib/cms/server/audit-logs.server", () => ({ addAuditLogDurable: vi.fn() }));
+vi.mock("@/lib/cms/server/audit-logs.server", () => ({ addAuditLogDurable: vi.fn(), auditChange: vi.fn() }));
 vi.mock("@/lib/cms/server/approval-policies.server", () => ({ readApprovalPoliciesDurable: vi.fn() }));
 vi.mock("@/lib/cms/server/approval-appliers.server", () => ({ getApplier: vi.fn() }));
 

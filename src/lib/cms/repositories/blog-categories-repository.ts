@@ -57,6 +57,14 @@ export function categoriesForScope(
   return categories.filter((c) => c.scope === scope);
 }
 
+/** A post is "news" iff its category exists with scope "news". */
+export function isNewsPost(
+  post: { categoryId?: string },
+  categories: BlogCategory[]
+): boolean {
+  return categories.some((c) => c.scope === "news" && c.id === post.categoryId);
+}
+
 /** Normalizes scope and upgrades stored lists to the current defaults. */
 export function upgradeBlogCategories(stored: BlogCategory[]): BlogCategory[] {
   const validScope = (s: unknown) =>

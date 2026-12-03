@@ -1,0 +1,23 @@
+[
+  {
+    "externalUrl": "https://news.example.com/article/123/example-headline",
+    "sourceName": "Example Daily",
+    "sourceLanguage": "en",
+    "publishedAt": "2026-01-31",
+    "imageUrl": "https://news.example.com/images/example.jpg",
+    "categoryId": "media-coverage",
+    "featured": false,
+    "title": {
+      "en": "Example headline",
+      "pt-BR": "Manchete de exemplo",
+      "es": "Titular de ejemplo",
+      "zh-CN": "示例标题"
+    },
+    "excerpt": {
+      "en": "One or two original sentences.",
+      "pt-BR": "Uma ou duas frases próprias.",
+      "es": "Una o dos frases propias.",
+      "zh-CN": "一两句原创摘要。"
+    }
+  }
+]

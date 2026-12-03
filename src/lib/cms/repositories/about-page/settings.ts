@@ -12,6 +12,8 @@ import {
   isLegacyClientsStat,
   sameLocalized,
 } from "@/lib/cms/repositories/about-page/legacy-defaults";
+import { sanitizeAboutPageSettings } from "@/lib/cms/repositories/about-page/sanitize";
+import { normalizeSectionOrder } from "@/lib/cms/repositories/about-page/order";
 import {
   fallbackValueImage,
   normalizeImpactStats,
@@ -19,7 +21,7 @@ import {
 } from "@/lib/cms/repositories/about-page/fallbacks";
 
 let cache: AboutPageSettings | null = null;
-const CONTENT_REVISION = 29;
+const CONTENT_REVISION = 30;
 
 /** Previous single-line default of the impact title (English). */
 const LEGACY_IMPACT_TITLE = "Oboya Horticulture in Numbers";
@@ -52,6 +54,26 @@ function upgradeBlockImage(
 export function normalizeAboutPageSettings(
   settings: AboutPageSettings
 ): AboutPageSettings {
+  const result = normalizeCore(settings);
+  // Stable React keys for lists that have no natural id (stored, so reordering keeps them).
+  const withIds = <T extends { id?: string }>(list: T[], prefix: string): T[] => {
+    const seen = new Set<string>();
+    return list.map((item, i) => {
+      let id = item.id || `${prefix}-${i + 1}`;
+      while (seen.has(id)) id = `${id}-x`;
+      seen.add(id);
+      return item.id === id ? item : { ...item, id };
+    });
+  };
+  return {
+    ...result,
+    callout: { ...result.callout, segments: withIds(result.callout.segments, "segment") },
+    mission: { ...result.mission, images: withIds(result.mission.images, "mission-image") },
+    vision: { ...result.vision, images: withIds(result.vision.images, "vision-image") },
+  };
+}
+
+function normalizeCore(settings: AboutPageSettings): AboutPageSettings {
   const defaults = defaultSettings();
 
   const currentEvents = settings.timeline?.events ?? [];
@@ -105,6 +127,12 @@ export function normalizeAboutPageSettings(
 
   return {
     ...settings,
+    sectionOrder: normalizeSectionOrder(settings.sectionOrder),
+    labels: {
+      ...defaults.labels,
+      ...settings.labels,
+      cultureCtaHref: settings.labels?.cultureCtaHref?.trim() || defaults.labels.cultureCtaHref,
+    },
     sections: {
       ...defaults.sections,
       ...settings.sections,
@@ -152,6 +180,9 @@ export function normalizeAboutPageSettings(
           ...settings.culture,
           title: settings.culture?.title ?? defaults.culture.title,
           eyebrow: settings.culture?.eyebrow ?? defaults.culture.eyebrow,
+          fallbackImage: settings.culture?.fallbackImage?.src
+            ? settings.culture.fallbackImage
+            : defaults.culture.fallbackImage,
           items: (cultureItems.length ? cultureItems : defaults.culture.items).map(
             (item) => {
               if (item.image !== LEGACY_CULTURE_IMAGE_SRC) return item;
@@ -164,9 +195,12 @@ export function normalizeAboutPageSettings(
         },
     mission: upgradeBlockImage(
       repairMissionVisionImages(
-        isLegacyMission
-          ? { ...settings.mission, body: defaults.mission.body }
-          : settings.mission,
+        {
+          ...(isLegacyMission
+            ? { ...settings.mission, body: defaults.mission.body }
+            : settings.mission),
+          eyebrow: settings.mission?.eyebrow ?? defaults.mission.eyebrow,
+        },
         defaults.mission
       ),
       LEGACY_MISSION_IMAGE_SRC,
@@ -230,17 +264,20 @@ export function getAboutPageSettings(): AboutPageSettings {
 }
 
 export function replaceAboutPageSettingsCache(settings: AboutPageSettings) {
-  cache = normalizeAboutPageSettings(settings);
+  // Sanitize on the read path too: a document written outside the admin must not reach the page unchecked.
+  cache = normalizeAboutPageSettings(sanitizeAboutPageSettings(settings));
   cacheRevision = CONTENT_REVISION;
 }
 
 export function saveAboutPageSettings(
   settings: AboutPageSettings
 ): AboutPageSettings {
-  const updated = normalizeAboutPageSettings({
-    ...settings,
-    updatedAt: new Date().toISOString(),
-  });
+  const updated = normalizeAboutPageSettings(
+    sanitizeAboutPageSettings({
+      ...settings,
+      updatedAt: new Date().toISOString(),
+    })
+  );
   cache = updated;
   return updated;
 }

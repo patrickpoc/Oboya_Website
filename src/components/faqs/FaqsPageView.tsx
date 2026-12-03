@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
@@ -23,9 +25,11 @@ interface FaqsPageViewProps {
   locale: string;
   categories: CmsFaqCategory[];
   faqs: CmsFaqItem[];
+  heroTitle: string;
+  heroSubtitle: string;
 }
 
-export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
+export function FaqsPageView({ locale, categories, faqs, heroTitle, heroSubtitle }: FaqsPageViewProps) {
   const t = useTranslations("faqsPage");
   const [search, setSearch] = useState("");
 
@@ -65,7 +69,7 @@ export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
 
   return (
     <>
-      <PageIntroBanner title={t("heroTitle")} body={t("heroSubtitle")} />
+      <PageIntroBanner title={heroTitle} body={heroSubtitle} />
 
       <section className="bg-white py-[clamp(2.5rem,6vw,4.5rem)]">
         <Container size="wide">
@@ -85,7 +89,7 @@ export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
           </div>
 
           {totalMatches === 0 ? (
-            <p className="border border-oboya-blue-dark/10 bg-oboya-soft-white px-5 py-10 text-center text-base font-normal text-oboya-blue-dark/55">
+            <p className="border border-oboya-blue-dark/10 bg-oboya-soft-white px-5 py-10 text-center text-base font-normal text-oboya-blue-dark">
               {t("noResults")}
             </p>
           ) : (
@@ -100,7 +104,7 @@ export function FaqsPageView({ locale, categories, faqs }: FaqsPageViewProps) {
                   >
                     {/* Aligns with first question row / + (same border + padding as trigger) */}
                     <div className="flex items-center border-t border-transparent pt-px lg:sticky lg:top-28 lg:self-start lg:border-[#A3C9A8]/70 lg:py-7">
-                      <h2 className="font-display text-[clamp(1.65rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-tight text-oboya-blue-dark">
+                      <h2 className={cn(TITLE_CLASS, "text-oboya-blue-dark")}>
                         {categoryTitle}
                       </h2>
                     </div>

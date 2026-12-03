@@ -6,10 +6,10 @@ import { HomeCta } from "@/components/sections/HomeCta";
 import { HomePageContent } from "@/components/sections/HomePageContent";
 import { Partners } from "@/components/sections/Partners";
 import { routing } from "@/i18n/routing";
-import { readHomepageSettings } from "@/lib/cms/readers";
+import { readHomepageSettings, readSiteHeader } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -17,13 +17,13 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "metadata" });
+  const { meta } = await readHomepageSettings();
 
   return {
     title: {
-      absolute: t("title"),
+      absolute: pickLocalized(meta.title, locale),
     },
-    description: t("description"),
+    description: pickLocalized(meta.description, locale),
     alternates: {
       languages: Object.fromEntries(
         routing.locales.map((loc) => [loc, `/${loc}`])
@@ -36,9 +36,9 @@ export default async function Home({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [tHomeCta, homepage] = await Promise.all([
-    getTranslations({ locale, namespace: "homeCta" }),
+  const [homepage, header] = await Promise.all([
     readHomepageSettings(),
+    readSiteHeader(locale),
   ]);
 
   const waitForHero =
@@ -57,7 +57,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <HomeIntroGate waitForHero={waitForHero}>
-      <Navbar transparent variant="minimal" />
+      <Navbar header={header} transparent variant="minimal" />
       <main>
         <HomePageBackdrop
           enabled={homepage.sections.hero.enabled}
@@ -68,9 +68,11 @@ export default async function Home({ params }: Props) {
           afterBackdrop={
             <>
               <HomeCta
-                title={tHomeCta("title")}
-                description={tHomeCta("description")}
-                buttonLabel={tHomeCta("button")}
+                title={pickLocalized(homepage.cta.title, locale)}
+                description={pickLocalized(homepage.cta.description, locale)}
+                buttonLabel={pickLocalized(homepage.cta.buttonLabel, locale)}
+                href={homepage.cta.href}
+                imageSrc={homepage.cta.image}
               />
               {homepage.sections.partners.enabled ? (
                 <Partners

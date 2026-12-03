@@ -7,5 +7,8 @@
   "categoryVegetable": "Vegetal",
   "categoryFlower": "Flor",
   "categoryFruit": "Fruta",
-  "categorySublabel": "Soluções"
+  "categorySublabel": "Soluções",
+  "playVideo": "Reproduzir vídeo de fundo",
+  "pauseVideo": "Pausar vídeo de fundo",
+  "playVideoError": "Não foi possível reproduzir o vídeo."
 }

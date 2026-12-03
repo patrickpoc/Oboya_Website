@@ -1,5 +1,6 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -106,11 +107,11 @@ export function SolutionsCatalog({ categories, cards }: SolutionsCatalogProps) {
         </div>
 
         <div className="mt-12 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
-          <h2 className="font-display text-[clamp(1.875rem,4vw,3rem)] font-medium leading-[1.15] tracking-[-0.02em] text-oboya-blue-dark text-pretty lg:col-span-5">
+          <h2 className={cn(TITLE_CLASS, "text-oboya-blue-dark text-pretty lg:col-span-5")}>
             {category.title}
           </h2>
           <div className="lg:col-span-5 lg:col-start-8 lg:justify-self-end lg:pt-2">
-            <p className="max-w-sm font-body text-[0.9375rem] leading-[1.75] text-oboya-blue-dark/55 md:text-base lg:max-w-none">
+            <p className={cn(LEAD_CLASS, "max-w-sm text-oboya-blue-dark lg:max-w-none")}>
               {category.description}
             </p>
             {sectorHref ? (
@@ -150,7 +151,7 @@ export function SolutionsCatalog({ categories, cards }: SolutionsCatalogProps) {
                   <h3 className="font-body text-lg font-semibold leading-6 text-oboya-blue-dark transition-colors group-hover:text-oboya-green">
                     {card.title}
                   </h3>
-                  <p className="font-body text-xs leading-[19px] text-oboya-blue-dark/55">
+                  <p className="font-body text-xs leading-[19px] text-oboya-blue-dark">
                     {card.tags}
                   </p>
                 </div>

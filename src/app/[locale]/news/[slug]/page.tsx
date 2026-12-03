@@ -1,4 +1,9 @@
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
+
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -6,6 +11,7 @@ import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { Container } from "@/components/ui/container";
 import { readBlogCategories, readBlogPostBySlug, readBlogPosts } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
+import { isExternalPost } from "@/lib/cms/news-external";
 import { routing } from "@/i18n/routing";
 import { sanitizeRichHtml } from "@/lib/cms/sanitize-rich-html.server";
 
@@ -14,20 +20,24 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export async function generateStaticParams() {
   const posts = await readBlogPosts();
   return routing.locales.flatMap((locale) =>
-    posts.map((post) => ({ locale, slug: post.slug }))
+    posts.filter((post) => !isExternalPost(post)).map((post) => ({ locale, slug: post.slug }))
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await readBlogPostBySlug(slug);
-  if (!post) return { title: "Not Found" };
+  if (!post || isExternalPost(post)) return { title: "Not Found" };
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const seo = post.seo as Partial<typeof post.seo> | undefined;
+  const loc = locale as "en";
 
   return {
-    title: pickLocalized(post.title, locale),
-    description: pickLocalized(post.excerpt, locale),
+    title: str(seo?.title?.[loc]) || pickLocalized(post.title, locale),
+    description:
+      str(seo?.description?.[loc]) || pickLocalized(post.excerpt, locale),
     alternates: {
-      canonical: `/${locale}/blog/${slug}`,
+      canonical: `/${locale}/${isNewsPost(post, await readBlogCategories()) ? "news" : "blog"}/${slug}`,
     },
   };
 }
@@ -48,10 +58,11 @@ export default async function NewsArticlePage({ params }: Props) {
   setRequestLocale(locale);
 
   const post = await readBlogPostBySlug(slug);
-  if (!post) notFound();
+  if (!post || isExternalPost(post)) notFound();
 
   const t = await getTranslations("newsPage");
   const categories = await readBlogCategories();
+  if (!isNewsPost(post, categories)) redirect({ href: `/blog/${slug}`, locale });
   const category = categories.find((c) => c.id === post.categoryId);
   const title = pickLocalized(post.title, locale);
   const excerpt = pickLocalized(post.excerpt, locale);
@@ -64,7 +75,7 @@ export default async function NewsArticlePage({ params }: Props) {
           <p className="text-xs font-semibold tracking-[0.14em] text-oboya-blue uppercase">
             {category ? pickLocalized(category.name, locale) : t("articleLabel")}
           </p>
-          <h1 className="mt-4 max-w-4xl font-display text-3xl leading-tight font-black tracking-tight text-balance md:text-4xl lg:text-5xl">
+          <h1 className={cn(TITLE_CLASS, "mt-4 max-w-4xl text-balance")}>
             {title}
           </h1>
           <p className="mt-6 text-sm text-white/70">
@@ -90,15 +101,15 @@ export default async function NewsArticlePage({ params }: Props) {
       <section className="bg-oboya-soft-white py-12 md:py-16">
         <Container size="narrow">
           {excerpt && (
-            <p className="text-lg leading-relaxed text-oboya-blue-dark/80">{excerpt}</p>
+            <p className={`${BODY_CLASS} text-oboya-blue-dark`}>{excerpt}</p>
           )}
           {body ? (
             <div
-              className="rich-text-content mt-8 max-w-none"
+              className={`${BODY_CLASS} rich-text-content mt-8 max-w-none text-oboya-blue-dark`}
               dangerouslySetInnerHTML={{ __html: body }}
             />
           ) : (
-            <div className="mt-8 space-y-4 text-muted-foreground">
+            <div className={`${BODY_CLASS} mt-8 space-y-4 text-oboya-blue-dark`}>
               <p>{t("detailPlaceholder")}</p>
             </div>
           )}

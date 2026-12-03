@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
 export const PAGE_INTRO_HERO_SECTION_CLASS =
   "relative min-h-[calc((100svh-4rem)/2)] overflow-hidden bg-oboya-blue-dark md:min-h-[calc((100svh-5rem)/2)]";
@@ -9,9 +10,9 @@ export const PAGE_INTRO_INNER_CLASS =
 
 /** Shared hero title / body styles (centered, light display title). */
 export const PAGE_INTRO_TITLE_CLASS =
-  "text-center font-display text-[clamp(1.55rem,3.2vw,2.35rem)] font-light leading-[1.15] tracking-[-0.01em] text-white text-balance";
+  `text-center ${TITLE_CLASS} text-white text-balance`;
 export const PAGE_INTRO_BODY_CLASS =
-  "mx-auto mt-5 whitespace-pre-line text-center font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 text-pretty md:text-base";
+  `mx-auto mt-5 whitespace-pre-line text-center ${LEAD_CLASS} text-white/90 text-pretty`;
 
 interface PageIntroBannerProps {
   title: string;

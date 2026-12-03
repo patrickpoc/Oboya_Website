@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const timestamp = "2026-10-20T12:00:00.000Z";
 

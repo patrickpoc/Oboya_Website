@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@/i18n/navigation";
+import { ChromeLink } from "@/components/layouts/ChromeLink";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types";
 
@@ -27,9 +28,9 @@ export function NavDropdown({
 
   if (!item.children?.length) {
     return (
-      <Link href={item.href} className={linkClass}>
+      <ChromeLink href={item.href} className={linkClass}>
         {item.label}
-      </Link>
+      </ChromeLink>
     );
   }
 
@@ -76,7 +77,7 @@ export function NavDropdown({
                   {child.label}
                 </span>
                 {child.description && (
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  <span className="mt-1 block text-xs leading-relaxed text-oboya-blue-dark">
                     {child.description}
                   </span>
                 )}

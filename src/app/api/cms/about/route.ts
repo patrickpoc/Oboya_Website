@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import type { AboutPageSettings } from "@/lib/cms/repositories/about-page-repository";
+import {
+  findAboutInvalidFields,
+  type AboutPageSettings,
+} from "@/lib/cms/repositories/about-page";
 import {
   readAboutPageSettingsDurable,
   readAboutPageSettingsStrict,
@@ -32,6 +35,13 @@ export async function PUT(request: Request) {
 
   try {
     const body = stripApprovalMeta((await request.json()) as AboutPageSettings);
+    const invalid = findAboutInvalidFields(body);
+    if (invalid.length > 0) {
+      return NextResponse.json(
+        { error: `Invalid links or images: ${invalid.slice(0, 8).join(", ")}`, fields: invalid },
+        { status: 400 }
+      );
+    }
     return await gateSettingsDocument({
       user: auth.user,
       changeType: "website.about",

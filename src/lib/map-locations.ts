@@ -106,6 +106,8 @@ export type MapLocationsData = {
   viewBox: { width: number; height: number };
   locations: MapLocation[];
   connections?: MapConnection[];
+  /** Show the green pin dot under flags on the public map. Default false (flags only). */
+  showPinDots?: boolean;
 };
 
 export type ResolvedMapOffice = {
@@ -363,6 +365,7 @@ export function normalizeMapLocations(data: unknown): MapLocationsData {
     return {
       viewBox: { width: MAP_VIEWBOX.width, height: MAP_VIEWBOX.height },
       locations: [],
+      showPinDots: false,
     };
   }
 
@@ -392,6 +395,7 @@ export function normalizeMapLocations(data: unknown): MapLocationsData {
           .filter((location): location is MapLocation => location !== null)
       : [],
     ...(connections && connections.length > 0 ? { connections } : {}),
+    showPinDots: payload.showPinDots === true,
   };
 }
 
@@ -511,30 +515,37 @@ export function pruneConnectionsForLocation(
   return pruned.length > 0 ? pruned : undefined;
 }
 
+/** Per field: a blank value in the locale falls back to the English one. */
+function pickTranslationField<T extends object, K extends keyof T>(
+  translations: { en: T } & Partial<Record<Locale, T>>,
+  locale: Locale,
+  key: K
+): T[K] {
+  const own = translations[locale]?.[key];
+  return typeof own === "string" && !own.trim() ? translations.en[key] : (own ?? translations.en[key]);
+}
+
 export function resolveMapLocationsForLocale(
   locations: MapLocation[],
   locale: Locale
 ): ResolvedMapLocation[] {
   return locations.map((location) => {
-    const countryTranslation =
-      location.translations[locale] ?? location.translations.en;
-
     return {
       id: location.id,
       x: location.x,
       y: location.y,
       flag: getCountryCode(location.flag) || location.flag,
-      country: countryTranslation.country,
+      country: pickTranslationField(location.translations, locale, "country"),
       hasFactories: location.hasFactories,
       sendOnly: location.sendOnly,
       offices: location.offices.map((office) => {
-        const translation =
-          office.translations[locale] ?? office.translations.en;
-
         return {
           id: office.id,
           ...Object.fromEntries(
-            MAP_OFFICE_FIELDS.map((field) => [field.key, translation[field.key]])
+            MAP_OFFICE_FIELDS.map((field) => [
+              field.key,
+              pickTranslationField(office.translations, locale, field.key),
+            ])
           ),
           email: office.showEmail === false ? "" : office.email,
           ...(office.showPhone === false ? { phone: "" } : {}),

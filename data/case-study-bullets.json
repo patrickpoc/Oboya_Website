@@ -1,0 +1,98 @@
+{
+  "lvg-plants-pot-wrapping": {
+    "en": [
+      "Higher wrapping capacity and greater consistency (expected)",
+      "Reduced labor dependency and lower packing costs (expected)",
+      "Faster dispatch preparation and increased operational efficiency (expected)"
+    ],
+    "pt-BR": [
+      "Maior capacidade de envelopamento e maior padronização (esperado)",
+      "Menor dependência de mão de obra e redução dos custos de embalagem (esperado)",
+      "Preparação mais rápida para expedição e maior eficiência operacional (esperado)"
+    ],
+    "es": [
+      "Mayor capacidad de empaquetado y mayor consistencia (esperado)",
+      "Menor dependencia de la mano de obra y reducción de costos de empaque (esperado)",
+      "Preparación de despachos más rápida y mayor eficiencia operativa (esperado)"
+    ],
+    "zh-CN": [
+      "更高的套袋产能和更好的一致性（预期）",
+      "更低的人工依赖和包装成本（预期）",
+      "更快的发运准备和更高的运营效率（预期）"
+    ]
+  },
+  "elite-flowers-integrated-logistics": {
+    "en": [
+      "Increased post-harvest productivity and operational efficiency",
+      "Faster internal transportation and smoother workflow performance",
+      "Reduced worker fatigue and improved handling consistency"
+    ],
+    "pt-BR": [
+      "Maior produtividade na pós-colheita e mais eficiência operacional",
+      "Transporte interno mais rápido e fluxo de trabalho mais fluido",
+      "Menos fadiga dos trabalhadores e manuseio mais consistente"
+    ],
+    "es": [
+      "Incremento de la productividad poscosecha y de la eficiencia operativa",
+      "Transporte interno más rápido y flujo de trabajo más eficiente y continuo",
+      "Reducción de la fatiga de los colaboradores y mayor consistencia en la manipulación"
+    ],
+    "zh-CN": [
+      "采后生产率和运营效率提升",
+      "内部运输更快，工作流程更加顺畅",
+      "工人疲劳减轻，搬运更加一致"
+    ]
+  },
+  "elite-flowers-rfid-agv-pilot": {
+    "en": [
+      "Faster identification and tracking with reduced manual registration (pilot)",
+      "Improved traceability (pilot)",
+      "Potential for more efficient pallet movement once fully implemented",
+      "Valuable data for future deployment decisions"
+    ],
+    "pt-BR": [
+      "Identificação e rastreamento mais rápidos, com menos registros manuais (piloto)",
+      "Melhoria da rastreabilidade (piloto)",
+      "Potencial para uma movimentação de paletes mais eficiente após a implementação completa",
+      "Informações valiosas para futuras decisões de implementação"
+    ],
+    "es": [
+      "Identificación y seguimiento más rápidos, con menos registros manuales (piloto)",
+      "Mejora de la trazabilidad (piloto)",
+      "Potencial para un movimiento de pallets más eficiente una vez implementado",
+      "Información valiosa para futuras decisiones de implementación"
+    ],
+    "zh-CN": [
+      "识别和追踪更快，人工登记减少（试点）",
+      "可追溯性提高（试点）",
+      "全面实施后托盘搬运有望更高效",
+      "为后续部署决策提供有价值的数据"
+    ]
+  },
+  "flor-de-azama-inclusive-automation": {
+    "en": [
+      "70% higher productivity: from about 180–200 to 330–340 bouquets per operator",
+      "Improved ergonomics with fewer repetitive hand movements and less physical strain",
+      "Safer, more inclusive workplace for employees with disabilities and medical restrictions",
+      "Faster, more consistent operations with less manual repetitive work"
+    ],
+    "pt-BR": [
+      "70% mais produtividade: de cerca de 180–200 para 330–340 buquês por operador",
+      "Melhor ergonomia, com menos movimentos repetitivos e menor esforço físico",
+      "Condições mais seguras e inclusivas para colaboradores com deficiência e restrições médicas",
+      "Processos mais rápidos, padronizados e eficientes"
+    ],
+    "es": [
+      "70% más productividad: de unos 180–200 a 330–340 bouquets por operador",
+      "Mejor ergonomía, con menos movimientos repetitivos y esfuerzo físico",
+      "Condiciones más seguras e inclusivas para colaboradores con discapacidad y restricciones médicas",
+      "Procesos más rápidos, consistentes y eficientes"
+    ],
+    "zh-CN": [
+      "生产率提高 70%：每位操作员从约 180–200 束增至 330–340 束",
+      "人体工学改善，重复手部动作和身体负担减少",
+      "为有残疾和医疗限制的员工打造更安全、更包容的工作环境",
+      "作业更快、更稳定，减少对重复人工任务的依赖"
+    ]
+  }
+}

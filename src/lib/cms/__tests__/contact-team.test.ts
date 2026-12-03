@@ -35,7 +35,7 @@ describe("contact team", () => {
       { ...base, id: "ok" },
       { ...base, id: "" },
       { ...base, id: "noname", name: " " },
-      { ...base, id: "badregion", region: "mars" },
+      { ...base, id: "badregion", region: "Not a slug!" },
       null,
       "x",
     ]);

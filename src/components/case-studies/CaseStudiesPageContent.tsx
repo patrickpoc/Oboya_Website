@@ -2,8 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { CaseStudiesHero } from "@/components/case-studies/CaseStudiesHero";
 import { CaseStudiesIntro } from "@/components/case-studies/CaseStudiesIntro";
-import { CaseStudyContentBlock } from "@/components/case-studies/CaseStudyContentBlock";
+import { CaseStudiesList } from "@/components/case-studies/CaseStudiesList";
 import { pickLocalized } from "@/lib/cms/utils";
+import { readCaseStudiesPageSettings } from "@/lib/cms/readers";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 
 interface CaseStudiesPageContentProps {
@@ -26,7 +27,10 @@ export async function CaseStudiesPageContent({
   studies,
   locale,
 }: CaseStudiesPageContentProps) {
-  const t = await getTranslations("caseStudies");
+  const [t, s] = await Promise.all([
+    getTranslations("caseStudies"),
+    readCaseStudiesPageSettings(),
+  ]);
   const published = studies.filter((s) => s.status === "published");
 
   return (
@@ -39,42 +43,41 @@ export async function CaseStudiesPageContent({
         aria-label={t("showcaseTitle")}
       >
         <Container>
-          {published.length === 0 ? (
-            <p className="font-body text-base text-oboya-blue-dark/55">
-              {t("emptyState")}
-            </p>
-          ) : (
-            <div className="mx-auto flex w-full min-w-0 flex-col gap-[clamp(2.25rem,5vw,3.75rem)] lg:w-[90%]">
-              {published.map((study, index) => {
-                const title = pickLocalized(study.title, locale);
-                // Results: first sentence of the results text (rich text stripped).
-                const resultsText = pickLocalized(study.results, locale)
-                  .replace(/<[^>]+>/g, " ")
-                  .replace(/\s+/g, " ")
-                  .trim();
-                const results = resultsText.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? resultsText;
-                const facts = [
-                  { label: t("factClient"), value: study.client },
-                  { label: t("factCountry"), value: study.country },
-                  { label: t("factIndustry"), value: study.industry },
-                ];
-
-                return (
-                  <CaseStudyContentBlock
-                    key={study.id}
-                    title={title}
-                    facts={facts}
-                    result={{ label: t("resultLabel"), value: results }}
-                    imageSrc={coverSrc(study.coverImage)}
-                    imageAlt={title}
-                    href={`/case-studies/${study.slug}`}
-                    ctaLabel={t("findOutMore")}
-                    imagePosition={index % 2 === 0 ? "left" : "right"}
-                  />
-                );
-              })}
-            </div>
-          )}
+          <CaseStudiesList
+            locale={locale}
+            emptyText={pickLocalized(s.emptyState, locale)}
+            items={published.map((study) => {
+              const title = pickLocalized(study.title, locale);
+              // Results: first sentence of the results text (rich text stripped).
+              const resultsText = pickLocalized(study.results, locale)
+                .replace(/<[^>]+>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+              const results = resultsText.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? resultsText;
+              const bullets = (study.resultBullets ?? [])
+                .map((b) => (pickLocalized(b, locale) || b.en || "").trim())
+                .filter(Boolean);
+              return {
+                id: study.id,
+                regions: study.regions,
+                block: {
+                  title,
+                  facts: [
+                    { label: pickLocalized(s.factClient, locale), value: study.client },
+                    { label: pickLocalized(s.factCountry, locale), value: study.country },
+                    { label: pickLocalized(s.factIndustry, locale), value: study.industry },
+                  ],
+                  result: { label: pickLocalized(s.resultLabel, locale), value: results },
+                  resultBullets: bullets,
+                  metric: pickLocalized(study.metric, locale).trim(),
+                  imageSrc: coverSrc(study.coverImage),
+                  imageAlt: title,
+                  href: `/case-studies/${study.slug}`,
+                  ctaLabel: pickLocalized(s.findOutMore, locale),
+                },
+              };
+            })}
+          />
         </Container>
       </section>
     </>

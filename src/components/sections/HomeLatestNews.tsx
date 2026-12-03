@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
@@ -58,7 +60,7 @@ export function HomeLatestNews({
             </p>
             <div className="h-px w-full bg-oboya-blue-dark/15" aria-hidden />
           </div>
-          <h2 className="max-w-4xl font-display text-[clamp(1.45rem,2.6vw,2.15rem)] leading-[1.35] font-light tracking-tight text-oboya-blue-dark text-balance">
+          <h2 className={cn(TITLE_CLASS, "max-w-4xl text-oboya-blue-dark text-balance")}>
             {toBlogLabel(pickLocalized(data.headline, locale))}
           </h2>
         </motion.div>

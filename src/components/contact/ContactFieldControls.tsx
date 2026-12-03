@@ -18,7 +18,7 @@ export function CharCount({ remaining }: { remaining: number }) {
   return (
     <p
       className={cn(
-        "mt-1 text-right text-[11px] tabular-nums text-oboya-blue-dark/40",
+        "mt-1 text-right text-[11px] tabular-nums text-oboya-blue-dark",
         remaining <= 10 && "text-oboya-orange"
       )}
       aria-live="polite"
@@ -161,7 +161,7 @@ export function PhoneCountrySelect({
             className="max-h-52 overflow-y-auto py-1"
           >
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-oboya-blue-dark/50">{emptyLabel}</li>
+              <li className="px-3 py-2 text-sm text-oboya-blue-dark">{emptyLabel}</li>
             ) : (
               filtered.map((country) => {
                 const isSelected = country.code === selected.code;
@@ -176,7 +176,7 @@ export function PhoneCountrySelect({
                       )}
                     >
                       <span>{country.name}</span>
-                      <span className="tabular-nums text-oboya-blue-dark/55">{country.dial}</span>
+                      <span className="tabular-nums text-oboya-blue-dark">{country.dial}</span>
                     </button>
                   </li>
                 );
@@ -301,7 +301,7 @@ export function CountrySelect({
             className="max-h-52 overflow-y-auto py-1"
           >
             {filtered.countries.length === 0 && !filtered.showOther ? (
-              <li className="px-3 py-2 text-sm text-oboya-blue-dark/50">{emptyLabel}</li>
+              <li className="px-3 py-2 text-sm text-oboya-blue-dark">{emptyLabel}</li>
             ) : (
               <>
                 {filtered.countries.map((country) => {

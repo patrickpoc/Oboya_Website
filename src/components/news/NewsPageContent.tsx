@@ -1,9 +1,12 @@
 "use client";
 
+import { BODY_CLASS } from "@/components/ui/typography";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
+import { externalHref, isExternalPost } from "@/lib/cms/news-external";
+import { externalProps } from "@/components/blog/external-props";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogFeaturedHero } from "@/components/blog/BlogFeaturedHero";
 import { Pagination } from "@/components/news/Pagination";
@@ -16,6 +19,8 @@ import { categoriesForScope, type BlogCategory } from "@/lib/cms/repositories/bl
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 import { cn } from "@/lib/utils";
+import { matchesRegion } from "@/lib/regions";
+import { RegionFilter, useRegionFilter } from "@/components/blog/RegionFilter";
 
 type CategoryFilter = "all" | string;
 
@@ -66,16 +71,21 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
     window.history.replaceState(null, "", url);
   };
 
+  const { available, region, selectRegion } = useRegionFilter(posts);
+
   const categoryMap = useMemo(
     () => new Map(categories.map((c) => [c.id, pickLocalized(c.name, locale)])),
     [categories, locale]
   );
 
   const filteredPosts = useMemo(() => {
-    const sorted = sortBlogPostsForDisplay(posts);
-    if (category === "all") return sorted;
-    return sorted.filter((post) => post.categoryId === category);
-  }, [posts, category]);
+    const sorted = sortBlogPostsForDisplay(
+      posts.filter((post) => !isExternalPost(post) || externalHref(post))
+    );
+    return sorted.filter(
+      (post) => (category === "all" || post.categoryId === category) && matchesRegion(post, region)
+    );
+  }, [posts, category, region]);
 
   const featuredPost = pickFeaturedPost(filteredPosts);
   const gridPosts = filteredPosts.filter((p) => p !== featuredPost);
@@ -98,7 +108,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
 
       <section className="bg-oboya-soft-white py-10 md:py-14 lg:py-16">
         <Container>
-          <p className="mb-6 max-w-3xl font-body text-base text-oboya-blue-dark md:text-lg">
+          <p className={`${BODY_CLASS} mb-6 max-w-3xl text-oboya-blue-dark`}>
             {pickLocalized(settings.intro, locale) || t("intro")}
           </p>
           <nav aria-label={t("filterLabel")} className="mb-8 flex flex-wrap gap-2 md:mb-10">
@@ -123,9 +133,22 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
             })}
           </nav>
 
+          <RegionFilter
+            available={available}
+            value={region}
+            onChange={(id) => {
+              selectRegion(id);
+              setCurrentPage(1);
+            }}
+            locale={locale}
+            label={t("regionLabel")}
+            allLabel={t("regionAll")}
+            tone="blue"
+          />
+
           {filteredPosts.length === 0 ? (
-            <p className="py-16 text-center text-muted-foreground">
-              {category === "all" ? t("emptyAll") : t("empty")}
+            <p className="py-16 text-center text-oboya-blue-dark">
+              {category === "all" && !region ? t("emptyAll") : t("empty")}
             </p>
           ) : (
             <div className="space-y-8 md:space-y-10">
@@ -139,6 +162,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
                   featuredLabel={tb("featuredLabel")}
                   readMoreLabel={tb("readMore")}
                   image={featuredPost.featuredImage}
+                  {...externalProps(featuredPost, locale, tb)}
                 />
               )}
 
@@ -153,6 +177,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
                       categoryLabel={categoryMap.get(post.categoryId) ?? t("articleLabel")}
                       date={formatNewsDate(post.publishedAt, locale)}
                       image={post.featuredImage}
+                      {...externalProps(post, locale, tb)}
                     />
                   ))}
                 </div>

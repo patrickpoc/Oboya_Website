@@ -91,7 +91,21 @@ export interface AuditLogEntry {
   resourceId?: string;
   details?: string;
   createdAt: string;
+  userEmail?: string;
+  entityType?: string;
+  /** Human label of the edited item, e.g. a case study title. */
+  entityLabel?: string;
+  changes?: AuditChanges;
 }
+
+export type AuditChange = {
+  path: string;
+  before?: string | number | boolean | null;
+  after?: string | number | boolean | null;
+  note?: string;
+};
+
+export type AuditChanges = { total: number; items: AuditChange[] };
 
 export interface MediaFolder {
   id: string;

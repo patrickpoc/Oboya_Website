@@ -12,6 +12,9 @@ import {
   writeCmsDocumentData,
 } from "@/lib/cms/server/cms-document.server";
 import { readCmsDocumentChecked } from "@/lib/cms/server/strict-read";
+import { readCaseStudiesStrict } from "@/lib/cms/server/case-studies.server";
+import { ApprovalError } from "@/lib/cms/server/approvals.server";
+import { findUnknownFeaturedIds } from "@/lib/cms/solutions-featured";
 
 export const SOLUTIONS_DOC_ID = "solutions-page";
 
@@ -38,8 +41,34 @@ export async function readSolutionsPageSettingsStrict(): Promise<SolutionsPageSe
 export async function saveSolutionsPageSettingsDurable(
   settings: SolutionsPageSettings
 ): Promise<SolutionsPageSettings> {
-  await readSolutionsPageSettingsStrict();
-  const saved = saveMemory(normalizeSolutionsPageSettings(settings));
+  const previous = await readSolutionsPageSettingsStrict();
+  const next = normalizeSolutionsPageSettings(settings);
+  await assertFeaturedCaseStudiesValid(next, previous);
+  const saved = saveMemory(next);
   await writeCmsDocumentData(SOLUTIONS_DOC_ID, "website", saved);
   return saved;
+}
+
+/**
+ * Newly added featured ids must be existing, published case studies (400 otherwise).
+ * Already-saved ids are tolerated, and an empty/unreadable list never blocks a save.
+ */
+export async function assertFeaturedCaseStudiesValid(
+  next: SolutionsPageSettings,
+  previous: SolutionsPageSettings
+): Promise<void> {
+  let studies: Awaited<ReturnType<typeof readCaseStudiesStrict>> = [];
+  try {
+    studies = await readCaseStudiesStrict();
+  } catch {
+    return;
+  }
+  if (studies.length === 0) return;
+  const bad = findUnknownFeaturedIds(next, previous, studies);
+  if (bad.length) {
+    throw new ApprovalError(
+      400,
+      `Featured case studies must exist and be published: ${bad.join(", ")}`
+    );
+  }
 }

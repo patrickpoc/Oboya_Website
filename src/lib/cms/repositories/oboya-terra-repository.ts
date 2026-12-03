@@ -1,6 +1,11 @@
 import type { CmsLocale, LocalizedString } from "@/lib/cms/types";
+import { sanitizeCmsHref } from "@/lib/cms/sanitize-href";
 import { sanitizeSiteImageUrl } from "@/lib/cms/media-url";
 import { buildShopHrefForSolution } from "@/lib/solutions/solutions-shop-linking";
+import en from "../../../../messages/en/oboyaTerraPage.json";
+import ptBR from "../../../../messages/pt-BR/oboyaTerraPage.json";
+import es from "../../../../messages/es/oboyaTerraPage.json";
+import zhCN from "../../../../messages/zh-CN/oboyaTerraPage.json";
 
 export interface OboyaTerraShopTarget {
   categoryId?: string;
@@ -15,13 +20,41 @@ export interface OboyaTerraBlock {
   shop: OboyaTerraShopTarget;
 }
 
+export interface OboyaTerraWhyItem {
+  id: string;
+  title: LocalizedString;
+  body: LocalizedString;
+  imageAlt: LocalizedString;
+  image: string;
+}
+
 export interface OboyaTerraSettings {
+  meta: { title: LocalizedString; description: LocalizedString };
+  hero: { title: LocalizedString; body: LocalizedString; image: string };
+  explore: { title: LocalizedString; cta: LocalizedString };
+  /** 1 to OBOYA_TERRA_MAX_WHY_ITEMS entries. */
+  why: { title: LocalizedString; items: OboyaTerraWhyItem[] };
+  cta: { title: LocalizedString; body: LocalizedString; button: LocalizedString; href: string; image: string };
   blocks: OboyaTerraBlock[];
   exploreShop: OboyaTerraShopTarget;
   updatedAt: string;
 }
 
+/** Localized view of the page copy for one locale (what the public page renders). */
+export interface OboyaTerraPageContent {
+  metaTitle: string;
+  metaDescription: string;
+  hero: { title: string; body: string; image: string };
+  explore: { title: string; cta: string };
+  why: { title: string; items: Array<{ id: string; title: string; body: string; imageAlt: string; image: string }> };
+  cta: { title: string; body: string; button: string; href: string; image: string };
+}
+
 const LOCALES: CmsLocale[] = ["en", "pt-BR", "es", "zh-CN"];
+export const OBOYA_TERRA_MAX_WHY_ITEMS = 6;
+const MAX_SHORT = 300;
+const MAX_LONG = 3000;
+const MAX_HREF = 500;
 const MAX_BLOCKS = 12;
 const MAX_ID = 120;
 const MAX_TITLE = 200;
@@ -102,7 +135,42 @@ const SEEDS: Seed[] = [
   ],
 ];
 
+type Messages = typeof en;
+const MESSAGES: Record<CmsLocale, Messages> = { "en": en, "pt-BR": ptBR, "es": es, "zh-CN": zhCN };
+
+function L(pick: (m: Messages) => string): LocalizedString {
+  return Object.fromEntries(LOCALES.map((l) => [l, pick(MESSAGES[l])])) as unknown as LocalizedString;
+}
+
+const HERO_IMAGE = "/assets/innovation/oboya-terra.jpg";
+const WHY_IMAGE = "/assets/homepage/capabilities-partnerships.jpg";
+const CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
+const CTA_HREF = "/contact";
+
 export const DEFAULT_OBOYA_TERRA_SETTINGS: OboyaTerraSettings = {
+  meta: {
+    title: L((m) => m.metaTitle),
+    description: L((m) => m.heroBody.split("\n\n")[1]),
+  },
+  hero: { title: L((m) => m.heroTitle), body: L((m) => m.heroBody), image: HERO_IMAGE },
+  explore: { title: L((m) => m.explore.title), cta: L((m) => m.explore.cta) },
+  why: {
+    title: L((m) => m.why.title),
+    items: en.why.items.map((_, i) => ({
+      id: `why-${i + 1}`,
+      title: L((m) => m.why.items[i].title),
+      body: L((m) => m.why.items[i].body),
+      imageAlt: L((m) => m.why.items[i].imageAlt),
+      image: WHY_IMAGE,
+    })),
+  },
+  cta: {
+    title: L((m) => m.cta.title),
+    body: L((m) => m.cta.body),
+    button: L((m) => m.cta.button),
+    href: CTA_HREF,
+    image: CTA_IMAGE,
+  },
   blocks: SEEDS.map(([id, title, description, image]) => ({
     id,
     title,
@@ -144,12 +212,90 @@ function shopTarget(value: unknown): OboyaTerraShopTarget {
   };
 }
 
+const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+
+/** Blank or missing locales fall back to the default for that locale. */
+function fill(value: unknown, fallback: LocalizedString, max: number): LocalizedString {
+  const source = obj(value);
+  const out = {} as LocalizedString;
+  for (const locale of LOCALES) {
+    const raw = source[locale];
+    out[locale] = typeof raw === "string" && raw.trim() ? raw.slice(0, max) : fallback[locale];
+  }
+  return out;
+}
+
+const EMPTY_LOC: LocalizedString = { "en": "", "pt-BR": "", "es": "", "zh-CN": "" };
+
+function normalizeWhy(value: unknown): OboyaTerraSettings["why"] {
+  const d = DEFAULT_OBOYA_TERRA_SETTINGS.why;
+  const src = obj(value);
+  const list = Array.isArray(src.items) ? src.items.slice(0, OBOYA_TERRA_MAX_WHY_ITEMS) : [];
+  const seen = new Set<string>();
+  // A blank locale falls back to the default item with the same id, then to the item's own English text.
+  const fillItem = (value: unknown, def: LocalizedString | undefined, max: number): LocalizedString => {
+    const own = fill(value, EMPTY_LOC, max);
+    const out = {} as LocalizedString;
+    for (const l of LOCALES) out[l] = own[l] || def?.[l] || own.en;
+    return out;
+  };
+  const items: OboyaTerraWhyItem[] = [];
+  list.forEach((raw, i) => {
+    const r = obj(raw);
+    const rawId = shopId(r.id);
+    const def = rawId ? d.items.find((x) => x.id === rawId) : undefined;
+    const title = fillItem(r.title, def?.title, MAX_SHORT);
+    if (LOCALES.every((l) => !title[l].trim())) return;
+    const base = rawId ?? `why-${i + 1}`;
+    let id = base;
+    for (let n = 2; seen.has(id); n++) id = `${base.slice(0, MAX_ID - 4)}-${n}`;
+    seen.add(id);
+    items.push({
+      id,
+      title,
+      body: fillItem(r.body, def?.body, MAX_LONG),
+      imageAlt: fillItem(r.imageAlt, def?.imageAlt, MAX_SHORT),
+      image: sanitizeSiteImageUrl(r.image) || def?.image || WHY_IMAGE,
+    });
+  });
+  return { title: fill(src.title, d.title, MAX_SHORT), items: items.length ? items : structuredClone(d.items) };
+}
+
 export function normalizeOboyaTerraSettings(raw: unknown): OboyaTerraSettings {
-  const src = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const src = obj(raw);
+  const d = DEFAULT_OBOYA_TERRA_SETTINGS;
   const updatedAt = typeof src.updatedAt === "string" ? src.updatedAt : "";
+  const meta = obj(src.meta);
+  const hero = obj(src.hero);
+  const explore = obj(src.explore);
+  const cta = obj(src.cta);
+  const copy = {
+    meta: {
+      title: fill(meta.title, d.meta.title, MAX_SHORT),
+      description: fill(meta.description, d.meta.description, MAX_LONG),
+    },
+    hero: {
+      title: fill(hero.title, d.hero.title, MAX_SHORT),
+      body: fill(hero.body, d.hero.body, MAX_LONG),
+      image: sanitizeSiteImageUrl(hero.image) || d.hero.image,
+    },
+    explore: {
+      title: fill(explore.title, d.explore.title, MAX_SHORT),
+      cta: fill(explore.cta, d.explore.cta, MAX_SHORT),
+    },
+    why: normalizeWhy(src.why),
+    cta: {
+      title: fill(cta.title, d.cta.title, MAX_SHORT),
+      body: fill(cta.body, d.cta.body, MAX_LONG),
+      button: fill(cta.button, d.cta.button, MAX_SHORT),
+      href: sanitizeCmsHref(cta.href, d.cta.href, MAX_HREF),
+      image: sanitizeSiteImageUrl(cta.image) || d.cta.image,
+    },
+  };
   if (!Array.isArray(src.blocks)) {
     return {
-      ...structuredClone(DEFAULT_OBOYA_TERRA_SETTINGS),
+      ...copy,
+      blocks: structuredClone(d.blocks),
       exploreShop: shopTarget(src.exploreShop),
       updatedAt,
     };
@@ -173,7 +319,37 @@ export function normalizeOboyaTerraSettings(raw: unknown): OboyaTerraSettings {
       shop: shopTarget(b.shop),
     });
   }
-  return { blocks, exploreShop: shopTarget(src.exploreShop), updatedAt };
+  return { ...copy, blocks, exploreShop: shopTarget(src.exploreShop), updatedAt };
+}
+
+/** Resolves the page copy to plain strings for one locale. */
+export function localizeOboyaTerraPage(settings: OboyaTerraSettings, locale: string): OboyaTerraPageContent {
+  const l: CmsLocale = (LOCALES as string[]).includes(locale) ? (locale as CmsLocale) : "en";
+  const text = (v: LocalizedString) => v[l] || v.en;
+  const s = settings;
+  return {
+    metaTitle: text(s.meta.title),
+    metaDescription: text(s.meta.description),
+    hero: { title: text(s.hero.title), body: text(s.hero.body), image: s.hero.image },
+    explore: { title: text(s.explore.title), cta: text(s.explore.cta) },
+    why: {
+      title: text(s.why.title),
+      items: s.why.items.map((i) => ({
+        id: i.id,
+        title: text(i.title),
+        body: text(i.body),
+        imageAlt: text(i.imageAlt),
+        image: i.image,
+      })),
+    },
+    cta: {
+      title: text(s.cta.title),
+      body: text(s.cta.body),
+      button: text(s.cta.button),
+      href: s.cta.href,
+      image: s.cta.image,
+    },
+  };
 }
 
 /** "/shop" when empty; otherwise the same deep-link builder Solutions uses. */

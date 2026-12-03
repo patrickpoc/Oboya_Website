@@ -173,3 +173,31 @@ describe("placeholder emails", () => {
     expect(d.locations[0].offices[0].email).toBe("");
   });
 });
+
+describe("showPinDots", () => {
+  const base = { viewBox: { width: 1, height: 1 }, locations: [] };
+
+  it("defaults to false for missing/invalid values and non-objects", () => {
+    expect(normalizeMapLocations(base).showPinDots).toBe(false);
+    expect(normalizeMapLocations({ ...base, showPinDots: "yes" }).showPinDots).toBe(false);
+    expect(normalizeMapLocations(null).showPinDots).toBe(false);
+  });
+
+  it("round-trips true through normalize", () => {
+    const once = normalizeMapLocations({ ...base, showPinDots: true });
+    expect(once.showPinDots).toBe(true);
+    expect(normalizeMapLocations(JSON.parse(JSON.stringify(once))).showPinDots).toBe(true);
+  });
+
+  it("resolver falls back to English per field, not per locale object", () => {
+    const data = normalizeMapLocations(raw({}));
+    const office = data.locations[0].offices[0];
+    office.translations.en.city = "Amsterdam";
+    office.translations["pt-BR"].city = "";
+    office.translations["pt-BR"].company = "Empresa";
+    office.translations.en.company = "Company";
+    const [r] = resolveMapLocationsForLocale(data.locations, "pt-BR");
+    expect(r.offices[0].city).toBe("Amsterdam");
+    expect(r.offices[0].company).toBe("Empresa");
+  });
+});

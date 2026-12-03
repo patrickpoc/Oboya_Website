@@ -1,3 +1,4 @@
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 interface SectionTitleProps {  eyebrow?: string;
@@ -31,7 +32,8 @@ export function SectionTitle({
       )}
       <h2
         className={cn(
-          "font-display text-[var(--text-heading)] leading-[var(--text-heading-leading)] font-black tracking-tight text-oboya-blue-dark",
+          TITLE_CLASS,
+          "text-oboya-blue-dark",
           titleClassName
         )}
       >
@@ -40,7 +42,8 @@ export function SectionTitle({
       {description && (
         <p
           className={cn(
-            "max-w-2xl text-[var(--text-subtitle)] leading-[var(--text-subtitle-leading)] text-muted-foreground",
+            LEAD_CLASS,
+            "max-w-2xl text-oboya-blue-dark",
             align === "center" && "mx-auto"
           )}
         >

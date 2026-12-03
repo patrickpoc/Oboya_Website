@@ -28,9 +28,11 @@ const ICON_MAP: Record<AboutImpactStatIcon, LucideIcon> = {
 
 export function NumbersGrid({
   stats,
+  labels,
   locale,
 }: {
   stats: ImpactStat[];
+  labels: Pick<AboutPageSettings["labels"], "impactPendingValue" | "impactPendingAria">;
   locale: string;
 }) {
   if (stats.length === 0) return null;
@@ -40,7 +42,7 @@ export function NumbersGrid({
       {stats.map((stat) => {
         const label = pickLocalized(stat.label, locale);
         const Icon = ICON_MAP[stat.icon] ?? Globe2;
-        const value = stat.pending ? "XX" : `${stat.value}${stat.suffix}`;
+        const value = stat.pending ? labels.impactPendingValue : `${stat.value}${stat.suffix}`;
 
         return (
           <li
@@ -56,7 +58,7 @@ export function NumbersGrid({
             {/* Big number first, label below. */}
             <p
               className="font-display text-[clamp(3rem,6vw,4.5rem)] font-light leading-none tracking-tight tabular-nums"
-              aria-label={stat.pending ? `${label}: data pending` : undefined}
+              aria-label={stat.pending ? pickLocalized(labels.impactPendingAria, locale).replace("{label}", label) : undefined}
             >
               {value}
             </p>

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { DataTable } from "@/components/admin/data-table/DataTable";
 import { EmptyState, StatusPill } from "@/components/admin/common";
+import { useRegionsSummary } from "@/components/admin/RegionsField";
 import { buttonVariants } from "@/components/ui/button";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
@@ -15,6 +16,7 @@ import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pendi
 export default function CaseStudiesPage() {
   const t = useTranslations("admin.caseStudies");
   const tCommon = useTranslations("admin.common");
+  const regionsSummary = useRegionsSummary();
   const [studies, setStudies] = useState<CmsCaseStudy[]>([]);
   const [loading, setLoading] = useState(true);
   const notifyPending = usePendingApprovalNotice();
@@ -81,6 +83,11 @@ export default function CaseStudiesPage() {
         ),
       },
       {
+        key: "regions",
+        header: t("columns.regions"),
+        cell: (row: CmsCaseStudy) => regionsSummary(row.regions),
+      },
+      {
         key: "status",
         header: t("columns.status"),
         cell: (row: CmsCaseStudy) => (
@@ -119,7 +126,7 @@ export default function CaseStudiesPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- columns memoized on translators only; handleDelete closes over stable setters/translators
-    [t, tCommon]
+    [t, tCommon, regionsSummary]
   );
 
   return (

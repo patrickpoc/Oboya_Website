@@ -1,5 +1,6 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { motion, useReducedMotion } from "framer-motion";
 import { Container } from "@/components/ui/container";
 import { NumbersGrid } from "@/components/about/NumbersGrid";
@@ -10,10 +11,11 @@ import { cn } from "@/lib/utils";
 
 interface AboutImpactProps {
   data: AboutPageSettings["impact"];
+  labels: AboutPageSettings["labels"];
   locale: string;
 }
 
-export function AboutImpact({ data, locale }: AboutImpactProps) {
+export function AboutImpact({ data, labels, locale }: AboutImpactProps) {
   const reduceMotion = useReducedMotion();
   const title = pickLocalized(data.title, locale);
   const description = data.description ? pickLocalized(data.description, locale).trim() : "";
@@ -45,7 +47,8 @@ export function AboutImpact({ data, locale }: AboutImpactProps) {
           ) : null}
           <h2
             className={cn(
-              "whitespace-pre-line font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark text-balance",
+              TITLE_CLASS,
+              "whitespace-pre-line text-oboya-blue-dark text-balance",
               eyebrow && "mt-4"
             )}
           >
@@ -58,7 +61,7 @@ export function AboutImpact({ data, locale }: AboutImpactProps) {
           initial={reveal ? "hidden" : false}
           variants={reduceMotion ? undefined : fadeInUp}
         >
-          <NumbersGrid stats={data.stats} locale={locale} />
+          <NumbersGrid stats={data.stats} labels={labels} locale={locale} />
         </motion.div>
 
         {description ? (
@@ -66,7 +69,7 @@ export function AboutImpact({ data, locale }: AboutImpactProps) {
             {...(reveal ?? {})}
             initial={reveal ? "hidden" : false}
             variants={reduceMotion ? undefined : fadeInUp}
-            className="mx-auto mt-[clamp(3rem,7vw,6rem)] max-w-3xl text-center font-body text-base leading-[1.6] text-oboya-blue-dark text-balance md:text-[1.0625rem]"
+            className={cn(LEAD_CLASS, "mx-auto mt-[clamp(3rem,7vw,6rem)] max-w-3xl text-center text-oboya-blue-dark text-balance")}
           >
             {description}
           </motion.p>

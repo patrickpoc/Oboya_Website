@@ -15,6 +15,7 @@ export function defaultIntro(): Pick<AboutPageSettings, "sections" | "meta" | "h
     vision: { enabled: true },
     values: { enabled: true },
     honors: { enabled: true },
+    presence: { enabled: true },
   },
   meta: {
     title: loc("About Us", "Sobre nós", "Sobre nosotros", "关于我们"),

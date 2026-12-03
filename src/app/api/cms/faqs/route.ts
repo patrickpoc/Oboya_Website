@@ -6,11 +6,13 @@ import {
   readFaqsStrict,
   saveFaqCategoryDurable,
   saveFaqItemDurable,
+  saveFaqsPageDurable,
 } from "@/lib/cms/server/faqs.server";
 import type {
   CmsFaqCategory,
   CmsFaqItem,
 } from "@/lib/cms/repositories/faqs-repository";
+import { normalizeFaqsPageSettings } from "@/lib/cms/repositories/faqs-page-settings";
 import { revalidateFaqPages } from "@/lib/cms/revalidate-site";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import {
@@ -50,9 +52,35 @@ async function handlePUT(request: Request) {
   if ("response" in auth) return auth.response;
 
   const body = (await request.json()) as {
-    type: FaqType;
+    type: FaqType | "page";
     data: CmsFaqCategory | CmsFaqItem;
   };
+
+  if (body.type === "page") {
+    if (!body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
+      return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+    }
+    // Normalize before the approval gate so approvers see what will be saved.
+    const page = normalizeFaqsPageSettings(stripApprovalMeta(body.data));
+    const gate = await submitOrApply({
+      user: auth.user,
+      changeType: "website.faqs",
+      entityId: "__page__",
+      entityLabel: "FAQs page hero",
+      action: "update",
+      payload: { op: "save", type: "page", data: page },
+      loadSnapshot: async () => (await readFaqsStrict()).page ?? null,
+      diff: (before) => ({ entries: diffJson(before, page) }),
+      summary: (d) => summarizeDiff(d.entries),
+      apply: async () => {
+        const saved = await saveFaqsPageDurable(page);
+        revalidateFaqPages();
+        return saved;
+      },
+    });
+    if (!gate.applied) return pendingApprovalResponse(gate.request, page);
+    return NextResponse.json(gate.result);
+  }
 
   if (body.type !== "category" && body.type !== "faq") {
     return NextResponse.json({ error: "Invalid type" }, { status: 400 });

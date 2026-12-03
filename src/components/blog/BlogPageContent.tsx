@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
+import { externalProps } from "@/components/blog/external-props";
+import { externalHref, isExternalPost } from "@/lib/cms/news-external";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogFeaturedHero } from "@/components/blog/BlogFeaturedHero";
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
@@ -13,7 +15,10 @@ import {
 } from "@/lib/cms/repositories/blog-repository";
 import { categoriesForScope, type BlogCategory } from "@/lib/cms/repositories/blog-categories-repository";
 import { pickLocalized } from "@/lib/cms/utils";
+import type { BlogPageSettings } from "@/lib/cms/repositories/blog-page-repository";
 import { cn } from "@/lib/utils";
+import { matchesRegion } from "@/lib/regions";
+import { RegionFilter, useRegionFilter } from "@/components/blog/RegionFilter";
 
 type CategoryFilter = "all" | string;
 
@@ -21,6 +26,7 @@ interface BlogPageContentProps {
   posts: CmsBlogPost[];
   categories: BlogCategory[];
   locale: string;
+  settings: BlogPageSettings;
 }
 
 function formatBlogDate(isoDate: string | undefined, locale: string): string {
@@ -35,8 +41,9 @@ function formatBlogDate(isoDate: string | undefined, locale: string): string {
     .toUpperCase();
 }
 
-export function BlogPageContent({ posts, categories, locale }: BlogPageContentProps) {
+export function BlogPageContent({ posts, categories, locale, settings }: BlogPageContentProps) {
   const t = useTranslations("blog");
+  const s = (key: Exclude<keyof BlogPageSettings, "updatedAt">) => pickLocalized(settings[key], locale);
   const [category, setCategory] = useState<CategoryFilter>("all");
 
   const blogCategories = useMemo(
@@ -59,31 +66,36 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
     window.history.replaceState(null, "", url);
   };
 
+  const { available, region, selectRegion } = useRegionFilter(posts);
+
   const categoryMap = useMemo(
     () => new Map(categories.map((c) => [c.id, pickLocalized(c.name, locale)])),
     [categories, locale]
   );
 
   const filteredPosts = useMemo(() => {
-    const sorted = sortBlogPostsForDisplay(posts);
-    if (category === "all") return sorted;
-    return sorted.filter((post) => post.categoryId === category);
-  }, [posts, category]);
+    const sorted = sortBlogPostsForDisplay(
+      posts.filter((post) => !isExternalPost(post) || externalHref(post))
+    );
+    return sorted.filter(
+      (post) => (category === "all" || post.categoryId === category) && matchesRegion(post, region)
+    );
+  }, [posts, category, region]);
 
   const featuredPost = pickFeaturedPost(filteredPosts);
   const gridPosts = filteredPosts.filter((p) => p !== featuredPost);
   const filters: { id: CategoryFilter; label: string }[] = [
-    { id: "all", label: t("categoryAll") },
+    { id: "all", label: s("filterAll") },
     ...blogCategories.map((c) => ({ id: c.id, label: pickLocalized(c.name, locale) })),
   ];
 
   return (
     <>
-      <PageIntroBanner title={t("title")} body={t("description")} />
+      <PageIntroBanner title={s("heroTitle")} body={s("heroBody")} />
 
       <section className="bg-oboya-soft-white py-10 md:py-14 lg:py-16">
         <Container>
-          <nav aria-label={t("filterLabel")} className="mb-8 flex flex-wrap gap-2 md:mb-10">
+          <nav aria-label={s("filterLabel")} className="mb-8 flex flex-wrap gap-2 md:mb-10">
             {filters.map((filter) => {
               const isActive = filter.id === category;
               return (
@@ -105,9 +117,19 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
             })}
           </nav>
 
+          <RegionFilter
+            available={available}
+            value={region}
+            onChange={selectRegion}
+            locale={locale}
+            label={t("regionLabel")}
+            allLabel={t("regionAll")}
+            tone="green"
+          />
+
           {filteredPosts.length === 0 ? (
-            <p className="py-16 text-center text-muted-foreground">
-              {category === "all" ? t("emptyAll") : t("empty")}
+            <p className="py-16 text-center text-oboya-blue-dark">
+              {category === "all" && !region ? s("emptyAll") : s("emptyCategory")}
             </p>
           ) : (
             <div className="space-y-8 md:space-y-10">
@@ -116,10 +138,11 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
                   slug={featuredPost.slug}
                   title={pickLocalized(featuredPost.title, locale)}
                   excerpt={pickLocalized(featuredPost.excerpt, locale)}
-                  categoryLabel={categoryMap.get(featuredPost.categoryId) ?? t("articleLabel")}
-                  featuredLabel={t("featuredLabel")}
-                  readMoreLabel={t("readMore")}
+                  categoryLabel={categoryMap.get(featuredPost.categoryId) ?? s("articleLabel")}
+                  featuredLabel={s("featuredLabel")}
+                  readMoreLabel={s("readMore")}
                   image={featuredPost.featuredImage}
+                  {...externalProps(featuredPost, locale, t)}
                 />
               )}
 
@@ -130,9 +153,10 @@ export function BlogPageContent({ posts, categories, locale }: BlogPageContentPr
                       key={post.id}
                       slug={post.slug}
                       title={pickLocalized(post.title, locale)}
-                      categoryLabel={categoryMap.get(post.categoryId) ?? t("articleLabel")}
+                      categoryLabel={categoryMap.get(post.categoryId) ?? s("articleLabel")}
                       date={formatBlogDate(post.publishedAt, locale)}
                       image={post.featuredImage}
+                      {...externalProps(post, locale, t)}
                     />
                   ))}
                 </div>

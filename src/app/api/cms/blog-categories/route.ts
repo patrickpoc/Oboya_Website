@@ -7,7 +7,12 @@ import {
   saveBlogCategoryDurable,
 } from "@/lib/cms/server/blog-categories.server";
 import { revalidateBlogPages } from "@/lib/cms/revalidate-site";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
+
+function categoryLabel(c: BlogCategory) {
+  return c.name?.en || c.id;
+}
 
 async function handleGET() {
   const auth = await cmsGuard("blog", "view");
@@ -19,7 +24,18 @@ async function handlePOST(request: Request) {
   const auth = await cmsGuard("blog", "edit");
   if ("response" in auth) return auth.response;
   const body = (await request.json()) as BlogCategory;
+  const before = (await readBlogCategoriesStrict()).find((c) => c.id === body.id);
   const saved = await saveBlogCategoryDurable(body);
+  await auditChange({
+    user: auth.user,
+    module: "blog",
+    entityType: "blog_category",
+    entityId: body.id,
+    label: categoryLabel(body),
+    action: before ? "update" : "create",
+    before,
+    after: body,
+  });
   revalidateBlogPages();
   return NextResponse.json(saved, { status: 201 });
 }
@@ -32,7 +48,17 @@ async function handleDELETE(request: Request) {
   if (!id) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }
+  const before = (await readBlogCategoriesStrict()).find((c) => c.id === id);
   await deleteBlogCategoryDurable(id);
+  await auditChange({
+    user: auth.user,
+    module: "blog",
+    entityType: "blog_category",
+    entityId: id,
+    label: before ? categoryLabel(before) : id,
+    action: "delete",
+    before,
+  });
   revalidateBlogPages();
   return NextResponse.json({ ok: true });
 }

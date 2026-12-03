@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
+import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
+import { readCareersPageSettings } from "@/lib/cms/readers";
 import { ApplyShell } from "@/components/work-with-us/ApplyShell";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "workWithUsPage.meta" });
-  return { title: t("talentPoolTitle"), robots: { index: false, follow: true } };
+  const { text } = resolveCareersView(await readCareersPageSettings(), locale);
+  return { title: text.metaTalentPoolTitle, robots: { index: false, follow: true } };
 }
 
 export default async function TalentPoolPage({ params }: Props) {
@@ -16,7 +18,7 @@ export default async function TalentPoolPage({ params }: Props) {
   setRequestLocale(locale);
   return (
     <SiteLayout navbarSolidTone="dark">
-      <ApplyShell opening={null} />
+      <ApplyShell opening={null} c={resolveCareersView(await readCareersPageSettings(), locale)} />
     </SiteLayout>
   );
 }

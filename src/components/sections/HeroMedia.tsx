@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useHomeIntro } from "@/components/layout/HomeIntroGate";
 
@@ -22,7 +24,7 @@ export function HeroMediaGradients() {
 }
 
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState<boolean | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,6 +57,49 @@ function usePrefersReducedData() {
   return useSyncExternalStore(subscribeNoop, readPrefersReducedData, () => false);
 }
 
+export const HERO_CONTROLS_ID = "hero-media-controls";
+
+function MediaToggle({
+  playing,
+  playLabel,
+  pauseLabel,
+  errorLabel,
+  showError,
+  onClick,
+}: {
+  playing: boolean;
+  playLabel: string;
+  pauseLabel: string;
+  errorLabel: string;
+  showError: boolean;
+  onClick: () => void;
+}) {
+  const slot = useSyncExternalStore(
+    subscribeNoop,
+    () => document.getElementById(HERO_CONTROLS_ID),
+    () => null
+  );
+
+  const content = (
+    <div className="flex flex-col items-end gap-2">
+      <p role="status" aria-live="polite" className={showError ? "rounded bg-oboya-blue-dark/80 px-2 py-1 text-xs text-white" : "sr-only"}>
+        {showError ? errorLabel : ""}
+      </p>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={playing ? pauseLabel : playLabel}
+        className="flex size-11 items-center justify-center rounded-full border border-white/40 bg-oboya-blue-dark/70 text-white backdrop-blur-sm transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-yellow-light"
+      >
+        <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden>
+          <path d={playing ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"} />
+        </svg>
+      </button>
+    </div>
+  );
+  return slot ? createPortal(content, slot) : null;
+}
+
 function HeroMediaInner({
   mediaType,
   imageSrc,
@@ -64,19 +109,51 @@ function HeroMediaInner({
 }: HeroMediaProps) {
   const intro = useHomeIntro();
   const markHeroReady = intro?.markHeroReady;
-  const reducedMotion = usePrefersReducedMotion();
+  const motionPref = usePrefersReducedMotion();
+  const reducedMotion = motionPref === true;
+  const motionKnown = motionPref !== null;
   const reducedData = usePrefersReducedData();
   const videoRef = useRef<HTMLVideoElement>(null);
   const notified = useRef(false);
   const [showVideo, setShowVideo] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [userPlayed, setUserPlayed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [playError, setPlayError] = useState(false);
+  const t = useTranslations("hero");
 
+  const videoAvailable =
+    mediaType === "video" && Boolean(videoSrc) && !reducedData && !videoFailed;
   const wantsVideo =
-    mediaType === "video" &&
-    Boolean(videoSrc) &&
-    !reducedMotion &&
-    !reducedData &&
-    !videoFailed;
+    videoAvailable && motionKnown && !reducedMotion && !autoplayBlocked;
+  const showControl =
+    videoAvailable && (reducedMotion || autoplayBlocked || userPlayed);
+  const canShowVideo = !reducedMotion || userPlayed;
+
+  // Reduced motion: never play on its own.
+  useEffect(() => {
+    if (reducedMotion && !userPlayed) videoRef.current?.pause();
+  }, [reducedMotion, userPlayed]);
+
+  const onToggle = useCallback(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (!el.paused) {
+      el.pause();
+      return;
+    }
+    el.muted = true;
+    setPlayError(false);
+    el.play().then(
+      () => {
+        setUserPlayed(true);
+        setShowVideo(true);
+        setAutoplayBlocked(false);
+      },
+      () => setPlayError(true)
+    );
+  }, []);
 
   const notifyReady = useCallback(() => {
     if (notified.current) return;
@@ -112,29 +189,26 @@ function HeroMediaInner({
         notifyReady();
       } catch {
         if (cancelled) return;
-        setVideoFailed(true);
+        setAutoplayBlocked(true);
         setShowVideo(false);
         notifyReady();
       }
     };
 
-    if (el.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-      void finish();
-    } else {
-      el.addEventListener("canplaythrough", finish, { once: true });
-      el.addEventListener("canplay", finish, { once: true });
-    }
+    // Call play() right away: the element may have loaded with
+    // preload="metadata" (motion preference still unknown), and switching
+    // preload/autoPlay afterwards does not make the browser buffer, so
+    // waiting for canplay could hang forever. play() itself starts loading.
+    void finish();
 
     return () => {
       cancelled = true;
-      el.removeEventListener("canplaythrough", finish);
-      el.removeEventListener("canplay", finish);
     };
   }, [wantsVideo, videoSrc, notifyReady]);
 
   const showImage =
     Boolean(imageSrc) &&
-    (mediaType === "image" || reducedMotion || videoFailed || !wantsVideo || !showVideo);
+    (mediaType === "image" || !videoAvailable || !showVideo);
 
   return (
     <div className="absolute inset-0 size-full min-h-full bg-oboya-blue-dark">
@@ -151,7 +225,7 @@ function HeroMediaInner({
         />
       ) : null}
 
-      {wantsVideo && videoSrc ? (
+      {videoAvailable && videoSrc ? (
         <video
           ref={videoRef}
           className={`absolute inset-0 size-full object-cover object-center transition-opacity duration-500 ${
@@ -161,11 +235,14 @@ function HeroMediaInner({
           muted
           loop
           playsInline
-          autoPlay
-          preload="auto"
+          autoPlay={motionKnown && !reducedMotion}
+          preload={motionKnown && !reducedMotion ? "auto" : "metadata"}
           aria-hidden
           tabIndex={-1}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
           onPlaying={() => {
+            if (!canShowVideo) return;
             setShowVideo(true);
             notifyReady();
           }}
@@ -178,6 +255,17 @@ function HeroMediaInner({
       ) : null}
 
       {includeGradients ? <HeroMediaGradients /> : null}
+
+      {showControl ? (
+        <MediaToggle
+          playing={playing}
+          playLabel={t("playVideo")}
+          pauseLabel={t("pauseVideo")}
+          errorLabel={t("playVideoError")}
+          showError={playError}
+          onClick={onToggle}
+        />
+      ) : null}
     </div>
   );
 }

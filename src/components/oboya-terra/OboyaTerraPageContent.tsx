@@ -1,5 +1,6 @@
 "use client";
 
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { CircleCheck } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -8,15 +9,10 @@ import { Link } from "@/i18n/navigation";
 import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { fadeInUp, revealViewport } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-
-const HERO_IMAGE = "/assets/innovation/oboya-terra.jpg";
-const CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
-/** Placeholder: same photo for all rows until dedicated images exist. */
-const WHY_IMAGE = "/assets/homepage/capabilities-partnerships.jpg";
-const WHY_COUNT = 4;
+import type { OboyaTerraPageContent as OboyaTerraContent } from "@/lib/cms/repositories/oboya-terra-repository";
 
 const H2_CLASS =
-  "text-center font-display text-[clamp(2rem,3.6vw,3rem)] font-light leading-[1.1] text-oboya-blue-dark text-balance";
+  cn(TITLE_CLASS, "text-center text-oboya-blue-dark text-balance");
 
 export interface OboyaTerraCardData {
   id: string;
@@ -42,9 +38,11 @@ function Reveal({ className, children }: { className?: string; children: React.R
 }
 
 export function OboyaTerraPageContent({
+  content,
   blocks,
   exploreHref,
 }: {
+  content: OboyaTerraContent;
   blocks: OboyaTerraCardData[];
   exploreHref: string;
 }) {
@@ -53,7 +51,7 @@ export function OboyaTerraPageContent({
 
   return (
     <div className="bg-oboya-soft-white">
-      <SolutionsHero headline={t("heroTitle")} body={t("heroBody")} image={HERO_IMAGE} />
+      <SolutionsHero headline={content.hero.title} body={content.hero.body} image={content.hero.image} />
 
       <section className="mx-auto max-w-[var(--container-max)] px-6 pt-[clamp(2.5rem,5vw,3.5rem)] md:px-10">
         <div className="h-px w-full bg-oboya-green/50" aria-hidden />
@@ -77,7 +75,7 @@ export function OboyaTerraPageContent({
       <section aria-labelledby="terra-explore-title" className="py-[clamp(3.5rem,8vw,6rem)]">
         <Reveal>
           <h2 id="terra-explore-title" className={H2_CLASS}>
-            {t("explore.title")}
+            {content.explore.title}
           </h2>
         </Reveal>
         <ul className="mx-auto mt-[clamp(2rem,5vw,3.5rem)] grid max-w-[var(--container-max)] gap-6 px-6 md:px-10 lg:grid-cols-6">
@@ -125,7 +123,7 @@ export function OboyaTerraPageContent({
             href={exploreHref}
             className="inline-flex items-center rounded-full border border-oboya-green px-7 py-2.5 font-body text-sm font-semibold text-oboya-green transition-colors hover:bg-oboya-green hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
           >
-            {t("explore.cta")}
+            {content.explore.cta}
           </Link>
         </div>
       </section>
@@ -133,15 +131,15 @@ export function OboyaTerraPageContent({
       <section aria-labelledby="terra-why-title" className="overflow-x-clip pb-[clamp(3.5rem,8vw,6rem)]">
         <Reveal>
           <h2 id="terra-why-title" className={H2_CLASS}>
-            {t("why.title")}
+            {content.why.title}
           </h2>
         </Reveal>
         <div className="mx-auto mt-[clamp(2.5rem,6vw,4.5rem)] flex max-w-[var(--container-max)] flex-col gap-[clamp(4rem,9vw,7rem)] px-6 md:px-10">
-          {Array.from({ length: WHY_COUNT }, (_, i) => {
+          {content.why.items.map((item, i) => {
             const flip = i % 2 === 1;
             return (
               <Reveal
-                key={i}
+                key={item.id}
                 className={cn(
                   "relative grid items-center gap-8 md:gap-[8%]",
                   flip ? "md:grid-cols-[1fr_45%]" : "md:grid-cols-[45%_1fr]"
@@ -158,8 +156,8 @@ export function OboyaTerraPageContent({
                 />
                 <div className={cn("relative aspect-[4/3] w-full", flip && "md:order-2")}>
                   <Image
-                    src={WHY_IMAGE}
-                    alt={t(`why.items.${i}.imageAlt`)}
+                    src={item.image}
+                    alt={item.imageAlt}
                     fill
                     className="object-cover"
                     sizes="(min-width: 1280px) 520px, (min-width: 768px) 45vw, 100vw"
@@ -167,11 +165,11 @@ export function OboyaTerraPageContent({
                 </div>
                 <div className={cn("relative", flip && "md:order-1")}>
                   <h3 className="font-body text-base font-bold text-oboya-blue-dark">
-                    {t(`why.items.${i}.title`)}
+                    {item.title}
                   </h3>
                   <div className="mt-3 h-px w-14 bg-oboya-orange" aria-hidden />
-                  <p className="mt-4 max-w-md font-body text-[15px] leading-relaxed text-oboya-blue-dark">
-                    {t(`why.items.${i}.body`)}
+                  <p className={`${BODY_CLASS} mt-4 max-w-md text-oboya-blue-dark`}>
+                    {item.body}
                   </p>
                 </div>
               </Reveal>
@@ -181,23 +179,23 @@ export function OboyaTerraPageContent({
       </section>
 
       <section aria-labelledby="terra-cta-title" className="relative overflow-hidden bg-oboya-blue-dark">
-        <Image src={CTA_IMAGE} alt="" fill className="object-cover" sizes="100vw" />
+        <Image src={content.cta.image} alt="" fill className="object-cover" sizes="100vw" />
         <div className="absolute inset-0 bg-black/50" aria-hidden />
         <Reveal className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-6 py-[clamp(4rem,10vw,7rem)] text-center">
           <h2
             id="terra-cta-title"
-            className="font-display text-[clamp(2rem,3.6vw,2.6rem)] font-light leading-[1.15] text-white"
+            className={cn(TITLE_CLASS, "text-white")}
           >
-            {t("cta.title")}
+            {content.cta.title}
           </h2>
-          <p className="mt-6 font-body text-sm leading-relaxed text-white/90 md:text-[15px]">
-            {t("cta.body")}
+          <p className={`${BODY_CLASS} mt-6 text-white/90`}>
+            {content.cta.body}
           </p>
           <Link
-            href="/contact"
+            href={content.cta.href}
             className="mt-8 inline-flex items-center rounded-full border border-white px-7 py-2.5 font-body text-xs font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            {t("cta.button")}
+            {content.cta.button}
           </Link>
         </Reveal>
       </section>

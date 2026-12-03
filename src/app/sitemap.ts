@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { getAllPageSlugs } from "@/constants/pages";
 import { listPublicOpenings } from "@/lib/cms/server/careers-public.server";
-import { readBlogPosts, readCaseStudies, readProducts } from "@/lib/cms/readers";
+import { isExternalPost } from "@/lib/cms/news-external";
+import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
+import { readBlogCategories, readBlogPosts, readCaseStudies, readProducts } from "@/lib/cms/readers";
 
 const baseUrl = "https://www.oboya-horticulture.com";
 
@@ -30,20 +32,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const posts = await readBlogPosts();
+  const blogCategories = await readBlogCategories();
   const blogEntries = routing.locales.flatMap((locale) => {
-    const index = {
-      url: `${baseUrl}/${locale}/blog`,
+    const indexes = ["blog", "news"].map((section) => ({
+      url: `${baseUrl}/${locale}/${section}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.85,
-    };
-    const articles = posts.map((post) => ({
-      url: `${baseUrl}/${locale}/blog/${post.slug}`,
+    }));
+    const articles = posts.filter((post) => !isExternalPost(post)).map((post) => ({
+      url: `${baseUrl}/${locale}/${isNewsPost(post, blogCategories) ? "news" : "blog"}/${post.slug}`,
       lastModified: post.updatedAt ? new Date(post.updatedAt) : new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.75,
     }));
-    return [index, ...articles];
+    return [...indexes, ...articles];
   });
 
   const studies = await readCaseStudies();

@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
@@ -13,6 +15,7 @@ interface GlobalPresenceProps {
   mapAlt: string;
   title?: string;
   showConnections?: boolean;
+  showPinDots?: boolean;
 }
 
 export function GlobalPresence({
@@ -21,6 +24,7 @@ export function GlobalPresence({
   mapAlt,
   title,
   showConnections = true,
+  showPinDots = false,
 }: GlobalPresenceProps) {
   const t = useTranslations("globalPresence");
   const heading = title ?? t("title");
@@ -35,7 +39,7 @@ export function GlobalPresence({
           variants={fadeInUp}
           className="mb-10 md:mb-14"
         >
-          <h2 className="mx-auto max-w-3xl text-center font-display text-[clamp(1.35rem,2.4vw,2rem)] leading-[1.35] font-light tracking-tight text-oboya-blue-dark text-balance">
+          <h2 className={cn(TITLE_CLASS, "mx-auto max-w-3xl text-center text-oboya-blue-dark text-balance")}>
             {heading}
           </h2>
         </motion.div>
@@ -51,6 +55,7 @@ export function GlobalPresence({
             locations={locations}
             connections={connections}
             showConnections={showConnections}
+            showPinDots={showPinDots}
             mapAlt={mapAlt}
           />
         </motion.div>
