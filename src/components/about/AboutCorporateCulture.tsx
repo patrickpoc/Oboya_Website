@@ -1,6 +1,6 @@
 "use client";
 
-import { BODY_CLASS } from "@/components/ui/typography";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -106,7 +106,7 @@ export function AboutCorporateCulture({
             <motion.h2
               id="about-culture-heading"
               variants={reduceMotion ? undefined : fadeInUp}
-              className="max-w-2xl font-display text-[clamp(1.85rem,3.6vw,3.15rem)] font-light leading-[1.08] tracking-[-0.02em] text-balance"
+              className={cn(TITLE_CLASS, "max-w-2xl text-balance")}
             >
               {titleParts ? (
                 <>
