@@ -92,7 +92,7 @@ export function CaseStudyContentBlock({
             {shortFacts.map((fact) => (
               <div key={fact.label} className="contents">
                 <dt className="font-semibold text-oboya-blue-dark">{fact.label}:</dt>
-                <dd className="text-oboya-blue">{fact.value}</dd>
+                <dd className="text-oboya-blue-dark">{fact.value}</dd>
               </div>
             ))}
             {hasResult && result && (
@@ -108,7 +108,7 @@ export function CaseStudyContentBlock({
                 </dt>
                 {resultBullets.length > 0 ? (
                   <dd className="col-span-2">
-                    <ul className="space-y-1.5 text-oboya-blue-dark/80">
+                    <ul className="space-y-1.5 text-oboya-blue-dark">
                       {resultBullets.map((item, i) => (
                         <li key={i} className="flex gap-2.5 text-pretty">
                           <span
@@ -121,7 +121,7 @@ export function CaseStudyContentBlock({
                     </ul>
                   </dd>
                 ) : (
-                  <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark/80 text-pretty">
+                  <dd className="col-span-2 line-clamp-3 text-oboya-blue-dark text-pretty">
                     {result.value}
                   </dd>
                 )}

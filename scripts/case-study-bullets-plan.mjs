@@ -34,7 +34,10 @@ export function buildBullets(perLocale) {
   return out.slice(0, MAX_BULLETS);
 }
 
-const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
+// Compare locale by locale: Postgres jsonb reorders object keys, so a plain
+// JSON.stringify comparison would report stored bullets as changed.
+const norm = (list) => (Array.isArray(list) ? list : []).map((item) => LOCALES.map((l) => item?.[l] ?? ""));
+const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 
 /**
  * @returns {{ next: any[], rows: {key:string, action:"update"|"unchanged"|"not-found"|"invalid", note?:string}[] }}

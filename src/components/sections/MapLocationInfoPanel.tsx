@@ -52,7 +52,7 @@ function RegisteredAddress({
       </MapPin>
       <p
         className={cn(
-          "min-w-0 break-words text-[11px] leading-snug text-oboya-blue-dark/70",
+          "min-w-0 break-words text-[11px] leading-snug text-oboya-blue-dark",
           clamp && "line-clamp-2"
         )}
       >
@@ -97,7 +97,7 @@ function ContactLinks({
         <a
           href={`mailto:${email}`}
           className={cn(
-            "flex items-center gap-1.5 text-xs text-oboya-blue-dark/80 hover:underline",
+            "flex items-center gap-1.5 text-xs text-oboya-blue-dark hover:underline",
             !compact && "sm:justify-end"
           )}
         >
@@ -124,7 +124,7 @@ function OfficeSingle({ office }: { office: ResolvedMapOffice }) {
           <p className="text-sm font-semibold text-oboya-blue-dark">{company}</p>
         )}
         {partner && partner !== company && (
-          <p className="mt-0.5 text-xs text-oboya-blue-dark/70">{partner}</p>
+          <p className="mt-0.5 text-xs text-oboya-blue-dark">{partner}</p>
         )}
         {locationLines.length > 0 && (
           <div className="mt-1.5 flex items-start gap-1.5">
@@ -132,13 +132,13 @@ function OfficeSingle({ office }: { office: ResolvedMapOffice }) {
               className="mt-0.5 size-3 shrink-0 text-muted-foreground"
               aria-hidden
             />
-            <div className="min-w-0 text-xs text-oboya-blue-dark/80">
+            <div className="min-w-0 text-xs text-oboya-blue-dark">
               {locationLines.map((line, index) => (
                 <p
                   key={`${line}-${index}`}
                   className={cn(
                     "leading-snug",
-                    index > 0 && "text-[11px] text-muted-foreground"
+                    index > 0 && "text-[11px] text-oboya-blue-dark"
                   )}
                 >
                   {line}
@@ -148,7 +148,7 @@ function OfficeSingle({ office }: { office: ResolvedMapOffice }) {
           </div>
         )}
         {segments && (
-          <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-oboya-blue-dark/70">
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-oboya-blue-dark">
             {segments}
           </p>
         )}
@@ -183,7 +183,7 @@ function OfficeColumn({ office }: { office: ResolvedMapOffice }) {
         </p>
       )}
       {partner && partner !== company && (
-        <p className="text-[11px] text-oboya-blue-dark/70 sm:truncate">{partner}</p>
+        <p className="text-[11px] text-oboya-blue-dark sm:truncate">{partner}</p>
       )}
       {primaryLocation && (
         <div className="flex min-w-0 items-center gap-1.5">
@@ -191,13 +191,13 @@ function OfficeColumn({ office }: { office: ResolvedMapOffice }) {
             className="size-3 shrink-0 text-muted-foreground"
             aria-hidden
           />
-          <p className="text-[11px] text-oboya-blue-dark/80 sm:truncate">
+          <p className="text-[11px] text-oboya-blue-dark sm:truncate">
             {primaryLocation}
           </p>
         </div>
       )}
       {segments && (
-        <p className="line-clamp-2 text-[11px] leading-snug text-oboya-blue-dark/70 sm:line-clamp-1">
+        <p className="line-clamp-2 text-[11px] leading-snug text-oboya-blue-dark sm:line-clamp-1">
           {segments}
         </p>
       )}
@@ -242,7 +242,7 @@ export function MapLocationInfoPanel({
                 {location.country}
               </p>
               {multiOffice && (
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-oboya-blue-dark">
                   {t("panelOfficeCount", { count: location.offices.length })}
                 </p>
               )}

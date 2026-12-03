@@ -79,7 +79,7 @@ export function ContactThankYouDialog({
             {t.thanksTitle}
           </DialogTitle>
           <span aria-hidden className="h-0.5 w-12 bg-oboya-orange" />
-          <DialogDescription className="font-body text-base leading-relaxed text-oboya-blue-dark/80">
+          <DialogDescription className="font-body text-base leading-relaxed text-oboya-blue-dark">
             {t.thanksBody}
           </DialogDescription>
 

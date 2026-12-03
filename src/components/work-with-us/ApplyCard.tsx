@@ -22,11 +22,11 @@ export function ApplyCard({
   return (
     <aside className="rounded-sm bg-white p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-28">
       <h2 className="font-display text-xl font-semibold text-oboya-blue-dark">{t.detailApplyTitle}</h2>
-      <p className="mt-2 text-sm text-oboya-blue-dark/70">{t.detailApplyDescription}</p>
+      <p className="mt-2 text-sm text-oboya-blue-dark">{t.detailApplyDescription}</p>
       {salary ? (
         <p className="mt-4 text-sm">
           <span className="font-semibold text-oboya-blue-dark">{t.detailSalary}: </span>
-          <span className="text-oboya-blue-dark/80">{salary}</span>
+          <span className="text-oboya-blue-dark">{salary}</span>
         </p>
       ) : null}
       <OpeningMetaChips opening={opening} className="mt-4" c={c} />

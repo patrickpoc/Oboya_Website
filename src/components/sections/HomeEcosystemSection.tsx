@@ -1,5 +1,6 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -439,14 +440,14 @@ export function HomeEcosystemSection({
       <div className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-12 px-[var(--container-padding)] py-[var(--section-y)] md:gap-14">
         {/* Header row: title and body close the section, under the plate and rail */}
         <div className="grid grid-cols-12 gap-x-6 gap-y-6 border-t border-white/15 pt-10 md:pt-12">
-          <h2 className="col-span-12 max-w-xl whitespace-pre-line font-display text-[clamp(1.45rem,2.8vw,2.25rem)] font-light leading-[1.3] tracking-tight text-white text-balance lg:col-span-5">
+          <h2 className={cn(TITLE_CLASS, "col-span-12 max-w-xl whitespace-pre-line text-white text-balance lg:col-span-5")}>
             {pick(data.title)}
           </h2>
           <div className="col-span-12 flex flex-col gap-4 lg:col-span-7 lg:pt-1">
             {bodyParagraphs.map((paragraph, index) => (
               <p
                 key={index}
-                className="font-body text-[clamp(0.975rem,1.4vw,1.125rem)] font-light leading-[1.65] text-white/90 text-pretty"
+                className={cn(LEAD_CLASS, "text-white/90 text-pretty")}
               >
                 {paragraph}
               </p>

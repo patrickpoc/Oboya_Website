@@ -1,5 +1,6 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -135,7 +136,7 @@ export function BusinessSolutions({
             <div className="h-px flex-1 bg-oboya-blue-dark/25" aria-hidden />
           </div>
           {title ? (
-            <h2 className="max-w-4xl font-display text-[clamp(1.45rem,2.8vw,2.25rem)] font-light leading-[1.3] tracking-tight text-oboya-blue-dark text-balance">
+            <h2 className={cn(TITLE_CLASS, "max-w-4xl text-oboya-blue-dark text-balance")}>
               {title}
             </h2>
           ) : null}

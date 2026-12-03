@@ -1,5 +1,6 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
 import { useState } from "react";
 import { Container } from "@/components/ui/container";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -38,7 +39,7 @@ export function ContactTeam({ team, view }: { team: ContactPerson[]; view: Conta
       <Container>
         <h2
           id="contact-team-title"
-          className="mx-auto mb-10 max-w-3xl text-center font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.02em] text-oboya-blue-dark text-balance md:mb-12"
+          className={cn(TITLE_CLASS, "mx-auto mb-10 max-w-3xl text-center text-oboya-blue-dark text-balance md:mb-12")}
         >
           {t.teamTitle}
         </h2>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 import { CheckCircle2, Clock, Mail, Search } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -29,7 +31,7 @@ export function ThanksContent({ openingTitle, talentPool = false, c }: { opening
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="mx-auto mt-4 max-w-3xl font-display text-[length:var(--text-heading)] leading-[var(--text-heading-leading)] text-white outline-none"
+            className={cn(TITLE_CLASS, "mx-auto mt-4 max-w-3xl text-white outline-none")}
           >
             {talentPool ? t.thanksTalentPoolTitle : t.thanksTitle}
           </h1>
@@ -42,7 +44,7 @@ export function ThanksContent({ openingTitle, talentPool = false, c }: { opening
       <section className="relative -mt-20 pb-20 md:-mt-36 md:pb-28">
         <Container size="wide">
           <div className="rounded-sm bg-white px-4 py-8 shadow-[var(--shadow-card)] sm:px-8 md:px-12 md:py-12">
-            <h2 className="font-display text-xl font-semibold text-oboya-blue-dark md:text-2xl">{t.thanksNextTitle}</h2>
+            <h2 className={cn(SUBTITLE_CLASS, "text-oboya-blue-dark")}>{t.thanksNextTitle}</h2>
             <ol className="mt-6 grid gap-6 md:grid-cols-3">
               {c.thanksSteps.map((s, i) => {
                 const Icon = ICONS[i % ICONS.length];
@@ -54,13 +56,13 @@ export function ThanksContent({ openingTitle, talentPool = false, c }: { opening
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-oboya-blue-dark">{s.title}</p>
-                    <p className="text-sm text-oboya-blue-dark/70">{s.description}</p>
+                    <p className="text-sm text-oboya-blue-dark">{s.description}</p>
                   </div>
                 </li>
                 );
               })}
             </ol>
-            <p className="mt-8 text-sm text-oboya-blue-dark/80">
+            <p className="mt-8 text-sm text-oboya-blue-dark">
               {t.thanksPrivacy}{" "}
               <Link href="/privacy#recruitment" className="text-oboya-blue underline underline-offset-2 hover:text-oboya-blue-light">
                 {t.thanksPrivacyLink}

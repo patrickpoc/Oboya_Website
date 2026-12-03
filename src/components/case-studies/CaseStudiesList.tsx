@@ -32,7 +32,7 @@ export function CaseStudiesList({ items, locale, emptyText }: CaseStudiesListPro
         className="mx-auto lg:w-[90%]"
       />
       {visible.length === 0 ? (
-        <p className="font-body text-base text-oboya-blue-dark/55">{emptyText}</p>
+        <p className="font-body text-base text-oboya-blue-dark">{emptyText}</p>
       ) : (
         <div className="mx-auto flex w-full min-w-0 flex-col gap-[clamp(2.25rem,5vw,3.75rem)] lg:w-[90%]">
           {visible.map((item, index) => (

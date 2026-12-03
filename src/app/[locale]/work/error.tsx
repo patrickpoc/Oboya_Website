@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
@@ -8,8 +10,8 @@ export default function WorkError({ reset }: { error: Error & { digest?: string 
   const t = useTranslations();
   return (
     <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-20 pt-32 text-center">
-      <h1 className="font-display text-2xl font-semibold text-oboya-blue-dark">{t("common.errorTitle")}</h1>
-      <p className="max-w-md text-sm text-oboya-blue-dark/70" role="alert">
+      <h1 className={cn(TITLE_CLASS, "text-oboya-blue-dark")}>{t("common.errorTitle")}</h1>
+      <p className="max-w-md text-sm text-oboya-blue-dark" role="alert">
         {t("workWithUsPage.board.loadError")}
       </p>
       <div className="flex flex-wrap justify-center gap-3">

@@ -61,7 +61,7 @@ export function SolutionCategoryBlock({
       ) : null}
 
       <div className={cn("max-w-3xl", showTitle ? "mt-6 md:mt-8" : "")}>
-        <p className="font-body text-[0.9375rem] leading-[1.7] text-oboya-blue-dark/55 md:text-base">
+        <p className="font-body text-[0.9375rem] leading-[1.7] text-oboya-blue-dark md:text-base">
           {description}
         </p>
 
@@ -70,7 +70,7 @@ export function SolutionCategoryBlock({
             <h4 className="font-display text-base font-semibold tracking-[-0.01em] text-oboya-blue-dark md:text-[1.0625rem]">
               {challengesLabel}
             </h4>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark/55 md:text-base">
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark md:text-base">
               {challenges.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -91,7 +91,7 @@ export function SolutionCategoryBlock({
               <h4 className="font-display text-base font-semibold tracking-[-0.01em] text-oboya-blue-dark md:text-[1.0625rem]">
                 {stagesLabel}
               </h4>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark/55 md:text-base">
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark md:text-base">
                 {stages.map((stage) => (
                   <li key={stage.id}>
                     <Link
@@ -126,7 +126,7 @@ export function SolutionCategoryBlock({
           </Link>
 
           {secondaryLinks.length > 0 ? (
-            <ul className="mt-4 max-w-[25.2rem] list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark/55 md:mt-5 md:text-base">
+            <ul className="mt-4 max-w-[25.2rem] list-disc space-y-1.5 pl-5 font-body text-[0.9375rem] leading-[1.65] text-oboya-blue-dark md:mt-5 md:text-base">
               {secondaryLinks.map((link) => (
                 <li key={link.href}>
                   <Link

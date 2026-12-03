@@ -140,7 +140,7 @@ export function LanguageSwitcherMobile({
 
   return (
     <div ref={rootRef} className="border-b border-border/60 py-4">
-      <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+      <p className="mb-2 text-xs font-medium tracking-wider text-oboya-blue-dark uppercase">
         {t("language")}
       </p>
       <button

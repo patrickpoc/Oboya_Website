@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
@@ -31,7 +33,7 @@ function LogoItem({
       className="h-14 w-auto max-w-[11rem] object-contain sm:h-16 sm:max-w-[14rem] md:h-20 md:max-w-[17rem]"
     />
   ) : (
-    <span className="text-base font-bold tracking-wider text-oboya-blue-dark/50 uppercase md:text-lg">
+    <span className="text-base font-bold tracking-wider text-oboya-blue-dark uppercase md:text-lg">
       {logo.name}
     </span>
   );
@@ -68,7 +70,7 @@ export function Partners({
           variants={fadeInUp}
           className="flex flex-col items-center gap-8 md:gap-14"
         >
-          <h2 className="max-w-2xl text-center font-display text-[clamp(1.5rem,2.8vw,2.25rem)] font-black tracking-tight text-oboya-blue-dark text-balance">
+          <h2 className={cn(TITLE_CLASS, "max-w-2xl text-center text-oboya-blue-dark text-balance")}>
             {pickLocalized(data.title, locale)}
           </h2>
         </motion.div>

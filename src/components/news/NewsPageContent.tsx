@@ -146,7 +146,7 @@ export function NewsPageContent({ posts, categories, settings, locale }: NewsPag
           />
 
           {filteredPosts.length === 0 ? (
-            <p className="py-16 text-center text-muted-foreground">
+            <p className="py-16 text-center text-oboya-blue-dark">
               {category === "all" && !region ? t("emptyAll") : t("empty")}
             </p>
           ) : (

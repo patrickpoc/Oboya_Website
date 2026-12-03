@@ -77,7 +77,7 @@ export function NavDropdown({
                   {child.label}
                 </span>
                 {child.description && (
-                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  <span className="mt-1 block text-xs leading-relaxed text-oboya-blue-dark">
                     {child.description}
                   </span>
                 )}

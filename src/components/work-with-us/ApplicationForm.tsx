@@ -1,5 +1,6 @@
 "use client";
 
+import { SUBTITLE_CLASS } from "@/components/ui/typography";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Plus, Trash2, Upload } from "lucide-react";
@@ -289,11 +290,11 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
   if (phase === "done") {
     return (
       <div className="rounded-xl border border-oboya-green/30 bg-oboya-green/5 px-6 py-8" role="status">
-        <h2 ref={successRef} tabIndex={-1} className="font-display text-2xl font-semibold text-oboya-blue-dark outline-none">
+        <h2 ref={successRef} tabIndex={-1} className={cn(SUBTITLE_CLASS, "text-oboya-blue-dark outline-none")}>
           {x.successTitle}
         </h2>
-        <p className="mt-3 text-sm text-oboya-blue-dark/80">{x.successDescription}</p>
-        {!opening || consentTalentPool ? <p className="mt-2 text-sm text-oboya-blue-dark/80">{x.successTalentPoolNote}</p> : null}
+        <p className="mt-3 text-sm text-oboya-blue-dark">{x.successDescription}</p>
+        {!opening || consentTalentPool ? <p className="mt-2 text-sm text-oboya-blue-dark">{x.successTalentPoolNote}</p> : null}
         <Link
           href="/work"
           className="mt-6 inline-flex min-h-11 items-center rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
@@ -313,12 +314,12 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
   const label = (key: string, name: string, required = false) => (
     <label htmlFor={`apply-${name}`} className="text-sm font-semibold text-oboya-blue-dark">
       {field_(key)}
-      {required ? <span aria-hidden> *</span> : <span className="ml-1 text-xs font-normal text-oboya-blue-dark/50">({x.fieldOptional})</span>}
+      {required ? <span aria-hidden> *</span> : <span className="ml-1 text-xs font-normal text-oboya-blue-dark">({x.fieldOptional})</span>}
     </label>
   );
   const row = "grid gap-8 lg:grid-cols-2";
   const col = "flex flex-col gap-2";
-  const legend = "mb-6 font-display text-lg font-semibold text-oboya-blue-dark";
+  const legend = cn(SUBTITLE_CLASS, "mb-6 text-oboya-blue-dark");
   const checkbox = "mt-0.5 size-4 shrink-0 accent-oboya-blue-dark";
   const cvError = errors.cv;
 
@@ -592,11 +593,11 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
             <span className="text-sm font-semibold text-oboya-blue-dark">
               {x.fieldCv} <span aria-hidden>*</span>
             </span>
-            <span className="text-sm text-oboya-blue-dark/80">
+            <span className="text-sm text-oboya-blue-dark">
               {file ? t("fields.cvSelected", { name: file.name, size: formatBytes(file.size) }) : x.fieldCvDrop}
             </span>
             {file ? <span className="text-xs font-medium text-oboya-blue underline">{x.fieldCvReplace}</span> : null}
-            <span className="text-xs text-oboya-blue-dark/60">{fill(x.fieldCvHint, { size: formatBytes(CV_MAX_BYTES) })}</span>
+            <span className="text-xs text-oboya-blue-dark">{fill(x.fieldCvHint, { size: formatBytes(CV_MAX_BYTES) })}</span>
             <input
               id="apply-cv"
               name="cv"
@@ -617,13 +618,13 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
         <section>
           <h2 className={legend}>{x.formConsent}</h2>
           <div className="flex flex-col gap-3">
-            <p className="text-xs leading-relaxed text-oboya-blue-dark/70">
+            <p className="text-xs leading-relaxed text-oboya-blue-dark">
               {t("fields.privacyNotice")}{" "}
               <Link href="/privacy#recruitment" className="text-oboya-blue-light underline-offset-2 hover:underline">
                 {t("fields.privacyLink")}
               </Link>
             </p>
-            <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
+            <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
               <input
                 id="apply-consentPrivacy"
                 type="checkbox"
@@ -637,7 +638,7 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
               <span>{t("fields.consentPrivacy")} *</span>
             </label>
             {errorText("consentPrivacy")}
-            <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
+            <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
               <input
                 type="checkbox"
                 checked={consentTalentPool}
@@ -652,7 +653,7 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
 
       <div className="flex flex-col gap-3">
         <div aria-live="polite" className="flex flex-col gap-3">
-          {busy ? <p className="text-sm text-oboya-blue-dark/80">{statusText(phase)}</p> : null}
+          {busy ? <p className="text-sm text-oboya-blue-dark">{statusText(phase)}</p> : null}
           {formError ? (
             <p className="text-sm text-oboya-orange">
               {formError === "validation" ? t("validation.summary") : t(`errors.${formError}` as never)}

@@ -64,7 +64,7 @@ export function BlogFeaturedHero({
           {title}
         </h2>
         {excerpt && (
-          <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-oboya-blue-dark/70 md:text-base">
+          <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-oboya-blue-dark md:text-base">
             {excerpt}
           </p>
         )}

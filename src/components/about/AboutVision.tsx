@@ -1,5 +1,7 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Container } from "@/components/ui/container";
@@ -29,16 +31,16 @@ export function AboutVision({ data, locale }: AboutVisionProps) {
         className="grid lg:grid-cols-12"
       >
         <div className="flex items-center bg-oboya-soft-white lg:col-span-7">
-          <Container className="py-[clamp(4.5rem,10vw,8rem)] lg:max-w-none lg:pl-[max(var(--container-padding),calc((100vw-var(--container-max))/2+var(--container-padding)))] lg:pr-12">
+          <Container className="py-[clamp(3rem,7vw,6rem)] lg:max-w-none lg:pl-[max(var(--container-padding),calc((100vw-var(--container-max))/2+var(--container-padding)))] lg:pr-12">
             {eyebrow ? (
               <p className="mb-4 font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-green md:text-sm">
                 {eyebrow}
               </p>
             ) : null}
-            <h2 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] font-light tracking-[-0.02em] text-oboya-blue-dark">
+            <h2 className={cn(TITLE_CLASS, "text-oboya-blue-dark")}>
               {title}
             </h2>
-            <p className="mt-6 max-w-xl font-body text-[0.9375rem] leading-[1.75] text-oboya-blue-dark/65 md:text-base">
+            <p className={cn(LEAD_CLASS, "mt-6 max-w-xl text-oboya-blue-dark")}>
               {body}
             </p>
           </Container>

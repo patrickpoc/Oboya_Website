@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
 import { pickLocalized } from "@/lib/cms/utils";
@@ -30,7 +32,7 @@ export function AboutHero({ data, locale }: AboutHeroProps) {
       >
         <h1
           id="about-hero-heading"
-          className="font-display text-[clamp(2.25rem,5vw,3.75rem)] font-light leading-[1.05] tracking-[-0.02em] text-oboya-blue-dark text-balance lg:col-span-5"
+          className={cn(TITLE_CLASS, "text-oboya-blue-dark text-balance lg:col-span-5")}
         >
           {title}
         </h1>

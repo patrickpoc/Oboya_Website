@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -133,7 +135,7 @@ export function HomeChallenges({
           aria-hidden
         />
 
-        <h2 className="pointer-events-none absolute inset-x-0 top-0 z-[1] mx-auto max-w-3xl whitespace-pre-line px-[var(--container-padding)] pt-10 text-center font-display text-[clamp(2rem,4vw,3rem)] font-light leading-[1.15] tracking-tight text-oboya-blue-dark text-balance md:pt-14">
+        <h2 className={cn(TITLE_CLASS, "pointer-events-none absolute inset-x-0 top-0 z-[1] mx-auto max-w-3xl whitespace-pre-line px-[var(--container-padding)] pt-10 text-center text-oboya-blue-dark text-balance md:pt-14")}>
           {pickLocalized(data.title, locale)}
         </h2>
 

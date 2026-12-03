@@ -1,5 +1,7 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
@@ -20,7 +22,7 @@ export function Certifications() {
           variants={fadeInUp}
           className="flex flex-col items-center gap-10"
         >
-          <h2 className="text-center text-xl font-semibold text-oboya-blue md:text-2xl">
+          <h2 className={cn(TITLE_CLASS, "text-center text-oboya-blue-dark")}>
             {t("title")}
           </h2>
           <ul className="flex flex-wrap items-center justify-center gap-8 md:gap-12">

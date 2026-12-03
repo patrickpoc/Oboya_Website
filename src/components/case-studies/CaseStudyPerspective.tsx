@@ -1,3 +1,5 @@
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
 
 interface CaseStudyPerspectiveProps {
@@ -28,7 +30,7 @@ export function CaseStudyPerspective({
   return (
     <section className="bg-white py-[var(--section-y)]">
       <Container>
-        <h2 className="text-center font-display text-[clamp(2rem,4.5vw,3.5rem)] font-light tracking-[-0.02em] text-oboya-blue-dark">
+        <h2 className={cn(TITLE_CLASS, "text-center text-oboya-blue-dark")}>
           {title}
         </h2>
 

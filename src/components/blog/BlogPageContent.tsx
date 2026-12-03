@@ -128,7 +128,7 @@ export function BlogPageContent({ posts, categories, locale, settings }: BlogPag
           />
 
           {filteredPosts.length === 0 ? (
-            <p className="py-16 text-center text-muted-foreground">
+            <p className="py-16 text-center text-oboya-blue-dark">
               {category === "all" && !region ? s("emptyAll") : s("emptyCategory")}
             </p>
           ) : (

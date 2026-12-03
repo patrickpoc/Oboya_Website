@@ -10,16 +10,16 @@ export function LoremContent() {
     <section className="py-16 md:py-20">
       <Container size="narrow">
         <div className="flex flex-col gap-6">
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-muted-foreground">
+          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
             {t("loremP1")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-muted-foreground">
+          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
             {t("loremP2")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-muted-foreground">
+          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
             {t("loremP3")}
           </p>
-          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-muted-foreground">
+          <p className="text-[var(--text-body)] leading-[var(--text-body-leading)] text-oboya-blue-dark">
             {t("loremP4")}
           </p>
         </div>

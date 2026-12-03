@@ -237,7 +237,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
         </div>
       ) : null}
 
-      <p className="mt-8 mb-4 text-sm font-semibold text-oboya-blue-dark/70" aria-live="polite">
+      <p className="mt-8 mb-4 text-sm font-semibold text-oboya-blue-dark" aria-live="polite">
         {t("resultCount", { count: results.length })}
       </p>
 
@@ -248,7 +248,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           <p className="font-display text-lg font-semibold text-oboya-blue-dark">
             {countryLabel ? fill(x.emptyCountryTitle, { country: countryLabel }) : x.emptyTitle}
           </p>
-          <p className="mt-2 text-sm text-oboya-blue-dark/70">{x.emptyDescription}</p>
+          <p className="mt-2 text-sm text-oboya-blue-dark">{x.emptyDescription}</p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {chips.length > 0 ? (
               <button
@@ -289,7 +289,7 @@ function FilterSelect({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-oboya-blue-dark/70">
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-oboya-blue-dark">
         {label}
       </label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>

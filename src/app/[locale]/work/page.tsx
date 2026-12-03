@@ -1,3 +1,5 @@
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
@@ -44,7 +46,7 @@ export default async function WorkPage({ params }: Props) {
       <section className="relative z-10 -mt-12 pb-20 md:pb-28 lg:-mt-40" aria-labelledby="openings-title">
         <Container size="wide">
           <div className="bg-white p-5 shadow-[var(--shadow-card)] sm:p-8 lg:p-10">
-            <h2 id="openings-title" className="mb-6 font-display text-2xl font-bold text-oboya-blue-dark">
+            <h2 id="openings-title" className={cn(TITLE_CLASS, "mb-6 text-oboya-blue-dark")}>
               {c.text.boardTitle}
             </h2>
             <Suspense fallback={<OpeningsList openings={openings} c={c} />}>

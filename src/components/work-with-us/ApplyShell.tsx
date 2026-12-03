@@ -1,3 +1,5 @@
+import { LEAD_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
@@ -14,10 +16,10 @@ export function ApplyShell({ opening, c }: { opening: { slug: string; title: str
           <p className="text-sm font-medium tracking-wide text-white/80">
             {opening ? fill(t.applyApplyingFor, { title: opening.title }) : t.applyEyebrow}
           </p>
-          <h1 className="mx-auto mt-6 max-w-3xl font-display text-[length:var(--text-heading)] leading-[var(--text-heading-leading)] text-white">
+          <h1 className={cn(TITLE_CLASS, "mx-auto mt-6 max-w-3xl text-white")}>
             {opening ? t.applyTitle : t.applyTalentPoolTitle}
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-white/80">
+          <p className={cn(LEAD_CLASS, "mx-auto mt-5 max-w-2xl text-white/80")}>
             {opening ? t.applySubtitle : t.applyTalentPoolSubtitle}
           </p>
         </Container>
@@ -35,7 +37,7 @@ export function ApplyShell({ opening, c }: { opening: { slug: string; title: str
                 {opening ? t.applyBackToOpening : t.detailBackToOpenings}
               </Link>
               <div>
-                <h2 className="font-display text-xl font-semibold text-oboya-blue-dark md:text-2xl">
+                <h2 className={cn(SUBTITLE_CLASS, "text-oboya-blue-dark")}>
                   {t.applyNextStepsTitle}
                 </h2>
                 <ol className="mt-5 flex flex-col gap-5">
@@ -46,7 +48,7 @@ export function ApplyShell({ opening, c }: { opening: { slug: string; title: str
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-oboya-blue-dark">{s.title}</p>
-                        <p className="text-sm text-oboya-blue-dark/70">{s.description}</p>
+                        <p className="text-sm text-oboya-blue-dark">{s.description}</p>
                       </div>
                     </li>
                   ))}

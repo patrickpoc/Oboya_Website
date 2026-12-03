@@ -63,7 +63,7 @@ function ContactBlock({ contact }: { contact: LegalContact }) {
   }
 
   return (
-    <address className="mt-4 not-italic font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75">
+    <address className="mt-4 not-italic font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
       <p className="font-medium text-oboya-blue-dark">{contact.company}</p>
       {rows.map((row) => (
         <p key={row.label} className="mt-1">
@@ -100,7 +100,7 @@ function Block({
 }) {
   if (block.type === "p") {
     return (
-      <p className="mt-3 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75">
+      <p className="mt-3 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
         {block.text}
       </p>
     );
@@ -116,7 +116,7 @@ function Block({
 
   if (block.type === "ul") {
     return (
-      <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75">
+      <ul className="mt-3 list-disc space-y-1.5 pl-5 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
         {block.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -126,7 +126,7 @@ function Block({
 
   if (block.type === "letters") {
     return (
-      <ol className="mt-3 list-none space-y-1.5 pl-0 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75">
+      <ol className="mt-3 list-none space-y-1.5 pl-0 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
         {block.items.map((item, index) => (
           <li key={item} className="flex gap-2">
             <span className="shrink-0 font-medium text-oboya-blue-dark">
@@ -169,7 +169,7 @@ export async function LegalDocument({
 
       <section className="bg-white py-[clamp(2.5rem,6vw,4.5rem)]">
         <Container size="narrow">
-          <p className="mb-8 font-body text-sm text-oboya-blue-dark/55">
+          <p className="mb-8 font-body text-sm text-oboya-blue-dark">
             {lastUpdated}: {shownDate}
           </p>
 
@@ -178,7 +178,7 @@ export async function LegalDocument({
               {intro.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 48)}
-                  className="font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75"
+                  className="font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark"
                 >
                   {paragraph}
                 </p>
@@ -204,12 +204,12 @@ export async function LegalDocument({
           </div>
 
           {footerNote ? (
-            <p className="mt-12 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark/75">
+            <p className="mt-12 font-body text-[0.975rem] leading-[1.7] text-oboya-blue-dark">
               {footerNote}
             </p>
           ) : null}
 
-          <p className="mt-8 font-body text-sm text-oboya-blue-dark/55">
+          <p className="mt-8 font-body text-sm text-oboya-blue-dark">
             {lastUpdated}: {shownDate}
           </p>
         </Container>

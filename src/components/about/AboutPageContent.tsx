@@ -1,3 +1,5 @@
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { Fragment, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { readAboutPage, readHomepageSettings } from "@/lib/cms/readers";
@@ -80,11 +82,11 @@ export async function AboutPageContent({ locale }: AboutPageContentProps) {
       {about.sections.hero.enabled !== false && (
         <section className="bg-white">
           <div className="mx-auto grid w-full max-w-[var(--container-max)] gap-6 px-[var(--container-padding)] pt-[clamp(4rem,9vw,7rem)] pb-[clamp(1rem,3vw,2rem)] lg:grid-cols-12 lg:gap-12">
-            <h1 className="font-display text-[clamp(1.85rem,3.6vw,3.15rem)] font-light leading-[1.08] tracking-[-0.02em] text-oboya-blue-dark text-balance lg:col-span-5">
+            <h1 className={cn(TITLE_CLASS, "text-oboya-blue-dark text-balance lg:col-span-5")}>
               {pickLocalized(about.hero.title, locale)}
             </h1>
             {heroBody ? (
-              <div className="font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark/80 text-pretty lg:col-span-7 lg:col-start-6">
+              <div className="font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark text-pretty lg:col-span-7 lg:col-start-6">
                 <p>{heroBody}</p>
               </div>
             ) : null}

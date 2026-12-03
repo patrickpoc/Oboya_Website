@@ -61,7 +61,7 @@ export function RegionFilter({
         className
       )}
     >
-      <label htmlFor="region-select" className="font-body text-xs font-semibold uppercase tracking-wider text-oboya-blue-dark/70 md:hidden">
+      <label htmlFor="region-select" className="font-body text-xs font-semibold uppercase tracking-wider text-oboya-blue-dark md:hidden">
         {label}
       </label>
       <select
@@ -79,7 +79,7 @@ export function RegionFilter({
           </option>
         ))}
       </select>
-      <span className="hidden shrink-0 font-body text-xs font-semibold uppercase tracking-wider text-oboya-blue-dark/70 md:inline">
+      <span className="hidden shrink-0 font-body text-xs font-semibold uppercase tracking-wider text-oboya-blue-dark md:inline">
         {label}
       </span>
       <div className="hidden flex-wrap gap-2 md:flex">

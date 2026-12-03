@@ -1,5 +1,6 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { CircleCheck } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { OboyaTerraPageContent as OboyaTerraContent } from "@/lib/cms/repositories/oboya-terra-repository";
 
 const H2_CLASS =
-  "text-center font-display text-[clamp(2rem,3.6vw,3rem)] font-light leading-[1.1] text-oboya-blue-dark text-balance";
+  cn(TITLE_CLASS, "text-center text-oboya-blue-dark text-balance");
 
 export interface OboyaTerraCardData {
   id: string;
@@ -183,7 +184,7 @@ export function OboyaTerraPageContent({
         <Reveal className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-6 py-[clamp(4rem,10vw,7rem)] text-center">
           <h2
             id="terra-cta-title"
-            className="font-display text-[clamp(2rem,3.6vw,2.6rem)] font-light leading-[1.15] text-white"
+            className={cn(TITLE_CLASS, "text-white")}
           >
             {content.cta.title}
           </h2>

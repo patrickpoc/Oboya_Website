@@ -23,7 +23,7 @@ export function ShareButtons({ url, c }: { url: string; c: CareersView }) {
 
   return (
     <div>
-      <p className="mb-3 text-xs font-semibold tracking-wide text-oboya-blue-dark/60 uppercase">{t.shareTitle}</p>
+      <p className="mb-3 text-xs font-semibold tracking-wide text-oboya-blue-dark uppercase">{t.shareTitle}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={copy} className={btn}>
           {copied ? <Check className="size-4 text-oboya-green" aria-hidden /> : <Link2 className="size-4" aria-hidden />}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, ChevronRight } from "lucide-react";
@@ -178,7 +179,7 @@ export function ContactPageContent({
           <p className="text-sm font-medium tracking-wide text-white/80">
             {view.text.heroTitle}
           </p>
-          <h1 ref={formHeadingRef} tabIndex={-1} className="mx-auto mt-6 outline-none max-w-3xl font-display text-[length:var(--text-heading)] leading-[var(--text-heading-leading)] text-white">
+          <h1 ref={formHeadingRef} tabIndex={-1} className={cn(TITLE_CLASS, "mx-auto mt-6 outline-none max-w-3xl text-white")}>
             {view.text.heroDescription}
           </h1>
         </Container>
@@ -188,7 +189,7 @@ export function ContactPageContent({
         <Container size="wide">
           <div className="grid overflow-hidden rounded-sm bg-white shadow-[var(--shadow-card)] md:grid-cols-[minmax(240px,0.38fr)_1fr]">
             <aside className="flex flex-col gap-8 bg-oboya-soft-white px-4 py-8 sm:px-8 md:px-10 md:py-12">
-              <h2 className="font-display text-xl font-semibold text-oboya-blue-dark md:text-2xl">
+              <h2 className={cn(SUBTITLE_CLASS, "text-oboya-blue-dark")}>
                 {view.text.sidebarTitle}
               </h2>
 
@@ -248,7 +249,7 @@ export function ContactPageContent({
                       {view.text.sentTitle}
                     </h3>
                     <span aria-hidden className="h-0.5 w-12 bg-oboya-orange" />
-                    <p className="max-w-prose text-base leading-relaxed text-oboya-blue-dark/80">
+                    <p className="max-w-prose text-base leading-relaxed text-oboya-blue-dark">
                       {view.text.success}
                     </p>
                     <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -437,7 +438,7 @@ export function ContactPageContent({
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <p className="text-xs leading-relaxed text-oboya-blue-dark/70">
+                    <p className="text-xs leading-relaxed text-oboya-blue-dark">
                       {t.rich("privacyNotice", {
                         link: (chunks) => (
                           <Link
@@ -449,7 +450,7 @@ export function ContactPageContent({
                         ),
                       })}
                     </p>
-                    <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
+                    <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
                         required
@@ -459,7 +460,7 @@ export function ContactPageContent({
                       />
                       <span>{t("privacyAccept")}</span>
                     </label>
-                    <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
+                    <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
                         checked={marketingOptIn}

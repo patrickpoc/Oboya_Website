@@ -1,5 +1,6 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
 import { motion, useReducedMotion } from "framer-motion";
 import { fadeInUp } from "@/lib/animations";
 import { pickLocalized } from "@/lib/cms/utils";
@@ -47,7 +48,7 @@ export function AboutCallout({ data, locale }: AboutCalloutProps) {
           <h2
             id="about-callout-heading"
             // Narrow enough to break as "More Than a / Supplier." (no balancing, which would split after "Than").
-            className="max-w-[7em] font-display text-[clamp(1.85rem,3.6vw,3.15rem)] font-light leading-[1.08] tracking-[-0.02em] text-oboya-blue-dark lg:col-span-5"
+            className={cn(TITLE_CLASS, "max-w-[7em] text-oboya-blue-dark lg:col-span-5")}
           >
             {leadWithPeriod}
           </h2>
@@ -55,7 +56,7 @@ export function AboutCallout({ data, locale }: AboutCalloutProps) {
         {paragraphs.length ? (
           <div
             className={cn(
-              "space-y-4 font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark/80 text-pretty lg:col-span-7",
+              "space-y-4 font-body text-[0.9375rem] leading-[1.6] text-oboya-blue-dark text-pretty lg:col-span-7",
               leadWithPeriod && "lg:col-start-6"
             )}
           >

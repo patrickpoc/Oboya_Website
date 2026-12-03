@@ -18,7 +18,7 @@ const GRID_COLS: Record<number, string> = {
 };
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center text-sm text-oboya-blue-dark/55 transition-colors hover:text-oboya-green";
+  "inline-flex min-h-11 items-center text-sm text-oboya-blue-dark transition-colors hover:text-oboya-green";
 
 export async function Footer() {
   const locale = await getLocale();
@@ -31,7 +31,7 @@ export async function Footer() {
         <div className={`grid gap-8 sm:grid-cols-2 md:gap-12 ${GRID_COLS[Math.min(8, Math.max(2, f.columns.length + 3))]} lg:gap-10`}>
           <div className="lg:col-span-2">
             <Logo className="mb-6" src={header.logoImage || undefined} />
-            <div className="max-w-xs space-y-3 text-sm leading-relaxed text-oboya-blue-dark/60">
+            <div className="max-w-xs space-y-3 text-sm leading-relaxed text-oboya-blue-dark">
               {f.tagline && <p>{f.tagline}</p>}
               {f.email && (
                 <p>
@@ -49,7 +49,7 @@ export async function Footer() {
               )}
               {f.offices.map((o) => (
                 <div key={o.id}>
-                  {o.name && <p className="font-medium text-oboya-blue-dark/80">{o.name}</p>}
+                  {o.name && <p className="font-medium text-oboya-blue-dark">{o.name}</p>}
                   {o.address && <p>{o.address}</p>}
                   {o.phone && (
                     <p>
@@ -75,7 +75,7 @@ export async function Footer() {
                     key={s.id}
                     href={s.url}
                     aria-label={SOCIAL_NETWORKS[s.network].label}
-                    className="inline-flex size-11 items-center justify-center rounded-full text-oboya-blue-dark/70 transition-colors hover:text-oboya-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-oboya-blue-dark transition-colors hover:text-oboya-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -107,7 +107,7 @@ export async function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-oboya-blue-dark/10 pt-8 sm:flex-row">
-          <p className="text-xs text-oboya-blue-dark/50">
+          <p className="text-xs text-oboya-blue-dark">
             &copy; {currentYear} {f.companyName}. {f.rights}
           </p>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 sm:justify-end">
@@ -133,7 +133,7 @@ export async function Footer() {
               <li>
                 <NextLink
                   href="/admin/login"
-                  className="inline-flex min-h-11 items-center text-xs text-oboya-blue-dark/55 transition-colors hover:text-oboya-green"
+                  className="inline-flex min-h-11 items-center text-xs text-oboya-blue-dark transition-colors hover:text-oboya-green"
                 >
                   {f.adminLogin}
                 </NextLink>

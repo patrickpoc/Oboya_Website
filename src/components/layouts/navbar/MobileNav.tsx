@@ -31,7 +31,7 @@ export function MobileNavLink({
               key={child.href}
               href={child.href}
               onClick={onNavigate}
-              className="text-sm text-muted-foreground transition-colors hover:text-oboya-green"
+              className="text-sm text-oboya-blue-dark transition-colors hover:text-oboya-green"
             >
               {child.label}
             </Link>

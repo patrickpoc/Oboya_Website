@@ -63,7 +63,7 @@ export function Solutions() {
                   <h3 className="mb-2 text-lg font-semibold text-oboya-blue-dark">
                     {solution.title}
                   </h3>
-                  <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mb-4 flex-1 text-sm leading-relaxed text-oboya-blue-dark">
                     {solution.description}
                   </p>
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-oboya-green">

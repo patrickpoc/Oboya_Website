@@ -1,5 +1,6 @@
 "use client";
 
+import { TITLE_CLASS } from "@/components/ui/typography";
 import Image from "next/image";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -134,13 +135,13 @@ export function SolutionsExplorer({
         >
           <h1
             id="solutions-explorer-heading"
-            className="font-display text-[clamp(1.55rem,3.2vw,2.35rem)] font-light leading-[1.12] tracking-[-0.02em] text-oboya-blue-dark text-balance"
+            className={cn(TITLE_CLASS, "text-oboya-blue-dark text-balance")}
           >
             {heading}
           </h1>
           {/* No sector description under "All Crops". */}
           {activeFilter !== "all" && description ? (
-            <p className="max-w-lg font-body text-[0.9rem] leading-[1.6] text-oboya-blue-dark/65 md:justify-self-end md:text-[0.975rem] md:leading-[1.65]">
+            <p className="max-w-lg font-body text-[0.9rem] leading-[1.6] text-oboya-blue-dark md:justify-self-end md:text-[0.975rem] md:leading-[1.65]">
               {description}
             </p>
           ) : null}
@@ -218,7 +219,7 @@ export function SolutionsExplorer({
                       .map((tag) => pickLocalized(tag, locale).trim())
                       .filter(Boolean);
                     return tags.length ? (
-                      <p className="mt-1 font-body text-xs text-oboya-blue-dark/70">
+                      <p className="mt-1 font-body text-xs text-oboya-blue-dark">
                         {tags.join(" · ")}
                       </p>
                     ) : null;

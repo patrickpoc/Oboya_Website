@@ -1,5 +1,7 @@
 "use client";
 
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -21,10 +23,10 @@ export function CallToAction() {
           variants={fadeInUp}
           className="flex flex-col items-center text-center"
         >
-          <h2 className="max-w-2xl font-display text-[var(--text-heading)] leading-[var(--text-heading-leading)] font-black tracking-tight text-white text-balance">
+          <h2 className={cn(TITLE_CLASS, "max-w-2xl text-white text-balance")}>
             {t("title")}
           </h2>
-          <p className="mt-4 max-w-xl text-[var(--text-body)] leading-[var(--text-body-leading)] text-white/75">
+          <p className={cn(LEAD_CLASS, "mt-4 max-w-xl text-white/75")}>
             {t("description")}
           </p>
           <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center sm:gap-4">

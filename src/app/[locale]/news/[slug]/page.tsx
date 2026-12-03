@@ -1,3 +1,5 @@
+import { TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
@@ -73,7 +75,7 @@ export default async function NewsArticlePage({ params }: Props) {
           <p className="text-xs font-semibold tracking-[0.14em] text-oboya-blue uppercase">
             {category ? pickLocalized(category.name, locale) : t("articleLabel")}
           </p>
-          <h1 className="mt-4 max-w-4xl font-display text-3xl leading-tight font-black tracking-tight text-balance md:text-4xl lg:text-5xl">
+          <h1 className={cn(TITLE_CLASS, "mt-4 max-w-4xl text-balance")}>
             {title}
           </h1>
           <p className="mt-6 text-sm text-white/70">
@@ -99,7 +101,7 @@ export default async function NewsArticlePage({ params }: Props) {
       <section className="bg-oboya-soft-white py-12 md:py-16">
         <Container size="narrow">
           {excerpt && (
-            <p className="text-lg leading-relaxed text-oboya-blue-dark/80">{excerpt}</p>
+            <p className="text-lg leading-relaxed text-oboya-blue-dark">{excerpt}</p>
           )}
           {body ? (
             <div
@@ -107,7 +109,7 @@ export default async function NewsArticlePage({ params }: Props) {
               dangerouslySetInnerHTML={{ __html: body }}
             />
           ) : (
-            <div className="mt-8 space-y-4 text-muted-foreground">
+            <div className="mt-8 space-y-4 text-oboya-blue-dark">
               <p>{t("detailPlaceholder")}</p>
             </div>
           )}

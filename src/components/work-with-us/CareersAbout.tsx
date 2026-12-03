@@ -1,3 +1,5 @@
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { CircleCheck } from "lucide-react";
 import type { CareersView } from "./careers-view";
@@ -7,10 +9,10 @@ export function CareersAbout({ c }: { c: CareersView }) {
     <>
       <section className="grid lg:grid-cols-[45fr_55fr]" aria-labelledby="careers-why">
         <div className="bg-oboya-blue-dark px-[var(--container-padding)] py-14 text-white lg:px-16 lg:py-20">
-          <h2 id="careers-why" className="font-display text-[clamp(1.8rem,3vw,2.4rem)] leading-tight font-light">
+          <h2 id="careers-why" className={TITLE_CLASS}>
             {c.text.whyTitle}
           </h2>
-          <p className="mt-6 max-w-md text-sm leading-relaxed text-white/85">{c.text.whyP1}</p>
+          <p className={cn(LEAD_CLASS, "mt-6 max-w-md text-white/85")}>{c.text.whyP1}</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85">{c.text.whyP2}</p>
         </div>
         <ul className="grid content-center gap-x-10 gap-y-8 bg-oboya-soft-white px-[var(--container-padding)] py-14 sm:grid-cols-2 lg:px-16 lg:py-20">

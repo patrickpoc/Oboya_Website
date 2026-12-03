@@ -24,10 +24,10 @@ export function OpeningCard({ opening, c }: { opening: PublicJobOpening; c: Care
           />
         </div>
         {opening.summary ? (
-          <p className="line-clamp-2 text-sm leading-relaxed text-oboya-blue-dark/70">{opening.summary}</p>
+          <p className="line-clamp-2 text-sm leading-relaxed text-oboya-blue-dark">{opening.summary}</p>
         ) : null}
         <OpeningMetaChips opening={opening} c={c} />
-        <div className="flex items-center justify-between gap-3 text-xs text-oboya-blue-dark/60">
+        <div className="flex items-center justify-between gap-3 text-xs text-oboya-blue-dark">
           <PostedDate iso={opening.postedAt} />
           <span className="sr-only">{c.text.cardViewOpening}</span>
           {opening.positions > 1 ? <span>{t("positions", { count: opening.positions })}</span> : null}

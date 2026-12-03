@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography"; import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { fadeInUp } from "@/lib/animations";
@@ -66,21 +66,18 @@ export function SolutionsCta({
         >
           <h2
             className={cn(
-              "font-display font-light leading-[1.15] tracking-[-0.02em] text-white text-balance",
-              compact ? "max-w-none" : "max-w-3xl",
-              compact
-                ? "text-[clamp(1.5rem,5.2vw,3rem)]"
-                : "text-[clamp(1.35rem,4.2vw,2.375rem)]"
+              TITLE_CLASS,
+              "text-white text-balance",
+              compact ? "max-w-none" : "max-w-3xl"
             )}
           >
             {title}
           </h2>
           <p
             className={cn(
-              "max-w-xl font-body text-oboya-soft-white text-pretty",
-              compact
-                ? "text-[clamp(0.9375rem,2.8vw,1.25rem)] leading-[1.55] text-white/92 md:leading-[1.6]"
-                : "text-[clamp(0.9rem,2.4vw,1.125rem)] leading-[1.55] md:leading-[1.45]"
+              LEAD_CLASS,
+              "max-w-xl text-oboya-soft-white text-pretty",
+              compact && "text-white/92"
             )}
           >
             {description}

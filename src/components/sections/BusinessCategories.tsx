@@ -73,7 +73,7 @@ export function BusinessCategories() {
                 <h3 className="mb-3 text-xl font-semibold text-oboya-blue-dark">
                   {category.label}
                 </h3>
-                <p className="mb-6 flex-1 text-sm leading-relaxed text-muted-foreground">
+                <p className="mb-6 flex-1 text-sm leading-relaxed text-oboya-blue-dark">
                   {category.description}
                 </p>
                 <Link
