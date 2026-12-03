@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { CasdoorLinkCard } from "@/components/admin/auth/CasdoorLinkCard";
 import { EditorGuard } from "@/components/admin/common";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ export default function ProfilePage() {
   const [name, setName] = useState(user.name);
   const [jobTitle, setJobTitle] = useState(user.jobTitle ?? "");
   const [locale, setLocale] = useState<CmsLocale>(user.locale);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -63,11 +65,12 @@ export default function ProfilePage() {
       const res = await fetch("/api/cms/me/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: newPassword }),
+        body: JSON.stringify({ password: newPassword, currentPassword }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error || t("passwordUpdateFailed"));
       toast.success(t("passwordUpdated"));
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setUser({ ...user, mustChangePassword: false });
@@ -145,11 +148,32 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
+        <Suspense fallback={null}>
+          <CasdoorLinkCard
+            onSynced={(synced) => {
+              setUser(synced);
+              setName(synced.name);
+              setJobTitle(synced.jobTitle ?? "");
+            }}
+          />
+        </Suspense>
+
         <Card>
           <CardHeader>
             <CardTitle>{t("changePassword")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="current">{t("currentPassword")}</Label>
+              <Input
+                id="current"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+              <p className="text-xs text-muted-foreground">{t("currentPasswordHint")}</p>
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="new">{t("newPassword")}</Label>
               <Input

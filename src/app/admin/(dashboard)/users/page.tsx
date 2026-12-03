@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { CasdoorAccessQueue } from "@/components/admin/auth/CasdoorAccessQueue";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { DataTable } from "@/components/admin/data-table/DataTable";
 import { EntityAvatar, ErrorState, StatusPill } from "@/components/admin/common";
@@ -315,6 +316,16 @@ export default function UsersPage() {
           </button>
         }
       />
+
+      {isSuperAdmin && (
+        <CasdoorAccessQueue
+          roles={assignableRoles.map((role) => ({
+            id: role.id,
+            label: displayRoleLabel(role.id, roleDefs, tRoles),
+          }))}
+          onReviewed={() => void loadUsers()}
+        />
+      )}
 
       {loadError ? (
         <ErrorState message={loadError} onRetry={() => void loadUsers()} />

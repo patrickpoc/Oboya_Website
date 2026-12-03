@@ -7,7 +7,6 @@ import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { AdminLanguageSwitcher } from "@/components/admin/layout/AdminLanguageSwitcher";
 import { getBreadcrumbs } from "@/lib/cms/navigation";
 import { useAdmin } from "@/contexts/AdminContext";
-import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getRoleLabel } from "@/lib/cms/permissions/access-store";
 import { cn } from "@/lib/utils";
@@ -37,12 +36,10 @@ export function AdminTopbar({ onMenuClick }: AdminTopbarProps) {
     return crumb.label;
   };
 
-  const handleLogout = async () => {
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-    }
-    localStorage.removeItem("oboya-admin-user");
+  const clearLocalUser = () => localStorage.removeItem("oboya-admin-user");
+
+  const handleLocalLogout = () => {
+    clearLocalUser();
     router.push("/admin/login");
   };
 
@@ -112,14 +109,26 @@ export function AdminTopbar({ onMenuClick }: AdminTopbarProps) {
         </div>
       </Link>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-        aria-label={t("common.logout")}
+      {/* Server-side POST sign-out also ends the Casdoor SSO session. */}
+      <form
+        method="post"
+        action="/api/auth/casdoor/logout"
+        onSubmit={(event) => {
+          clearLocalUser();
+          if (!isSupabaseConfigured()) {
+            event.preventDefault();
+            handleLocalLogout();
+          }
+        }}
       >
-        <LogOut className="size-4" />
-      </button>
+        <button
+          type="submit"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+          aria-label={t("common.logout")}
+        >
+          <LogOut className="size-4" />
+        </button>
+      </form>
     </header>
   );
 }

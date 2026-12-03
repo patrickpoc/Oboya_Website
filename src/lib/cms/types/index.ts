@@ -69,6 +69,10 @@ export interface CmsUser {
   name: string;
   avatar?: string;
   jobTitle?: string;
+  /** Contact details, filled from Casdoor when the account is linked. */
+  phone?: string;
+  countryCode?: string;
+  company?: string;
   role: CmsRole;
   locale: CmsLocale;
   status: "active" | "inactive";

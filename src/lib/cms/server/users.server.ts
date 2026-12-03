@@ -25,6 +25,10 @@ type ProfileRow = {
   id: string;
   name: string;
   job_title: string | null;
+  phone?: string | null;
+  country_code?: string | null;
+  company?: string | null;
+  avatar_url?: string | null;
   role: string;
   locale: string;
   status: string;
@@ -61,6 +65,10 @@ export function profileToCmsUser(
     email,
     name: profile.name || email.split("@")[0] || "User",
     jobTitle: profile.job_title ?? undefined,
+    phone: profile.phone ?? undefined,
+    countryCode: profile.country_code ?? undefined,
+    company: profile.company ?? undefined,
+    avatar: profile.avatar_url ?? undefined,
     role: isValidRoleId(profile.role) ? profile.role : "viewer",
     locale: isCmsLocale(profile.locale) ? profile.locale : "en",
     status: profile.status === "inactive" ? "inactive" : "active",
@@ -511,6 +519,9 @@ export async function clearMustChangePassword(userId: string): Promise<void> {
       app_metadata: {
         ...(existingAuth.user?.app_metadata ?? {}),
         must_change_password: false,
+        // Lets a Casdoor-created account unlink Casdoor once it has a password.
+        // app_metadata is service-role only; user_metadata is user-writable.
+        has_password: true,
       },
       user_metadata: {
         ...(existingAuth.user?.user_metadata ?? {}),
