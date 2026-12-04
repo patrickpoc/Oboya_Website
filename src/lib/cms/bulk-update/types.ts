@@ -1,5 +1,6 @@
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { CmsStatus } from "@/lib/cms/types";
+import type { ProductRefs } from "@/lib/cms/bulk-update/product-refs";
 import type {
   ShopCategory,
   ShopCountry,
@@ -22,6 +23,25 @@ export const BULK_PARENT_TAXONOMY_FIELDS = [
   "status",
   "saleMode",
   "boost",
+] as const;
+
+/** Texts per locale (en, pt-BR, es, zh-CN), related products, videos and the base swatch label. */
+export const BULK_PARENT_CONTENT_FIELDS = [
+  "nameEn",
+  "namePt",
+  "nameEs",
+  "nameZh",
+  "shortEn",
+  "shortPt",
+  "shortEs",
+  "shortZh",
+  "descEn",
+  "descPt",
+  "descEs",
+  "descZh",
+  "relatedProductIds",
+  "videos",
+  "defaultSwatchLabel",
 ] as const;
 
 export const BULK_PARENT_PRICE_FIELDS = [
@@ -47,6 +67,8 @@ export const BULK_VARIANT_FIELDS = [
   "variantNameZh",
   "variantImage",
   "variantSortOrder",
+  "variantSwatchType",
+  "variantSwatchLabel",
   "variantMoq",
   "variantPriceUsd",
   "variantPriceBrl",
@@ -55,6 +77,7 @@ export const BULK_VARIANT_FIELDS = [
 
 export const BULK_EDITABLE_FIELDS = [
   ...BULK_PARENT_TAXONOMY_FIELDS,
+  ...BULK_PARENT_CONTENT_FIELDS,
   ...BULK_PARENT_PRICE_FIELDS,
   ...BULK_PARENT_COLOR_FIELDS,
   ...BULK_VARIANT_FIELDS,
@@ -82,8 +105,28 @@ export type BulkValidationIssue = {
 /** Patch applied on top of the original product (local pending state). */
 export type BulkProductPatch = Partial<{
   moq: number;
+  /** Primary category; rebuilds `categoryIds` (primary first) when no list is sent. */
   categoryId: string;
   subcategoryId: string;
+  /** Full lists, first = primary. Win over the single fields. */
+  categoryIds: string[];
+  subcategoryIds: string[];
+  nameEn: string;
+  namePt: string;
+  nameEs: string;
+  nameZh: string;
+  shortEn: string;
+  shortPt: string;
+  shortEs: string;
+  shortZh: string;
+  descEn: string;
+  descPt: string;
+  descEs: string;
+  descZh: string;
+  relatedProductIds: string[];
+  /** Canonical URLs; existing videos with the same URL keep their title and poster. */
+  videoUrls: string[];
+  defaultSwatchLabel: string;
   application: string[];
   cultures: string[];
   certifications: string[];
@@ -108,6 +151,8 @@ export type BulkProductPatch = Partial<{
   variantNameZh: string;
   variantImage: string;
   variantSortOrder: number;
+  variantSwatchType: "color" | "label";
+  variantSwatchLabel: string;
   variantMoq: number;
   variantPriceUsd: number | null;
   variantPriceBrl: number | null;
@@ -139,6 +184,8 @@ export type BulkUpdateCatalog = {
    * trashed products included. Lets validation reject SKUs owned by another product.
    */
   skuOwners?: Map<string, string>;
+  /** Live products by SKU/id: resolves and checks related-product references. */
+  productRefs?: ProductRefs;
 };
 
 export type BulkApplyResultStatus = "SUCCESS" | "FAILED" | "SKIPPED";

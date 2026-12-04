@@ -25,6 +25,10 @@ function product(overrides: Partial<ShopProduct> = {}): ShopProduct {
     specs: [],
     documents: [],
     relatedProductIds: [],
+    categoryIds: [],
+    subcategoryIds: [],
+    videos: [],
+    relatedFilters: null,
     defaultColor: "",
     defaultColorName: { en: "" },
     colorVariants: [],
@@ -60,6 +64,17 @@ describe("filterProducts", () => {
       },
     });
     expect(result.map((item) => item.sku)).toEqual(["SKU-001"]);
+  });
+
+  it("lists a product under every one of its categories and subcategories", () => {
+    const multi = product({ categoryIds: ["pots", "trays"], subcategoryIds: ["containers", "lids"] });
+    const filter = (f: Partial<typeof EMPTY_SHOP_FILTERS>) =>
+      filterProducts([multi], { ...base, filters: { ...EMPTY_SHOP_FILTERS, ...f } }).length;
+    expect(filter({ categoryId: "pots" })).toBe(1);
+    expect(filter({ categoryId: "trays" })).toBe(1);
+    expect(filter({ categoryId: "other" })).toBe(0);
+    expect(filter({ subcategoryIds: ["lids"] })).toBe(1);
+    expect(filter({ subcategoryIds: ["nope"] })).toBe(0);
   });
 
   it("ignores a legacy brandIds value", () => {

@@ -12,6 +12,7 @@ import {
   OPTIONAL_COLUMN_RETRIES,
   disableMissingOptionalColumn,
   productToRow,
+  withoutDisabledKeys,
 } from "@/lib/cms/server/products/row.server";
 
 export async function saveProduct(product: CmsProduct) {
@@ -33,6 +34,8 @@ export type ProductReferencePatch = ReferencePatch;
 const REFERENCE_COLUMNS: Partial<Record<keyof ProductReferencePatch, string>> = {
   categoryId: "category_id",
   subcategoryId: "subcategory_id",
+  categoryIds: "category_ids",
+  subcategoryIds: "subcategory_ids",
   application: "application",
   cultures: "cultures",
   certifications: "certifications",
@@ -73,11 +76,15 @@ async function updateProductColumns(
             updated.push(id);
             return;
           }
-          const { data, error } = await supabase
-            .from("cms_products")
-            .update(columns)
-            .eq("id", id)
-            .select("id");
+          const run = (patch: Record<string, unknown>) =>
+            supabase.from("cms_products").update(patch).eq("id", id).select("id");
+          let patch = withoutDisabledKeys(columns);
+          let { data, error } = await run(patch);
+          // Optional columns (category_ids, ...) may not be migrated yet: retry without them.
+          for (let i = 0; i < OPTIONAL_COLUMN_RETRIES && disableMissingOptionalColumn(error); i++) {
+            patch = withoutDisabledKeys(patch);
+            ({ data, error } = await run(patch));
+          }
           if (error) failed.push({ id, error: error.message });
           else if ((data?.length ?? 0) === 0) failed.push({ id, error: "No row updated" });
           else updated.push(id);

@@ -452,12 +452,12 @@
             "example": "演示滴灌带"
           },
           "categoryId": {
-            "meaning": "分类,填写其 id 或确切名称(不区分大小写);值必须与您的目录一致。如果为空或值未知,产品将加载到第一个分类下(未知值还会报错),请在预览中更正。",
-            "example": "Irrigation"
+            "meaning": "类别,填写 id 或准确名称(不区分大小写),以 ; 分隔。第一个为主类别。值必须与您的目录一致。若为空或值未知,产品将归入第一个类别(未知值同时会报错),请在预览中更正。",
+            "example": "灌溉;温室"
           },
           "subcategoryId": {
-            "meaning": "子分类,填写其 id 或确切名称;值必须与您的目录一致。必须属于同一行中的分类。仅当分类也为空时才可留空。未知值会报错,并使用第一个子分类。",
-            "example": "Drip tape"
+            "meaning": "子类别,填写 id 或准确名称,以 ; 分隔。第一个为主子类别。每个子类别必须属于该行的某个类别。仅当类别也为空时才可留空。未知值会报错。",
+            "example": "滴灌带;喷头"
           },
           "moq": {
             "meaning": "最小起订量:大于等于 1 的整数。留空表示 1。无效值也会变为 1 并报错。",
@@ -538,10 +538,28 @@
           "boost": {
             "meaning": "列表提升权重:0 到 100 的整数。数值越高,产品在商店默认排序中越靠前。留空表示 0。无效值将变为 0 并报错。",
             "example": "0"
+          },
+          "related_skus": {
+            "meaning": "已存在产品的 SKU,以 ; 分隔(最多 24 个)。它们会优先显示在相关产品轮播中。未知 SKU 会报错,该单元格将被忽略。",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "产品视频,以 ; 分隔(最多 6 个):YouTube 或 Vimeo 链接,或媒体库中的 https:// 视频文件。无效链接会报错并被跳过。",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "color 或 variation。仅适用于颜色,而导入的产品尚无颜色,因此该值会被提示并忽略:请稍后在批量更新中设置。",
+            "example": "variation"
+          },
+          "default_swatch_label": {
+            "meaning": "当产品使用变体色板时,基础选项显示的 1-2 个字母。留空则使用其英文名称的前几个字符。",
+            "example": "P"
           }
         },
         "rule4": "小数分隔符请使用点号(12.50)。在 CSV 文件中,使用逗号作为小数点的数值必须加引号(\"12,50\"),否则请使用点号。不要使用千位分隔符。"
-      }
+      },
+      "colExtras": "相关产品、视频、描述",
+      "extrasSummary": "{related} 个相关产品 · {videos} 个视频"
     },
     "bulkUpdate": {
       "title": "批量更新",
@@ -753,7 +771,63 @@
       "eyedropperUnsupported": "此浏览器不支持取色器。",
       "featuredColor": "在商店中优先显示",
       "featuredColorBadge": "商店默认",
-      "featuredColorHint": "选择在商店卡片、产品页面和结账推荐中优先显示并默认选中的颜色。"
+      "featuredColorHint": "选择在商店卡片、产品页面和结账推荐中优先显示并默认选中的颜色。",
+      "videosTitle": "视频",
+      "videosHint": "最多 {max} 个视频,显示在商店图库的图片之后。可添加 YouTube 或 Vimeo 链接、上传文件,或从媒体库中选择。",
+      "videoLinkPlaceholder": "YouTube 或 Vimeo 链接",
+      "videoLinkInvalid": "请输入有效的 YouTube 或 Vimeo 链接,或使用已上传的视频。",
+      "videoAddLink": "添加链接",
+      "videoUploaded": "视频已上传。",
+      "videoTitle": "视频标题(可选)",
+      "videoMoveUp": "视频上移",
+      "videoMoveDown": "视频下移",
+      "videoRemove": "移除视频",
+      "videoPosterSelect": "选择封面图片",
+      "videoPosterChange": "更换封面图片",
+      "videoPosterRemove": "移除封面",
+      "swatchColorOptional": "色板颜色(可选,用于匹配图片)",
+      "swatchMode": "色板类型",
+      "swatchModeColor": "颜色",
+      "swatchModeLabel": "变体",
+      "swatchModeColorHint": "商店将每个选项显示为彩色圆点。",
+      "swatchModeLabelHint": "商店显示 1–2 个字母(如 P、M、GG)代替颜色。默认选项使用自己的字母;若留空,则使用其英文名称的前 2 个字符。",
+      "swatchLabel": "字母(1–2 个)",
+      "swatchLabelPlaceholder": "例如 GG",
+      "defaultSwatchLabel": "默认选项字母(1–2 个,可选)",
+      "relatedTitle": "相关产品",
+      "relatedDescription": "显示在此产品下方的轮播。手动选择的产品优先,其余位置由自动推荐补足。",
+      "relatedManualTitle": "手动选择的产品",
+      "relatedManualHint": "按名称或 SKU 搜索。它们始终按此顺序优先显示(最多 {max} 个)。草稿会保留在此处,但在商店中隐藏。",
+      "relatedSearchPlaceholder": "按名称或 SKU 搜索产品…",
+      "relatedMaxReached": "已达到 {max} 个手动选择产品的上限",
+      "relatedLoadingProducts": "正在加载产品…",
+      "relatedNoResults": "未找到产品。",
+      "relatedLoadFailed": "无法加载产品列表。请刷新页面重试。",
+      "relatedManualEmpty": "尚未手动选择产品。轮播将仅使用自动推荐。",
+      "relatedManualCount": "{count} / {max}",
+      "relatedUnknownProduct": "未找到产品(可能已被删除)——请将其从列表中移除。",
+      "relatedMoveUp": "上移",
+      "relatedMoveDown": "下移",
+      "relatedRemove": "从相关产品中移除",
+      "relatedOnDemand": "按需",
+      "relatedNoPrice": "无价格",
+      "relatedAutoTitle": "自动推荐",
+      "relatedAutoHint": "手动选择的产品之后,剩余位置的填充方式。",
+      "relatedMode_auto": "同类别",
+      "relatedModeHint_auto": "优先同子类别产品,其次同类别产品。推广及有价格的产品排名更高。",
+      "relatedMode_custom": "自定义筛选",
+      "relatedModeHint_custom": "选择推荐必须匹配的类别、子类别和筛选选项。",
+      "relatedMode_off": "关闭",
+      "relatedModeHint_off": "仅显示手动选择的产品。若该列表为空,轮播将隐藏。",
+      "relatedCustomRule": "产品需属于至少一个所选类别或子类别,并在每个所选筛选组中至少有一个选项,才符合条件。子类别匹配者优先。",
+      "relatedCategories": "类别",
+      "relatedSubcategories": "子类别",
+      "relatedFilterOptions": "筛选选项",
+      "relatedPreviewTitle": "预览",
+      "relatedPreviewHint": "访客将看到的内容(前 {count} 个,仅已发布产品,所有国家)。随编辑实时更新。",
+      "relatedPreviewEmpty": "暂无可显示内容——请添加产品或放宽自动筛选条件。",
+      "relatedSourceManual": "手动",
+      "relatedSourceAuto": "自动"
     },
     "stubs": {
       "categories": {
@@ -944,12 +1018,12 @@
             "example": "100"
           },
           "category": {
-            "meaning": "仅限父级行。分类 id 或确切名称;值必须与您的目录一致。未知值会报错。更改分类时,也请填写子分类,除非产品当前的子分类属于新分类。",
-            "example": "Irrigation"
+            "meaning": "仅限父级行。一个或多个类别,填写 id 或准确名称,以 ; 分隔。第一个为主类别。该单元格将替换整个列表;值必须与您的目录一致。未知值会报错。",
+            "example": "灌溉;温室"
           },
           "subcategory": {
-            "meaning": "仅限父级行。子分类 id 或确切名称;值必须与您的目录一致。必须属于该分类(本行中的分类或产品当前的分类)。",
-            "example": "Drip tape"
+            "meaning": "仅限父级行。一个或多个子类别,填写 id 或准确名称,以 ; 分隔。第一个为主子类别。每个子类别必须属于产品的某个类别(本行中的或当前的)。该单元格将替换整个列表。",
+            "example": "滴灌带;喷头"
           },
           "application": {
             "meaning": "仅限父级行。筛选列表中的一个或多个应用场景,填写 id 或标签,以 ; 或 | 分隔;值必须与您的目录一致。会替换当前列表;只要有一个未知值,该单元格就会被拒绝。",
@@ -1030,11 +1104,98 @@
           "sortOrder": {
             "meaning": "仅限颜色行:颜色的显示顺序,0 或更大的整数。",
             "example": "1"
+          },
+          "name_en": {
+            "meaning": "仅限父级行。产品英文名称。留空则保留当前名称。",
+            "example": "Demo drip irrigation tape"
+          },
+          "short_en": {
+            "meaning": "仅限父级行。英文简短描述,纯文本。留空则保留当前文本。",
+            "example": "Drip tape for greenhouses"
+          },
+          "desc_en": {
+            "meaning": "仅限父级行。英文详细描述,可使用基础 HTML。保存时会移除不允许的标签并显示警告。留空则保留当前文本。",
+            "example": "<p>Long description</p>"
+          },
+          "name_ptBR": {
+            "meaning": "仅限父级行。产品巴西葡萄牙语名称。留空则保留当前名称。",
+            "example": "Fita de irrigação demo"
+          },
+          "short_ptBR": {
+            "meaning": "仅限父级行。巴西葡萄牙语简短描述,纯文本。留空则保留当前文本。",
+            "example": "Fita gotejadora para estufas"
+          },
+          "desc_ptBR": {
+            "meaning": "仅限父级行。巴西葡萄牙语详细描述,可使用基础 HTML。保存时会移除不允许的标签并显示警告。留空则保留当前文本。",
+            "example": "<p>Descrição longa</p>"
+          },
+          "name_es": {
+            "meaning": "仅限父级行。产品西班牙语名称。留空则保留当前名称。",
+            "example": "Cinta de riego demo"
+          },
+          "short_es": {
+            "meaning": "仅限父级行。西班牙语简短描述,纯文本。留空则保留当前文本。",
+            "example": "Cinta de goteo para invernaderos"
+          },
+          "desc_es": {
+            "meaning": "仅限父级行。西班牙语详细描述,可使用基础 HTML。保存时会移除不允许的标签并显示警告。留空则保留当前文本。",
+            "example": "<p>Descripción larga</p>"
+          },
+          "name_zhCN": {
+            "meaning": "仅限父级行。产品简体中文名称。留空则保留当前名称。",
+            "example": "演示滴灌带"
+          },
+          "short_zhCN": {
+            "meaning": "仅限父级行。简体中文简短描述,纯文本。留空则保留当前文本。",
+            "example": "温室滴灌带"
+          },
+          "desc_zhCN": {
+            "meaning": "仅限父级行。简体中文详细描述,可使用基础 HTML。保存时会移除不允许的标签并显示警告。留空则保留当前文本。",
+            "example": "<p>详细说明</p>"
+          },
+          "related_skus": {
+            "meaning": "仅限父级行。优先显示在相关产品轮播中的现有产品 SKU,以 ; 分隔(最多 24 个)。该单元格将替换当前列表;未知 SKU 会导致该单元格被拒绝。",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "仅限父级行。产品视频,以 ; 分隔(最多 6 个):YouTube 或 Vimeo 链接,或媒体库中的 https:// 视频文件。该单元格将替换当前列表;其他主机的链接会被拒绝。",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "仅限颜色行。color 显示彩色圆点;variation 改为显示 swatch_label 中的 1-2 个字母。在 variation 模式下,产品的所有选项都显示字母。",
+            "example": "variation"
+          },
+          "swatch_label": {
+            "meaning": "仅限颜色行。在 variation 模式下显示的 1-2 个字母。当 swatch_type 为 variation 时必填。",
+            "example": "GG"
+          },
+          "default_swatch_label": {
+            "meaning": "仅限父级行。variation 模式下基础选项的 1-2 个字母。留空则使用其英文名称的前几个字符。",
+            "example": "P"
           }
         },
         "rule4": "小数分隔符请使用点号(10.50)。在 CSV 文件中,使用逗号作为小数点的数值必须加引号(\"10,50\"),否则请使用点号。不要使用千位分隔符。"
       },
-      "boostHint": "列表提升权重,0 到 100。数值越高,产品在商店中越靠前。0 表示保持正常顺序。"
+      "boostHint": "列表提升权重,0 到 100。数值越高,产品在商店中越靠前。0 表示保持正常顺序。",
+      "showLocaleColumns": "显示所有语言",
+      "hideLocaleColumns": "仅英文",
+      "editDescription": "编辑描述",
+      "descriptionDialogTitle": "{field}",
+      "descriptionDialogHint": "允许使用基础 HTML。预览显示将要保存的内容;不允许的内容会被移除。",
+      "descriptionStripped": "此文本包含不允许的 HTML,保存时将被移除。",
+      "descriptionPreview": "预览",
+      "descriptionLoading": "正在加载完整描述...",
+      "descriptionLoadFailed": "无法加载完整描述,已禁用编辑。",
+      "relatedPlaceholder": "SKU-1; SKU-2",
+      "unknownSkus": "未知 SKU:{skus}",
+      "videoPlaceholder": "YouTube/Vimeo 或 https:// 文件;…",
+      "swatchColor": "颜色",
+      "swatchVariation": "变体",
+      "listModeLabel": "如何更改列表",
+      "listModeSet": "设置(第一个选中项为主项)",
+      "listModeAdd": "添加到当前列表",
+      "listModeRemove": "从当前列表中移除",
+      "listModeHint": "如果类别发生变化,请确保每个子类别仍属于其中某个类别。"
     }
   },
   "taxonomy": {
@@ -1045,8 +1206,6 @@
     "classificationHint": "该产品在目录中的位置。",
     "category": "分类",
     "subcategory": "子分类",
-    "selectCategoryFirst": "请先选择分类",
-    "subcategoryHint": "选项取决于所选分类。",
     "shopFilterAttributes": "商店筛选属性",
     "shopFilterHint": "显示在买家目录侧栏筛选中。",
     "manageOptions": "管理选项",
@@ -1056,8 +1215,21 @@
     "certifications": "认证",
     "countryOfOrigin": "制造国",
     "removeChip": "移除 {label}",
+    "unknownId": "未知:{id}",
     "clearAll": "全部清除",
-    "notSpecified": "未指定"
+    "notSpecified": "未指定",
+    "categoriesLabel": "类别和子类别",
+    "categories": "类别",
+    "subcategories": "子类别",
+    "searchPlaceholder": "搜索类别和子类别…",
+    "noResults": "无匹配项",
+    "pickerHint": "第一个选中项为主项(星标)。选择子类别时会同时添加其所属类别;移除类别时会一并移除其子类别。",
+    "primary": "主类别",
+    "primaryLabel": "{label} 为主项",
+    "makePrimary": "将 {label} 设为主项",
+    "addedParentCategory": "同时添加了类别“{label}”。",
+    "removedCategoryWithSubs": "已移除“{label}”及 {count, plural, other {# 个子类别}}。",
+    "categoryRequired": "请至少选择一个类别和一个子类别。"
   },
   "roles": {
     "super_admin": "超级管理员",
@@ -2404,9 +2576,15 @@
         "officeInvalidEmail": "办事处邮箱无效",
         "officeNoCompany": "办事处缺少公司名称"
       },
-      "onMap": "在地图上",
       "showPinDotsLabel": "在国旗下方显示绿点",
-      "showPinDotsHint": "关闭：仅显示国旗。开启：公开地图上每个国旗下方显示一个绿点。"
+      "showPinDotsHint": "关闭：仅显示国旗。开启：公开地图上每个国旗下方显示一个绿点。",
+      "onMapCount": "地图上有 {count} 个",
+      "flagSizeLabel": "旗帜大小",
+      "flagSize": {
+        "sm": "小",
+        "md": "中",
+        "lg": "大"
+      }
     }
   },
   "website": {

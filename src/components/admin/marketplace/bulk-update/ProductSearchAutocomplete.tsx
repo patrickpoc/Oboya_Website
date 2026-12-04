@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import {
@@ -13,12 +13,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+export type ProductSearchLabels = {
+  placeholder: string;
+  disabledPlaceholder: string;
+  empty: string;
+};
+
 type Props = {
   products: CmsProduct[];
   excludeIds: Set<string>;
   onSelect: (hit: BulkSkuSearchHit) => void;
   preferredLocale?: string;
   disabled?: boolean;
+  /** Copy override; defaults to the Bulk Update strings. */
+  labels?: Partial<ProductSearchLabels>;
+  /** Also list color-variant SKUs as separate hits (default true, as in Bulk Update). */
+  includeVariants?: boolean;
+  /** Extra line under the SKU (e.g. category · status · price) for other pickers. */
+  renderMeta?: (hit: BulkSkuSearchHit) => ReactNode;
 };
 
 export function ProductSearchAutocomplete({
@@ -27,8 +39,16 @@ export function ProductSearchAutocomplete({
   onSelect,
   preferredLocale = "en",
   disabled = false,
+  labels,
+  includeVariants = true,
+  renderMeta,
 }: Props) {
   const t = useTranslations("admin.products.bulk");
+  const copy: ProductSearchLabels = {
+    placeholder: labels?.placeholder ?? t("searchPlaceholder"),
+    disabledPlaceholder: labels?.disabledPlaceholder ?? t("maxSelectedPlaceholder"),
+    empty: labels?.empty ?? t("noProductsFound"),
+  };
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [open, setOpen] = useState(false);
@@ -54,8 +74,9 @@ export function ProductSearchAutocomplete({
         : searchSkuHitsForBulkUpdate(products, debounced, {
             limit: 10,
             excludeIds,
+            includeVariants,
           }),
-    [products, debounced, excludeIds, disabled]
+    [products, debounced, excludeIds, disabled, includeVariants]
   );
 
   return (
@@ -70,11 +91,7 @@ export function ProductSearchAutocomplete({
         onFocus={() => {
           if (!disabled) setOpen(true);
         }}
-        placeholder={
-          disabled
-            ? t("maxSelectedPlaceholder")
-            : t("searchPlaceholder")
-        }
+        placeholder={disabled ? copy.disabledPlaceholder : copy.placeholder}
         className="h-10"
         aria-autocomplete="list"
         aria-expanded={!disabled && open && suggestions.length > 0}
@@ -83,7 +100,7 @@ export function ProductSearchAutocomplete({
       {!disabled && open && debounced.length >= 2 && (
         <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-lg border border-border/70 bg-white shadow-lg">
           {suggestions.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-muted-foreground">{t("noProductsFound")}</p>
+            <p className="px-3 py-2 text-sm text-muted-foreground">{copy.empty}</p>
           ) : (
             <ul className="max-h-72 overflow-y-auto py-1">
               {suggestions.map((hit) => {
@@ -128,6 +145,7 @@ export function ProductSearchAutocomplete({
                               })
                             : hit.matchedSku}
                         </p>
+                        {renderMeta ? renderMeta(hit) : null}
                       </div>
                     </button>
                   </li>

@@ -10,8 +10,12 @@ import {
 import { compactImages, withAlignedImages } from "@/lib/cms/bulk-import/images";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { CmsStatus } from "@/lib/cms/types";
-import { parseSaleMode } from "@/lib/cms/bulk-update/spreadsheet";
+import { parseSaleMode, parseSwatchType } from "@/lib/cms/bulk-update/spreadsheet";
+import { buildProductRefs, resolveRelatedSkus, splitList } from "@/lib/cms/bulk-update/product-refs";
+import { parseVideoUrl } from "@/lib/shop/product-videos";
+import type { ProductVideo } from "@/lib/shop/types";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN, parseBoostInput } from "@/lib/shop/boost";
+import { LIST_COLUMN_NOTES } from "@/lib/cms/spreadsheet-instructions";
 import { parsePriceInput, type PriceCurrencyHint } from "@/lib/cms/parse-price";
 
 export const IMPORT_SPREADSHEET_HEADERS = [
@@ -42,6 +46,10 @@ export const IMPORT_SPREADSHEET_HEADERS = [
   "desc_ptBR",
   "desc_es",
   "desc_zhCN",
+  "related_skus",
+  "video_urls",
+  "swatch_type",
+  "default_swatch_label",
 ] as const;
 
 export type ImportSpreadsheetHeader = (typeof IMPORT_SPREADSHEET_HEADERS)[number];
@@ -105,6 +113,14 @@ const HEADER_ALIASES: Record<string, ImportSpreadsheetHeader> = {
   desc_zhcn: "desc_zhCN",
   desc_zh: "desc_zhCN",
   desczhcn: "desc_zhCN",
+  related_skus: "related_skus",
+  relatedskus: "related_skus",
+  video_urls: "video_urls",
+  videourls: "video_urls",
+  swatch_type: "swatch_type",
+  swatchtype: "swatch_type",
+  default_swatch_label: "default_swatch_label",
+  defaultswatchlabel: "default_swatch_label",
 };
 
 function normalizeHeader(raw: string): ImportSpreadsheetHeader | null {
@@ -128,13 +144,14 @@ function resolveCategoryId(raw: string, catalog: ImportCatalog): string | null {
 function resolveSubcategoryId(
   raw: string,
   catalog: ImportCatalog,
-  categoryId?: string
+  categoryIds?: string[]
 ): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const categories = categoryId
-    ? catalog.categories.filter((c) => c.id === categoryId)
-    : catalog.categories;
+  const categories =
+    categoryIds && categoryIds.length > 0
+      ? catalog.categories.filter((c) => categoryIds.includes(c.id))
+      : catalog.categories;
   for (const category of categories) {
     const byId = category.subcategories.find((s) => s.id === trimmed);
     if (byId) return byId.id;
@@ -254,31 +271,35 @@ function rowToProduct(
   }
   const id = sku;
 
-  const categoryRaw = cells.categoryId?.trim() ?? "";
-  const subcategoryRaw = cells.subcategoryId?.trim() ?? "";
-
-  let categoryId = categoryRaw ? resolveCategoryId(categoryRaw, catalog) : "";
-  if (categoryRaw && !categoryId) {
-    errors.push({
-      row: rowNumber,
-      sku,
-      message: `Unknown category "${categoryRaw}".`,
-      suggestedAction: "Use a valid category id or name.",
-    });
-    categoryId = "";
+  // Lists separated by ;, first = primary.
+  const categoryIds: string[] = [];
+  for (const part of splitList(cells.categoryId ?? "")) {
+    const id = resolveCategoryId(part, catalog);
+    if (!id) {
+      errors.push({
+        row: rowNumber,
+        sku,
+        message: `Unknown category "${part}".`,
+        suggestedAction: "Use valid category ids or names, separated by ; (first = primary).",
+      });
+    } else if (!categoryIds.includes(id)) {
+      categoryIds.push(id);
+    }
   }
 
-  let subcategoryId = subcategoryRaw
-    ? resolveSubcategoryId(subcategoryRaw, catalog, categoryId || undefined)
-    : "";
-  if (subcategoryRaw && !subcategoryId) {
-    errors.push({
-      row: rowNumber,
-      sku,
-      message: `Unknown subcategory "${subcategoryRaw}".`,
-      suggestedAction: "Use a subcategory that belongs to the selected category.",
-    });
-    subcategoryId = "";
+  const subcategoryIds: string[] = [];
+  for (const part of splitList(cells.subcategoryId ?? "")) {
+    const id = resolveSubcategoryId(part, catalog, categoryIds);
+    if (!id) {
+      errors.push({
+        row: rowNumber,
+        sku,
+        message: `Unknown subcategory "${part}".`,
+        suggestedAction: "Use subcategories that belong to the row's categories, separated by ;.",
+      });
+    } else if (!subcategoryIds.includes(id)) {
+      subcategoryIds.push(id);
+    }
   }
 
   const fallbackCategory = catalog.categories[0];
@@ -330,14 +351,63 @@ function rowToProduct(
   const base = createEmptyImportProduct({
     id,
     sku,
-    categoryId: categoryId || fallbackCategory?.id || "",
-    subcategoryId: subcategoryId || fallbackSub?.id || "",
+    categoryId: categoryIds[0] || fallbackCategory?.id || "",
+    subcategoryId: subcategoryIds[0] || fallbackSub?.id || "",
   });
+
+  const refs = catalog.productRefs ?? buildProductRefs([]);
+  let relatedProductIds: string[] = [];
+  const relatedRaw = cells.related_skus?.trim() ?? "";
+  if (relatedRaw) {
+    const related = resolveRelatedSkus(relatedRaw, refs, id);
+    if (related.unknown.length > 0) {
+      errors.push({
+        row: rowNumber,
+        sku,
+        message: `Unknown related SKU(s): ${related.unknown.join(", ")}.`,
+        suggestedAction: "Use SKUs of products that already exist, separated by ;.",
+      });
+    } else {
+      relatedProductIds = related.ids;
+    }
+  }
+
+  const videos: ProductVideo[] = [];
+  for (const part of splitList(cells.video_urls ?? "")) {
+    const parsed = parseVideoUrl(part);
+    if (!parsed.ok) {
+      errors.push({
+        row: rowNumber,
+        sku,
+        message: `Video URL "${part}" is not valid (${parsed.error}).`,
+        suggestedAction: "Use YouTube/Vimeo links or https:// video files, separated by ;.",
+      });
+    } else {
+      videos.push({ id: `video-${videos.length}`, kind: parsed.kind, url: parsed.url });
+    }
+  }
+
+  const swatchTypeRaw = cells.swatch_type?.trim() ?? "";
+  if (swatchTypeRaw) {
+    errors.push({
+      row: rowNumber,
+      sku,
+      message: parseSwatchType(swatchTypeRaw)
+        ? "swatch_type was not applied: imported products have no colors yet."
+        : `Invalid swatch_type "${swatchTypeRaw}".`,
+      suggestedAction: "Add colors in Bulk Update, then set swatch_type (color or variation) on each color row.",
+    });
+  }
 
   return {
     ...base,
     id,
     sku,
+    categoryIds: categoryIds.length > 0 ? categoryIds : base.categoryIds,
+    subcategoryIds: subcategoryIds.length > 0 ? subcategoryIds : base.subcategoryIds,
+    relatedProductIds,
+    videos,
+    defaultSwatchLabel: cells.default_swatch_label?.trim() ?? "",
     moq,
     status,
     saleMode,
@@ -440,6 +510,10 @@ const TEMPLATE_SAMPLE: Record<ImportSpreadsheetHeader, string> = {
   desc_ptBR: "Descrição PT",
   desc_es: "Descripción ES",
   desc_zhCN: "详细说明",
+  related_skus: "",
+  video_urls: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  swatch_type: "",
+  default_swatch_label: "",
 };
 
 export function buildImportTemplateRows(): { headers: string[]; sample: string[] } {
@@ -447,10 +521,24 @@ export function buildImportTemplateRows(): { headers: string[]; sample: string[]
   return { headers, sample: headers.map((header) => TEMPLATE_SAMPLE[header]) };
 }
 
-export function downloadBulkImportTemplate() {
+export function buildImportTemplateWorkbook(): XLSX.WorkBook {
   const { headers, sample } = buildImportTemplateRows();
-  const sheet = XLSX.utils.aoa_to_sheet([headers, sample]);
+  const notes = [
+    "One product per row. sku is required and at least one name_* column must be filled.",
+    "categoryId and subcategoryId accept an id or exact name. Several values are separated by ; and the FIRST one is the primary (example: Irrigation;Greenhouse). Subcategories must belong to the row's categories.",
+    "swatch_type (color or variation) only applies to colors; imported products have no colors yet, so set it later in Bulk Update. default_swatch_label is 1-2 letters for the base option in variation mode.",
+    ...LIST_COLUMN_NOTES,
+  ];
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, sheet, "Import");
-  XLSX.writeFile(workbook, "oboya-bulk-import-template.xlsx");
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([headers, sample]), "Import");
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet([["Instructions"], ...notes.map((note) => [note])]),
+    "Instructions"
+  );
+  return workbook;
+}
+
+export function downloadBulkImportTemplate() {
+  XLSX.writeFile(buildImportTemplateWorkbook(), "oboya-bulk-import-template.xlsx");
 }

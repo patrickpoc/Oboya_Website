@@ -25,6 +25,7 @@ import {
   MediaLibraryDialog,
   type MediaLibraryItem,
 } from "@/components/admin/media/MediaLibraryDialog";
+import { DATA_WIDTH_ATTRIBUTE, IMAGE_RESIZE_OPTIONS } from "@/components/admin/editors/resizable-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +43,7 @@ const ProductImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      "data-width": DATA_WIDTH_ATTRIBUTE,
       "data-align": {
         default: "center",
         parseHTML: (element) => element.getAttribute("data-align") ?? "center",
@@ -135,6 +137,7 @@ export function ProductRichTextEditor({
       ProductImage.configure({
         inline: false,
         allowBase64: false,
+        resize: IMAGE_RESIZE_OPTIONS,
       }),
     ],
     content: value,
@@ -143,7 +146,7 @@ export function ProductRichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "product-rich-editor max-w-none min-h-[220px] rounded-lg border border-input px-3 py-2 focus:outline-none",
+          "product-rich-editor max-w-none min-h-[220px] max-h-[480px] overflow-y-auto rounded-lg border border-input px-3 py-2 focus:outline-none",
         "data-placeholder": placeholder ?? "",
       },
     },
@@ -242,7 +245,7 @@ export function ProductRichTextEditor({
 
   return (
     <div className={cn("space-y-2", className)}>
-      <div className="flex flex-wrap gap-1">
+      <div className="sticky top-0 z-10 flex flex-wrap gap-1 bg-background py-1">
         {toolbarButton(t("richBold"), <Bold className="size-3.5" />, () =>
           editor?.chain().focus().toggleBold().run()
         )}

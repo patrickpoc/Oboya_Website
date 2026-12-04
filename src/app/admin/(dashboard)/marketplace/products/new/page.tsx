@@ -54,6 +54,7 @@ export default function ProductNewPage() {
     const variantError = validateColorVariants(toSave.colorVariants, {
       defaultColor: toSave.defaultColor,
       defaultColorName: toSave.defaultColorName,
+      defaultSwatchLabel: toSave.defaultSwatchLabel,
     });
     if (variantError) {
       toast.error(variantError);

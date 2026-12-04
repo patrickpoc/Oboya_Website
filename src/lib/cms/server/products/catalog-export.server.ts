@@ -8,10 +8,11 @@ import {
   parseObject,
   withoutDisabledColumns,
 } from "@/lib/cms/server/products/row.server";
+import { productCategoryIds, productSubcategoryIds } from "@/lib/shop/product-taxonomy";
 import { normalizeColorVariants } from "@/lib/shop/color-variants";
 
 export const CATALOG_EXPORT_COLUMNS =
-  "id,sku,status,deleted_at,updated_at,name,short_description,brand_id,category_id,subcategory_id,sale_mode,moq,prices,enabled_countries,availability,stock_status,stock_quantity,unlimited_stock,color_variants,tags,images";
+  "id,sku,status,deleted_at,updated_at,name,short_description,brand_id,category_id,subcategory_id,category_ids,subcategory_ids,sale_mode,moq,prices,enabled_countries,availability,stock_status,stock_quantity,unlimited_stock,color_variants,tags,images";
 
 export const DEFAULT_LIMIT = 100;
 export const MAX_LIMIT = 200;
@@ -87,6 +88,11 @@ export function rowToCatalogItem(row: Record<string, unknown>, origin: string) {
     brandId: typeof row.brand_id === "string" && row.brand_id ? row.brand_id : null,
     categoryId: typeof row.category_id === "string" ? row.category_id : "",
     subcategoryId: typeof row.subcategory_id === "string" ? row.subcategory_id : "",
+    categoryIds: productCategoryIds({ categoryId: row.category_id as string, categoryIds: row.category_ids as string[] }),
+    subcategoryIds: productSubcategoryIds({
+      subcategoryId: row.subcategory_id as string,
+      subcategoryIds: row.subcategory_ids as string[],
+    }),
     saleMode: row.sale_mode === "quote" ? ("quote" as const) : ("stock" as const),
     moq: Number.isFinite(moq) && moq >= 1 ? Math.floor(moq) : 1,
     prices: parseObject<Record<string, number>>(row.prices, {}),

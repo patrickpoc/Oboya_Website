@@ -3,7 +3,9 @@ import "server-only";
 import path from "node:path";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { normalizeBoost } from "@/lib/shop/boost";
-import { normalizeColorVariants, normalizeImageColorIds, normalizeLocalizedColorName } from "@/lib/shop/color-variants";
+import { normalizeColorVariants, normalizeImageColorIds, normalizeLocalizedColorName, normalizeSwatchLabel } from "@/lib/shop/color-variants";
+import { normalizeProductVideos } from "@/lib/shop/product-videos";
+import { normalizeRelatedFilters, normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { ALL_PRODUCTS_TAG, CATALOG_TAG } from "@/lib/cms/cache-tags";
 export const PRODUCTS_FILE = path.join(process.cwd(), "data", "shop", "products.json");
 
@@ -15,6 +17,11 @@ export type ProductRow = {
   moq: number;
   category_id: string;
   subcategory_id: string;
+  category_ids?: unknown;
+  subcategory_ids?: unknown;
+  videos?: unknown;
+  default_swatch_label?: unknown;
+  related_filters?: unknown;
   images: unknown;
   image_color_ids?: unknown;
   tags: unknown;
@@ -65,8 +72,15 @@ export function rowToProduct(row: ProductRow): CmsProduct {
       Number.isFinite(Number(row.moq)) && Number(row.moq) >= 1
         ? Math.floor(Number(row.moq))
         : 1,
-    categoryId: row.category_id,
-    subcategoryId: row.subcategory_id,
+    ...normalizeTaxonomy({
+      categoryId: row.category_id,
+      subcategoryId: row.subcategory_id,
+      categoryIds: row.category_ids as string[] | undefined,
+      subcategoryIds: row.subcategory_ids as string[] | undefined,
+    }),
+    videos: normalizeProductVideos(row.videos),
+    defaultSwatchLabel: normalizeSwatchLabel(row.default_swatch_label),
+    relatedFilters: normalizeRelatedFilters(row.related_filters),
     images: (() => {
       const list = parseArray<string>(row.images);
       return list.length > 0 ? list : [""];
@@ -126,7 +140,19 @@ export function rowToProduct(row: ProductRow): CmsProduct {
 export const FEATURED_COLOR_COLUMN = "featured_color_id";
 export const SALE_MODE_COLUMN = "sale_mode";
 export const BOOST_COLUMN = "boost";
-const OPTIONAL_COLUMNS = [FEATURED_COLOR_COLUMN, SALE_MODE_COLUMN, BOOST_COLUMN];
+export const MULTI_TAXONOMY_COLUMNS = ["category_ids", "subcategory_ids"] as const;
+export const VIDEOS_COLUMN = "videos";
+export const RELATED_FILTERS_COLUMN = "related_filters";
+export const DEFAULT_SWATCH_LABEL_COLUMN = "default_swatch_label";
+const OPTIONAL_COLUMNS: string[] = [
+  FEATURED_COLOR_COLUMN,
+  SALE_MODE_COLUMN,
+  BOOST_COLUMN,
+  ...MULTI_TAXONOMY_COLUMNS,
+  VIDEOS_COLUMN,
+  RELATED_FILTERS_COLUMN,
+  DEFAULT_SWATCH_LABEL_COLUMN,
+];
 export const OPTIONAL_COLUMN_RETRIES = OPTIONAL_COLUMNS.length;
 const disabledOptionalColumns = new Set<string>();
 
@@ -134,11 +160,16 @@ function missingOptionalColumn(
   error: { code?: string; message?: string } | null | undefined
 ) {
   if (!error) return undefined;
-  const missingColumn = error.code === "42703" || error.code === "PGRST204";
+  // The code is not always forwarded (proxies, pooler); the message is the fallback.
+  const missingColumn =
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    /does not exist|could not find the .* column/i.test(String(error.message ?? ""));
   if (!missingColumn) return undefined;
   return OPTIONAL_COLUMNS.find(
+    // Already-disabled columns still count: a concurrent request may have disabled it
+    // after this one built its query, and a retry now succeeds.
     (column) =>
-      !disabledOptionalColumns.has(column) &&
       new RegExp(`(?<![A-Za-z0-9_])${column}(?![A-Za-z0-9_])`).test(String(error.message ?? ""))
   );
 }
@@ -151,6 +182,12 @@ export function disableMissingOptionalColumn(
   if (!column) return false;
   disabledOptionalColumns.add(column);
   return true;
+}
+
+export function withoutDisabledKeys<T extends Record<string, unknown>>(columns: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(columns).filter(([column]) => !disabledOptionalColumns.has(column))
+  ) as Partial<T>;
 }
 
 export function withoutDisabledColumns(columns: string) {
@@ -179,6 +216,22 @@ export function productToRow(product: CmsProduct): ProductRow {
       { status: 503 }
     );
   }
+  const needs20261205 =
+    normalizeTaxonomy(product).categoryIds.length > 1 ||
+    normalizeTaxonomy(product).subcategoryIds.length > 1 ||
+    (product.videos?.length ?? 0) > 0 ||
+    product.relatedFilters != null ||
+    normalizeSwatchLabel(product.defaultSwatchLabel) !== "";
+  const lostColumn = [...MULTI_TAXONOMY_COLUMNS, VIDEOS_COLUMN, RELATED_FILTERS_COLUMN, DEFAULT_SWATCH_LABEL_COLUMN].some((c) =>
+    disabledOptionalColumns.has(c)
+  );
+  if (needs20261205 && lostColumn) {
+    // Fail closed: dropping extra categories, videos or related filters would silently lose data.
+    throw Object.assign(
+      new Error("Apply migration 20261205_cms_products_multi_taxonomy_media first"),
+      { status: 503 }
+    );
+  }
   const row = productToRowWithFeatured(product);
   for (const column of disabledOptionalColumns) {
     delete (row as Record<string, unknown>)[column];
@@ -187,12 +240,18 @@ export function productToRow(product: CmsProduct): ProductRow {
 }
 
 export function productToRowWithFeatured(product: CmsProduct): ProductRow {
+  const taxonomy = normalizeTaxonomy(product);
   return {
     id: product.id,
     sku: product.sku,
     moq: product.moq ?? 1,
-    category_id: product.categoryId,
-    subcategory_id: product.subcategoryId,
+    category_id: taxonomy.categoryId,
+    subcategory_id: taxonomy.subcategoryId,
+    category_ids: taxonomy.categoryIds,
+    subcategory_ids: taxonomy.subcategoryIds,
+    videos: normalizeProductVideos(product.videos),
+    default_swatch_label: normalizeSwatchLabel(product.defaultSwatchLabel),
+    related_filters: normalizeRelatedFilters(product.relatedFilters),
     images: product.images ?? [],
     image_color_ids: normalizeImageColorIds(
       product.imageColorIds,
@@ -240,6 +299,8 @@ export const PRODUCT_TABLE_COLUMNS = [
   "moq",
   "category_id",
   "subcategory_id",
+  "category_ids",
+  "subcategory_ids",
   "images",
   "prices",
   "name",
@@ -262,6 +323,11 @@ export const PRODUCT_LIST_COLUMNS = [
   "moq",
   "category_id",
   "subcategory_id",
+  "category_ids",
+  "subcategory_ids",
+  VIDEOS_COLUMN,
+  RELATED_FILTERS_COLUMN,
+  DEFAULT_SWATCH_LABEL_COLUMN,
   "images",
   "image_color_ids",
   "tags",

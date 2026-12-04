@@ -20,12 +20,23 @@ export type SequentialApplyProgress = {
 };
 
 /**
- * Bulk rows are loaded with `fields=list`, which blanks the long description.
- * Omit it so the server keeps the stored value instead of overwriting it with "".
+ * Bulk rows are loaded with `fields=list`, which blanks the long description, so an
+ * unchanged description is omitted (the server keeps the stored value). When some locales
+ * were edited, only those are sent; the server merges them per locale.
  */
-export function toBulkWritePayload(product: CmsProduct): Omit<CmsProduct, "description"> {
+export function toBulkWritePayload(
+  product: CmsProduct,
+  original?: CmsProduct
+): Omit<CmsProduct, "description"> & { description?: CmsProduct["description"] } {
   const payload: Partial<CmsProduct> = { ...product };
-  delete payload.description;
+  const edited = Object.fromEntries(
+    Object.entries(original ? (product.description ?? {}) : {}).filter(
+      ([locale, value]) =>
+        (value ?? "") !== (original?.description?.[locale as keyof CmsProduct["description"]] ?? "")
+    )
+  ) as CmsProduct["description"];
+  if (Object.keys(edited).length > 0) payload.description = edited;
+  else delete payload.description;
   return payload as Omit<CmsProduct, "description">;
 }
 
@@ -115,7 +126,7 @@ export async function applyBulkUpdatesSequentially(params: {
       continue;
     }
 
-    const body = toBulkWritePayload(parent.pending);
+    const body = toBulkWritePayload(parent.pending, parent.original);
 
     try {
       const response = await fetch(`/api/cms/products/${parent.productId}`, {

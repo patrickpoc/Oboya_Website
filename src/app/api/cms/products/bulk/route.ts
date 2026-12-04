@@ -36,6 +36,10 @@ import {
   VariantValidationError,
 } from "@/lib/cms/server/product-writes.server";
 import {
+  assertProductWriteValid,
+  ProductValidationError,
+} from "@/lib/cms/server/product-validation.server";
+import {
   invalidateCatalog,
   invalidateProducts,
 } from "@/lib/cms/server/cache-invalidation.server";
@@ -67,7 +71,7 @@ export async function POST(request: Request) {
     );
     if ("response" in auth) return auth.response;
 
-    const products = Array.isArray(body.products) ? body.products : [];
+    let products = Array.isArray(body.products) ? body.products : [];
     if (products.length === 0) {
       return NextResponse.json(
         { error: "products array is required" },
@@ -86,8 +90,11 @@ export async function POST(request: Request) {
     const boostError = invalidBoostResponse(products);
     if (boostError) return boostError;
 
-    // Create rows: reject invalid or colliding colors before anything is held or written.
+    // Create rows: reject invalid taxonomy/related/videos/colors before anything is held or written.
     if (mode === "create") {
+      const validated: CmsProduct[] = [];
+      for (const p of products) validated.push(p?.id && p?.sku ? await assertProductWriteValid(p, null) : p);
+      products = validated;
       await assertVariantChangesValid(
         products
           .filter((p) => p?.id && p?.sku)
@@ -146,14 +153,21 @@ export async function POST(request: Request) {
       }
     }
 
-    // Reject invalid or colliding color changes before the first write (nothing is written).
+    // Reject invalid or colliding changes before the first write (nothing is written).
+    const mergedByRow = new Map<unknown, CmsProduct>();
     if (mode === "update") {
+      for (const p of products) {
+        const previous = p?.id && p?.sku ? (previousById.get(p.id) ?? null) : null;
+        if (previous) {
+          mergedByRow.set(p, await assertProductWriteValid(mergeProductUpdate(p, previous), previous));
+        }
+      }
       await assertVariantChangesValid(
         products
           .filter((p) => p?.id && p?.sku && previousById.get(p.id))
           .map((p) => {
             const previous = previousById.get(p.id) ?? null;
-            return { incoming: mergeProductUpdate(p, previous), previous };
+            return { incoming: mergedByRow.get(p) ?? mergeProductUpdate(p, previous), previous };
           })
       );
     }
@@ -216,7 +230,7 @@ export async function POST(request: Request) {
         }
 
         const saved = saveCmsProduct(
-          await persistProductWithContent(mergeProductUpdate(product, previous))
+          await persistProductWithContent(mergedByRow.get(product) ?? mergeProductUpdate(product, previous))
         );
 
         if (isSupabaseConfigured()) {
@@ -273,6 +287,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ results, ok, failed });
   } catch (error) {
     if (error instanceof CmsReadError) return readFailureResponse(error);
+    if (error instanceof ProductValidationError) {
+      return NextResponse.json(
+        { error: error.message, field: error.field, productId: error.productId },
+        { status: 400 }
+      );
+    }
     if (error instanceof VariantValidationError) {
       return NextResponse.json(
         { error: error.message, field: "colorVariants", productId: error.productId, sku: error.sku },

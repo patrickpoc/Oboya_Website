@@ -6,7 +6,7 @@ vi.mock("@/lib/cms/server/local-fs.server", () => ({ writeLocalJsonFile: vi.fn()
 vi.mock("@/lib/cms/repositories/product-repository", () => ({ getCmsProducts: () => [] }));
 
 const update = vi.fn();
-let rowsFor: (id: string) => { data: unknown; error: { message: string } | null };
+let rowsFor: (id: string) => { data: unknown; error: { message: string; code?: string } | null };
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     from: () => ({
@@ -39,6 +39,28 @@ describe("updateProductReferences", () => {
       country_of_origin: "br",
       application: ["a"],
     });
+  });
+
+  it("writes the taxonomy lists and retries without them when the columns are missing", async () => {
+    let calls = 0;
+    rowsFor = (id) => {
+      calls += 1;
+      return calls === 1
+        ? { data: null, error: { code: "42703", message: 'column "category_ids" of relation "cms_products" does not exist' } }
+        : calls === 2
+          ? { data: null, error: { code: "42703", message: 'column "subcategory_ids" of relation "cms_products" does not exist' } }
+          : { data: [{ id }], error: null };
+    };
+    const { updateProductReferences } = await import("../products/writes.server");
+    const { resetOptionalColumnsForTests } = await import("../products/row.server");
+    resetOptionalColumnsForTests();
+    const res = await updateProductReferences([
+      { id: "p1", patch: { categoryId: "c", subcategoryId: "s", categoryIds: ["c"], subcategoryIds: ["s"] } },
+    ]);
+    expect(res).toEqual({ updated: ["p1"], failed: [] });
+    expect(update).toHaveBeenNthCalledWith(1, { category_id: "c", subcategory_id: "s", category_ids: ["c"], subcategory_ids: ["s"] });
+    expect(update).toHaveBeenLastCalledWith({ category_id: "c", subcategory_id: "s" });
+    resetOptionalColumnsForTests();
   });
 
   it("treats zero updated rows and errors as failures, skips non-column patches", async () => {

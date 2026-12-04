@@ -131,7 +131,7 @@ export function ProductDrawer() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-5">
-              <ProductGallery images={product.images} alt={name} />
+              <ProductGallery images={product.images} alt={name} videos={product.videos} />
 
               <div className="mt-5">
                 <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
@@ -205,14 +205,9 @@ export function ProductDrawer() {
                 </div>
               ) : null}
 
-              {product.relatedProductIds.length > 0 ? (
-                <div className="mt-6">
-                  <RelatedProducts
-                    ids={product.relatedProductIds}
-                    onSelect={setQuickViewProductId}
-                  />
-                </div>
-              ) : null}
+              <div className="mt-6 empty:hidden">
+                <RelatedProducts product={product} onSelect={setQuickViewProductId} />
+              </div>
             </div>
 
             <div className="shrink-0 space-y-2 border-t border-border/60 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

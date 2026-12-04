@@ -6,6 +6,7 @@ import { useShop } from "@/contexts/ShopContext";
 import { cn } from "@/lib/utils";
 import type { ProductColorVariant, ShopProduct } from "@/lib/shop/types";
 import {
+  getSwatchPresentation,
   getVariantDisplayName,
   resolveVariantImage,
   resolveVariantPrice,
@@ -63,6 +64,7 @@ export function ProductColorThumbnailPicker({
         {variants.map((variant) => {
           const selected = variant.id === selectedId;
           const name = getVariantDisplayName(variant, locale);
+          const swatch = getSwatchPresentation(variant);
           const imageSrc = resolveVariantImage(product, variant);
           const price = currency
             ? resolveVariantPrice(product, variant, currency)
@@ -100,6 +102,16 @@ export function ProductColorThumbnailPicker({
                   className="object-cover"
                   sizes="84px"
                 />
+                {swatch.kind === "label" ? (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-1 left-1 flex size-6 items-center justify-center rounded-full border border-oboya-blue-dark/40 bg-white/90 font-semibold leading-none text-oboya-blue-dark"
+                  >
+                    <span className={swatch.compact ? "text-[9px]" : "text-[11px]"}>
+                      {swatch.label}
+                    </span>
+                  </span>
+                ) : null}
               </span>
               <span className="flex w-full flex-col gap-0.5">
                 <span

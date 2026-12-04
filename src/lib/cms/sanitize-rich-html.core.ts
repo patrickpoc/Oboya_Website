@@ -27,15 +27,46 @@ function withSanitizedStyle(attribs: Record<string, string>) {
   return { ...attribs, style: next };
 }
 
-export function sanitizeRichHtml(html: string): string {
+export interface DisplayOptions {
+  /** aria-label for expandable images that have no alt text. */
+  expandLabel: string;
+}
+
+const DATA_WIDTH = /^\d{1,4}(?:\.\d{1,2})?$/;
+const DISPLAY_IMG_CLASS = "product-description-image";
+
+/** Display-mode img: rebuilt from a fixed set of parsed attributes (never string-rewritten). */
+function displayImg(attribs: Record<string, string>, index: number, opts: DisplayOptions) {
+  const out: Record<string, string> = { src: attribs.src ?? "", alt: attribs.alt ?? "" };
+  if (attribs.title) out.title = attribs.title;
+  if (attribs["data-align"]) out["data-align"] = attribs["data-align"];
+  const classes = (attribs.class ?? "").split(/\s+/).filter(Boolean);
+  if (!classes.includes(DISPLAY_IMG_CLASS)) classes.push(DISPLAY_IMG_CLASS);
+  out.class = classes.join(" ");
+  const width = attribs["data-width"] ?? "";
+  if (DATA_WIDTH.test(width) && Number(width) > 0) {
+    out["data-fixed-width"] = "";
+    out.style = `width:${Number(width)}px;height:auto`;
+  }
+  out.role = "button";
+  out.tabindex = "0";
+  if (!out.alt.trim()) out["aria-label"] = opts.expandLabel;
+  if (index > 1) out.loading = "lazy";
+  return out;
+}
+
+export function sanitizeRichHtml(html: string, display?: DisplayOptions): string {
   const input = html.trim();
   if (!input) return "";
+  let imgIndex = 0;
 
   const purified = sanitizeHtml(input, {
     allowedTags: [...ALLOWED_TAGS],
     allowedAttributes: {
       a: ["href", "title", "target", "rel", "class"],
-      img: ["src", "alt", "title", "class", "data-align", "loading", "width", "height", "style"],
+      img: display
+        ? ["src", "alt", "title", "class", "data-align", "loading", "style", "role", "tabindex", "data-fixed-width", "aria-label"]
+        : ["src", "alt", "title", "class", "data-align", "loading", "width", "height", "style", "data-width"],
       p: ["class", "style"],
       h2: ["class", "style"],
       h3: ["class", "style"],
@@ -89,13 +120,16 @@ export function sanitizeRichHtml(html: string): string {
         }
         return { tagName: "a", attribs };
       },
-      img: (_tagName, attribs) => ({
-        tagName: "img",
-        attribs: withSanitizedStyle({
-          ...attribs,
-          alt: attribs.alt ?? "",
-        }),
-      }),
+      img: (_tagName, attribs) => {
+        if (display) {
+          imgIndex += 1;
+          return { tagName: "img", attribs: withSanitizedStyle(displayImg(attribs, imgIndex, display)) };
+        }
+        return {
+          tagName: "img",
+          attribs: withSanitizedStyle({ ...attribs, alt: attribs.alt ?? "" }),
+        };
+      },
       ...Object.fromEntries(
         STYLE_ATTR_TAGS.filter((tag) => tag !== "img").map((tag) => [
           tag,

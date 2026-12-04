@@ -186,12 +186,21 @@ describe("rowToCatalogItem", () => {
     boost: 5,
     purge_at: "x",
   };
+  it("exposes taxonomy lists, falling back to the single fields", () => {
+    const multi = rowToCatalogItem({ ...base, category_id: "a", category_ids: ["a", "b"], subcategory_ids: ["x", "y"] }, ORIGIN);
+    expect(multi.categoryIds).toEqual(["a", "b"]);
+    expect(multi.subcategoryIds).toEqual(["x", "y"]);
+    const legacy = rowToCatalogItem({ ...base, category_id: "a", subcategory_id: "x" }, ORIGIN);
+    expect(legacy.categoryIds).toEqual(["a"]);
+    expect(legacy.subcategoryIds).toEqual(["x"]);
+  });
+
   it("has exactly the contract keys", () => {
     const item = rowToCatalogItem(base, ORIGIN);
     expect(Object.keys(item).sort()).toEqual(
       [
         "id", "sku", "status", "deletedAt", "updatedAt", "name", "shortDescription", "brandId", "categoryId",
-        "subcategoryId", "saleMode", "moq", "prices", "enabledCountries", "availability", "stockStatus",
+        "subcategoryId", "categoryIds", "subcategoryIds", "saleMode", "moq", "prices", "enabledCountries", "availability", "stockStatus",
         "stockQuantity", "unlimitedStock", "colorVariants", "tags", "imageUrl",
       ].sort()
     );

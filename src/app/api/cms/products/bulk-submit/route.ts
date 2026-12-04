@@ -7,7 +7,8 @@ import {
   requiresApprovalFor,
 } from "@/lib/cms/server/approvals.server";
 import { submitBulkUpdateRequest } from "@/lib/cms/server/bulk-approval.server";
-import { invalidBoostResponse, schemaPendingResponse } from "@/lib/cms/server/boost-guard";
+import { invalidBoostResponse } from "@/lib/cms/server/boost-guard";
+import { ProductValidationError } from "@/lib/cms/server/product-validation.server";
 import { VariantValidationError } from "@/lib/cms/server/product-writes.server";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,12 @@ export async function POST(request: Request) {
     const changeRequest = await submitBulkUpdateRequest(auth.user, products);
     return pendingApprovalResponse(changeRequest, { approvalRequired: true });
   } catch (error) {
+    if (error instanceof ProductValidationError) {
+      return NextResponse.json(
+        { error: error.message, field: error.field, productId: error.productId },
+        { status: 400 }
+      );
+    }
     if (error instanceof VariantValidationError) {
       return NextResponse.json(
         { error: error.message, field: "colorVariants", productId: error.productId, sku: error.sku },

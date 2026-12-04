@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  MAP_FLAG_SCALE,
   MAP_VIEWBOX,
+  normalizeFlagSize,
   type MapConnection,
+  type MapFlagSize,
   type ResolvedMapLocation,
 } from "@/lib/map-locations";
 import {
@@ -44,6 +47,7 @@ export interface InteractiveWorldMapProps {
   showConnections?: boolean;
   /** Public map: also show the green pin dot under flags (default: flags only). */
   showPinDots?: boolean;
+  flagSize?: MapFlagSize;
   editable?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
@@ -57,6 +61,7 @@ export function InteractiveWorldMap({
   connections,
   showConnections = true,
   showPinDots = false,
+  flagSize,
   editable = false,
   selectedId = null,
   onSelect,
@@ -211,13 +216,14 @@ export function InteractiveWorldMap({
     });
   }, [connectionSlots, connectionDelays, locations]);
 
+  const flagScale = MAP_FLAG_SCALE[normalizeFlagSize(flagSize)];
   const flagWidth =
-    mapSize.width > 0
+    (mapSize.width > 0
       ? Math.min(
           FLAG_MAX_WIDTH_PX,
           Math.max(FLAG_MIN_WIDTH_PX, mapSize.width * FLAG_WIDTH_RATIO)
         )
-      : FLAG_MAX_WIDTH_PX;
+      : FLAG_MAX_WIDTH_PX) * flagScale;
   const flagOffset =
     mapSize.height > 0
       ? Math.max(4, mapSize.height * FLAG_OFFSET_RATIO)
@@ -546,6 +552,24 @@ export function InteractiveWorldMap({
         const topPercent = (location.y / MAP_VIEWBOX.height) * 100;
         const isEmphasized =
           highlightedId === location.id && !suppressFlagEmphasis;
+        const pinned = editable || showPinDots;
+
+        // Public map: keep the (emphasized) flag fully inside the map box.
+        let left = `${leftPercent}%`;
+        let top = pinned ? `calc(${topPercent}% - ${flagOffset}px)` : `${topPercent}%`;
+        if (!editable && mapSize.width > 0 && mapSize.height > 0) {
+          const h = flagWidth / 1.5;
+          const padX = (flagWidth * 1.35) / 2;
+          const padY = (h * 1.35) / 2;
+          const clamp = (v: number, lo: number, hi: number) =>
+            Math.min(Math.max(v, lo), Math.max(lo, hi));
+          const cx = clamp((leftPercent / 100) * mapSize.width, padX, mapSize.width - padX);
+          // Vertical centre of the flag box.
+          const cy0 = (topPercent / 100) * mapSize.height - (pinned ? flagOffset + h / 2 : 0);
+          const cy = clamp(cy0, padY, mapSize.height - padY);
+          left = `${cx}px`;
+          top = `${pinned ? cy + h / 2 : cy}px`;
+        }
 
         return (
           <div
@@ -558,8 +582,8 @@ export function InteractiveWorldMap({
               isEmphasized && "z-[2] scale-[1.35]"
             )}
             style={{
-              left: `${leftPercent}%`,
-              top: editable || showPinDots ? `calc(${topPercent}% - ${flagOffset}px)` : `${topPercent}%`,
+              left,
+              top,
               width: `${flagWidth}px`,
             }}
             aria-hidden
@@ -574,7 +598,7 @@ export function InteractiveWorldMap({
       </div>
 
       {!editable && (
-        <div className="relative mx-auto w-full max-w-3xl md:min-h-[10.25rem] md:max-w-4xl">
+        <div className="relative mx-auto w-full max-w-4xl md:min-h-[10.25rem] md:max-w-5xl">
           {activeLocation ? (
             <MapLocationInfoPanel
               location={activeLocation}

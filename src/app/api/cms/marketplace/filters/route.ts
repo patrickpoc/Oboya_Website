@@ -1,3 +1,4 @@
+import { productInCategory, productInSubcategory } from "@/lib/shop/product-taxonomy";
 import { NextResponse } from "next/server";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import { publicApiError } from "@/lib/security/public-error";
@@ -134,13 +135,13 @@ export async function PUT(request: Request) {
       .filter((id) => !nextSubcategoryIds.has(id));
 
     for (const categoryId of removedCategories) {
-      const usedBy = products.filter((product) => product.categoryId === categoryId).length;
+      const usedBy = products.filter((product) => productInCategory(product, categoryId)).length;
       if (usedBy > 0) {
         throw new ValidationError(`Category is used by ${usedBy} product(s).`);
       }
     }
     for (const subcategoryId of removedSubcategories) {
-      const usedBy = products.filter((product) => product.subcategoryId === subcategoryId).length;
+      const usedBy = products.filter((product) => productInSubcategory(product, subcategoryId)).length;
       if (usedBy > 0) {
         throw new ValidationError(`Subcategory is used by ${usedBy} product(s).`);
       }

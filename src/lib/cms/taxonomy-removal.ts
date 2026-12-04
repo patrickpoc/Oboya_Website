@@ -1,4 +1,5 @@
 import { getProductOptionIds } from "@/lib/shop/filter-groups";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type {
   ShopCategory,
@@ -24,6 +25,8 @@ export type ReferencePatch = Partial<
     CmsProduct,
     | "categoryId"
     | "subcategoryId"
+    | "categoryIds"
+    | "subcategoryIds"
     | "application"
     | "cultures"
     | "certifications"
@@ -36,6 +39,8 @@ type ProductRefs = Pick<
   CmsProduct,
   | "categoryId"
   | "subcategoryId"
+  | "categoryIds"
+  | "subcategoryIds"
   | "application"
   | "cultures"
   | "certifications"
@@ -103,12 +108,12 @@ export function productUsesTarget(
 ): boolean {
   switch (target.kind) {
     case "subcategory":
-      return product.subcategoryId === target.id;
-    case "category":
-      return (
-        product.categoryId === target.id ||
-        subcategoryIdsOf(doc, target.id).has(product.subcategoryId)
-      );
+      return normalizeTaxonomy(product).subcategoryIds.includes(target.id);
+    case "category": {
+      const { categoryIds, subcategoryIds } = normalizeTaxonomy(product);
+      const subs = subcategoryIdsOf(doc, target.id);
+      return categoryIds.includes(target.id) || subcategoryIds.some((id) => subs.has(id));
+    }
     case "option":
       return getProductOptionIds(product, target.groupId).includes(target.id);
     case "group":
@@ -144,19 +149,51 @@ export function resolveReplacement(
   return { ok: true, subcategoryId: id, categoryId: category.id };
 }
 
+/**
+ * Replaces the removed ids in place (so a primary stays primary), drops the
+ * other removed ids, dedupes, and makes sure the replacement is present.
+ */
+function replaceInList(list: string[], removed: Set<string>, replacement: string): string[] {
+  const next: string[] = [];
+  for (const id of list) next.push(removed.has(id) ? replacement : id);
+  if (!next.includes(replacement)) next.push(replacement);
+  return Array.from(new Set(next));
+}
+
 /** Patch for one affected product; empty object when nothing changes. */
 export function computeProductPatch(
   target: RemovalTarget,
   product: CmsProduct,
-  replacement: Extract<ResolvedReplacement, { ok: true }>
+  replacement: Extract<ResolvedReplacement, { ok: true }>,
+  doc?: Pick<TaxonomyDoc, "categories">
 ): ReferencePatch {
   switch (target.kind) {
     case "subcategory":
-    case "category":
+    case "category": {
+      if (!replacement.subcategoryId || !replacement.categoryId) return {};
+      const current = normalizeTaxonomy(product);
+      const removedSubs =
+        target.kind === "category"
+          ? subcategoryIdsOf(doc ?? { categories: [] }, target.id)
+          : new Set([target.id]);
+      const subcategoryIds = replaceInList(current.subcategoryIds, removedSubs, replacement.subcategoryId);
+      const removedCategories = new Set<string>();
+      if (target.kind === "category") removedCategories.add(target.id);
+      else {
+        // The parent goes too unless another kept subcategory still lives in it.
+        const parent = doc?.categories.find((c) => c.subcategories.some((s) => s.id === target.id));
+        if (parent && !parent.subcategories.some((s) => subcategoryIds.includes(s.id) && s.id !== replacement.subcategoryId)) {
+          removedCategories.add(parent.id);
+        }
+      }
+      const categoryIds = replaceInList(current.categoryIds, removedCategories, replacement.categoryId);
       return {
-        subcategoryId: replacement.subcategoryId ?? product.subcategoryId,
-        categoryId: replacement.categoryId ?? product.categoryId,
+        categoryIds,
+        subcategoryIds,
+        categoryId: categoryIds[0] ?? "",
+        subcategoryId: subcategoryIds[0] ?? "",
       };
+    }
     case "option":
       return groupPatch(
         product,

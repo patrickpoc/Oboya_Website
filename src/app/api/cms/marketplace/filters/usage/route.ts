@@ -9,6 +9,7 @@ import {
 import { noStoreHeaders } from "@/lib/security/http-cache";
 import { publicApiError } from "@/lib/security/public-error";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { productUsesTarget } from "@/lib/cms/taxonomy-removal";
 
 /** Filter usage counts without shipping the product catalog to the client. */
@@ -26,8 +27,9 @@ export async function GET() {
     const active = products;
     const subcategoryUsage: Record<string, number> = {};
     for (const product of active) {
-      subcategoryUsage[product.subcategoryId] =
-        (subcategoryUsage[product.subcategoryId] ?? 0) + 1;
+      for (const id of normalizeTaxonomy(product).subcategoryIds) {
+        subcategoryUsage[id] = (subcategoryUsage[id] ?? 0) + 1;
+      }
     }
     // Same predicate as the removal flow: a product reached only through one
     // of the category's subcategories counts as well.

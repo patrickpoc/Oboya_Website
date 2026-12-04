@@ -453,12 +453,12 @@
             "example": "演示滴灌带"
           },
           "categoryId": {
-            "meaning": "Category, written as its id or its exact name (upper or lower case does not matter); values must match your catalog. If blank, or if the value is unknown, the product loads under the first category (an unknown value also raises an error), so correct it in the preview.",
-            "example": "Irrigation"
+            "meaning": "Categories, written as ids or exact names (upper or lower case does not matter) and separated by ;. The first one is the primary. Values must match your catalog. If blank, or if a value is unknown, the product loads under the first category (an unknown value also raises an error), so correct it in the preview.",
+            "example": "Irrigation;Greenhouse"
           },
           "subcategoryId": {
-            "meaning": "Subcategory, as its id or exact name; values must match your catalog. It must belong to the category in the same row. Leave it blank only if you also leave the category blank. An unknown value raises an error and the first subcategory is used.",
-            "example": "Drip tape"
+            "meaning": "Subcategories, as ids or exact names, separated by ;. The first one is the primary. Each must belong to one of the row's categories. Leave blank only if you also leave the category blank. An unknown value raises an error.",
+            "example": "Drip tape;Sprinklers"
           },
           "moq": {
             "meaning": "Minimum order quantity: a whole number of 1 or more. Blank means 1. An invalid value also becomes 1 and raises an error.",
@@ -539,9 +539,27 @@
           "desc_zhCN": {
             "meaning": "Full product description in Simplified Chinese.",
             "example": "包含特点和使用说明的演示描述。"
+          },
+          "related_skus": {
+            "meaning": "SKUs of products that already exist, separated by ; (up to 24). They show first in the related-products carousel. An unknown SKU raises an error and the cell is ignored.",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "Product videos separated by ; (up to 6): YouTube or Vimeo links, or https:// video files from the media library. Invalid links raise an error and are skipped.",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "color or variation. It only applies to colors, and imported products have none yet, so the value is reported and ignored: set it later in Bulk Update.",
+            "example": "variation"
+          },
+          "default_swatch_label": {
+            "meaning": "1-2 letters for the base option when the product uses variation swatches. Blank uses the first characters of its English name.",
+            "example": "P"
           }
         }
-      }
+      },
+      "colExtras": "Related, videos, description",
+      "extrasSummary": "{related} related · {videos} videos"
     },
     "bulkUpdate": {
       "title": "Bulk Update",
@@ -655,6 +673,19 @@
       "preview": "Preview",
       "previewHint": "Approximate storefront rendering.",
       "imagesTitle": "Images",
+      "videosTitle": "Videos",
+      "videosHint": "Up to {max} videos, shown after the images in the shop gallery. Add a YouTube or Vimeo link, upload a file or pick one from the media library.",
+      "videoLinkPlaceholder": "YouTube or Vimeo link",
+      "videoLinkInvalid": "Enter a valid YouTube or Vimeo link, or use an uploaded video.",
+      "videoAddLink": "Add link",
+      "videoUploaded": "Video uploaded.",
+      "videoTitle": "Video title (optional)",
+      "videoMoveUp": "Move video up",
+      "videoMoveDown": "Move video down",
+      "videoRemove": "Remove video",
+      "videoPosterSelect": "Choose poster image",
+      "videoPosterChange": "Change poster image",
+      "videoPosterRemove": "Remove poster",
       "imagesBaseHint": "First image is the main catalog image. Recommended size: {size} ({ratio}) to avoid cropping.",
       "imagesColorAssignHint": " Assign each slot to one or more colors so the shop carousel changes with the selected swatch.",
       "imagesAddColorsHint": " Add color variations first to assign images per color.",
@@ -680,6 +711,15 @@
       "defaultProductColor": "Default product color",
       "defaultProductColorHint": "Uses the product gallery image, base prices, and product SKU. Shown first by default when additional colors exist.",
       "swatchColor": "Swatch color",
+      "swatchColorOptional": "Swatch color (optional, used for image matching)",
+      "swatchMode": "Swatch type",
+      "swatchModeColor": "Color",
+      "swatchModeLabel": "Variation",
+      "swatchModeColorHint": "The shop shows each option as a colored dot.",
+      "swatchModeLabelHint": "The shop shows 1–2 letters (e.g. P, M, GG) instead of a color. The default option uses its own letters, or the first 2 characters of its English name when left empty.",
+      "swatchLabel": "Letters (1–2)",
+      "swatchLabelPlaceholder": "e.g. GG",
+      "defaultSwatchLabel": "Default option letters (1–2, optional)",
       "defaultColorName": "Default color name",
       "defaultColorNamePlaceholder": "e.g. Black / Preto",
       "defaultColorSku": "Default color SKU: {sku} (from product registration)",
@@ -753,7 +793,41 @@
       "eyedropperUnsupported": "Eyedropper is not supported in this browser.",
       "featuredColor": "Show first in shop",
       "featuredColorBadge": "Shop default",
-      "featuredColorHint": "Pick which color shows first and preselected on shop cards, the product page and checkout suggestions."
+      "featuredColorHint": "Pick which color shows first and preselected on shop cards, the product page and checkout suggestions.",
+      "relatedTitle": "Related products",
+      "relatedDescription": "The carousel shown under this product. Hand-picked products come first; automatic suggestions fill the remaining slots.",
+      "relatedManualTitle": "Hand-picked products",
+      "relatedManualHint": "Search by name or SKU. These always show first, in this order (up to {max}). Drafts are kept here but hidden in the shop.",
+      "relatedSearchPlaceholder": "Search a product by name or SKU…",
+      "relatedMaxReached": "Limit of {max} hand-picked products reached",
+      "relatedLoadingProducts": "Loading products…",
+      "relatedNoResults": "No products found.",
+      "relatedLoadFailed": "Could not load the product list. Reload the page to try again.",
+      "relatedManualEmpty": "No hand-picked products yet. The carousel will use automatic suggestions only.",
+      "relatedManualCount": "{count} of {max}",
+      "relatedUnknownProduct": "Product not found (it may have been deleted) — remove it from the list.",
+      "relatedMoveUp": "Move up",
+      "relatedMoveDown": "Move down",
+      "relatedRemove": "Remove from related products",
+      "relatedOnDemand": "On demand",
+      "relatedNoPrice": "No price",
+      "relatedAutoTitle": "Automatic suggestions",
+      "relatedAutoHint": "How the remaining slots are filled after the hand-picked products.",
+      "relatedMode_auto": "Same category",
+      "relatedModeHint_auto": "Products from the same subcategory first, then the same category. Boosted and priced items rank higher.",
+      "relatedMode_custom": "Custom filters",
+      "relatedModeHint_custom": "Pick the categories, subcategories and filter options that suggestions must match.",
+      "relatedMode_off": "Off",
+      "relatedModeHint_off": "Show only the hand-picked products. The carousel is hidden if that list is empty.",
+      "relatedCustomRule": "A product qualifies when it is in at least one chosen category or subcategory and has at least one option from each chosen filter group. Subcategory matches rank first.",
+      "relatedCategories": "Categories",
+      "relatedSubcategories": "Subcategories",
+      "relatedFilterOptions": "Filter options",
+      "relatedPreviewTitle": "Preview",
+      "relatedPreviewHint": "What visitors will see (first {count}, published products only, all countries). Updates as you edit.",
+      "relatedPreviewEmpty": "Nothing to show yet — add products or widen the automatic filters.",
+      "relatedSourceManual": "Manual",
+      "relatedSourceAuto": "Auto"
     },
     "stubs": {
       "categories": {
@@ -946,12 +1020,12 @@
             "example": "100"
           },
           "category": {
-            "meaning": "Parent rows only. Category id or exact name; values must match your catalog. Unknown values raise an error. When you change the category, also fill subcategory, unless the product's current subcategory belongs to the new category.",
-            "example": "Irrigation"
+            "meaning": "Parent rows only. One or more categories, by id or exact name, separated by ;. The first one is the primary. The cell replaces the whole list; values must match your catalog. Unknown values raise an error.",
+            "example": "Irrigation;Greenhouse"
           },
           "subcategory": {
-            "meaning": "Parent rows only. Subcategory id or exact name; values must match your catalog. It must belong to the category (the one in this row, or the product's current one).",
-            "example": "Drip tape"
+            "meaning": "Parent rows only. One or more subcategories, by id or exact name, separated by ;. The first one is the primary. Each must belong to one of the product's categories (the ones in this row, or the current ones). The cell replaces the whole list.",
+            "example": "Drip tape;Sprinklers"
           },
           "application": {
             "meaning": "Parent rows only. One or more applications from the filter list, by id or label, separated by ; or |; values must match your catalog. It replaces the current list; one unknown value rejects the cell.",
@@ -1032,9 +1106,96 @@
           "sortOrder": {
             "meaning": "Color rows only: display order of the color, a whole number of 0 or more.",
             "example": "1"
+          },
+          "name_en": {
+            "meaning": "Parent rows only. Product name in English. Blank keeps the current name.",
+            "example": "Demo drip irrigation tape"
+          },
+          "name_ptBR": {
+            "meaning": "Parent rows only. Product name in Brazilian Portuguese. Blank keeps the current name.",
+            "example": "Fita de irrigação demo"
+          },
+          "name_es": {
+            "meaning": "Parent rows only. Product name in Spanish. Blank keeps the current name.",
+            "example": "Cinta de riego demo"
+          },
+          "name_zhCN": {
+            "meaning": "Parent rows only. Product name in Simplified Chinese. Blank keeps the current name.",
+            "example": "演示滴灌带"
+          },
+          "short_en": {
+            "meaning": "Parent rows only. Short description in English, plain text. Blank keeps the current text.",
+            "example": "Drip tape for greenhouses"
+          },
+          "short_ptBR": {
+            "meaning": "Parent rows only. Short description in Brazilian Portuguese, plain text. Blank keeps the current text.",
+            "example": "Fita gotejadora para estufas"
+          },
+          "short_es": {
+            "meaning": "Parent rows only. Short description in Spanish, plain text. Blank keeps the current text.",
+            "example": "Cinta de goteo para invernaderos"
+          },
+          "short_zhCN": {
+            "meaning": "Parent rows only. Short description in Simplified Chinese, plain text. Blank keeps the current text.",
+            "example": "温室滴灌带"
+          },
+          "desc_en": {
+            "meaning": "Parent rows only. Long description in English, with basic HTML. Tags that are not allowed are removed when saved and a warning is shown. Blank keeps the current text.",
+            "example": "<p>Long description</p>"
+          },
+          "desc_ptBR": {
+            "meaning": "Parent rows only. Long description in Brazilian Portuguese, with basic HTML. Tags that are not allowed are removed when saved and a warning is shown. Blank keeps the current text.",
+            "example": "<p>Descrição longa</p>"
+          },
+          "desc_es": {
+            "meaning": "Parent rows only. Long description in Spanish, with basic HTML. Tags that are not allowed are removed when saved and a warning is shown. Blank keeps the current text.",
+            "example": "<p>Descripción larga</p>"
+          },
+          "desc_zhCN": {
+            "meaning": "Parent rows only. Long description in Simplified Chinese, with basic HTML. Tags that are not allowed are removed when saved and a warning is shown. Blank keeps the current text.",
+            "example": "<p>详细说明</p>"
+          },
+          "related_skus": {
+            "meaning": "Parent rows only. SKUs of existing products to show first in the related-products carousel, separated by ; (up to 24). The cell replaces the current list; an unknown SKU rejects the cell.",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "Parent rows only. Product videos separated by ; (up to 6): YouTube or Vimeo links, or https:// video files from the media library. The cell replaces the current list; any other host is rejected.",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "Color rows only. color shows a colored dot; variation shows 1-2 letters from swatch_label instead. In variation mode every option of the product shows letters.",
+            "example": "variation"
+          },
+          "swatch_label": {
+            "meaning": "Color rows only. The 1-2 letters shown in variation mode. Required when swatch_type is variation.",
+            "example": "GG"
+          },
+          "default_swatch_label": {
+            "meaning": "Parent rows only. 1-2 letters for the base option in variation mode. Blank uses the first characters of its English name.",
+            "example": "P"
           }
         }
-      }
+      },
+      "showLocaleColumns": "Show all languages",
+      "hideLocaleColumns": "English only",
+      "editDescription": "Edit description",
+      "descriptionDialogTitle": "{field}",
+      "descriptionDialogHint": "Basic HTML is allowed. The preview shows what will be saved; anything not allowed is removed.",
+      "descriptionStripped": "This text contains HTML that is not allowed. It will be stripped when saved.",
+      "descriptionPreview": "Preview",
+      "descriptionLoading": "Loading full description...",
+      "descriptionLoadFailed": "Could not load the full description. Editing is disabled.",
+      "relatedPlaceholder": "SKU-1; SKU-2",
+      "unknownSkus": "Unknown SKU(s): {skus}",
+      "videoPlaceholder": "YouTube/Vimeo or https:// file; …",
+      "swatchColor": "Color",
+      "swatchVariation": "Variation",
+      "listModeLabel": "How to change the list",
+      "listModeSet": "Set (first selected = primary)",
+      "listModeAdd": "Add to current",
+      "listModeRemove": "Remove from current",
+      "listModeHint": "If the categories change, make sure every subcategory still belongs to one of them."
     }
   },
   "taxonomy": {
@@ -1045,8 +1206,18 @@
     "classificationHint": "Where this product belongs in the catalog.",
     "category": "Category",
     "subcategory": "Subcategory",
-    "selectCategoryFirst": "Select a category first",
-    "subcategoryHint": "Options depend on the selected category.",
+    "categoriesLabel": "Categories and subcategories",
+    "categories": "Categories",
+    "subcategories": "Subcategories",
+    "searchPlaceholder": "Search categories and subcategories…",
+    "noResults": "No matches",
+    "pickerHint": "The first selected is the primary one (star). Picking a subcategory also adds its category; removing a category removes its subcategories.",
+    "primary": "Primary",
+    "primaryLabel": "{label} is the primary",
+    "makePrimary": "Make {label} primary",
+    "addedParentCategory": "Category \"{label}\" was added too.",
+    "removedCategoryWithSubs": "Removed \"{label}\" and {count, plural, one {# subcategory} other {# subcategories}}.",
+    "categoryRequired": "Select at least one category and one subcategory.",
     "shopFilterAttributes": "Shop filter attributes",
     "shopFilterHint": "Shown to buyers in the catalog filter sidebar.",
     "manageOptions": "Manage options",
@@ -1056,6 +1227,7 @@
     "certifications": "Certifications",
     "countryOfOrigin": "Country of manufacture",
     "removeChip": "Remove {label}",
+    "unknownId": "Unknown: {id}",
     "clearAll": "Clear all",
     "notSpecified": "Not specified"
   },
@@ -2371,7 +2543,9 @@
       "placingActive": "Click the map to place the new country. Press Escape to cancel.",
       "cancelPlacing": "Cancel placing",
       "mapHint": "Click a marker to select a country. Drag a marker to move it, or focus it and use the arrow keys (Shift for bigger steps).",
-      "onMap": "On map",
+      "onMapCount": "{count} on map",
+      "flagSizeLabel": "Flag size",
+      "flagSize": { "sm": "Small", "md": "Medium", "lg": "Large" },
       "showPinDotsLabel": "Show green dot under flags",
       "showPinDotsHint": "Off: flags only. On: a green dot is shown under each flag on the public map.",
       "countryName": "Country name",

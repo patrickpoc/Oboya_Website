@@ -7,6 +7,7 @@ import { diffJson } from "@/lib/cms/approvals/diff";
 import { displayProductName } from "@/lib/cms/bulk-update/search-products";
 import { readProductByIdStrict } from "@/lib/cms/server/products.server";
 import { submitChangeRequest } from "@/lib/cms/server/approvals.server";
+import { assertProductWriteValid } from "@/lib/cms/server/product-validation.server";
 import {
   assertVariantChangesValid,
   mergeProductUpdate,
@@ -23,7 +24,9 @@ export async function submitBulkUpdateRequest(
   const prepared: Array<{ current: CmsProduct | null; product: CmsProduct }> = [];
   for (const incoming of products) {
     const current = (await readProductByIdStrict(incoming.id)) ?? null;
-    prepared.push({ current, product: mergeProductUpdate(incoming, current) });
+    const merged = mergeProductUpdate(incoming, current);
+    // Throws ProductValidationError (HTTP 400) before anything is held for approval.
+    prepared.push({ current, product: await assertProductWriteValid(merged, current) });
   }
   // Throws VariantValidationError (HTTP 400) before anything is held for approval.
   await assertVariantChangesValid(

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/cms/server/product-validation.server", () => ({
+  assertProductWriteValid: async (p: unknown) => p,
+  validateProductWrite: async (p: unknown) => ({ product: p }),
+  ProductValidationError: class extends Error {},
+}));
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/cms/server/cms-document.server", () => ({

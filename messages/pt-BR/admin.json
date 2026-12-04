@@ -452,12 +452,12 @@
             "example": "演示滴灌带"
           },
           "categoryId": {
-            "meaning": "Categoria, informada pelo id ou pelo nome exato (maiúsculas e minúsculas não importam); os valores devem corresponder ao seu catálogo. Se estiver em branco ou o valor for desconhecido, o produto é carregado na primeira categoria (um valor desconhecido também gera erro); corrija na pré-visualização.",
-            "example": "Irrigation"
+            "meaning": "Categorias, escritas como ids ou nomes exatos (maiúsculas e minúsculas não importam) e separadas por ;. A primeira é a principal. Os valores devem corresponder ao seu catálogo. Se estiver em branco, ou se um valor for desconhecido, o produto é carregado na primeira categoria (um valor desconhecido também gera um erro); corrija na prévia.",
+            "example": "Irrigação;Estufa"
           },
           "subcategoryId": {
-            "meaning": "Subcategoria, pelo id ou nome exato; os valores devem corresponder ao seu catálogo. Deve pertencer à categoria da mesma linha. Deixe em branco somente se a categoria também estiver em branco. Um valor desconhecido gera erro e a primeira subcategoria é usada.",
-            "example": "Drip tape"
+            "meaning": "Subcategorias, como ids ou nomes exatos, separadas por ;. A primeira é a principal. Cada uma deve pertencer a uma das categorias da linha. Deixe em branco somente se a categoria também estiver em branco. Um valor desconhecido gera um erro.",
+            "example": "Fita gotejadora;Aspersores"
           },
           "moq": {
             "meaning": "Quantidade mínima de pedido: número inteiro igual ou maior que 1. Em branco equivale a 1. Um valor inválido também vira 1 e gera erro.",
@@ -538,10 +538,28 @@
           "boost": {
             "meaning": "Impulso na listagem: número inteiro de 0 a 100. Valores maiores exibem o produto antes na ordem padrão da loja. Vazio significa 0. Um valor inválido vira 0 e gera um erro.",
             "example": "0"
+          },
+          "related_skus": {
+            "meaning": "SKUs de produtos já existentes, separados por ; (até 24). Aparecem primeiro no carrossel de produtos relacionados. Um SKU desconhecido gera um erro e a célula é ignorada.",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "Vídeos do produto separados por ; (até 6): links do YouTube ou Vimeo, ou arquivos de vídeo https:// da biblioteca de mídia. Links inválidos geram um erro e são ignorados.",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "color ou variation. Aplica-se somente a cores, e produtos importados ainda não têm nenhuma, então o valor é informado e ignorado: defina-o depois em Atualização em massa.",
+            "example": "variation"
+          },
+          "default_swatch_label": {
+            "meaning": "1-2 letras para a opção base quando o produto usa amostras de variação. Em branco usa os primeiros caracteres do nome em inglês.",
+            "example": "P"
           }
         },
         "rule4": "Use ponto como separador decimal (12.50). Em arquivo CSV, decimal com vírgula deve estar entre aspas (\"12,50\"); caso contrário, use ponto. Não use separadores de milhar."
-      }
+      },
+      "colExtras": "Relacionados, vídeos, descrição",
+      "extrasSummary": "{related} relacionados · {videos} vídeos"
     },
     "bulkUpdate": {
       "title": "Atualização em massa",
@@ -753,7 +771,63 @@
       "eyedropperUnsupported": "O conta-gotas não é suportado neste navegador.",
       "featuredColor": "Exibir primeiro na loja",
       "featuredColorBadge": "Padrão na loja",
-      "featuredColorHint": "Escolha qual cor aparece primeiro e já selecionada nos cards da loja, na página do produto e nas sugestões do checkout."
+      "featuredColorHint": "Escolha qual cor aparece primeiro e já selecionada nos cards da loja, na página do produto e nas sugestões do checkout.",
+      "videosTitle": "Vídeos",
+      "videosHint": "Até {max} vídeos, exibidos após as imagens na galeria da loja. Adicione um link do YouTube ou Vimeo, envie um arquivo ou escolha um da biblioteca de mídia.",
+      "videoLinkPlaceholder": "Link do YouTube ou Vimeo",
+      "videoLinkInvalid": "Informe um link válido do YouTube ou Vimeo, ou use um vídeo enviado.",
+      "videoAddLink": "Adicionar link",
+      "videoUploaded": "Vídeo enviado.",
+      "videoTitle": "Título do vídeo (opcional)",
+      "videoMoveUp": "Mover vídeo para cima",
+      "videoMoveDown": "Mover vídeo para baixo",
+      "videoRemove": "Remover vídeo",
+      "videoPosterSelect": "Escolher imagem de capa",
+      "videoPosterChange": "Alterar imagem de capa",
+      "videoPosterRemove": "Remover capa",
+      "swatchColorOptional": "Cor da amostra (opcional, usada para associar imagens)",
+      "swatchMode": "Tipo de amostra",
+      "swatchModeColor": "Cor",
+      "swatchModeLabel": "Variação",
+      "swatchModeColorHint": "A loja exibe cada opção como um ponto colorido.",
+      "swatchModeLabelHint": "A loja exibe 1–2 letras (ex.: P, M, GG) em vez de uma cor. A opção padrão usa suas próprias letras ou os 2 primeiros caracteres do nome em inglês quando vazia.",
+      "swatchLabel": "Letras (1–2)",
+      "swatchLabelPlaceholder": "ex.: GG",
+      "defaultSwatchLabel": "Letras da opção padrão (1–2, opcional)",
+      "relatedTitle": "Produtos relacionados",
+      "relatedDescription": "O carrossel exibido abaixo deste produto. Os produtos escolhidos manualmente vêm primeiro; sugestões automáticas preenchem as vagas restantes.",
+      "relatedManualTitle": "Produtos escolhidos manualmente",
+      "relatedManualHint": "Busque por nome ou SKU. Eles sempre aparecem primeiro, nesta ordem (até {max}). Rascunhos ficam aqui, mas ocultos na loja.",
+      "relatedSearchPlaceholder": "Buscar um produto por nome ou SKU…",
+      "relatedMaxReached": "Limite de {max} produtos escolhidos manualmente atingido",
+      "relatedLoadingProducts": "Carregando produtos…",
+      "relatedNoResults": "Nenhum produto encontrado.",
+      "relatedLoadFailed": "Não foi possível carregar a lista de produtos. Recarregue a página para tentar novamente.",
+      "relatedManualEmpty": "Nenhum produto escolhido manualmente ainda. O carrossel usará apenas sugestões automáticas.",
+      "relatedManualCount": "{count} de {max}",
+      "relatedUnknownProduct": "Produto não encontrado (pode ter sido excluído) — remova-o da lista.",
+      "relatedMoveUp": "Mover para cima",
+      "relatedMoveDown": "Mover para baixo",
+      "relatedRemove": "Remover dos produtos relacionados",
+      "relatedOnDemand": "Sob consulta",
+      "relatedNoPrice": "Sem preço",
+      "relatedAutoTitle": "Sugestões automáticas",
+      "relatedAutoHint": "Como as vagas restantes são preenchidas após os produtos escolhidos manualmente.",
+      "relatedMode_auto": "Mesma categoria",
+      "relatedModeHint_auto": "Primeiro produtos da mesma subcategoria, depois da mesma categoria. Itens impulsionados e com preço ficam mais bem posicionados.",
+      "relatedMode_custom": "Filtros personalizados",
+      "relatedModeHint_custom": "Escolha as categorias, subcategorias e opções de filtro que as sugestões devem atender.",
+      "relatedMode_off": "Desativado",
+      "relatedModeHint_off": "Exibe apenas os produtos escolhidos manualmente. O carrossel fica oculto se essa lista estiver vazia.",
+      "relatedCustomRule": "Um produto se qualifica quando está em pelo menos uma categoria ou subcategoria escolhida e tem pelo menos uma opção de cada grupo de filtros escolhido. As correspondências de subcategoria vêm primeiro.",
+      "relatedCategories": "Categorias",
+      "relatedSubcategories": "Subcategorias",
+      "relatedFilterOptions": "Opções de filtro",
+      "relatedPreviewTitle": "Prévia",
+      "relatedPreviewHint": "O que os visitantes verão (primeiros {count}, apenas produtos publicados, todos os países). Atualiza conforme você edita.",
+      "relatedPreviewEmpty": "Nada para exibir ainda — adicione produtos ou amplie os filtros automáticos.",
+      "relatedSourceManual": "Manual",
+      "relatedSourceAuto": "Auto"
     },
     "stubs": {
       "categories": {
@@ -944,12 +1018,12 @@
             "example": "100"
           },
           "category": {
-            "meaning": "Somente linhas-mãe. Id ou nome exato da categoria; os valores devem corresponder ao seu catálogo. Valores desconhecidos geram erro. Ao alterar a categoria, preencha também a subcategoria, a menos que a subcategoria atual do produto pertença à nova categoria.",
-            "example": "Irrigation"
+            "meaning": "Somente linhas-mãe. Uma ou mais categorias, por id ou nome exato, separadas por ;. A primeira é a principal. A célula substitui a lista inteira; os valores devem corresponder ao seu catálogo. Valores desconhecidos geram um erro.",
+            "example": "Irrigação;Estufa"
           },
           "subcategory": {
-            "meaning": "Somente linhas-mãe. Id ou nome exato da subcategoria; os valores devem corresponder ao seu catálogo. Deve pertencer à categoria (a desta linha ou a atual do produto).",
-            "example": "Drip tape"
+            "meaning": "Somente linhas-mãe. Uma ou mais subcategorias, por id ou nome exato, separadas por ;. A primeira é a principal. Cada uma deve pertencer a uma das categorias do produto (as desta linha ou as atuais). A célula substitui a lista inteira.",
+            "example": "Fita gotejadora;Aspersores"
           },
           "application": {
             "meaning": "Somente linhas-mãe. Uma ou mais aplicações da lista de filtros, por id ou rótulo, separadas por ; ou |; os valores devem corresponder ao seu catálogo. Substitui a lista atual; um valor desconhecido rejeita a célula.",
@@ -1030,11 +1104,98 @@
           "sortOrder": {
             "meaning": "Somente linhas de cor: ordem de exibição da cor, número inteiro igual ou maior que 0.",
             "example": "1"
+          },
+          "name_en": {
+            "meaning": "Somente linhas-mãe. Nome do produto em inglês. Em branco mantém o nome atual.",
+            "example": "Demo drip irrigation tape"
+          },
+          "short_en": {
+            "meaning": "Somente linhas-mãe. Descrição curta em inglês, texto simples. Em branco mantém o texto atual.",
+            "example": "Drip tape for greenhouses"
+          },
+          "desc_en": {
+            "meaning": "Somente linhas-mãe. Descrição longa em inglês, com HTML básico. Tags não permitidas são removidas ao salvar e um aviso é exibido. Em branco mantém o texto atual.",
+            "example": "<p>Long description</p>"
+          },
+          "name_ptBR": {
+            "meaning": "Somente linhas-mãe. Nome do produto em português do Brasil. Em branco mantém o nome atual.",
+            "example": "Fita de irrigação demo"
+          },
+          "short_ptBR": {
+            "meaning": "Somente linhas-mãe. Descrição curta em português do Brasil, texto simples. Em branco mantém o texto atual.",
+            "example": "Fita gotejadora para estufas"
+          },
+          "desc_ptBR": {
+            "meaning": "Somente linhas-mãe. Descrição longa em português do Brasil, com HTML básico. Tags não permitidas são removidas ao salvar e um aviso é exibido. Em branco mantém o texto atual.",
+            "example": "<p>Descrição longa</p>"
+          },
+          "name_es": {
+            "meaning": "Somente linhas-mãe. Nome do produto em espanhol. Em branco mantém o nome atual.",
+            "example": "Cinta de riego demo"
+          },
+          "short_es": {
+            "meaning": "Somente linhas-mãe. Descrição curta em espanhol, texto simples. Em branco mantém o texto atual.",
+            "example": "Cinta de goteo para invernaderos"
+          },
+          "desc_es": {
+            "meaning": "Somente linhas-mãe. Descrição longa em espanhol, com HTML básico. Tags não permitidas são removidas ao salvar e um aviso é exibido. Em branco mantém o texto atual.",
+            "example": "<p>Descripción larga</p>"
+          },
+          "name_zhCN": {
+            "meaning": "Somente linhas-mãe. Nome do produto em chinês simplificado. Em branco mantém o nome atual.",
+            "example": "演示滴灌带"
+          },
+          "short_zhCN": {
+            "meaning": "Somente linhas-mãe. Descrição curta em chinês simplificado, texto simples. Em branco mantém o texto atual.",
+            "example": "温室滴灌带"
+          },
+          "desc_zhCN": {
+            "meaning": "Somente linhas-mãe. Descrição longa em chinês simplificado, com HTML básico. Tags não permitidas são removidas ao salvar e um aviso é exibido. Em branco mantém o texto atual.",
+            "example": "<p>详细说明</p>"
+          },
+          "related_skus": {
+            "meaning": "Somente linhas-mãe. SKUs de produtos existentes a exibir primeiro no carrossel de produtos relacionados, separados por ; (até 24). A célula substitui a lista atual; um SKU desconhecido rejeita a célula.",
+            "example": "DEMO-002;DEMO-003"
+          },
+          "video_urls": {
+            "meaning": "Somente linhas-mãe. Vídeos do produto separados por ; (até 6): links do YouTube ou Vimeo, ou arquivos de vídeo https:// da biblioteca de mídia. A célula substitui a lista atual; qualquer outro host é rejeitado.",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          },
+          "swatch_type": {
+            "meaning": "Somente linhas de cor. color exibe um ponto colorido; variation exibe 1-2 letras de swatch_label. No modo variation, todas as opções do produto exibem letras.",
+            "example": "variation"
+          },
+          "swatch_label": {
+            "meaning": "Somente linhas de cor. As 1-2 letras exibidas no modo variation. Obrigatório quando swatch_type é variation.",
+            "example": "GG"
+          },
+          "default_swatch_label": {
+            "meaning": "Somente linhas-mãe. 1-2 letras para a opção base no modo variation. Em branco usa os primeiros caracteres do nome em inglês.",
+            "example": "P"
           }
         },
         "rule4": "Use ponto como separador decimal (10.50). Em arquivo CSV, decimal com vírgula deve estar entre aspas (\"10,50\"); caso contrário, use ponto. Não use separadores de milhar."
       },
-      "boostHint": "Impulso na listagem, de 0 a 100. Valores maiores exibem o produto antes na loja. 0 mantém a ordem normal."
+      "boostHint": "Impulso na listagem, de 0 a 100. Valores maiores exibem o produto antes na loja. 0 mantém a ordem normal.",
+      "showLocaleColumns": "Mostrar todos os idiomas",
+      "hideLocaleColumns": "Somente inglês",
+      "editDescription": "Editar descrição",
+      "descriptionDialogTitle": "{field}",
+      "descriptionDialogHint": "HTML básico é permitido. A prévia mostra o que será salvo; o que não for permitido é removido.",
+      "descriptionStripped": "Este texto contém HTML não permitido. Ele será removido ao salvar.",
+      "descriptionPreview": "Prévia",
+      "descriptionLoading": "Carregando a descrição completa...",
+      "descriptionLoadFailed": "Não foi possível carregar a descrição completa. A edição está desativada.",
+      "relatedPlaceholder": "SKU-1; SKU-2",
+      "unknownSkus": "SKU(s) desconhecido(s): {skus}",
+      "videoPlaceholder": "YouTube/Vimeo ou arquivo https://; …",
+      "swatchColor": "Cor",
+      "swatchVariation": "Variação",
+      "listModeLabel": "Como alterar a lista",
+      "listModeSet": "Definir (primeiro selecionado = principal)",
+      "listModeAdd": "Adicionar à atual",
+      "listModeRemove": "Remover da atual",
+      "listModeHint": "Se as categorias mudarem, confirme que cada subcategoria ainda pertence a uma delas."
     }
   },
   "taxonomy": {
@@ -1045,8 +1206,6 @@
     "classificationHint": "Onde este produto fica no catálogo.",
     "category": "Categoria",
     "subcategory": "Subcategoria",
-    "selectCategoryFirst": "Selecione uma categoria primeiro",
-    "subcategoryHint": "As opções dependem da categoria selecionada.",
     "shopFilterAttributes": "Atributos de filtro da loja",
     "shopFilterHint": "Exibidos aos compradores na barra de filtros do catálogo.",
     "manageOptions": "Gerenciar opções",
@@ -1056,8 +1215,21 @@
     "certifications": "Certificações",
     "countryOfOrigin": "País de fabricação",
     "removeChip": "Remover {label}",
+    "unknownId": "Desconhecido: {id}",
     "clearAll": "Limpar tudo",
-    "notSpecified": "Não especificado"
+    "notSpecified": "Não especificado",
+    "categoriesLabel": "Categorias e subcategorias",
+    "categories": "Categorias",
+    "subcategories": "Subcategorias",
+    "searchPlaceholder": "Buscar categorias e subcategorias…",
+    "noResults": "Nenhum resultado",
+    "pickerHint": "O primeiro selecionado é o principal (estrela). Escolher uma subcategoria também adiciona sua categoria; remover uma categoria remove suas subcategorias.",
+    "primary": "Principal",
+    "primaryLabel": "{label} é a principal",
+    "makePrimary": "Tornar {label} a principal",
+    "addedParentCategory": "A categoria \"{label}\" também foi adicionada.",
+    "removedCategoryWithSubs": "Removido \"{label}\" e {count, plural, one {# subcategoria} other {# subcategorias}}.",
+    "categoryRequired": "Selecione pelo menos uma categoria e uma subcategoria."
   },
   "roles": {
     "super_admin": "Superadministrador",
@@ -2404,9 +2576,15 @@
         "officeInvalidEmail": "Escritório com e-mail inválido",
         "officeNoCompany": "Escritório sem nome da empresa"
       },
-      "onMap": "No mapa",
       "showPinDotsLabel": "Exibir ponto verde sob as bandeiras",
-      "showPinDotsHint": "Desativado: apenas bandeiras. Ativado: um ponto verde é exibido sob cada bandeira no mapa público."
+      "showPinDotsHint": "Desativado: apenas bandeiras. Ativado: um ponto verde é exibido sob cada bandeira no mapa público.",
+      "onMapCount": "{count} no mapa",
+      "flagSizeLabel": "Tamanho da bandeira",
+      "flagSize": {
+        "sm": "Pequena",
+        "md": "Média",
+        "lg": "Grande"
+      }
     }
   },
   "website": {

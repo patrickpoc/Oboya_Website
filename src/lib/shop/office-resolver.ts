@@ -60,12 +60,16 @@ export function getPrimaryOfficeByCountryCode(
   mapData?: MapLocationsData
 ): ResolvedOffice | null {
   const locations = getMapLocationsForLocale(locale, mapData);
-  const location = locations.find(
-    (item) => item.flag.toUpperCase() === countryCode.toUpperCase()
+  const matching = locations.filter(
+    (item) => item.flag.toUpperCase() === countryCode.toUpperCase() && item.offices.length > 0
   );
-  if (!location || location.offices.length === 0) return null;
+  if (matching.length === 0) return null;
 
   const shopCountry = getCountryByCode(countryCode);
-  const office = pickPrimaryOffice(location, shopCountry?.primaryOfficeId);
+  const primaryId = shopCountry?.primaryOfficeId;
+  const location =
+    (primaryId && matching.find((item) => item.offices.some((o) => o.id === primaryId))) ||
+    matching[0];
+  const office = pickPrimaryOffice(location, primaryId);
   return toResolvedOffice(location, office);
 }

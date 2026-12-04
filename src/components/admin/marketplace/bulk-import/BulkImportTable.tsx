@@ -29,6 +29,7 @@ import type {
   ImportWorkspaceRow,
 } from "@/lib/cms/bulk-import/types";
 import type { CmsStatus } from "@/lib/cms/types";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -41,7 +42,15 @@ type Props = {
 };
 
 /** Header cells in the table; keep in sync with the <thead> above. */
-const IMPORT_TABLE_COLUMNS = 16;
+const IMPORT_TABLE_COLUMNS = 17;
+
+/** Fields shown (read-only) in the extras column. */
+const EXTRA_FIELDS: ImportEditableField[] = [
+  "description",
+  "relatedProductIds",
+  "videos",
+  "defaultSwatchLabel",
+];
 
 const TH =
   "whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-oboya-blue-dark/70";
@@ -97,6 +106,15 @@ function CellShell({
         </p>
       ))}
     </div>
+  );
+}
+
+function MoreBadge({ count }: { count: number }) {
+  if (count <= 1) return null;
+  return (
+    <span className="inline-flex rounded bg-oboya-blue/10 px-1.5 py-0.5 text-[10px] font-medium text-oboya-blue">
+      +{count - 1}
+    </span>
   );
 }
 
@@ -173,6 +191,7 @@ export function BulkImportTable({
             <th className={TH}>{t("colShortPtBr")}</th>
             <th className={TH}>{t("colShortEs")}</th>
             <th className={TH}>{t("colShortZhCn")}</th>
+            <th className={TH}>{t("colExtras")}</th>
             <th className={cn(TH, STICKY_RIGHT_HEAD)} />
           </tr>
         </thead>
@@ -263,6 +282,7 @@ export function BulkImportTable({
                         </option>
                       ))}
                     </select>
+                    <MoreBadge count={normalizeTaxonomy(product).categoryIds.length} />
                   </CellShell>
                 </td>
                 <td className={TD}>
@@ -282,6 +302,7 @@ export function BulkImportTable({
                         </option>
                       ))}
                     </select>
+                    <MoreBadge count={normalizeTaxonomy(product).subcategoryIds.length} />
                   </CellShell>
                 </td>
                 <td className={cn(TD, "min-w-[11rem]")}>
@@ -384,6 +405,29 @@ export function BulkImportTable({
                     </CellShell>
                   </td>
                 ))}
+                <td className={cn(TD, "min-w-[14rem]")}>
+                  <div className="space-y-1 text-[11px] font-normal text-muted-foreground">
+                    <p>
+                      {t("extrasSummary", {
+                        related: product.relatedProductIds?.length ?? 0,
+                        videos: product.videos?.length ?? 0,
+                      })}
+                    </p>
+                    {EXTRA_FIELDS.flatMap((field) =>
+                      issuesForImportProduct(issues, row.productId, field)
+                    ).map((issue) => (
+                      <p
+                        key={`${issue.field}-${issue.message}`}
+                        className={cn(
+                          "text-[10px] leading-tight",
+                          issue.status === "blocked" ? "text-red-700" : "text-amber-800"
+                        )}
+                      >
+                        {issue.message}
+                      </p>
+                    ))}
+                  </div>
+                </td>
                 <td className={cn(TD, STICKY_RIGHT_BODY)}>
                   <Button
                     type="button"

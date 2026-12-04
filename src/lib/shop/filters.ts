@@ -7,6 +7,7 @@ import type {
 import { resolveCatalogPrice } from "@/lib/shop/color-variants";
 import { compareBoostDesc } from "@/lib/shop/boost";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
+import { productCategoryIds, productInCategory, productSubcategoryIds } from "@/lib/shop/product-taxonomy";
 
 function matchesSearch(product: ShopProduct, query: string): boolean {
   if (!query.trim()) return true;
@@ -31,7 +32,7 @@ function matchesSearch(product: ShopProduct, query: string): boolean {
       (variant.sku || "").toLowerCase().includes(q)
     ) ||
     product.tags.some((tag) => tag.toLowerCase().includes(q)) ||
-    product.categoryId.toLowerCase().includes(q) ||
+    productCategoryIds(product).some((id) => id.toLowerCase().includes(q)) ||
     nameValues.some((name) => name.includes(q))
   );
 }
@@ -41,12 +42,12 @@ function matchesFilters(
   filters: ShopFilters,
   currency: CurrencyCode | null
 ): boolean {
-  if (filters.categoryId && product.categoryId !== filters.categoryId) {
+  if (filters.categoryId && !productInCategory(product, filters.categoryId)) {
     return false;
   }
   if (
     filters.subcategoryIds.length > 0 &&
-    !filters.subcategoryIds.includes(product.subcategoryId)
+    !productSubcategoryIds(product).some((id) => filters.subcategoryIds.includes(id))
   ) {
     return false;
   }

@@ -16,7 +16,13 @@ import type {
 } from "@/lib/cms/bulk-update/types";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
-import { validateColorVariants } from "@/lib/shop/color-variants";
+import { normalizeSwatchLabel, validateColorVariants } from "@/lib/shop/color-variants";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { MAX_MANUAL_RELATED_PRODUCTS } from "@/lib/shop/related-products";
+import { validateProductVideos } from "@/lib/cms/product-videos-validation";
+import { htmlWouldBeStripped } from "@/lib/cms/html-strip-warning";
+import { validateProductDescriptionHtml } from "@/lib/cms/sanitize-rich-html.shared";
+import { BULK_TEXT_FIELDS, bulkTextValue, getInvalidVideoUrls, type BulkTextField } from "@/lib/cms/bulk-update/diff";
 import { isAllowlistedImageSrc } from "@/lib/shop/image-host";
 
 function optionIdsForGroup(
@@ -116,44 +122,48 @@ function validateParentRow(
   }
 
   if (changed.has("categoryId") || changed.has("subcategoryId")) {
-    if (product.categoryId) {
-      const categoryExists = catalog.categories.some((c) => c.id === product.categoryId);
-      if (!categoryExists) {
-        pushIssue(
-          issues,
-          row,
-          "categoryId",
-          "blocked",
-          `${BULK_FIELD_LABELS.categoryId} "${product.categoryId}" is not a valid category.`,
-          "Select an existing category."
-        );
-      }
+    const { categoryIds, subcategoryIds } = normalizeTaxonomy(product);
+    const unknownCategory = categoryIds.find(
+      (id) => !catalog.categories.some((c) => c.id === id)
+    );
+    if (unknownCategory) {
+      pushIssue(
+        issues,
+        row,
+        "categoryId",
+        "blocked",
+        `${BULK_FIELD_LABELS.categoryId} "${unknownCategory}" is not a valid category.`,
+        "Select an existing category."
+      );
     }
-
-    if (product.subcategoryId) {
-      if (!product.categoryId) {
+    if (subcategoryIds.length > 0 && categoryIds.length === 0) {
+      pushIssue(
+        issues,
+        row,
+        "subcategoryId",
+        "blocked",
+        "Subcategory requires a category.",
+        "Select a category first, then a compatible subcategory."
+      );
+    } else {
+      // A subcategory is valid when it belongs to any of the product's categories.
+      const orphan = subcategoryIds.find(
+        (sub) => !categoryIds.some((cat) => subcategoryBelongsToCategory(catalog, cat, sub))
+      );
+      if (orphan) {
         pushIssue(
           issues,
           row,
           "subcategoryId",
           "blocked",
-          "Subcategory requires a category.",
-          "Select a category first, then a compatible subcategory."
-        );
-      } else if (
-        !subcategoryBelongsToCategory(catalog, product.categoryId, product.subcategoryId)
-      ) {
-        pushIssue(
-          issues,
-          row,
-          "subcategoryId",
-          "blocked",
-          `Subcategory "${product.subcategoryId}" is not compatible with Category "${product.categoryId}".`,
-          "Select a compatible subcategory or change the category."
+          `Subcategory "${orphan}" is not compatible with the selected categories.`,
+          "Select a compatible subcategory or change the categories."
         );
       }
     }
   }
+
+  validateContentFields(row, changed, issues, catalog);
 
   const multiChecks: Array<{
     field: BulkEditableField;
@@ -282,6 +292,7 @@ function validateParentRow(
         "Add a product name before enabling Shop availability."
       );
     }
+    const taxonomy = normalizeTaxonomy(product);
     if (!product.categoryId || !product.subcategoryId) {
       pushIssue(
         issues,
@@ -292,7 +303,9 @@ function validateParentRow(
         "Fill Category and Subcategory before enabling Shop."
       );
     } else if (
-      !subcategoryBelongsToCategory(catalog, product.categoryId, product.subcategoryId)
+      !taxonomy.subcategoryIds.every((sub) =>
+        taxonomy.categoryIds.some((cat) => subcategoryBelongsToCategory(catalog, cat, sub))
+      )
     ) {
       pushIssue(
         issues,
@@ -345,6 +358,96 @@ function validateParentRow(
   }
 
   return issues;
+}
+
+function validateContentFields(
+  row: BulkWorkspaceRow,
+  changed: Set<BulkEditableField>,
+  issues: BulkValidationIssue[],
+  catalog: BulkUpdateCatalog
+) {
+  const product = row.pending;
+  for (const field of Object.keys(BULK_TEXT_FIELDS) as BulkTextField[]) {
+    if (!changed.has(field) || BULK_TEXT_FIELDS[field][0] !== "description") continue;
+    const html = bulkTextValue(product, field);
+    try {
+      validateProductDescriptionHtml(html, BULK_FIELD_LABELS[field]);
+    } catch (error) {
+      pushIssue(
+        issues,
+        row,
+        field,
+        "blocked",
+        error instanceof Error ? error.message : "Invalid description.",
+        "Shorten the description or remove images."
+      );
+      continue;
+    }
+    if (htmlWouldBeStripped(html)) {
+      pushIssue(
+        issues,
+        row,
+        field,
+        "warning",
+        `${BULK_FIELD_LABELS[field]} contains HTML that is not allowed; it will be stripped when saved.`,
+        "Use only basic formatting (paragraphs, headings, lists, links, images)."
+      );
+    }
+  }
+
+  if (changed.has("relatedProductIds")) {
+    const ids = product.relatedProductIds ?? [];
+    const refs = catalog.productRefs;
+    const previous = new Set(row.original.relatedProductIds ?? []);
+    const unknown = refs ? ids.filter((id) => !refs.idToSku.has(id) && !previous.has(id)) : [];
+    if (ids.length > MAX_MANUAL_RELATED_PRODUCTS) {
+      pushIssue(
+        issues,
+        row,
+        "relatedProductIds",
+        "blocked",
+        `At most ${MAX_MANUAL_RELATED_PRODUCTS} related products can be chosen by hand.`,
+        "Remove some related SKUs."
+      );
+    } else if (unknown.length > 0) {
+      pushIssue(
+        issues,
+        row,
+        "relatedProductIds",
+        "blocked",
+        `Unknown related product(s): ${unknown.join(", ")}.`,
+        "Use SKUs of existing products."
+      );
+    }
+  }
+
+  if (changed.has("videos")) {
+    const error = validateProductVideos(product.videos ?? []);
+    if (error) {
+      pushIssue(
+        issues,
+        row,
+        "videos",
+        "blocked",
+        error,
+        "Use YouTube/Vimeo links or https:// video files from the media library."
+      );
+    }
+  }
+
+  if (
+    changed.has("defaultSwatchLabel") &&
+    Array.from((product.defaultSwatchLabel ?? "").trim()).length > 2
+  ) {
+    pushIssue(
+      issues,
+      row,
+      "defaultSwatchLabel",
+      "warning",
+      "Default swatch label is longer than 2 characters; only the first 2 are kept.",
+      "Use 1 or 2 characters."
+    );
+  }
 }
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -481,6 +584,29 @@ function validateVariantRow(
     }
   }
 
+  if (changed.has("variantSwatchLabel") || changed.has("variantSwatchType")) {
+    const label = variant.swatchLabel ?? "";
+    if (variant.swatchType === "label" && !normalizeSwatchLabel(label)) {
+      pushIssue(
+        issues,
+        row,
+        "variantSwatchLabel",
+        "blocked",
+        "Variation swatch needs a 1–2 character label.",
+        "Fill swatch_label, or set swatch_type to color."
+      );
+    } else if (Array.from(label.trim()).length > 2) {
+      pushIssue(
+        issues,
+        row,
+        "variantSwatchLabel",
+        "warning",
+        "Swatch label is longer than 2 characters; only the first 2 are kept.",
+        "Use 1 or 2 characters."
+      );
+    }
+  }
+
   if (changed.has("variantMoq")) {
     const moq = Number(variant.moq);
     if (!Number.isFinite(moq) || moq < 1 || !Number.isInteger(moq)) {
@@ -549,6 +675,18 @@ export function validateBulkUpdate(
 
   for (const row of rows) {
     if (row.kind === "parent") {
+      // A patch URL that failed parsing creates no entry, so report it even when nothing else changed.
+      const invalidVideoUrls = getInvalidVideoUrls(row.pending);
+      if (invalidVideoUrls.length > 0) {
+        pushIssue(
+          issues,
+          row,
+          "videos",
+          "blocked",
+          `Invalid video URL: ${invalidVideoUrls.join(", ")}.`,
+          "Use YouTube/Vimeo links or https:// video files from the media library."
+        );
+      }
       if (getChangedFields(row.original, row.pending, { kind: "parent" }).length > 0) {
         issues.push(...validateParentRow(row, catalog));
       }

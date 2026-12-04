@@ -38,6 +38,7 @@ export function LocalizedFieldGrid({
                 <Textarea
                   id={fieldId}
                   rows={rows}
+                  className="max-h-48 overflow-y-auto"
                   value={value[loc.value] ?? ""}
                   onChange={(e) => onChange(loc.value, e.target.value)}
                   placeholder={placeholder}

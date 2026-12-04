@@ -1,4 +1,6 @@
 import { normalizeBoost } from "@/lib/shop/boost";
+import { normalizeProductVideos } from "@/lib/shop/product-videos";
+import { normalizeRelatedFilters, normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { normalizeProductTag } from "@/lib/shop/product-tags";
 import {
   normalizeColorVariants,
@@ -43,6 +45,9 @@ function withDefaults(p: ShopProduct): CmsProduct {
   const moq = Number.isFinite(moqRaw) && moqRaw >= 1 ? Math.floor(moqRaw) : 1;
   return {
     ...p,
+    ...normalizeTaxonomy(p),
+    videos: normalizeProductVideos(p.videos),
+    relatedFilters: normalizeRelatedFilters(p.relatedFilters),
     moq,
     enabledCountries: p.enabledCountries ?? { ...p.availability },
     saleMode: p.saleMode === "quote" ? "quote" : "stock",

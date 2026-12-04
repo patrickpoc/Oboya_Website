@@ -31,6 +31,7 @@ import type { FaqsPageSettings } from "@/lib/cms/repositories/faqs-page-settings
 import type { CmsBlogPost } from "@/lib/cms/repositories/blog-repository";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import { readProductByIdStrict } from "@/lib/cms/server/products.server";
+import { assertProductWriteValid } from "@/lib/cms/server/product-validation.server";
 import {
   assertVariantChangesValid,
   createProductWrite,
@@ -147,8 +148,9 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
             ? withPricesFrom(payload.product, current)
             : payload.product;
           // Stored data may have changed since the request was made: re-check before writing.
-          await assertVariantChangesValid([{ incoming: next, previous: current }]);
-          await writeProduct(next, current);
+          const valid = await assertProductWriteValid(next, current);
+          await assertVariantChangesValid([{ incoming: valid, previous: current }]);
+          await writeProduct(valid, current);
         },
       };
 
@@ -160,8 +162,9 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
         },
         async apply(req) {
           const product = req.payloadProposed as CmsProduct;
-          await assertVariantChangesValid([{ incoming: product, previous: null }]);
-          await createProductWrite(product);
+          const valid = await assertProductWriteValid(product, null);
+          await assertVariantChangesValid([{ incoming: valid, previous: null }]);
+          await createProductWrite(valid);
         },
       };
 
@@ -239,17 +242,25 @@ async function buildApplier(changeType: ChangeTypeId): Promise<Applier | null> {
             currents.set(product.id, await currentProduct(product.id));
           }
           // Re-check against today's catalog; a failure applies nothing and fails the request.
+          const validated = new Map<string, CmsProduct>();
+          for (const product of payload.products) {
+            const previous = currents.get(product.id) ?? null;
+            validated.set(
+              product.id,
+              await assertProductWriteValid(mergeProductUpdate(product, previous), previous)
+            );
+          }
           await assertVariantChangesValid(
-            payload.products.map((product) => {
-              const previous = currents.get(product.id) ?? null;
-              return { incoming: mergeProductUpdate(product, previous), previous };
-            })
+            payload.products.map((product) => ({
+              incoming: validated.get(product.id) as CmsProduct,
+              previous: currents.get(product.id) ?? null,
+            }))
           );
           for (const product of payload.products) {
             const item = items.find((i) => i.productId === product.id);
             try {
               const current = currents.get(product.id) ?? null;
-              await writeProduct(mergeProductUpdate(product, current), current, {
+              await writeProduct(validated.get(product.id) ?? mergeProductUpdate(product, current), current, {
                 deferRevalidate: true,
                 skipFileSync: true,
               });

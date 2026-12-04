@@ -34,6 +34,9 @@ interface Props {
   className?: string;
   /** Codes to badge with `markedLabel` (e.g. already used elsewhere). */
   markedCodes?: string[];
+  /** Per-code count; when set, the badge uses `formatMarked` and selection is never redirected. */
+  markedCounts?: Record<string, number>;
+  formatMarked?: (count: number) => string;
   markedLabel?: string;
   /** When set, choosing a marked code calls this instead of `onChange`. */
   onSelectMarked?: (code: string) => void;
@@ -49,7 +52,9 @@ export function CountryFlagPicker({
   id,
   className,
   markedCodes,
+  markedCounts,
   markedLabel,
+  formatMarked,
   onSelectMarked,
   hideClear,
   placeholder,
@@ -200,7 +205,11 @@ export function CountryFlagPicker({
                     </span>
                     <span className="flex-1 truncate">{o.name}</span>
                     <span className="text-xs text-muted-foreground">{o.code}</span>
-                    {marked.has(o.code) && markedLabel ? (
+                    {markedCounts?.[o.code] && formatMarked ? (
+                      <span className="rounded-full bg-oboya-green/15 px-1.5 py-0.5 text-[10px] font-medium text-oboya-green">
+                        {formatMarked(markedCounts[o.code])}
+                      </span>
+                    ) : marked.has(o.code) && markedLabel ? (
                       <span className="rounded-full bg-oboya-green/15 px-1.5 py-0.5 text-[10px] font-medium text-oboya-green">
                         {markedLabel}
                       </span>

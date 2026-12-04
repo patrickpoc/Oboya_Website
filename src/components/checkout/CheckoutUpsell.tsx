@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useShop } from "@/contexts/ShopContext";
+import { productCategoryIds, productSubcategoryIds } from "@/lib/shop/product-taxonomy";
 import { useHorizontalCarousel } from "@/hooks/useHorizontalCarousel";
 import { getShopCatalog } from "@/lib/shop/catalog";
 import {
@@ -61,8 +62,8 @@ export function CheckoutUpsell({ popularProductIds }: { popularProductIds: strin
     for (const line of lines) {
       const quoted = getProductById(line.productId);
       if (!quoted) continue;
-      if (quoted.subcategoryId) subcategories.add(quoted.subcategoryId);
-      if (quoted.categoryId) categories.add(quoted.categoryId);
+      productSubcategoryIds(quoted).forEach((id) => subcategories.add(id));
+      productCategoryIds(quoted).forEach((id) => categories.add(id));
     }
 
     const popularRank = new Map(popularProductIds.map((id, index) => [id, index]));
@@ -76,10 +77,8 @@ export function CheckoutUpsell({ popularProductIds }: { popularProductIds: strin
         return (product.prices[currency] ?? 0) > 0;
       })
       .map((product) => {
-        const sameSubcategory = Boolean(
-          product.subcategoryId && subcategories.has(product.subcategoryId)
-        );
-        const sameCategory = Boolean(product.categoryId && categories.has(product.categoryId));
+        const sameSubcategory = productSubcategoryIds(product).some((id) => subcategories.has(id));
+        const sameCategory = productCategoryIds(product).some((id) => categories.has(id));
         const tier = sameSubcategory ? 0 : sameCategory ? 1 : popularRank.has(product.id) ? 2 : 3;
         return {
           product,

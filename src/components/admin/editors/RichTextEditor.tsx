@@ -34,6 +34,7 @@ import {
   MediaLibraryDialog,
   type MediaLibraryItem,
 } from "@/components/admin/media/MediaLibraryDialog";
+import { DATA_WIDTH_ATTRIBUTE, IMAGE_RESIZE_OPTIONS } from "@/components/admin/editors/resizable-image";
 import { uploadMediaFile } from "@/lib/cms/client/upload-media";
 import { FOLDER_WEBSITE_FILES } from "@/lib/cms/media-folder-ids";
 import {
@@ -96,6 +97,7 @@ const ResizableImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      "data-width": DATA_WIDTH_ATTRIBUTE,
       "data-align": {
         default: "center",
         parseHTML: (element) => element.getAttribute("data-align") ?? "center",
@@ -111,13 +113,7 @@ const ResizableImage = Image.extend({
   HTMLAttributes: {
     class: "rich-text-image",
   },
-  resize: {
-    enabled: true,
-    directions: ["top-left", "top-right", "bottom-left", "bottom-right"],
-    minWidth: 80,
-    minHeight: 80,
-    alwaysPreserveAspectRatio: true,
-  },
+  resize: IMAGE_RESIZE_OPTIONS,
 });
 
 interface RichTextEditorProps {

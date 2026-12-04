@@ -1,18 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { BulkTextField } from "@/lib/cms/bulk-update/diff";
 import Image from "next/image";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { BulkPriceInput } from "@/components/admin/marketplace/bulk-update/BulkPriceInput";
 import { PRODUCT_EDITOR_SELECT_CLASS } from "@/components/admin/marketplace/product-editor.constants";
+import {
+  BulkContentCells,
+  BulkContentHeaders,
+} from "@/components/admin/marketplace/bulk-update/BulkContentCells";
+import { CellShell } from "@/components/admin/marketplace/bulk-update/BulkCellShell";
 import { BulkVariantImageInput } from "@/components/admin/marketplace/bulk-update/BulkVariantImageInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   categoryOptions,
   filterOptionLabels,
-  formatFieldDisplayValue,
   marketOptions,
   resolveCatalogDisplayName,
   subcategoryOptions,
@@ -22,9 +27,9 @@ import {
 import { BULK_FIELD_LABELS } from "@/lib/cms/bulk-update/field-labels";
 import { displayProductName } from "@/lib/cms/bulk-update/search-products";
 import { issuesForProduct } from "@/lib/cms/bulk-update/validate";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
 import type {
-  BulkEditableField,
   BulkProductPatch,
   BulkUpdateCatalog,
   BulkValidationIssue,
@@ -59,6 +64,7 @@ type Props = {
     patch: BulkProductPatch,
     variantId?: string | null
   ) => void;
+  onSeedText: (productId: string, field: BulkTextField, value: string) => void;
 };
 
 /** @deprecated Import from `@/lib/cms/bulk-update/types` instead. */
@@ -85,80 +91,6 @@ const STICKY_RIGHT_BODY =
 const PRICE_CELL_SHELL = "min-w-[10.5rem]";
 const FIELD_CELL_SHELL = "min-w-[9rem]";
 const SELECT_CONTROL = cn(PRODUCT_EDITOR_SELECT_CLASS, CONTROL, "min-w-[9rem]");
-
-function CellShell({
-  field,
-  row,
-  catalog,
-  locale,
-  issues,
-  children,
-  className,
-}: {
-  field: BulkEditableField;
-  row: BulkWorkspaceRow;
-  catalog: BulkUpdateCatalog;
-  locale: string;
-  issues: BulkValidationIssue[];
-  children: ReactNode;
-  className?: string;
-}) {
-  const changed = row.changedFields.includes(field);
-  // Variant rows only see their own issues; the parent row never sees a sibling's.
-  const fieldIssues = issuesForProduct(
-    issues,
-    row.productId,
-    field,
-    row.kind === "variant" ? row.variantId : null
-  );
-  const blocked = fieldIssues.some((issue) => issue.status === "blocked");
-  const warning = fieldIssues.some((issue) => issue.status === "warning");
-  const original = formatFieldDisplayValue(
-    field,
-    row.original,
-    catalog,
-    locale,
-    row.variantId
-  );
-  const pending = formatFieldDisplayValue(
-    field,
-    row.pending,
-    catalog,
-    locale,
-    row.variantId
-  );
-
-  return (
-    <div
-      className={cn(
-        "space-y-1 rounded-md p-1",
-        blocked && "bg-red-50 ring-1 ring-red-200",
-        !blocked && warning && "bg-amber-50 ring-1 ring-amber-200",
-        !blocked && !warning && changed && "bg-emerald-50 ring-1 ring-emerald-200",
-        className
-      )}
-    >
-      {children}
-      {changed && (
-        <p className="break-words text-[10px] font-normal leading-tight text-emerald-700">
-          <span className="text-muted-foreground">{original || "—"}</span>
-          {" → "}
-          <span className="font-medium">{pending || "—"}</span>
-        </p>
-      )}
-      {blocked && (
-        <p className="text-[10px] font-normal leading-tight text-red-700">
-          {fieldIssues.find((i) => i.status === "blocked")?.message}
-        </p>
-      )}
-      {!blocked && warning && (
-        <p className="text-[10px] font-normal leading-tight text-amber-700">
-          {fieldIssues.find((i) => i.status === "warning")?.message}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function MultiSelectCell({
   options,
@@ -211,6 +143,19 @@ function MultiSelectCell({
   );
 }
 
+/** "+N" after the primary select when the product has more categories / subcategories. */
+function MoreBadge({ names }: { names: string[] }) {
+  if (names.length <= 1) return null;
+  return (
+    <span
+      className="inline-flex rounded bg-oboya-blue/10 px-1.5 py-0.5 text-[10px] font-medium text-oboya-blue"
+      title={names.join("; ")}
+    >
+      +{names.length - 1}
+    </span>
+  );
+}
+
 function DimmedDash() {
   return <span className="text-xs text-muted-foreground/50">—</span>;
 }
@@ -226,6 +171,7 @@ export function BulkProductTable({
   onToggleSelectAll,
   onRemove,
   onPatch,
+  onSeedText,
 }: Props) {
   const t = useTranslations("admin.products.bulk");
   const tCommon = useTranslations("admin.common");
@@ -234,6 +180,7 @@ export function BulkProductTable({
   const allSelected =
     productIds.length > 0 && productIds.every((id) => selectedIds.has(id));
   const focusRef = useRef<HTMLTableRowElement | null>(null);
+  const [localesExpanded, setLocalesExpanded] = useState(false);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
 
   const childCountByProduct = useMemo(() => {
@@ -296,8 +243,20 @@ export function BulkProductTable({
 
   return (
     <div className="rounded-xl border border-border/60 bg-white">
+      <div className="flex items-center justify-end border-b border-border/40 px-3 py-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          aria-expanded={localesExpanded}
+          onClick={() => setLocalesExpanded((value) => !value)}
+        >
+          {localesExpanded ? t("hideLocaleColumns") : t("showLocaleColumns")}
+        </Button>
+      </div>
       <div className="overflow-x-auto">
-        <table className="min-w-[3500px] w-full border-separate border-spacing-0 text-left text-sm">
+        <table className="min-w-[5200px] w-full border-separate border-spacing-0 text-left text-sm">
           <thead className="bg-oboya-soft-white">
             <tr>
               <th className={cn(TH, STICKY_LEFT_CHECK, "border-b border-border/60")}>
@@ -357,6 +316,7 @@ export function BulkProductTable({
               <th className={cn(TH, "min-w-[10rem] border-b border-border/60")}>{t("colColorNameZh")}</th>
               <th className={cn(TH, "min-w-[16rem] border-b border-border/60")}>{t("colVariantImage")}</th>
               <th className={cn(TH, "min-w-[6rem] border-b border-border/60")}>{t("colSortOrder")}</th>
+              <BulkContentHeaders expanded={localesExpanded} />
               <th
                 className={cn(TH, STICKY_RIGHT_HEAD, "border-b border-border/60")}
                 aria-label={tCommon("remove")}
@@ -598,6 +558,11 @@ export function BulkProductTable({
                             </option>
                           ))}
                         </select>
+                        <MoreBadge
+                          names={normalizeTaxonomy(product).categoryIds.map((id) =>
+                            resolveCatalogDisplayName(catalog, "category", id, locale)
+                          )}
+                        />
                       </CellShell>
                     ) : (
                       <DimmedDash />
@@ -634,6 +599,11 @@ export function BulkProductTable({
                             </option>
                           ))}
                         </select>
+                        <MoreBadge
+                          names={normalizeTaxonomy(product).subcategoryIds.map((id) =>
+                            resolveCatalogDisplayName(catalog, "subcategory", id, locale)
+                          )}
+                        />
                       </CellShell>
                     ) : (
                       <DimmedDash />
@@ -1133,6 +1103,15 @@ export function BulkProductTable({
                       <DimmedDash />
                     )}
                   </td>
+                  <BulkContentCells
+                    row={row}
+                    catalog={catalog}
+                    locale={locale}
+                    issues={issues}
+                    expanded={localesExpanded}
+                    onPatch={onPatch}
+                    onSeedText={onSeedText}
+                  />
                   <td className={cn(TD, STICKY_RIGHT_BODY, !isParent && STICKY_CHILD_BG)}>
                     {isParent ? (
                       <Button

@@ -9,7 +9,7 @@ import { ProductDescriptionContent } from "@/components/shop/product/ProductDesc
 import { ProductGallery } from "@/components/shop/drawers/ProductGallery";
 import { SpecificationTable } from "@/components/shop/drawers/SpecificationTable";
 import { DownloadsList } from "@/components/shop/drawers/DownloadsList";
-import { RelatedProducts } from "@/components/shop/drawers/RelatedProducts";
+import { RelatedProductsCarousel } from "@/components/shop/product/RelatedProductsCarousel";
 import { useShop } from "@/contexts/ShopContext";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import {
@@ -123,7 +123,7 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8 lg:gap-12">
-        <ProductGallery images={galleryImages} alt={name} />
+        <ProductGallery images={galleryImages} alt={name} videos={product.videos} />
 
         <div className="md:sticky md:top-24 md:self-start">
           <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
@@ -225,11 +225,7 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
         </div>
       ) : null}
 
-      {product.relatedProductIds.length > 0 ? (
-        <div className="mt-10">
-          <RelatedProducts ids={product.relatedProductIds} />
-        </div>
-      ) : null}
+      <RelatedProductsCarousel product={product} />
     </div>
   );
 }

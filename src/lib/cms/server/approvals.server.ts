@@ -352,7 +352,8 @@ export async function reviewChangeRequest(input: {
     // Typed validation errors are written for operators; anything else stays server-side.
     const userFacing =
       (error instanceof Error &&
-        (error.name === "ProductExistsError" || error.name === "VariantValidationError")) ||
+        (error.name === "ProductExistsError" || error.name === "VariantValidationError" ||
+          error.name === "ProductValidationError")) ||
       error instanceof CountriesValidationError;
     if (!userFacing) console.error("Failed to apply change request:", request.id, error);
     const message =

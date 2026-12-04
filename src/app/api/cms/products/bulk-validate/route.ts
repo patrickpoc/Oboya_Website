@@ -4,6 +4,7 @@ import type {
   BulkUpdateCatalog,
   BulkValidateRequest,
 } from "@/lib/cms/bulk-update/types";
+import { buildProductRefs } from "@/lib/cms/bulk-update/product-refs";
 import { createImportWorkspaceRow } from "@/lib/cms/bulk-import/diff";
 import { validateBulkImport } from "@/lib/cms/bulk-import/validate";
 import type { ImportCatalog } from "@/lib/cms/bulk-import/types";
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       categories: filters.categories,
       countries: currencies.countries,
       filterOptions: filters.filterOptions,
+      productRefs: buildProductRefs(products),
     };
 
     if (isCreate) {

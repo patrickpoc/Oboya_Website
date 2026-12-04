@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ProductColorVariant } from "@/lib/shop/types";
-import { getVariantDisplayName } from "@/lib/shop/color-variants";
+import { getSwatchPresentation, getVariantDisplayName } from "@/lib/shop/color-variants";
 import { formatShopPrice } from "@/lib/shop/format-price";
 
 const MAX_INLINE = 4;
@@ -92,7 +92,10 @@ export function ColorSwatchGroup({
 
   const renderSwatch = (variant: ProductColorVariant) => {
     const selected = variant.id === selectedId;
-    const label = getVariantDisplayName(variant, locale);
+    const swatch = getSwatchPresentation(variant);
+    const label =
+      getVariantDisplayName(variant, locale) ||
+      (swatch.kind === "label" ? swatch.label : "");
     const priceLabel =
       currency && typeof variant.prices[currency] === "number"
         ? formatShopPrice(variant.prices[currency] ?? 0, currency)
@@ -113,14 +116,22 @@ export function ColorSwatchGroup({
           setOpen(false);
         }}
         className={cn(
-          "box-border shrink-0 rounded-full border border-black/10 p-0 shadow-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue focus-visible:ring-offset-2",
+          "box-border shrink-0 rounded-full border border-black/10 p-0 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue focus-visible:ring-offset-2",
           dim,
+          swatch.kind === "label"
+            ? "flex items-center justify-center border-oboya-blue-dark/40 bg-transparent font-semibold leading-none text-oboya-blue-dark"
+            : "shadow-sm",
+          swatch.kind === "label" && (swatch.compact ? "text-[10px] tracking-tighter" : textSize),
           selected
             ? "ring-2 ring-oboya-blue ring-offset-1"
             : "hover:ring-1 hover:ring-oboya-blue/40"
         )}
-        style={{ backgroundColor: variant.color || "#888888" }}
-      />
+        style={
+          swatch.kind === "color" ? { backgroundColor: swatch.color } : undefined
+        }
+      >
+        {swatch.kind === "label" ? swatch.label : null}
+      </button>
     );
   };
 

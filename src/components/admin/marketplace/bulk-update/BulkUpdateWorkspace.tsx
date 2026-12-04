@@ -15,6 +15,7 @@ import {
 } from "@/components/admin/marketplace/BulkExecutionQueue";
 import { Button } from "@/components/ui/button";
 import { buildSkuOwners, countProductGroups } from "@/lib/cms/admin-sku-lookup";
+import { buildProductRefs } from "@/lib/cms/bulk-update/product-refs";
 import {
   applyBulkUpdatesSequentially,
   toBulkWritePayload,
@@ -22,10 +23,16 @@ import {
 } from "@/lib/cms/bulk-update/apply-sequential";
 import {
   applyPatchToProduct,
+  buildPatchFromPending,
   createWorkspaceGroup,
+  bulkTextValue,
   productHasPendingChanges,
+  refreshRowChangedFields,
   replaceOrInsertGroup,
   syncGroupPending,
+  taxonomyOpsPatch,
+  type BulkTextField,
+  type TaxonomyOp,
 } from "@/lib/cms/bulk-update/diff";
 import {
   mergeIssues,
@@ -69,14 +76,17 @@ export function BulkUpdateWorkspace() {
   // Built from the full list (trashed included) so a color SKU can't collide with a trashed product.
   const [skuOwners, setSkuOwners] = useState<Map<string, string>>(() => new Map());
 
+  const productRefs = useMemo(() => buildProductRefs(products), [products]);
+
   const catalog: BulkUpdateCatalog = useMemo(
     () => ({
       categories: liveCatalog.categories,
       countries: liveCatalog.countries,
       filterOptions: liveCatalog.filterOptions,
       skuOwners,
+      productRefs,
     }),
-    [liveCatalog, skuOwners]
+    [liveCatalog, skuOwners, productRefs]
   );
 
   const groupCount = useMemo(() => countProductGroups(rows), [rows]);
@@ -163,6 +173,21 @@ export function BulkUpdateWorkspace() {
     });
   };
 
+  /** Seeds original (and untouched pending) text with the full value, since list rows omit long descriptions. */
+  const seedText = (productId: string, field: BulkTextField, value: string) => {
+    setRows((current) =>
+      current.map((row) => {
+        if (row.productId !== productId) return row;
+        const untouched = bulkTextValue(row.pending, field) === bulkTextValue(row.original, field);
+        return refreshRowChangedFields({
+          ...row,
+          original: applyPatchToProduct(row.original, { [field]: value }),
+          pending: untouched ? applyPatchToProduct(row.pending, { [field]: value }) : row.pending,
+        });
+      })
+    );
+  };
+
   const addFromHit = (hit: BulkSkuSearchHit) => {
     const product = hit.product;
     if (rows.some((row) => row.productId === product.id)) {
@@ -227,7 +252,7 @@ export function BulkUpdateWorkspace() {
     });
   };
 
-  const applyColumnPatch = (patch: BulkProductPatch) => {
+  const applyColumnPatch = (patch: BulkProductPatch, taxonomyOps: TaxonomyOp[] = []) => {
     if (selectedIds.size === 0) {
       toast.error(t("selectAtLeastOne"));
       return;
@@ -253,6 +278,9 @@ export function BulkUpdateWorkspace() {
             ...patch,
             enabledCountries: { ...kept, ...patch.enabledCountries },
           };
+        }
+        if (taxonomyOps.length > 0) {
+          productPatch = { ...productPatch, ...taxonomyOpsPatch(sample.pending, taxonomyOps) };
         }
         const pending = applyPatchToProduct(sample.pending, productPatch);
         next = syncGroupPending(next, productId, pending);
@@ -286,28 +314,9 @@ export function BulkUpdateWorkspace() {
     try {
       const updates = Array.from(changedProductIds).map((productId) => {
         const sample = rows.find((row) => row.productId === productId)!;
-        const pending = sample.pending;
         return {
           id: productId,
-          patch: {
-            moq: pending.moq,
-            categoryId: pending.categoryId,
-            subcategoryId: pending.subcategoryId,
-            application: pending.application,
-            cultures: pending.cultures,
-            certifications: pending.certifications,
-            countryOfOrigin: pending.countryOfOrigin,
-            enabledCountries: pending.enabledCountries ?? pending.availability,
-            status: pending.status,
-            priceUsd: pending.prices?.USD ?? null,
-            priceBrl: pending.prices?.BRL ?? null,
-            priceEur: pending.prices?.EUR ?? null,
-            defaultColor: pending.defaultColor,
-            defaultColorNameEn: pending.defaultColorName?.en,
-            defaultColorNamePt: pending.defaultColorName?.["pt-BR"],
-            defaultColorNameEs: pending.defaultColorName?.es,
-            defaultColorNameZh: pending.defaultColorName?.["zh-CN"],
-          } satisfies BulkProductPatch,
+          patch: buildPatchFromPending(sample.original, sample.pending),
         };
       });
 
@@ -387,7 +396,7 @@ export function BulkUpdateWorkspace() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          products: queueSource.map((row) => toBulkWritePayload(row.pending)),
+          products: queueSource.map((row) => toBulkWritePayload(row.pending, row.original)),
         }),
       });
       const submitPayload = (await submitRes.json().catch(() => null)) as {
@@ -581,6 +590,7 @@ export function BulkUpdateWorkspace() {
               }}
               onRemove={removeProduct}
               onPatch={patchRow}
+              onSeedText={seedText}
             />
           </div>
 

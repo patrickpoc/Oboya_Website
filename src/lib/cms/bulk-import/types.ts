@@ -15,6 +15,10 @@ export const IMPORT_EDITABLE_FIELDS = [
   "categoryId",
   "subcategoryId",
   "shortDescription",
+  "description",
+  "relatedProductIds",
+  "videos",
+  "defaultSwatchLabel",
   "images",
   "priceUsd",
   "priceBrl",
@@ -50,8 +54,11 @@ export type ImportProductPatch = Partial<{
   /** Replaces the whole image list; blank slots are dropped. */
   images: string[];
   moq: number;
+  /** Replaces the primary; lists below win when sent. */
   categoryId: string;
   subcategoryId: string;
+  categoryIds: string[];
+  subcategoryIds: string[];
   priceUsd: number | null;
   priceBrl: number | null;
   priceEur: number | null;
@@ -94,6 +101,10 @@ export const IMPORT_FIELD_LABELS: Record<ImportEditableField, string> = {
   categoryId: "Category",
   subcategoryId: "Subcategory",
   shortDescription: "Short description",
+  description: "Description",
+  relatedProductIds: "Related SKUs",
+  videos: "Video URLs",
+  defaultSwatchLabel: "Default swatch label",
   images: "Images",
   priceUsd: "Price USD",
   priceBrl: "Price BRL",

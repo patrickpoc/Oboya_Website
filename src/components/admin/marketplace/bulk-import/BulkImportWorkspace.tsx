@@ -37,6 +37,7 @@ import {
 import { collectAllSkus } from "@/lib/cms/admin-sku-lookup";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { useAdminLocale } from "@/contexts/AdminLocaleContext";
+import { buildProductRefs } from "@/lib/cms/bulk-update/product-refs";
 import { useAdminMarketplaceCatalog } from "@/hooks/use-admin-marketplace-catalog";
 
 export function BulkImportWorkspace() {
@@ -65,6 +66,7 @@ export function BulkImportWorkspace() {
         ...Array.from(collectAllSkus(existingProducts, { includeLegacyIds: true })),
       ]),
       existingSkus: collectAllSkus(existingProducts, { includeLegacyIds: true }),
+      productRefs: buildProductRefs(existingProducts),
     }),
     [liveCatalog, existingProducts]
   );

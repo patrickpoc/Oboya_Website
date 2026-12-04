@@ -32,6 +32,7 @@ import { displayProductName } from "@/lib/cms/bulk-update/search-products";
 import { publicApiError } from "@/lib/security/public-error";
 import { toPublicProduct } from "@/lib/cms/server/public-product";
 import { noStoreHeaders } from "@/lib/security/http-cache";
+import { validateProductWrite } from "@/lib/cms/server/product-validation.server";
 import { shouldDeferRevalidate } from "@/lib/cms/revalidate-site";
 import { logCmsPerf } from "@/lib/cms/server/perf-log.server";
 
@@ -149,10 +150,15 @@ export async function POST(request: Request) {
     const auth = await cmsGuard("marketplace", "create");
     if ("response" in auth) return auth.response;
 
-    const body = stripApprovalMeta((await request.json()) as CmsProduct);
-    if (!body?.id || !body?.sku) {
+    const raw = stripApprovalMeta((await request.json()) as CmsProduct);
+    if (!raw?.id || !raw?.sku) {
       return NextResponse.json({ error: "Product id and SKU are required" }, { status: 400 });
     }
+    const checked = await validateProductWrite(raw, null);
+    if (checked.error) {
+      return NextResponse.json({ error: checked.error, field: checked.field }, { status: 400 });
+    }
+    const body = checked.product;
     const boostError = invalidBoostResponse([body]);
     if (boostError) return boostError;
     const deferRevalidate = shouldDeferRevalidate(request);

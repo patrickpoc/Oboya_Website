@@ -86,6 +86,7 @@ export default function ProductDetailPage() {
     const variantError = validateColorVariants(product.colorVariants, {
       defaultColor: product.defaultColor,
       defaultColorName: product.defaultColorName,
+      defaultSwatchLabel: product.defaultSwatchLabel,
     });
     if (variantError) {
       toast.error(variantError);

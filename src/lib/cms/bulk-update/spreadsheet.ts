@@ -24,6 +24,16 @@ import type {
   BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
 import { parsePriceInput, type PriceCurrencyHint } from "@/lib/cms/parse-price";
+import { LIST_COLUMN_NOTES } from "@/lib/cms/spreadsheet-instructions";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { parseVideoUrl } from "@/lib/shop/product-videos";
+import {
+  buildProductRefs,
+  resolveRelatedSkus,
+  splitList,
+  type ProductRefs,
+} from "@/lib/cms/bulk-update/product-refs";
+import type { BulkTextField } from "@/lib/cms/bulk-update/diff";
 
 export type SpreadsheetImportError = {
   row: number;
@@ -51,11 +61,36 @@ function normalizeHeader(raw: string): BulkSpreadsheetHeader | null {
   );
 }
 
-function splitMulti(value: string): string[] {
-  return value
-    .split(/[|;]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
+const splitMulti = splitList;
+
+/** Text columns of the sheet and the patch field each one fills. */
+const TEXT_COLUMNS: ReadonlyArray<readonly [BulkSpreadsheetHeader, BulkTextField]> = [
+  ["name_en", "nameEn"],
+  ["name_ptBR", "namePt"],
+  ["name_es", "nameEs"],
+  ["name_zhCN", "nameZh"],
+  ["short_en", "shortEn"],
+  ["short_ptBR", "shortPt"],
+  ["short_es", "shortEs"],
+  ["short_zhCN", "shortZh"],
+  ["desc_en", "descEn"],
+  ["desc_ptBR", "descPt"],
+  ["desc_es", "descEs"],
+  ["desc_zhCN", "descZh"],
+];
+
+const VIDEO_ERRORS: Record<string, string> = {
+  https_required: "must start with https://",
+  invalid_youtube: "is not a valid YouTube link",
+  invalid_vimeo: "is not a valid Vimeo link",
+  host_not_allowed: "is not a YouTube/Vimeo link or an uploaded file",
+};
+
+export function parseSwatchType(raw: string): "color" | "label" | null {
+  const value = raw.trim().toLowerCase();
+  if (value === "color" || value === "colour") return "color";
+  if (value === "variation" || value === "label") return "label";
+  return null;
 }
 
 function resolveOptionId(
@@ -93,13 +128,14 @@ function resolveCategoryId(raw: string, catalog: BulkUpdateCatalog): string | nu
 function resolveSubcategoryId(
   raw: string,
   catalog: BulkUpdateCatalog,
-  categoryId?: string
+  categoryIds?: string[]
 ): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const categories = categoryId
-    ? catalog.categories.filter((c) => c.id === categoryId)
-    : catalog.categories;
+  const categories =
+    categoryIds && categoryIds.length > 0
+      ? catalog.categories.filter((c) => categoryIds.includes(c.id))
+      : catalog.categories;
   for (const category of categories) {
     const byId = category.subcategories.find((s) => s.id === trimmed);
     if (byId) return byId.id;
@@ -163,7 +199,8 @@ function parseRowToPatch(
   current: CmsProduct,
   rowNumber: number,
   errors: SpreadsheetImportError[],
-  isChildSku: boolean
+  isChildSku: boolean,
+  refs: ProductRefs
 ): BulkProductPatch {
   const patch: BulkProductPatch = {};
   const sku = current.sku;
@@ -184,37 +221,95 @@ function parseRowToPatch(
       }
     }
 
+    // Lists: first entry is the primary; the cell replaces the whole list.
+    let nextCategoryIds = normalizeTaxonomy(current).categoryIds;
     const categoryRaw = cells["Category"]?.trim();
-    let nextCategoryId = current.categoryId;
     if (categoryRaw) {
-      const resolved = resolveCategoryId(categoryRaw, catalog);
-      if (!resolved) {
-        errors.push({
-          row: rowNumber,
-          sku,
-          message: `Unknown category "${categoryRaw}".`,
-          suggestedAction: "Use an existing category id or name.",
-        });
-      } else {
-        patch.categoryId = resolved;
-        nextCategoryId = resolved;
+      const resolved: string[] = [];
+      for (const part of splitList(categoryRaw)) {
+        const id = resolveCategoryId(part, catalog);
+        if (!id) {
+          errors.push({
+            row: rowNumber,
+            sku,
+            message: `Unknown category "${part}".`,
+            suggestedAction: "Use existing category ids or names, separated by ; (first = primary).",
+          });
+          resolved.length = 0;
+          break;
+        }
+        if (!resolved.includes(id)) resolved.push(id);
+      }
+      if (resolved.length > 0) {
+        patch.categoryIds = resolved;
+        nextCategoryIds = resolved;
       }
     }
 
     const subcategoryRaw = cells["Subcategory"]?.trim();
     if (subcategoryRaw) {
-      const resolved = resolveSubcategoryId(subcategoryRaw, catalog, nextCategoryId);
-      if (!resolved) {
+      const resolved: string[] = [];
+      for (const part of splitList(subcategoryRaw)) {
+        const id = resolveSubcategoryId(part, catalog, nextCategoryIds);
+        if (!id) {
+          errors.push({
+            row: rowNumber,
+            sku,
+            message: `Unknown subcategory "${part}".`,
+            suggestedAction:
+              "Use existing subcategories of the product's categories, separated by ; (first = primary).",
+          });
+          resolved.length = 0;
+          break;
+        }
+        if (!resolved.includes(id)) resolved.push(id);
+      }
+      if (resolved.length > 0) patch.subcategoryIds = resolved;
+    }
+
+    for (const [header, key] of TEXT_COLUMNS) {
+      const value = cells[header]?.trim();
+      if (value) patch[key] = value;
+    }
+
+    const relatedRaw = cells["related_skus"]?.trim();
+    if (relatedRaw) {
+      const { ids, unknown } = resolveRelatedSkus(relatedRaw, refs, current.id);
+      if (unknown.length > 0) {
         errors.push({
           row: rowNumber,
           sku,
-          message: `Unknown subcategory "${subcategoryRaw}".`,
-          suggestedAction: "Use an existing subcategory compatible with the category.",
+          message: `Unknown related SKU(s): ${unknown.join(", ")}.`,
+          suggestedAction: "Use SKUs of existing products, separated by ;.",
         });
       } else {
-        patch.subcategoryId = resolved;
+        patch.relatedProductIds = ids;
       }
     }
+
+    const videosRaw = cells["video_urls"]?.trim();
+    if (videosRaw) {
+      const urls: string[] = [];
+      let failed = false;
+      for (const part of splitList(videosRaw)) {
+        const parsed = parseVideoUrl(part);
+        if (!parsed.ok) {
+          errors.push({
+            row: rowNumber,
+            sku,
+            message: `Video URL "${part}" ${VIDEO_ERRORS[parsed.error] ?? "is invalid"}.`,
+            suggestedAction: "Use YouTube/Vimeo links or https:// video files, separated by ;.",
+          });
+          failed = true;
+          break;
+        }
+        urls.push(parsed.url);
+      }
+      if (!failed) patch.videoUrls = urls;
+    }
+
+    const defaultSwatchLabel = cells["default_swatch_label"]?.trim();
+    if (defaultSwatchLabel) patch.defaultSwatchLabel = defaultSwatchLabel;
 
     const multiMaps: Array<{
       header: BulkSpreadsheetHeader;
@@ -373,7 +468,13 @@ function parseRowToPatch(
       const value = cells[header]?.trim();
       if (value) patch[key] = value;
     }
-    for (const header of ["New SKU", "Sort order", "Variant image"] as const) {
+    for (const header of [
+      "New SKU",
+      "Sort order",
+      "Variant image",
+      "swatch_type",
+      "swatch_label",
+    ] as const) {
       if (cells[header]?.trim()) {
         errors.push({
           row: rowNumber,
@@ -452,6 +553,23 @@ function parseRowToPatch(
       const value = cells[header]?.trim();
       if (value) patch[key] = value;
     }
+    const swatchTypeRaw = cells["swatch_type"]?.trim();
+    if (swatchTypeRaw) {
+      const swatchType = parseSwatchType(swatchTypeRaw);
+      if (!swatchType) {
+        errors.push({
+          row: rowNumber,
+          sku,
+          message: `Invalid swatch_type "${swatchTypeRaw}".`,
+          suggestedAction: "Use color or variation.",
+        });
+      } else {
+        patch.variantSwatchType = swatchType;
+      }
+    }
+    const swatchLabel = cells["swatch_label"]?.trim();
+    if (swatchLabel) patch.variantSwatchLabel = swatchLabel;
+
     const sortRaw = cells["Sort order"]?.trim();
     if (sortRaw) {
       const sortOrder = Number(sortRaw);
@@ -596,6 +714,7 @@ export function mergeSpreadsheetIntoWorkspace(params: {
       ).values()
     );
   const skuIndex = buildSkuIndex(catalogProducts);
+  const productRefs = catalog.productRefs ?? buildProductRefs(catalogProducts);
 
   // Also allow legacy productsBySku lookups for parent SKUs only.
   for (const [key, product] of productsBySku) {
@@ -665,7 +784,8 @@ export function mergeSpreadsheetIntoWorkspace(params: {
       basePending,
       rowNumber,
       errors,
-      isChildSku
+      isChildSku,
+      productRefs
     );
 
     const patchKey = `${product.id}::${variantId ?? "__parent__"}`;
@@ -734,31 +854,74 @@ const TEMPLATE_SAMPLE: Partial<Record<BulkSpreadsheetHeader, string>> = {
   "Sale mode": "stock",
   Boost: "0",
   "Price USD": "10",
+  Category: "Irrigation;Greenhouse",
+  Subcategory: "Drip tape",
+  name_en: "Demo Product",
+  name_ptBR: "Produto Demo",
+  name_es: "Producto Demo",
+  name_zhCN: "演示产品",
+  short_en: "Short text EN",
+  short_ptBR: "Texto curto PT",
+  short_es: "Texto corto ES",
+  short_zhCN: "简短说明",
+  desc_en: "<p>Description EN</p>",
+  desc_ptBR: "<p>Descrição PT</p>",
+  desc_es: "<p>Descripción ES</p>",
+  desc_zhCN: "<p>详细说明</p>",
+  related_skus: "SKU-002;SKU-003",
+  video_urls: "https://www.youtube.com/watch?v=dQw4w9WgXcQ;https://vimeo.com/76979871",
+  default_swatch_label: "P",
 };
 
-export function buildTemplateRows(): { headers: string[]; sample: string[] } {
+/** Sample color row: shows the color-only columns. */
+const TEMPLATE_COLOR_SAMPLE: Partial<Record<BulkSpreadsheetHeader, string>> = {
+  SKU: "SKU-001-GRN",
+  MOQ: "100",
+  "Color hex": "#2E7D32",
+  "Color name": "Green",
+  "New SKU": "",
+  "Sort order": "1",
+  swatch_type: "variation",
+  swatch_label: "M",
+};
+
+export function buildTemplateRows(): {
+  headers: string[];
+  sample: string[];
+  colorSample: string[];
+} {
   const headers = [...BULK_SPREADSHEET_HEADERS];
-  return { headers, sample: headers.map((header) => TEMPLATE_SAMPLE[header] ?? "") };
+  return {
+    headers,
+    sample: headers.map((header) => TEMPLATE_SAMPLE[header] ?? ""),
+    colorSample: headers.map((header) => TEMPLATE_COLOR_SAMPLE[header] ?? ""),
+  };
 }
 
 export function buildTemplateWorkbook(): ArrayBuffer {
-  const { headers, sample } = buildTemplateRows();
+  const { headers, sample, colorSample } = buildTemplateRows();
   const notes = [
-    [
-      "NOTES",
-      "SKU is required (parent or color/child SKU). Matching a child SKU expands the full color group.",
-      "Empty cells keep the current product value (they do NOT clear fields).",
-      "Parent SKU rows: MOQ/taxonomy/status + Price USD/BRL/EUR apply to the base product. Color hex and Color name (EN/PT/ES/ZH) set the product default color.",
-      "Child SKU rows: New SKU (keeps the color's id), Color hex, Color name (EN/PT/ES/ZH), Variant image (https:// or /path), Sort order (integer >= 0), MOQ and prices apply to that color only.",
-      "Two rows for the same parent merge into one pending document; same-field conflicts warn.",
-      "Limit: 30 products / color groups (not each color row).",
-      "The old Brand column is ignored if present.",
-    ],
+    "SKU is required (parent or color/child SKU). Matching a child SKU expands the full color group.",
+    "Empty cells keep the current product value (they do NOT clear fields).",
+    "Parent SKU rows: MOQ/taxonomy/texts/status + Price USD/BRL/EUR apply to the base product. Color hex and Color name (EN/PT/ES/ZH) set the product default color.",
+    "Child SKU rows: New SKU (keeps the color's id), Color hex, Color name (EN/PT/ES/ZH), Variant image (https:// or /path), Sort order (integer >= 0), swatch_type, swatch_label, MOQ and prices apply to that color only.",
+    "Two rows for the same parent merge into one pending document; same-field conflicts warn.",
+    "Limit: 30 products / color groups (not each color row).",
+    "The old Brand column is ignored if present.",
+    ...LIST_COLUMN_NOTES,
   ];
 
   const workbook = XLSX.utils.book_new();
-  const sheet = XLSX.utils.aoa_to_sheet([headers, sample, [], ...notes]);
-  XLSX.utils.book_append_sheet(workbook, sheet, "Bulk Update");
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet([headers, sample, colorSample]),
+    "Bulk Update"
+  );
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet([["Instructions"], ...notes.map((note) => [note])]),
+    "Instructions"
+  );
   return XLSX.write(workbook, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
 }
 

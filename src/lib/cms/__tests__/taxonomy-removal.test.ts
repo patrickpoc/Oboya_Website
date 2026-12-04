@@ -46,6 +46,12 @@ describe("findAffectedProducts", () => {
     const products = [product(), product({ categoryId: "c2", subcategoryId: "s2" }), product({ categoryId: "c2", subcategoryId: "s3" })];
     expect(findAffectedProducts({ kind: "category", id: "c1" }, products, doc)).toHaveLength(2);
   });
+  it("matches products that hold the category or subcategory in a list", () => {
+    const multi = product({ categoryIds: ["c2", "c1"], subcategoryIds: ["s3", "s1"] });
+    expect(findAffectedProducts({ kind: "category", id: "c2" }, [multi], doc)).toHaveLength(1);
+    expect(findAffectedProducts({ kind: "subcategory", id: "s3" }, [multi], doc)).toHaveLength(1);
+    expect(findAffectedProducts({ kind: "subcategory", id: "s2" }, [multi], doc)).toHaveLength(0);
+  });
   it("matches options and groups", () => {
     const products = [product(), product({ application: [] })];
     expect(findAffectedProducts({ kind: "option", id: "a1", groupId: "applications" }, products, doc)).toHaveLength(1);
@@ -81,9 +87,42 @@ describe("resolveReplacement", () => {
 
 describe("computeProductPatch", () => {
   it("moves subcategory and category together", () => {
-    expect(computeProductPatch({ kind: "subcategory", id: "s1" }, product(), ok({ kind: "subcategory", id: "s1" }, "s3"))).toEqual({
+    expect(computeProductPatch({ kind: "subcategory", id: "s1" }, product(), ok({ kind: "subcategory", id: "s1" }, "s3"), doc)).toEqual({
+      categoryIds: ["c2"],
+      subcategoryIds: ["s3"],
       subcategoryId: "s3",
       categoryId: "c2",
+    });
+  });
+  it("replaces in place, keeps the other taxonomy and dedupes", () => {
+    const multi = product({ categoryIds: ["c1", "c2"], subcategoryIds: ["s1", "s3"] });
+    const t: RemovalTarget = { kind: "subcategory", id: "s1" };
+    expect(computeProductPatch(t, multi, ok(t, "s3"), doc)).toEqual({
+      categoryIds: ["c2"],
+      subcategoryIds: ["s3"],
+      categoryId: "c2",
+      subcategoryId: "s3",
+    });
+  });
+  it("keeps the parent category when another of its subcategories stays", () => {
+    const multi = product({ categoryIds: ["c1"], subcategoryIds: ["s1", "s2"] });
+    const t: RemovalTarget = { kind: "subcategory", id: "s1" };
+    expect(computeProductPatch(t, multi, ok(t, "s3"), doc)).toMatchObject({
+      categoryIds: ["c1", "c2"],
+      subcategoryIds: ["s3", "s2"],
+    });
+  });
+  it("removing a category drops its subcategories and keeps the primary sensible", () => {
+    const multi = product({ categoryIds: ["c2", "c1"], subcategoryIds: ["s3", "s1", "s2"] });
+    const t: RemovalTarget = { kind: "category", id: "c1" };
+    const other: TaxonomyDoc = { ...doc, categories: [...doc.categories, { id: "c3", name: "C3", subcategories: [{ id: "s4", name: "S4" }] }] };
+    const r = resolveReplacement(t, "s4", other);
+    if (!r.ok) throw new Error(r.error);
+    expect(computeProductPatch(t, multi, r, other)).toEqual({
+      categoryIds: ["c2", "c3"],
+      subcategoryIds: ["s3", "s4"],
+      categoryId: "c2",
+      subcategoryId: "s3",
     });
   });
   it("removes an option keeping the others", () => {

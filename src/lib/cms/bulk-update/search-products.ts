@@ -112,16 +112,18 @@ function collectMatches(product: CmsProduct, query: string): BulkSkuSearchHit[] 
 export function searchSkuHitsForBulkUpdate(
   products: CmsProduct[],
   query: string,
-  options?: { limit?: number; excludeIds?: Set<string> }
+  options?: { limit?: number; excludeIds?: Set<string>; includeVariants?: boolean }
 ): BulkSkuSearchHit[] {
   const limit = options?.limit ?? 3;
   const exclude = options?.excludeIds;
+  const includeVariants = options?.includeVariants ?? true;
   const q = query.trim();
   if (q.length < 2) return [];
 
   const scored = products
     .filter((product) => !exclude?.has(product.id) && !product.deletedAt)
     .flatMap((product) => collectMatches(product, q))
+    .filter((hit) => includeVariants || !hit.isChildSku)
     .sort((a, b) => {
       if (a.rank !== b.rank) return a.rank - b.rank;
       return a.matchedSku.toLowerCase().localeCompare(b.matchedSku.toLowerCase());

@@ -5,6 +5,15 @@ import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { formatFieldValue } from "@/lib/cms/bulk-update/diff";
 import { normalizeBoost } from "@/lib/shop/boost";
 import { formatPriceInput } from "@/lib/cms/parse-price";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { stripHtmlToPlainText } from "@/lib/cms/sanitize-rich-html.shared";
+import { relatedIdsToSkus } from "@/lib/cms/bulk-update/product-refs";
+
+/** "Primary +N" for table cells and change indicators. */
+export function primaryPlusCount(labels: string[]): string {
+  if (labels.length === 0) return "";
+  return labels.length === 1 ? labels[0]! : `${labels[0]} +${labels.length - 1}`;
+}
 
 export type LabeledOption = { id: string; name: string };
 
@@ -158,19 +167,22 @@ export function formatFieldDisplayValue(
     case "moq":
       return String(product.moq ?? "");
     case "categoryId":
-      return resolveCatalogDisplayName(
-        catalog,
-        "category",
-        product.categoryId || "",
-        locale
-      );
+      return normalizeTaxonomy(product)
+        .categoryIds.map((id) => resolveCatalogDisplayName(catalog, "category", id, locale))
+        .join("; ");
     case "subcategoryId":
-      return resolveCatalogDisplayName(
-        catalog,
-        "subcategory",
-        product.subcategoryId || "",
-        locale
-      );
+      return normalizeTaxonomy(product)
+        .subcategoryIds.map((id) => resolveCatalogDisplayName(catalog, "subcategory", id, locale))
+        .join("; ");
+    case "descEn":
+    case "descPt":
+    case "descEs":
+    case "descZh": {
+      const text = stripHtmlToPlainText(formatFieldValue(field, product, variantId));
+      return text.length > 80 ? `${text.slice(0, 80)}…` : text;
+    }
+    case "relatedProductIds":
+      return relatedIdsToSkus(product.relatedProductIds, catalog.productRefs).join("; ");
     case "application":
       return (product.application ?? [])
         .map((id) =>
@@ -226,6 +238,18 @@ export function formatFieldDisplayValue(
       return product.defaultColorName?.es || "";
     case "defaultColorNameZh":
       return product.defaultColorName?.["zh-CN"] || "";
+    case "nameEn":
+    case "namePt":
+    case "nameEs":
+    case "nameZh":
+    case "shortEn":
+    case "shortPt":
+    case "shortEs":
+    case "shortZh":
+    case "videos":
+    case "defaultSwatchLabel":
+    case "variantSwatchType":
+    case "variantSwatchLabel":
     case "variantSku":
     case "variantColor":
     case "variantNameEn":

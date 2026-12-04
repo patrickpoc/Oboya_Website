@@ -18,6 +18,7 @@ import {
   softDeleteProduct,
 } from "@/lib/cms/server/products.server";
 import { colorDataChanged, findVariantProblem, variantShapeProblem } from "@/lib/cms/bulk-update/variant-guard";
+import { withPrimaryFirst } from "@/lib/shop/product-taxonomy";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   invalidateCatalog,
@@ -78,6 +79,33 @@ export async function writeProduct(
 }
 
 /**
+ * An edited primary without its list makes the new primary first in the
+ * previous list (old primary dropped); an edited list without its primary
+ * makes list[0] the primary instead of the stale stored one.
+ */
+function mergedTaxonomy(incoming: Partial<CmsProduct>, previous: CmsProduct) {
+  const out: Partial<CmsProduct> = {};
+  const merge = (
+    primaryKey: "categoryId" | "subcategoryId",
+    listKey: "categoryIds" | "subcategoryIds"
+  ) => {
+    const primary = incoming[primaryKey];
+    const list = incoming[listKey];
+    const hasList = Array.isArray(list);
+    if (typeof primary === "string" && primary && !hasList) {
+      const oldPrimary = previous[primaryKey];
+      const kept = (previous[listKey] ?? []).filter((id) => id !== oldPrimary);
+      out[listKey] = withPrimaryFirst(kept, primary);
+    } else if (hasList && primary === undefined) {
+      out[primaryKey] = list[0] ?? "";
+    }
+  };
+  merge("categoryId", "categoryIds");
+  merge("subcategoryId", "subcategoryIds");
+  return out;
+}
+
+/**
  * Update payloads may omit fields (bulk update never sends the long description);
  * omitted keys keep the stored value instead of being wiped.
  */
@@ -90,6 +118,11 @@ export function mergeProductUpdate(
       ? {
           ...previous,
           ...incoming,
+          ...mergedTaxonomy(incoming, previous),
+          // Bulk update sends only the edited locales of the long description.
+          ...(incoming.description
+            ? { description: { ...previous.description, ...incoming.description } }
+            : {}),
           deletedAt: previous.deletedAt ?? null,
           purgeAt: previous.purgeAt ?? null,
         }

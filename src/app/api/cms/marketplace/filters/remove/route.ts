@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     const affected = findAffectedProducts(target, products, doc);
     const updates = affected.map((product) => ({
       id: product.id,
-      patch: computeProductPatch(target, product, replacement),
+      patch: computeProductPatch(target, product, replacement, doc),
     }));
 
     const byId = new Map(affected.map((product) => [product.id, product]));

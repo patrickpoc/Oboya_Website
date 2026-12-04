@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/cms/server/product-validation.server", () => ({
+  assertProductWriteValid: async (p: unknown) => p,
+  validateProductWrite: async (p: unknown) => ({ product: p }),
+  ProductValidationError: class extends Error {},
+}));
 
 const readProductByIdStrict = vi.fn();
 vi.mock("@/lib/cms/server/products.server", () => ({ readProductByIdStrict }));

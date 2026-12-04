@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  normalizeFlagSize,
   normalizeMapLocations,
   resolveMapLocationsForLocale,
   stripHiddenOfficeContacts,
@@ -199,5 +200,51 @@ describe("showPinDots", () => {
     const [r] = resolveMapLocationsForLocale(data.locations, "pt-BR");
     expect(r.offices[0].city).toBe("Amsterdam");
     expect(r.offices[0].company).toBe("Empresa");
+  });
+});
+
+describe("flagSize", () => {
+  const base = { viewBox: { width: 1, height: 1 }, locations: [] };
+
+  it("defaults to md and rejects invalid values", () => {
+    expect(normalizeMapLocations(base).flagSize).toBeUndefined();
+    expect(normalizeMapLocations({ ...base, flagSize: "huge" }).flagSize).toBeUndefined();
+    expect(normalizeMapLocations(null).flagSize).toBeUndefined();
+    expect(normalizeFlagSize(undefined)).toBe("md");
+  });
+
+  it("round-trips valid sizes and validation flags bad ones", () => {
+    expect(normalizeMapLocations({ ...base, flagSize: "sm" }).flagSize).toBe("sm");
+    expect(validateMapLocations({ ...base, flagSize: "lg" })).toEqual([]);
+    expect(validateMapLocations({ ...base, flagSize: "xl" })).toContain(
+      "flagSize must be one of sm, md, lg"
+    );
+  });
+});
+
+describe("duplicate-country locations", () => {
+  const loc = (id: string, x: number) => ({
+    id,
+    x,
+    y: 5,
+    flag: "BR",
+    translations: { en: { country: "Brazil" } },
+  });
+
+  it("allows several locations with the same flag but unique ids", () => {
+    const data = {
+      viewBox: { width: 1, height: 1 },
+      locations: [loc("br", 1), loc("br2", 20)],
+      connections: [{ from: "br", to: "br2" }],
+    };
+    expect(validateMapLocations(data)).toEqual([]);
+    const n = normalizeMapLocations(data);
+    expect(n.locations.map((l) => l.flag)).toEqual(["BR", "BR"]);
+    expect(resolveMapLocationsForLocale(n.locations, "en").map((l) => l.id)).toEqual(["br", "br2"]);
+  });
+
+  it("still rejects duplicated ids", () => {
+    const data = { viewBox: { width: 1, height: 1 }, locations: [loc("br", 1), loc("br", 2)] };
+    expect(validateMapLocations(data).some((e) => e.includes("duplicated"))).toBe(true);
   });
 });

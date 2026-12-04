@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { ProductCategoryPicker } from "@/components/admin/marketplace/ProductCategoryPicker";
 import { PRODUCT_EDITOR_SELECT_CLASS } from "@/components/admin/marketplace/product-editor.constants";
 import { useAdminLocale } from "@/contexts/AdminLocaleContext";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
@@ -57,15 +57,6 @@ export function ProductTaxonomyCard({
 
   const labelFor = (option: Pick<FilterOption, "name" | "nameI18n">) =>
     pickLocalizedLabel(locale, option.name, option.nameI18n);
-
-  const selectedCategory = useMemo(
-    () => categories.find((category) => category.id === product.categoryId),
-    [categories, product.categoryId]
-  );
-  const selectedSubcategory = useMemo(
-    () => selectedCategory?.subcategories.find((sub) => sub.id === product.subcategoryId),
-    [selectedCategory, product.subcategoryId]
-  );
 
   const discoverySummary = useMemo(() => {
     const chips: Array<{ id: string; label: string; groupId: string }> = [];
@@ -146,63 +137,14 @@ export function ProductTaxonomyCard({
             <p className="text-xs text-muted-foreground">{t("classificationHint")}</p>
           </div>
 
-          <div className="space-y-4 rounded-lg bg-muted/30 p-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="product-category">{t("category")}</Label>
-                <select
-                  id="product-category"
-                  value={product.categoryId}
-                  onChange={(e) => {
-                    const categoryId = e.target.value;
-                    const category = categories.find((item) => item.id === categoryId);
-                    onUpdate({
-                      categoryId,
-                      subcategoryId: category?.subcategories[0]?.id ?? "",
-                    });
-                  }}
-                  className={SELECT_CLASS}
-                  disabled={loading}
-                >
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {labelFor(category)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="product-subcategory">{t("subcategory")}</Label>
-                <select
-                  id="product-subcategory"
-                  value={product.subcategoryId}
-                  onChange={(e) => onUpdate({ subcategoryId: e.target.value })}
-                  className={SELECT_CLASS}
-                  disabled={loading || !selectedCategory}
-                  aria-describedby="subcategory-hint"
-                >
-                  {!selectedCategory ? (
-                    <option value="">{t("selectCategoryFirst")}</option>
-                  ) : (
-                    selectedCategory.subcategories.map((subcategory) => (
-                      <option key={subcategory.id} value={subcategory.id}>
-                        {labelFor(subcategory)}
-                      </option>
-                    ))
-                  )}
-                </select>
-                <p id="subcategory-hint" className="text-xs text-muted-foreground">
-                  {t("subcategoryHint")}
-                </p>
-              </div>
-            </div>
-
-            {selectedCategory && selectedSubcategory && (
-              <p className="text-xs text-muted-foreground">
-                {labelFor(selectedCategory)} › {labelFor(selectedSubcategory)}
-              </p>
-            )}
+          <div className="rounded-lg bg-muted/30 p-4">
+            <ProductCategoryPicker
+              categories={categories}
+              value={product}
+              locale={locale}
+              disabled={loading}
+              onChange={onUpdate}
+            />
           </div>
         </section>
 

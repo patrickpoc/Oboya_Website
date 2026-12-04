@@ -96,6 +96,28 @@ export interface ProductColorVariant {
   image: string;
   prices: Partial<Record<CurrencyCode, number>>;
   sortOrder: number;
+  /** "label" draws `swatchLabel` (max 2 chars) instead of the color fill. Missing = "color". */
+  swatchType?: "color" | "label";
+  swatchLabel?: string;
+}
+
+export type ProductVideoKind = "file" | "youtube" | "vimeo";
+
+export interface ProductVideo {
+  id: string;
+  kind: ProductVideoKind;
+  /** file: https/media URL. youtube/vimeo: canonical watch URL (see product-videos.ts). */
+  url: string;
+  title?: ShopLocalizedText;
+  poster?: string;
+}
+
+/** Controls the related-products block. `auto` = same subcategory, then category. */
+export interface RelatedFilters {
+  mode: "auto" | "custom" | "off";
+  categoryIds?: string[];
+  subcategoryIds?: string[];
+  filterOptionIds?: Record<string, string[]>;
 }
 
 export interface ShopProduct {
@@ -104,8 +126,18 @@ export interface ShopProduct {
   moq: number;
   /** Forced listing score 0-100 (higher first); missing = 0. */
   boost?: number;
+  /** Primary category = categoryIds[0]. */
   categoryId: string;
+  /** Primary subcategory = subcategoryIds[0]. */
   subcategoryId: string;
+  /** All categories (primary first). Use normalizeTaxonomy() to keep in sync. */
+  categoryIds: string[];
+  subcategoryIds: string[];
+  videos: ProductVideo[];
+  /** 1-2 char label of the base option in Variation swatch mode; empty = first chars of its name. */
+  defaultSwatchLabel?: string;
+  /** null = automatic. */
+  relatedFilters: RelatedFilters | null;
   images: string[];
   /**
    * Parallel to `images[]`. Each entry lists color ids that slot belongs to

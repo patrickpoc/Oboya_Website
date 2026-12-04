@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
-import { readProductById, readProductByIdStrict } from "@/lib/cms/server/products.server";
+import {
+  readProductById,
+  readProductByIdStrict,
+} from "@/lib/cms/server/products.server";
 import { cmsGuard, requireCmsAuth } from "@/lib/cms/server/require-cms-auth";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { invalidBoostResponse, schemaPendingResponse } from "@/lib/cms/server/boost-guard";
 import { publicApiError } from "@/lib/security/public-error";
 import { toPublicProduct } from "@/lib/cms/server/public-product";
 import { noStoreHeaders } from "@/lib/security/http-cache";
+import { validateProductWrite } from "@/lib/cms/server/product-validation.server";
 import { shouldDeferRevalidate } from "@/lib/cms/revalidate-site";
 import {
   assertVariantChangesValid,
@@ -85,7 +89,11 @@ export async function PUT(
     if (boostError) return boostError;
     const deferRevalidate = shouldDeferRevalidate(request);
     const previous = (await readProductByIdStrict(id)) ?? null;
-    const body = mergeProductUpdate(incoming, previous);
+    const checked = await validateProductWrite(mergeProductUpdate(incoming, previous), previous);
+    if (checked.error) {
+      return NextResponse.json({ error: checked.error, field: checked.field }, { status: 400 });
+    }
+    const body = checked.product;
     await assertVariantChangesValid([{ incoming: body, previous }]);
     const label = productLabel(body);
     const pending: ChangeRequest[] = [];

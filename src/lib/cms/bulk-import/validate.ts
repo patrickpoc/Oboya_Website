@@ -8,6 +8,11 @@ import type {
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
 import { IMPORT_FIELD_LABELS } from "@/lib/cms/bulk-import/types";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { MAX_MANUAL_RELATED_PRODUCTS } from "@/lib/shop/related-products";
+import { validateProductVideos } from "@/lib/cms/product-videos-validation";
+import { htmlWouldBeStripped } from "@/lib/cms/html-strip-warning";
+import { validateProductDescriptionHtml } from "@/lib/cms/sanitize-rich-html.shared";
 
 function hasAnyName(product: CmsProduct): boolean {
   return Object.values(product.name ?? {}).some((value) => Boolean(value?.trim()));
@@ -124,8 +129,9 @@ function validateRow(
     );
   }
 
-  if (product.categoryId) {
-    if (!catalog.categories.some((c) => c.id === product.categoryId)) {
+  const { categoryIds, subcategoryIds } = normalizeTaxonomy(product);
+  if (categoryIds.length > 0) {
+    if (categoryIds.some((id) => !catalog.categories.some((c) => c.id === id))) {
       pushIssue(
         issues,
         row,
@@ -146,19 +152,93 @@ function validateRow(
     );
   }
 
-  if (product.subcategoryId) {
-    if (
-      !subcategoryBelongsToCategory(catalog, product.categoryId, product.subcategoryId)
-    ) {
+  if (
+    subcategoryIds.some(
+      (sub) => !categoryIds.some((cat) => subcategoryBelongsToCategory(catalog, cat, sub))
+    )
+  ) {
+    pushIssue(
+      issues,
+      row,
+      "subcategoryId",
+      "blocked",
+      "Subcategory does not belong to the selected categories.",
+      "Pick a matching subcategory."
+    );
+  }
+
+  for (const locale of ["en", "pt-BR", "es", "zh-CN"] as const) {
+    const html = product.description?.[locale] ?? "";
+    try {
+      validateProductDescriptionHtml(html, `Description (${locale})`);
+    } catch (error) {
       pushIssue(
         issues,
         row,
-        "subcategoryId",
+        "description",
         "blocked",
-        "Subcategory does not belong to the selected category.",
-        "Pick a matching subcategory."
+        error instanceof Error ? error.message : "Invalid description.",
+        "Shorten the description or remove images."
+      );
+      continue;
+    }
+    if (htmlWouldBeStripped(html)) {
+      pushIssue(
+        issues,
+        row,
+        "description",
+        "warning",
+        `Description (${locale}) contains HTML that is not allowed; it will be stripped when saved.`,
+        "Use only basic formatting (paragraphs, headings, lists, links, images)."
       );
     }
+  }
+
+  const related = product.relatedProductIds ?? [];
+  if (related.length > MAX_MANUAL_RELATED_PRODUCTS) {
+    pushIssue(
+      issues,
+      row,
+      "relatedProductIds",
+      "blocked",
+      `At most ${MAX_MANUAL_RELATED_PRODUCTS} related products can be chosen by hand.`,
+      "Remove some related SKUs."
+    );
+  } else if (catalog.productRefs) {
+    const unknown = related.filter((id) => !catalog.productRefs!.idToSku.has(id));
+    if (unknown.length > 0) {
+      pushIssue(
+        issues,
+        row,
+        "relatedProductIds",
+        "blocked",
+        `Unknown related product(s): ${unknown.join(", ")}.`,
+        "Use SKUs of existing products."
+      );
+    }
+  }
+
+  const videosError = validateProductVideos(product.videos ?? []);
+  if (videosError) {
+    pushIssue(
+      issues,
+      row,
+      "videos",
+      "blocked",
+      videosError,
+      "Use YouTube/Vimeo links or https:// video files."
+    );
+  }
+
+  if (Array.from((product.defaultSwatchLabel ?? "").trim()).length > 2) {
+    pushIssue(
+      issues,
+      row,
+      "defaultSwatchLabel",
+      "warning",
+      "Default swatch label is longer than 2 characters; only the first 2 are kept.",
+      "Use 1 or 2 characters."
+    );
   }
 
   (product.images ?? []).forEach((url, index) => {

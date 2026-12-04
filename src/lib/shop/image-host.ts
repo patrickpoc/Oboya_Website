@@ -15,6 +15,7 @@ function supabaseHost(): string | null {
 export function isAllowlistedImageSrc(src: string): boolean {
   const value = (src ?? "").trim();
   if (!value) return true;
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return false;
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   if (value.startsWith("data:") || value.startsWith("blob:")) return false;
   let url: URL;

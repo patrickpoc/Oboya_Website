@@ -67,6 +67,24 @@ describe("getPrimaryOfficeByCountryCode", () => {
     expect(office?.phone).toBe("+1 555 0100");
   });
 
+  it("finds the primary office in any location sharing the flag", () => {
+    const data = makeData({ showEmail: true, showPhone: true });
+    const first = data.locations[0];
+    const second = {
+      ...first,
+      id: "usa-2",
+      offices: [{ ...first.offices[0], id: "usa-office" }],
+    };
+    const decoy = { ...first, id: "usa-1", offices: [{ ...first.offices[0], id: "usa-other" }] };
+    const office = getPrimaryOfficeByCountryCode(
+      "US",
+      "en",
+      { ...data, locations: [decoy, second] } as MapLocationsData
+    );
+    expect(office?.locationId).toBe("usa-2");
+    expect(office?.officeId).toBe("usa-office");
+  });
+
   it("every primaryOfficeId in countries.json exists in map-locations.json", () => {
     const officeIds = new Set(
       (mapData as { locations: { offices: { id: string }[] }[] }).locations.flatMap(

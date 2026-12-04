@@ -188,5 +188,10 @@
   "quoteSentBodyQuoteOnly": "谢谢。我们的销售团队将向您发送价格并尽快与您联系。",
   "partialTotalWithAmount": "预估部分合计:{amount}",
   "unavailableInCurrency": "不支持 {currency}",
-  "unavailableBlock": "请移除不支持 {currency} 的商品后再提交请求。"
+  "unavailableBlock": "请移除不支持 {currency} 的商品后再提交请求。",
+  "expandImage": "放大图片",
+  "playVideo": "播放视频:{title}",
+  "videoFallbackTitle": "产品视频",
+  "relatedPrev": "上一组相关产品",
+  "relatedNext": "下一组相关产品"
 }

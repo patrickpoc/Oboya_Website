@@ -188,5 +188,10 @@
   "quoteSentBodyQuoteOnly": "Obrigado. Nossa equipe comercial enviará os preços e entrará em contato em breve.",
   "partialTotalWithAmount": "Total parcial estimado: {amount}",
   "unavailableInCurrency": "Indisponível em {currency}",
-  "unavailableBlock": "Remova os itens indisponíveis em {currency} para enviar sua solicitação."
+  "unavailableBlock": "Remova os itens indisponíveis em {currency} para enviar sua solicitação.",
+  "expandImage": "Ampliar imagem",
+  "playVideo": "Reproduzir vídeo: {title}",
+  "videoFallbackTitle": "Vídeo do produto",
+  "relatedPrev": "Produtos relacionados anteriores",
+  "relatedNext": "Próximos produtos relacionados"
 }

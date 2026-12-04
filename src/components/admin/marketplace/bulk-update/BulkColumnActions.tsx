@@ -14,6 +14,7 @@ import {
   subcategoryOptions,
 } from "@/lib/cms/bulk-update/display-labels";
 import { BULK_FIELD_LABELS } from "@/lib/cms/bulk-update/field-labels";
+import type { TaxonomyOp } from "@/lib/cms/bulk-update/diff";
 import type {
   BulkEditableField,
   BulkProductPatch,
@@ -24,8 +25,10 @@ import { cn } from "@/lib/utils";
 type Props = {
   catalog: BulkUpdateCatalog;
   selectedCount: number;
-  onApply: (patch: BulkProductPatch) => void;
+  onApply: (patch: BulkProductPatch, taxonomyOps?: TaxonomyOp[]) => void;
 };
+
+type ListMode = TaxonomyOp["mode"];
 
 const COLUMN_FIELDS: BulkEditableField[] = [
   "moq",
@@ -43,8 +46,10 @@ type ActionRowState = {
   id: string;
   field: BulkEditableField;
   moq: string;
-  categoryId: string;
-  subcategoryId: string;
+  /** Categories / subcategories to set, add or remove (first = primary on "set"). */
+  categoryIds: string[];
+  subcategoryIds: string[];
+  listMode: ListMode;
   application: string[];
   cultures: string[];
   certifications: string[];
@@ -58,8 +63,9 @@ function createRow(field: BulkEditableField = "categoryId"): ActionRowState {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     field,
     moq: "1",
-    categoryId: "",
-    subcategoryId: "",
+    categoryIds: [],
+    subcategoryIds: [],
+    listMode: "set",
     application: [],
     cultures: [],
     certifications: [],
@@ -127,17 +133,9 @@ function buildPatchFromRow(
       patch.moq = Math.floor(value);
       break;
     }
-    case "categoryId": {
-      if (!row.categoryId) return null;
-      patch.categoryId = row.categoryId;
-      const category = catalog.categories.find((item) => item.id === row.categoryId);
-      patch.subcategoryId =
-        row.subcategoryId || category?.subcategories[0]?.id || "";
-      break;
-    }
+    case "categoryId":
     case "subcategoryId":
-      if (!row.subcategoryId) return null;
-      patch.subcategoryId = row.subcategoryId;
+      // Handled as a taxonomy op (needs each product's current lists).
       break;
     case "application":
       patch.application = [...row.application];
@@ -167,6 +165,17 @@ function buildPatchFromRow(
       return null;
   }
   return patch;
+}
+
+function buildTaxonomyOp(row: ActionRowState): TaxonomyOp | null {
+  if (row.field !== "categoryId" && row.field !== "subcategoryId") return null;
+  const ids = row.field === "categoryId" ? row.categoryIds : row.subcategoryIds;
+  if (ids.length === 0) return null;
+  return {
+    kind: row.field === "categoryId" ? "category" : "subcategory",
+    mode: row.listMode,
+    ids,
+  };
 }
 
 export function BulkColumnActions({ catalog, selectedCount, onApply }: Props) {
@@ -204,15 +213,22 @@ export function BulkColumnActions({ catalog, selectedCount, onApply }: Props) {
   const apply = () => {
     if (selectedCount === 0) return;
     let merged: BulkProductPatch = {};
+    const ops: TaxonomyOp[] = [];
     let applied = 0;
     for (const row of rows) {
+      const op = buildTaxonomyOp(row);
+      if (op) {
+        ops.push(op);
+        applied += 1;
+        continue;
+      }
       const patch = buildPatchFromRow(row, catalog);
-      if (!patch) continue;
+      if (!patch || Object.keys(patch).length === 0) continue;
       merged = { ...merged, ...patch };
       applied += 1;
     }
     if (applied === 0) return;
-    onApply(merged);
+    onApply(merged, ops);
   };
 
   return (
@@ -321,60 +337,45 @@ function ActionRowEditor({
             />
           )}
 
-          {row.field === "categoryId" && (
+          {(row.field === "categoryId" || row.field === "subcategoryId") && (
             <>
               <select
-                className={PRODUCT_EDITOR_SELECT_CLASS}
-                value={row.categoryId}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  const category = catalog.categories.find((item) => item.id === next);
-                  onChange({
-                    categoryId: next,
-                    subcategoryId: category?.subcategories[0]?.id ?? "",
-                  });
-                }}
+                className={cn(PRODUCT_EDITOR_SELECT_CLASS, "sm:col-span-2")}
+                value={row.listMode}
+                onChange={(event) => onChange({ listMode: event.target.value as ListMode })}
+                aria-label={t("listModeLabel")}
               >
-                <option value="">{t("selectCategory")}</option>
-                {categoryOptions(catalog, locale).map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
+                <option value="set">{t("listModeSet")}</option>
+                <option value="add">{t("listModeAdd")}</option>
+                <option value="remove">{t("listModeRemove")}</option>
               </select>
-              <select
-                className={PRODUCT_EDITOR_SELECT_CLASS}
-                value={row.subcategoryId}
-                onChange={(event) => onChange({ subcategoryId: event.target.value })}
-              >
-                <option value="">{t("selectSubcategory")}</option>
-                {subcategoryOptions(catalog, row.categoryId, locale).map((subcategory) => (
-                  <option key={subcategory.id} value={subcategory.id}>
-                    {subcategory.name}
-                  </option>
-                ))}
-              </select>
+              <MultiOptionPicker
+                options={
+                  row.field === "categoryId"
+                    ? categoryOptions(catalog, locale)
+                    : catalog.categories.flatMap((category) => {
+                        const categoryLabel =
+                          categoryOptions(catalog, locale).find((item) => item.id === category.id)
+                            ?.name ?? category.name;
+                        return subcategoryOptions(catalog, category.id, locale).map(
+                          (subcategory) => ({
+                            id: subcategory.id,
+                            name: `${categoryLabel} / ${subcategory.name}`,
+                          })
+                        );
+                      })
+                }
+                values={row.field === "categoryId" ? row.categoryIds : row.subcategoryIds}
+                onChange={(next) =>
+                  onChange(
+                    row.field === "categoryId" ? { categoryIds: next } : { subcategoryIds: next }
+                  )
+                }
+              />
+              <p className="text-[11px] font-normal text-muted-foreground sm:col-span-2">
+                {t("listModeHint")}
+              </p>
             </>
-          )}
-
-          {row.field === "subcategoryId" && (
-            <select
-              className={cn(PRODUCT_EDITOR_SELECT_CLASS, "sm:col-span-2")}
-              value={row.subcategoryId}
-              onChange={(event) => onChange({ subcategoryId: event.target.value })}
-            >
-              <option value="">{t("selectSubcategory")}</option>
-              {catalog.categories.flatMap((category) => {
-                const categoryLabel =
-                  categoryOptions(catalog, locale).find((item) => item.id === category.id)
-                    ?.name ?? category.name;
-                return subcategoryOptions(catalog, category.id, locale).map((subcategory) => (
-                  <option key={`${category.id}-${subcategory.id}`} value={subcategory.id}>
-                    {categoryLabel} / {subcategory.name}
-                  </option>
-                ));
-              })}
-            </select>
           )}
 
           {row.field === "application" && (

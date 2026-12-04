@@ -111,7 +111,10 @@ describe("POST /api/cms/marketplace/filters/remove", () => {
     const res = await post({ target: { kind: "subcategory", id: "s1" }, replacementId: "s2" });
     expect(res.status).toBe(200);
     expect(updateProductReferences).toHaveBeenCalledWith([
-      { id: "p1", patch: { subcategoryId: "s2", categoryId: "c2" } },
+      {
+        id: "p1",
+        patch: { categoryIds: ["c2"], subcategoryIds: ["s2"], subcategoryId: "s2", categoryId: "c2" },
+      },
     ]);
     const saved = saveMarketplaceFilters.mock.calls[0]![0] as typeof doc;
     expect(saved.categories[0]!.subcategories).toEqual([]);

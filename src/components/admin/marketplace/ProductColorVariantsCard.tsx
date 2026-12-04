@@ -41,6 +41,9 @@ import {
   DEFAULT_COLOR_VARIANT_ID,
   createEmptyColorVariant,
   getFeaturedColorVariantId,
+  getSwatchPresentation,
+  normalizeSwatchLabel,
+  usesLabelSwatches,
   normalizeLocalizedColorName,
 } from "@/lib/shop/color-variants";
 import { useTranslations } from "next-intl";
@@ -124,6 +127,26 @@ export function ProductColorVariantsCard({
     [folderNameById, libraryTick]
   );
 
+  const [pendingLabelMode, setPendingLabelMode] = useState(false);
+  const labelMode =
+    variants.length > 0
+      ? usesLabelSwatches({ colorVariants: variants })
+      : pendingLabelMode;
+
+  const setSwatchMode = (mode: "color" | "label") => {
+    setPendingLabelMode(mode === "label");
+    setVariants(
+      variants.map((variant) => {
+        const { swatchType: _type, ...rest } = variant;
+        void _type;
+        // Labels stay in form state (hidden) when switching back to color; normalized on save.
+        return mode === "label"
+          ? { ...rest, swatchType: "label", swatchLabel: normalizeSwatchLabel(variant.swatchLabel) }
+          : rest;
+      })
+    );
+  };
+
   const featuredColorId = getFeaturedColorVariantId(product);
 
   const setVariants = (
@@ -156,9 +179,10 @@ export function ProductColorVariantsCard({
   };
 
   const addVariant = () => {
+    const created = createEmptyColorVariant(variants.length, currencies);
     setVariants([
       ...variants,
-      createEmptyColorVariant(variants.length, currencies),
+      labelMode ? { ...created, swatchType: "label", swatchLabel: "" } : created,
     ]);
   };
 
@@ -254,6 +278,38 @@ export function ProductColorVariantsCard({
           }}
         />
 
+        <div className="space-y-1.5">
+          <Label id="swatch-mode-label">{t("swatchMode")}</Label>
+          <div
+            role="radiogroup"
+            aria-labelledby="swatch-mode-label"
+            className="inline-flex rounded-lg border border-border/70 p-0.5"
+          >
+            {(["color", "label"] as const).map((mode) => {
+              const active = (mode === "label") === labelMode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setSwatchMode(mode)}
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-oboya-blue text-white"
+                      : "text-oboya-blue-dark hover:bg-muted"
+                  }`}
+                >
+                  {t(mode === "label" ? "swatchModeLabel" : "swatchModeColor")}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t(labelMode ? "swatchModeLabelHint" : "swatchModeColorHint")}
+          </p>
+        </div>
+
         <div className="rounded-xl border border-oboya-blue/20 bg-oboya-blue/[0.03] p-4">
           <div className="mb-3 flex items-center gap-2">
             <span
@@ -301,6 +357,21 @@ export function ProductColorVariantsCard({
               }}
               placeholder={t("defaultColorNamePlaceholder")}
             />
+            {labelMode ? (
+              <div className="mt-3 space-y-1.5">
+                <Label htmlFor="default-swatch-label">{t("defaultSwatchLabel")}</Label>
+                <Input
+                  id="default-swatch-label"
+                  value={product.defaultSwatchLabel ?? ""}
+                  maxLength={2}
+                  onChange={(event) =>
+                    onUpdate({ defaultSwatchLabel: normalizeSwatchLabel(event.target.value) })
+                  }
+                  placeholder={normalizeSwatchLabel(defaultColorName.en) || t("swatchLabelPlaceholder")}
+                  className="w-24"
+                />
+              </div>
+            ) : null}
             <p className="mt-2 text-xs text-muted-foreground">
               {t("defaultColorSku", { sku: product.sku || "—" })}
             </p>
@@ -336,11 +407,22 @@ export function ProductColorVariantsCard({
                   </div>
                   <div className="flex flex-wrap items-start gap-4">
                     <div className="flex items-center gap-2 pt-1">
-                      <span
-                        className="size-8 shrink-0 rounded-full border border-border/70 shadow-sm"
-                        style={{ backgroundColor: variant.color || "#888" }}
-                        aria-hidden
-                      />
+                      {(() => {
+                        const swatch = getSwatchPresentation(variant);
+                        return (
+                          <span
+                            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border/70 text-xs font-semibold leading-none text-oboya-blue-dark"
+                            style={
+                              swatch.kind === "color"
+                                ? { backgroundColor: swatch.color }
+                                : undefined
+                            }
+                            aria-hidden
+                          >
+                            {swatch.kind === "label" ? swatch.label : null}
+                          </span>
+                        );
+                      })()}
                       <div className="flex flex-col gap-1">
                         <Button
                           type="button"
@@ -403,9 +485,28 @@ export function ProductColorVariantsCard({
                             />
                           </div>
                         </div>
+                        {labelMode ? (
+                          <div className="space-y-1.5">
+                            <Label htmlFor={`color-label-${variant.id}`}>
+                              {t("swatchLabel")}
+                            </Label>
+                            <Input
+                              id={`color-label-${variant.id}`}
+                              value={variant.swatchLabel ?? ""}
+                              maxLength={2}
+                              onChange={(event) =>
+                                updateVariant(variant.id, {
+                                  swatchLabel: normalizeSwatchLabel(event.target.value),
+                                })
+                              }
+                              placeholder={t("swatchLabelPlaceholder")}
+                              className="w-24"
+                            />
+                          </div>
+                        ) : null}
                         <div className="space-y-1.5">
                           <Label htmlFor={`color-hex-${variant.id}`}>
-                            {t("swatchColor")}
+                            {labelMode ? t("swatchColorOptional") : t("swatchColor")}
                           </Label>
                           <ColorHexField
                             id={`color-hex-${variant.id}`}

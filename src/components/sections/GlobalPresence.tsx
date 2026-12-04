@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
 import { InteractiveWorldMap } from "@/components/sections/InteractiveWorldMap";
 import { fadeInUp, revealViewport } from "@/lib/animations";
-import type { MapConnection, ResolvedMapLocation } from "@/lib/map-locations";
+import type { MapConnection, MapFlagSize, ResolvedMapLocation } from "@/lib/map-locations";
 
 interface GlobalPresenceProps {
   locations: ResolvedMapLocation[];
@@ -16,6 +16,7 @@ interface GlobalPresenceProps {
   title?: string;
   showConnections?: boolean;
   showPinDots?: boolean;
+  flagSize?: MapFlagSize;
 }
 
 export function GlobalPresence({
@@ -25,6 +26,7 @@ export function GlobalPresence({
   title,
   showConnections = true,
   showPinDots = false,
+  flagSize,
 }: GlobalPresenceProps) {
   const t = useTranslations("globalPresence");
   const heading = title ?? t("title");
@@ -49,13 +51,14 @@ export function GlobalPresence({
           whileInView="visible"
           viewport={revealViewport}
           variants={fadeInUp}
-          className="relative mx-auto w-full max-w-3xl md:max-w-4xl"
+          className="relative mx-auto w-full max-w-4xl md:max-w-6xl"
         >
           <InteractiveWorldMap
             locations={locations}
             connections={connections}
             showConnections={showConnections}
             showPinDots={showPinDots}
+            flagSize={flagSize}
             mapAlt={mapAlt}
           />
         </motion.div>

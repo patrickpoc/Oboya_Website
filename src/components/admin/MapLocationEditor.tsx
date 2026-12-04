@@ -56,8 +56,10 @@ import {
   createEmptyLocation,
   slugifyId,
   createEmptyOffice,
+  MAP_FLAG_SIZES,
   MAP_OFFICE_FIELDS,
   MAP_VIEWBOX,
+  normalizeFlagSize,
   normalizeMapLocations,
   pruneConnectionsForLocation,
   resolveMapLocationsForLocale,
@@ -203,10 +205,14 @@ export function MapLocationEditor() {
     [data, selectedId]
   );
 
-  const onMapCodes = useMemo(
-    () => (data?.locations ?? []).map((item) => getCountryCode(item.flag)).filter(Boolean),
-    [data]
-  );
+  const onMapCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of data?.locations ?? []) {
+      const code = getCountryCode(item.flag);
+      if (code) counts[code] = (counts[code] ?? 0) + 1;
+    }
+    return counts;
+  }, [data]);
   const serialized = useMemo(() => (data ? JSON.stringify(data) : null), [data]);
   const dirty = snapshot !== null && serialized !== null && serialized !== snapshot;
 
@@ -288,19 +294,17 @@ export function MapLocationEditor() {
   const addCountry = useCallback(
     (code: string) => {
       if (!data || !code) return;
-      const existing = data.locations.find((item) => getCountryCode(item.flag) === code);
-      if (existing) {
-        selectLocation(existing);
-        setQuery("");
-        return;
-      }
+      // The same country may be added again; each entry is its own location.
+      const duplicates = data.locations.filter((item) => getCountryCode(item.flag) === code).length;
       const location = createEmptyLocation(data.locations.map((item) => item.id));
       location.id = slugifyId(code.toLowerCase(), data.locations.map((item) => item.id));
       location.flag = code;
       const position = defaultMapPosition(code);
       if (position) {
-        location.x = position.x;
-        location.y = position.y;
+        // Offset repeats so flags of the same country never stack exactly.
+        const step = 14 * duplicates;
+        location.x = Math.min(MAP_VIEWBOX.width, Math.max(0, position.x + step));
+        location.y = Math.min(MAP_VIEWBOX.height, Math.max(0, position.y + (duplicates % 2 ? step / 2 : -step / 2)));
       }
       location.offices = [createEmptyOffice(location.id, [])];
       for (const locale of locales) {
@@ -464,10 +468,9 @@ export function MapLocationEditor() {
             hideClear
             className="w-52"
             placeholder={t("addLocation")}
-            markedCodes={onMapCodes}
-            markedLabel={t("onMap")}
+            markedCounts={onMapCounts}
+            formatMarked={(n) => t("onMapCount", { count: n })}
             onChange={addCountry}
-            onSelectMarked={addCountry}
           />
           <Button
             type="button"
@@ -638,10 +641,9 @@ export function MapLocationEditor() {
                 hideClear
                 className="w-full"
                 placeholder={t("addLocation")}
-                markedCodes={onMapCodes}
-                markedLabel={t("onMap")}
+                markedCounts={onMapCounts}
+                formatMarked={(n) => t("onMapCount", { count: n })}
                 onChange={addCountry}
-                onSelectMarked={addCountry}
               />
             </div>
           </div>
@@ -667,6 +669,24 @@ export function MapLocationEditor() {
                   }
                   compact
                 />
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {t("flagSizeLabel")}
+                  <select
+                    value={normalizeFlagSize(data.flagSize)}
+                    onChange={(event) =>
+                      setData((current) =>
+                        current ? { ...current, flagSize: normalizeFlagSize(event.target.value) } : current
+                      )
+                    }
+                    className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm text-foreground"
+                  >
+                    {MAP_FLAG_SIZES.map((size) => (
+                      <option key={size} value={size}>
+                        {t(`flagSize.${size}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   {t("previewLocale")}
                   <select
@@ -702,6 +722,7 @@ export function MapLocationEditor() {
                   locations={previewLocations}
                   connections={data.connections}
                   mapAlt={t("mapAlt")}
+                  flagSize={data.flagSize}
                   editable
                   selectedId={selectedId}
                   onSelect={handleMapSelect}
@@ -716,7 +737,6 @@ export function MapLocationEditor() {
                 <CountrySection
                   location={selectedLocation}
                   allIds={data.locations.map((item) => item.id)}
-                  onMapCodes={onMapCodes}
                   issues={locationIssues(selectedLocation)}
                   onChange={(updater) => updateLocation(selectedLocation.id, updater)}
                   onRename={(nextId) => {
@@ -797,10 +817,9 @@ export function MapLocationEditor() {
                     hideClear
                     className="w-52"
                     placeholder={t("addLocation")}
-                    markedCodes={onMapCodes}
-                    markedLabel={t("onMap")}
+                    markedCounts={onMapCounts}
+                    formatMarked={(n) => t("onMapCount", { count: n })}
                     onChange={addCountry}
-                    onSelectMarked={addCountry}
                   />
                 }
               />
@@ -876,7 +895,6 @@ export function MapLocationEditor() {
 function CountrySection({
   location,
   allIds,
-  onMapCodes,
   issues,
   onChange,
   onRename,
@@ -884,7 +902,6 @@ function CountrySection({
 }: {
   location: MapLocation;
   allIds: string[];
-  onMapCodes: string[];
   issues: IssueKey[];
   onChange: (updater: (location: MapLocation) => MapLocation) => void;
   onRename: (nextId: string) => void;
@@ -973,8 +990,6 @@ function CountrySection({
             id="country-flag"
             value={flagCode || ""}
             onChange={(flag) => onChange((current) => ({ ...current, flag }))}
-            markedCodes={onMapCodes.filter((code) => code !== flagCode)}
-            markedLabel={t("onMap")}
           />
           {unknownFlag && <p className="text-xs text-oboya-orange">{unknownFlag}</p>}
           <p className="text-xs text-muted-foreground">{t("flagHint")}</p>

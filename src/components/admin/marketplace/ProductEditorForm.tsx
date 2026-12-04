@@ -7,7 +7,9 @@ import { ProductImagesCard } from "@/components/admin/marketplace/ProductImagesC
 import { ProductMarketsCard } from "@/components/admin/marketplace/ProductMarketsCard";
 import { ProductPublicationCard } from "@/components/admin/marketplace/ProductPublicationCard";
 import { ProductRegistrationCard } from "@/components/admin/marketplace/ProductRegistrationCard";
+import { ProductRelatedProductsCard } from "@/components/admin/marketplace/ProductRelatedProductsCard";
 import { ProductSeoCard } from "@/components/admin/marketplace/ProductSeoCard";
+import { ProductVideosCard } from "@/components/admin/marketplace/ProductVideosCard";
 import { ProductTaxonomyCard } from "@/components/admin/marketplace/ProductTaxonomyCard";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 
@@ -56,6 +58,10 @@ export function createEmptyCmsProduct(seed?: {
     specs: [],
     documents: [],
     relatedProductIds: [],
+    categoryIds: [],
+    subcategoryIds: [],
+    videos: [],
+    relatedFilters: null,
     defaultColor: "",
     defaultColorName: { en: "", "pt-BR": "", es: "", "zh-CN": "" },
     featuredColorId: "",
@@ -105,6 +111,8 @@ export function ProductEditorForm({
 
       <ProductImagesCard product={product} onUpdate={update} />
 
+      <ProductVideosCard product={product} onUpdate={update} />
+
       <ProductDescriptionCard product={product} onUpdate={update} />
 
       <ProductTaxonomyCard
@@ -119,6 +127,16 @@ export function ProductEditorForm({
       <ProductMarketsCard
         product={product}
         countries={catalog.countries}
+        onUpdate={update}
+      />
+
+      <ProductRelatedProductsCard
+        product={product}
+        categories={catalog.categories}
+        filterGroups={catalog.filterGroups}
+        filterOptions={catalog.filterOptions}
+        currencies={currencies}
+        loading={catalogLoading}
         onUpdate={update}
       />
 

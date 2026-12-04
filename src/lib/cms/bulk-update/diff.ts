@@ -2,6 +2,7 @@ import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { expandSkuGroup } from "@/lib/cms/admin-sku-lookup";
 import {
   BULK_PARENT_COLOR_FIELDS,
+  BULK_PARENT_CONTENT_FIELDS,
   BULK_PARENT_PRICE_FIELDS,
   BULK_PARENT_TAXONOMY_FIELDS,
   BULK_VARIANT_FIELDS,
@@ -13,6 +14,49 @@ import {
 import { normalizeBoost } from "@/lib/shop/boost";
 import type { ProductColorVariant } from "@/lib/shop/types";
 import { normalizeColorVariants, normalizeLocalizedColorName } from "@/lib/shop/color-variants";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { normalizeProductVideos, parseVideoUrl } from "@/lib/shop/product-videos";
+import type { ProductVideo } from "@/lib/shop/types";
+
+type TextLocale = "en" | "pt-BR" | "es" | "zh-CN";
+type TextKind = "name" | "shortDescription" | "description";
+
+/** Spreadsheet/patch field -> [product text key, locale]. */
+export const BULK_TEXT_FIELDS = {
+  nameEn: ["name", "en"],
+  namePt: ["name", "pt-BR"],
+  nameEs: ["name", "es"],
+  nameZh: ["name", "zh-CN"],
+  shortEn: ["shortDescription", "en"],
+  shortPt: ["shortDescription", "pt-BR"],
+  shortEs: ["shortDescription", "es"],
+  shortZh: ["shortDescription", "zh-CN"],
+  descEn: ["description", "en"],
+  descPt: ["description", "pt-BR"],
+  descEs: ["description", "es"],
+  descZh: ["description", "zh-CN"],
+} as const satisfies Record<string, readonly [TextKind, TextLocale]>;
+
+export type BulkTextField = keyof typeof BULK_TEXT_FIELDS;
+
+export function isBulkTextField(field: string): field is BulkTextField {
+  return field in BULK_TEXT_FIELDS;
+}
+
+export function bulkTextValue(product: CmsProduct, field: BulkTextField): string {
+  const [kind, locale] = BULK_TEXT_FIELDS[field];
+  return product[kind]?.[locale] ?? "";
+}
+
+function sameOrdered(a: string[] | undefined, b: string[] | undefined): boolean {
+  const left = a ?? [];
+  const right = b ?? [];
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function videoUrls(product: Pick<CmsProduct, "videos">): string[] {
+  return (product.videos ?? []).map((video) => video.url);
+}
 
 function sameStringArray(a: string[] | undefined, b: string[] | undefined): boolean {
   const left = [...(a ?? [])].map(String).sort();
@@ -54,6 +98,10 @@ export function variantName(
   return locale === "en" ? variant.name || "" : "";
 }
 
+export function swatchTypeOf(variant: Pick<ProductColorVariant, "swatchType">): "color" | "label" {
+  return variant.swatchType === "label" ? "label" : "color";
+}
+
 function findVariant(
   product: CmsProduct,
   variantId: string | null | undefined
@@ -79,9 +127,34 @@ export function isBulkFieldEqual(
     case "moq":
       return Number(original.moq) === Number(pending.moq);
     case "categoryId":
-      return original.categoryId === pending.categoryId;
+      return sameOrdered(
+        normalizeTaxonomy(original).categoryIds,
+        normalizeTaxonomy(pending).categoryIds
+      );
     case "subcategoryId":
-      return original.subcategoryId === pending.subcategoryId;
+      return sameOrdered(
+        normalizeTaxonomy(original).subcategoryIds,
+        normalizeTaxonomy(pending).subcategoryIds
+      );
+    case "nameEn":
+    case "namePt":
+    case "nameEs":
+    case "nameZh":
+    case "shortEn":
+    case "shortPt":
+    case "shortEs":
+    case "shortZh":
+    case "descEn":
+    case "descPt":
+    case "descEs":
+    case "descZh":
+      return bulkTextValue(original, field) === bulkTextValue(pending, field);
+    case "relatedProductIds":
+      return sameOrdered(original.relatedProductIds, pending.relatedProductIds);
+    case "videos":
+      return sameOrdered(videoUrls(original), videoUrls(pending));
+    case "defaultSwatchLabel":
+      return (original.defaultSwatchLabel || "") === (pending.defaultSwatchLabel || "");
     case "application":
       return sameStringArray(original.application, pending.application);
     case "cultures":
@@ -135,6 +208,8 @@ export function isBulkFieldEqual(
     case "variantNameZh":
     case "variantImage":
     case "variantSortOrder":
+    case "variantSwatchType":
+    case "variantSwatchLabel":
     case "variantMoq":
     case "variantPriceUsd":
     case "variantPriceBrl":
@@ -160,6 +235,10 @@ export function isBulkFieldEqual(
           return (before.image || "") === (after.image || "");
         case "variantSortOrder":
           return Number(before.sortOrder ?? 0) === Number(after.sortOrder ?? 0);
+        case "variantSwatchType":
+          return swatchTypeOf(before) === swatchTypeOf(after);
+        case "variantSwatchLabel":
+          return (before.swatchLabel || "") === (after.swatchLabel || "");
         case "variantMoq":
           return Number(before.moq ?? 1) === Number(after.moq ?? 1);
         case "variantPriceUsd":
@@ -181,6 +260,7 @@ function fieldsForKind(kind: BulkSkuRowKind): readonly BulkEditableField[] {
   if (kind === "parent") {
     return [
       ...BULK_PARENT_TAXONOMY_FIELDS,
+      ...BULK_PARENT_CONTENT_FIELDS,
       ...BULK_PARENT_PRICE_FIELDS,
       ...BULK_PARENT_COLOR_FIELDS,
     ];
@@ -252,6 +332,11 @@ function applyVariantPatch(
   if (patch.variantColor !== undefined) next.color = patch.variantColor;
   if (patch.variantImage !== undefined) next.image = patch.variantImage;
   if (patch.variantSortOrder !== undefined) next.sortOrder = patch.variantSortOrder;
+  if (patch.variantSwatchType !== undefined) {
+    if (patch.variantSwatchType === "label") next.swatchType = "label";
+    else delete next.swatchType;
+  }
+  if (patch.variantSwatchLabel !== undefined) next.swatchLabel = patch.variantSwatchLabel;
   const nameKeys = [
     ["variantNameEn", "en"],
     ["variantNamePt", "pt-BR"],
@@ -282,6 +367,117 @@ function applyVariantPatch(
   return next;
 }
 
+/** Lists win when sent; a lone single field replaces the primary and keeps the other entries. */
+function nextTaxonomyList(
+  current: string[],
+  list: string[] | undefined,
+  primary: string | undefined
+): string[] | undefined {
+  if (list !== undefined) return Array.from(new Set(list.map((id) => id.trim()).filter(Boolean)));
+  if (primary === undefined) return undefined;
+  const head = primary.trim();
+  if (!head) return [];
+  return Array.from(new Set([head, ...current.slice(1)]));
+}
+
+export function applyTaxonomyPatch(
+  next: CmsProduct,
+  patch: Pick<BulkProductPatch, "categoryId" | "subcategoryId" | "categoryIds" | "subcategoryIds">
+) {
+  if (
+    patch.categoryId === undefined &&
+    patch.subcategoryId === undefined &&
+    patch.categoryIds === undefined &&
+    patch.subcategoryIds === undefined
+  ) {
+    return;
+  }
+  const current = normalizeTaxonomy(next);
+  const categoryIds = nextTaxonomyList(current.categoryIds, patch.categoryIds, patch.categoryId);
+  const subcategoryIds = nextTaxonomyList(
+    current.subcategoryIds,
+    patch.subcategoryIds,
+    patch.subcategoryId
+  );
+  if (categoryIds) {
+    next.categoryIds = categoryIds;
+    next.categoryId = categoryIds[0] ?? "";
+  }
+  if (subcategoryIds) {
+    next.subcategoryIds = subcategoryIds;
+    next.subcategoryId = subcategoryIds[0] ?? "";
+  }
+}
+
+function applyContentPatch(next: CmsProduct, patch: BulkProductPatch) {
+  for (const field of Object.keys(BULK_TEXT_FIELDS) as BulkTextField[]) {
+    const value = patch[field];
+    if (value === undefined) continue;
+    const [kind, locale] = BULK_TEXT_FIELDS[field];
+    next[kind] = { ...next[kind], [locale]: value };
+  }
+  if (patch.relatedProductIds !== undefined) {
+    next.relatedProductIds = Array.from(
+      new Set(patch.relatedProductIds.filter((id) => id && id !== next.id))
+    );
+  }
+  if (patch.videoUrls !== undefined) {
+    const existing = new Map((next.videos ?? []).map((video) => [video.url, video]));
+    const videos: ProductVideo[] = [];
+    const invalid: string[] = [];
+    patch.videoUrls.forEach((raw, index) => {
+      const parsed = parseVideoUrl(raw);
+      if (!parsed.ok) {
+        // Never create an entry from a URL that failed parsing; validation reports it.
+        invalid.push(raw.trim().slice(0, 80));
+        return;
+      }
+      videos.push(
+        existing.get(parsed.url) ?? {
+          id: `video-${index}-${Date.now().toString(36)}`,
+          kind: parsed.kind,
+          url: parsed.url,
+        }
+      );
+    });
+    next.videos = videos;
+    if (invalid.length > 0) INVALID_VIDEO_URLS.set(next, invalid);
+  }
+  if (patch.defaultSwatchLabel !== undefined) next.defaultSwatchLabel = patch.defaultSwatchLabel;
+}
+
+/** Raw video URLs a patch tried to add that failed `parseVideoUrl` (reported by validation). */
+const INVALID_VIDEO_URLS = new WeakMap<object, string[]>();
+export function getInvalidVideoUrls(product: object): string[] {
+  return INVALID_VIDEO_URLS.get(product) ?? [];
+}
+
+export type TaxonomyOp = {
+  kind: "category" | "subcategory";
+  mode: "set" | "add" | "remove";
+  ids: string[];
+};
+
+/** Patch for "set / add / remove categories" column actions; the first entry stays primary. */
+export function taxonomyOpsPatch(product: CmsProduct, ops: TaxonomyOp[]): BulkProductPatch {
+  const patch: BulkProductPatch = {};
+  const current = normalizeTaxonomy(product);
+  for (const op of ops) {
+    const key = op.kind === "category" ? "categoryIds" : "subcategoryIds";
+    const base = patch[key] ?? (op.kind === "category" ? current.categoryIds : current.subcategoryIds);
+    patch[key] = Array.from(
+      new Set(
+        op.mode === "set"
+          ? op.ids
+          : op.mode === "add"
+            ? [...base, ...op.ids]
+            : base.filter((id) => !op.ids.includes(id))
+      )
+    );
+  }
+  return patch;
+}
+
 export function applyPatchToProduct(
   product: CmsProduct,
   patch: BulkProductPatch,
@@ -295,8 +491,8 @@ export function applyPatchToProduct(
   };
 
   if (patch.moq !== undefined) next.moq = patch.moq;
-  if (patch.categoryId !== undefined) next.categoryId = patch.categoryId;
-  if (patch.subcategoryId !== undefined) next.subcategoryId = patch.subcategoryId;
+  applyTaxonomyPatch(next, patch);
+  applyContentPatch(next, patch);
   if (patch.application !== undefined) next.application = [...patch.application];
   if (patch.cultures !== undefined) next.cultures = [...patch.cultures];
   if (patch.certifications !== undefined) next.certifications = [...patch.certifications];
@@ -364,10 +560,33 @@ export function buildPatchFromPending(
         patch.moq = pending.moq;
         break;
       case "categoryId":
-        patch.categoryId = pending.categoryId;
+        patch.categoryIds = [...normalizeTaxonomy(pending).categoryIds];
         break;
       case "subcategoryId":
-        patch.subcategoryId = pending.subcategoryId;
+        patch.subcategoryIds = [...normalizeTaxonomy(pending).subcategoryIds];
+        break;
+      case "nameEn":
+      case "namePt":
+      case "nameEs":
+      case "nameZh":
+      case "shortEn":
+      case "shortPt":
+      case "shortEs":
+      case "shortZh":
+      case "descEn":
+      case "descPt":
+      case "descEs":
+      case "descZh":
+        patch[field] = bulkTextValue(pending, field);
+        break;
+      case "relatedProductIds":
+        patch.relatedProductIds = [...(pending.relatedProductIds ?? [])];
+        break;
+      case "videos":
+        patch.videoUrls = videoUrls(pending);
+        break;
+      case "defaultSwatchLabel":
+        patch.defaultSwatchLabel = pending.defaultSwatchLabel ?? "";
         break;
       case "application":
         patch.application = [...pending.application];
@@ -433,11 +652,20 @@ export function normalizeProductForBulk(product: CmsProduct): CmsProduct {
   };
   return {
     ...product,
+    ...normalizeTaxonomy({
+      categoryId: product.categoryId ?? "",
+      subcategoryId: product.subcategoryId ?? "",
+      categoryIds: product.categoryIds,
+      subcategoryIds: product.subcategoryIds,
+    }),
+    relatedProductIds: [...(product.relatedProductIds ?? [])],
+    videos: normalizeProductVideos(product.videos),
+    name: { ...product.name },
+    shortDescription: { ...product.shortDescription },
+    description: { ...product.description },
     moq: Number.isFinite(Number(product.moq)) && Number(product.moq) >= 1
       ? Math.floor(Number(product.moq))
       : 1,
-    categoryId: product.categoryId ?? "",
-    subcategoryId: product.subcategoryId ?? "",
     application: Array.isArray(product.application) ? [...product.application] : [],
     cultures: Array.isArray(product.cultures) ? [...product.cultures] : [],
     certifications: Array.isArray(product.certifications)
@@ -570,9 +798,28 @@ export function formatFieldValue(
     case "moq":
       return String(product.moq ?? "");
     case "categoryId":
-      return product.categoryId || "";
+      return normalizeTaxonomy(product).categoryIds.join("; ");
     case "subcategoryId":
-      return product.subcategoryId || "";
+      return normalizeTaxonomy(product).subcategoryIds.join("; ");
+    case "nameEn":
+    case "namePt":
+    case "nameEs":
+    case "nameZh":
+    case "shortEn":
+    case "shortPt":
+    case "shortEs":
+    case "shortZh":
+    case "descEn":
+    case "descPt":
+    case "descEs":
+    case "descZh":
+      return bulkTextValue(product, field);
+    case "relatedProductIds":
+      return (product.relatedProductIds ?? []).join("; ");
+    case "videos":
+      return videoUrls(product).join("; ");
+    case "defaultSwatchLabel":
+      return product.defaultSwatchLabel || "";
     case "application":
       return (product.application ?? []).join("; ");
     case "cultures":
@@ -619,6 +866,8 @@ export function formatFieldValue(
     case "variantNameZh":
     case "variantImage":
     case "variantSortOrder":
+    case "variantSwatchType":
+    case "variantSwatchLabel":
     case "variantMoq":
     case "variantPriceUsd":
     case "variantPriceBrl":
@@ -642,6 +891,10 @@ export function formatFieldValue(
           return variant.image || "";
         case "variantSortOrder":
           return String(variant.sortOrder ?? 0);
+        case "variantSwatchType":
+          return swatchTypeOf(variant) === "label" ? "variation" : "color";
+        case "variantSwatchLabel":
+          return variant.swatchLabel || "";
         case "variantMoq":
           return String(variant.moq ?? 1);
         case "variantPriceUsd":

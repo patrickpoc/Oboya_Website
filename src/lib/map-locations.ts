@@ -97,6 +97,18 @@ export const DEFAULT_FACTORY_HUB_IDS = new Set([
   "colombia",
 ]);
 
+export const MAP_FLAG_SIZES = ["sm", "md", "lg"] as const;
+export type MapFlagSize = (typeof MAP_FLAG_SIZES)[number];
+export const DEFAULT_MAP_FLAG_SIZE: MapFlagSize = "md";
+/** Multiplier on the legacy flag width ("lg" equals the old size). */
+export const MAP_FLAG_SCALE: Record<MapFlagSize, number> = { sm: 0.55, md: 0.75, lg: 1 };
+
+export function normalizeFlagSize(value: unknown): MapFlagSize {
+  return MAP_FLAG_SIZES.includes(value as MapFlagSize)
+    ? (value as MapFlagSize)
+    : DEFAULT_MAP_FLAG_SIZE;
+}
+
 export type MapConnection = {
   from: string;
   to: string;
@@ -108,6 +120,8 @@ export type MapLocationsData = {
   connections?: MapConnection[];
   /** Show the green pin dot under flags on the public map. Default false (flags only). */
   showPinDots?: boolean;
+  /** Flag size on the public map. Default "md" (smaller than the legacy size). */
+  flagSize?: MapFlagSize;
 };
 
 export type ResolvedMapOffice = {
@@ -396,6 +410,10 @@ export function normalizeMapLocations(data: unknown): MapLocationsData {
       : [],
     ...(connections && connections.length > 0 ? { connections } : {}),
     showPinDots: payload.showPinDots === true,
+    // Omitted when absent/invalid so legacy data stays byte-identical; readers default to md.
+    ...(MAP_FLAG_SIZES.includes(payload.flagSize as MapFlagSize)
+      ? { flagSize: payload.flagSize as MapFlagSize }
+      : {}),
   };
 }
 
@@ -428,6 +446,7 @@ export function validateMapLocations(data: unknown): string[] {
       seenIds.add(location.id);
     }
 
+    // Several locations may share one country flag; ids are what must be unique.
     if (!isValidFlagCode(location.flag) && location.flag !== "") {
       errors.push(`${prefix}.flag is not a supported country code`);
     }
@@ -481,6 +500,10 @@ export function validateMapLocations(data: unknown): string[] {
   }
 
   const locationIds = new Set(normalized.locations.map((location) => location.id));
+
+  if (payload.flagSize !== undefined && !MAP_FLAG_SIZES.includes(payload.flagSize as MapFlagSize)) {
+    errors.push("flagSize must be one of sm, md, lg");
+  }
 
   if (payload.connections !== undefined) {
     if (!Array.isArray(payload.connections)) {

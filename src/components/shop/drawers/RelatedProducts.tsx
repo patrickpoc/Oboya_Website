@@ -1,27 +1,42 @@
 "use client";
 
 import Image from "next/image";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useShop } from "@/contexts/ShopContext";
+import { getShopCatalog } from "@/lib/shop/catalog";
+import { resolveRelatedProducts } from "@/lib/shop/related-products";
+import type { ShopProduct } from "@/lib/shop/types";
 import { useProductName } from "@/lib/shop/use-product-name";
 
 const FALLBACK_IMAGE = "/assets/homepage/greenhouse-technology.webp";
 
 interface RelatedProductsProps {
-  ids: string[];
+  /** The product being viewed; manual picks first, then automatic suggestions. */
+  product: ShopProduct;
+  /** Compact list size (quick-view drawer). */
+  limit?: number;
   /** Optional override for drawer context; defaults to PDP links. */
   onSelect?: (productId: string) => void;
 }
 
-export function RelatedProducts({ ids, onSelect }: RelatedProductsProps) {
+/** Compact vertical list used by the quick-view drawer. The PDP uses RelatedProductsCarousel. */
+export function RelatedProducts({ product: current, limit = 4, onSelect }: RelatedProductsProps) {
   const t = useTranslations("shop");
   const getProductName = useProductName();
-  const { getProductById } = useShop();
-  const products = ids
-    .map((id) => getProductById(id))
-    .filter(Boolean)
-    .slice(0, 3) as NonNullable<ReturnType<typeof getProductById>>[];
+  const { catalogReady, countryCode, displayCurrency } = useShop();
+  const products = useMemo(
+    () =>
+      catalogReady
+        ? resolveRelatedProducts(current, getShopCatalog().products, {
+            limit,
+            countryCode,
+            currency: displayCurrency,
+          }).map((entry) => entry.product)
+        : [],
+    [catalogReady, countryCode, current, displayCurrency, limit]
+  );
 
   if (products.length === 0) return null;
 

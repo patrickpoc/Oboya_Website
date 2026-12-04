@@ -39,6 +39,11 @@ vi.mock("@/lib/cms/server/require-cms-auth", () => ({
   cmsGuard: async () => ({ user: { id: "u1", name: "U" } }),
   requireCmsAuth: async () => ({ ok: true }),
 }));
+vi.mock("@/lib/cms/server/marketplace-config.server", () => ({
+  readMarketplaceFiltersStrict: async () => ({
+    categories: [{ id: "c", name: "C", subcategories: [{ id: "s", name: "S" }] }],
+  }),
+}));
 vi.mock("@/lib/cms/server/perf-log.server", () => ({ logCmsPerf: vi.fn() }));
 
 let approvalRequired = false;

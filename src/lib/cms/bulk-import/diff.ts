@@ -9,6 +9,14 @@ import type {
   ImportWorkspaceRow,
 } from "@/lib/cms/bulk-import/types";
 import { IMPORT_EDITABLE_FIELDS } from "@/lib/cms/bulk-import/types";
+import { applyTaxonomyPatch } from "@/lib/cms/bulk-update/diff";
+import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+
+function sameOrdered(a: string[] | undefined, b: string[] | undefined): boolean {
+  const left = a ?? [];
+  const right = b ?? [];
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
 
 function nameFingerprint(product: CmsProduct): string {
   return ["en", "pt-BR", "es", "zh-CN"]
@@ -46,10 +54,42 @@ export function getImportChangedFields(
         if (Number(original.boost ?? 0) !== Number(pending.boost ?? 0)) changed.push(field);
         break;
       case "categoryId":
-        if ((original.categoryId ?? "") !== (pending.categoryId ?? "")) changed.push(field);
+        if (!sameOrdered(normalizeTaxonomy(original).categoryIds, normalizeTaxonomy(pending).categoryIds)) {
+          changed.push(field);
+        }
         break;
       case "subcategoryId":
-        if ((original.subcategoryId ?? "") !== (pending.subcategoryId ?? "")) changed.push(field);
+        if (
+          !sameOrdered(
+            normalizeTaxonomy(original).subcategoryIds,
+            normalizeTaxonomy(pending).subcategoryIds
+          )
+        ) {
+          changed.push(field);
+        }
+        break;
+      case "description":
+        if (LOCALES.some((l) => (original.description?.[l] ?? "") !== (pending.description?.[l] ?? ""))) {
+          changed.push(field);
+        }
+        break;
+      case "relatedProductIds":
+        if (!sameOrdered(original.relatedProductIds, pending.relatedProductIds)) changed.push(field);
+        break;
+      case "videos":
+        if (
+          !sameOrdered(
+            (original.videos ?? []).map((v) => v.url),
+            (pending.videos ?? []).map((v) => v.url)
+          )
+        ) {
+          changed.push(field);
+        }
+        break;
+      case "defaultSwatchLabel":
+        if ((original.defaultSwatchLabel ?? "") !== (pending.defaultSwatchLabel ?? "")) {
+          changed.push(field);
+        }
         break;
       case "shortDescription":
         if (shortFingerprint(original) !== shortFingerprint(pending)) changed.push(field);
@@ -138,8 +178,7 @@ export function applyImportPatch(
   if (patch.nameEn !== undefined) next.name = { ...next.name, en: patch.nameEn };
   if (patch.namePt !== undefined) next.name = { ...next.name, "pt-BR": patch.namePt };
   if (patch.moq !== undefined) next.moq = patch.moq;
-  if (patch.categoryId !== undefined) next.categoryId = patch.categoryId;
-  if (patch.subcategoryId !== undefined) next.subcategoryId = patch.subcategoryId;
+  applyTaxonomyPatch(next, patch);
   const shortKeys = [
     ["shortEn", "en"],
     ["shortPt", "pt-BR"],
