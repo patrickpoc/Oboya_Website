@@ -279,6 +279,8 @@ export function useListingSync({
       : state.filters;
 
     const params = buildShopSearchParams({
+      // `all` lives only in the address bar; carry it over so sort/view changes keep the catalog.
+      all: new URLSearchParams(currentLocationQuery()).get("all") === "1",
       countryCode: state.countryCode,
       currency: state.currency,
       search: state.search,

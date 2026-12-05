@@ -2,12 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { GitCompare, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductColorThumbnailPicker } from "@/components/shop/product/ProductColorThumbnailPicker";
 import { ProductDescriptionContent } from "@/components/shop/product/ProductDescriptionContent";
 import { ProductGallery } from "@/components/shop/drawers/ProductGallery";
 import { SpecificationTable } from "@/components/shop/drawers/SpecificationTable";
+import {
+  ProductDetailTabs,
+  type ProductTab,
+} from "@/components/shop/product/ProductDetailTabs";
+import { PriceDisplay } from "@/components/shop/product/PriceDisplay";
 import { DownloadsList } from "@/components/shop/drawers/DownloadsList";
 import { RelatedProductsCarousel } from "@/components/shop/product/RelatedProductsCarousel";
 import { useShop } from "@/contexts/ShopContext";
@@ -24,21 +30,40 @@ import {
   resolveVariantMoq,
   toCartVariantId,
   getVariantOptionKind,
+  getVariantDisplayName,
 } from "@/lib/shop/color-variants";
 import { useProductDescription } from "@/lib/shop/use-product-description";
 import { useProductName } from "@/lib/shop/use-product-name";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { LocalPriceBadge } from "@/components/shop/product/LocalPriceBadge";
-import { formatShopPrice } from "@/lib/shop/format-price";
+import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { COMPARE_MAX, useCompare } from "@/lib/shop/compare";
+import { useFavorites } from "@/lib/shop/favorites";
+import { RecentlyViewed } from "@/components/shop/home/RecentlyViewed";
+import {
+  useCookieConsentVisible,
+  useShopActionBarVar,
+} from "@/lib/shop/use-bottom-overlays";
+import { useRecordRecentlyViewed } from "@/lib/shop/recently-viewed";
+import { isNewProduct, isOfferProduct } from "@/lib/shop/product-flags";
+import {
+  DEFAULT_RELATED_LIMIT,
+  resolveRelatedProducts,
+} from "@/lib/shop/related-products";
+import { getShopCatalog } from "@/lib/shop/catalog";
+import { cn } from "@/lib/utils";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 import { buttonVariants } from "@/components/ui/button";
+import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
 interface ProductDetailViewProps {
   product: CmsProduct;
 }
 
-export function ProductDetailView({ product: initialProduct }: ProductDetailViewProps) {
+export function ProductDetailView({
+  product: initialProduct,
+}: ProductDetailViewProps) {
   const t = useTranslations("shop");
   const searchParams = useSearchParams();
   const {
@@ -48,12 +73,20 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
     openAddToQuoteDialog,
     getProductById,
     shopConfig,
+    catalogReady,
+    countryCode,
   } = useShop();
+  const { isFavorite, toggle: toggleFavorite } = useFavorites();
+  const { isCompared, toggle: toggleCompare, isFull } = useCompare();
+  useRecordRecentlyViewed(initialProduct.id);
+  const [compareHint, setCompareHint] = useState(false);
+  const consentVisible = useCookieConsentVisible();
   const getProductName = useProductName();
   const { getDescriptionHtml, getExcerpt, locale } = useProductDescription();
 
   // Prefer live catalog product (colorVariants + imageColorIds) over SSG props.
-  const liveProduct = getProductById(initialProduct.id) as CmsProduct | undefined;
+  const liveProduct = getProductById(initialProduct.id) as
+    CmsProduct | undefined;
   const product = useMemo(() => {
     if (!liveProduct) return initialProduct;
     return {
@@ -80,7 +113,7 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
   const featuredVariantId = getFeaturedColorVariantId(product);
   const initialVariantId = searchParams.get("variant") || featuredVariantId;
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-    initialVariantId
+    initialVariantId,
   );
 
   useEffect(() => {
@@ -98,10 +131,17 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
   const activeVariant = getActiveVariant(product, selectedVariantId);
   const name = getProductName(product);
   const category = categories.find((item) => item.id === product.categoryId);
+  const categoryLabel = category
+    ? pickLocalizedLabel(locale, category.name, category.nameI18n)
+    : "";
+  const categoryHref = category
+    ? `/shop?category=${encodeURIComponent(entityPublicKey(category))}`
+    : "/shop";
   const price = currency
     ? resolveVariantPrice(product, activeVariant, currency)
     : 0;
   const isQuote = getEffectiveSaleMode(product) === "quote";
+  const localOnly = isAllCountries && price <= 0 && !isQuote;
   const displaySku = resolveVariantSku(product, activeVariant);
   const displayMoq = resolveVariantMoq(product, activeVariant);
   const descriptionHtml = getDescriptionHtml(product.description);
@@ -109,54 +149,332 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
     shortDescription: product.shortDescription,
     description: product.description,
   });
+  const cartVariantId = toCartVariantId(activeVariant?.id);
+  const variantName = activeVariant
+    ? getVariantDisplayName(activeVariant, locale)
+    : "";
+  const favorite = isFavorite(product.id);
+  const compared = isCompared(product.id);
+
+  const benefits = (
+    shopConfig.home.benefitBulletsI18n[
+      locale as keyof typeof shopConfig.home.benefitBulletsI18n
+    ]?.trim() ||
+    shopConfig.home.benefitBulletsI18n.en?.trim() ||
+    t("pdp.defaultBenefits")
+  )
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const keySpecs = product.specs.slice(0, 5);
 
   const galleryImages = useMemo(() => {
     return getGalleryImagesForVariant(product, activeVariant?.id ?? null);
     // eslint-disable-next-line react-hooks/preserve-manual-memoization -- stable identity is required: ProductGallery resets the active image whenever `images` changes
   }, [activeVariant, product]);
 
+  const hasRelated = useMemo(
+    () =>
+      catalogReady &&
+      resolveRelatedProducts(product, getShopCatalog().products, {
+        limit: DEFAULT_RELATED_LIMIT,
+        countryCode,
+        currency,
+      }).length > 0,
+    [catalogReady, countryCode, currency, product],
+  );
+
+  const tabs: ProductTab[] = [];
+  if (hasRelated) {
+    tabs.push({
+      id: "related",
+      label: t("pdp.tabs.related"),
+      content: (
+        <RelatedProductsCarousel
+          product={product}
+          embedded
+          categoryLabel={categoryLabel}
+          categoryHref={categoryHref}
+        />
+      ),
+    });
+  }
+  if (product.specs.length > 0) {
+    tabs.push({
+      id: "specifications",
+      label: t("pdp.tabs.specifications"),
+      content: <SpecificationTable specs={product.specs} />,
+    });
+  }
+  if (descriptionHtml.trim()) {
+    tabs.push({
+      id: "description",
+      label: t("pdp.tabs.description"),
+      content: (
+        <ProductDescriptionContent
+          html={descriptionHtml}
+          fallbackHtml={product.description.en}
+          title=""
+        />
+      ),
+    });
+  }
+  if (product.documents.length > 0) {
+    tabs.push({
+      id: "downloads",
+      label: t("pdp.tabs.downloads"),
+      content: <DownloadsList documents={product.documents} />,
+    });
+  }
+
+  const rfqEnabled = shopConfig.rfq.enabled;
+  const showActionBar = !consentVisible;
+  useShopActionBarVar(64, showActionBar);
+  const addToQuote = () => openAddToQuoteDialog(product.id, cartVariantId);
+  const showPrice = !isQuote && !localOnly && !!currency;
+
+  const actions = (
+    <div className="mt-4 flex flex-col gap-2">
+      {rfqEnabled ? (
+        <button
+          type="button"
+          onClick={addToQuote}
+          className={buttonVariants({
+            className:
+              "h-11 w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+          })}
+        >
+          {t("pdp.addToQuoteList")}
+        </button>
+      ) : null}
+      <Link
+        href="/contact"
+        className={buttonVariants({
+          variant: "outline",
+          className: "min-h-11 h-11 w-full rounded-full",
+        })}
+      >
+        {t("pdp.talkToSales")}
+      </Link>
+    </div>
+  );
+
+  const iconButton =
+    "flex size-11 items-center justify-center rounded-full border border-border/70 bg-white text-oboya-blue-dark transition-colors focus-visible:ring-2 focus-visible:ring-oboya-blue";
+
   return (
-    <div className="mx-auto max-w-6xl px-[var(--container-padding)] py-8 md:py-12">
-      <div className="mb-6">
-        <Link href="/shop" className="text-sm text-oboya-green hover:underline">
-          ← {t("continueBrowsing")}
-        </Link>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8 lg:gap-12">
-        <ProductGallery images={galleryImages} alt={name} videos={product.videos} />
-
-        <div className="md:sticky md:top-24 md:self-start">
-          <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
-            {category
-              ? pickLocalizedLabel(locale, category.name, category.nameI18n)
-              : null}
-          </p>
-          <h1 className="mt-2 font-display text-2xl font-semibold text-oboya-blue-dark md:text-3xl">
+    <div
+      className={cn(
+        "mx-auto max-w-7xl px-[var(--container-padding)] py-6 md:py-10 lg:pb-12",
+        showActionBar ? "pb-28" : "pb-6",
+      )}
+    >
+      <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-5">
+        <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <li>
+            <Link
+              href="/shop"
+              className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
+            >
+              {t("pdp.breadcrumbShop")}
+            </Link>
+          </li>
+          {category ? (
+            <>
+              <li aria-hidden>›</li>
+              <li>
+                <Link
+                  href={categoryHref}
+                  className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
+                >
+                  {categoryLabel}
+                </Link>
+              </li>
+            </>
+          ) : null}
+          <li aria-hidden>›</li>
+          <li
+            aria-current="page"
+            className="min-w-0 truncate font-medium text-oboya-blue-dark"
+          >
             {name}
-          </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
-            <span>{displaySku}</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_20rem] lg:gap-10">
+        <div className="min-w-0">
+          <ProductGallery
+            images={galleryImages}
+            alt={name}
+            videos={product.videos}
+          />
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            {categoryLabel ? (
+              <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
+                {categoryLabel}
+              </p>
+            ) : null}
+            {isOfferProduct(product) ? (
+              <span className="rounded-full bg-oboya-orange px-2 py-0.5 text-[10px] font-semibold text-white">
+                {t("card.badgeOffer")}
+              </span>
+            ) : null}
+            {isNewProduct(product) ? (
+              <span className="rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-semibold text-white">
+                {t("card.badgeNew")}
+              </span>
+            ) : null}
+          </div>
+          <div className="mt-2 flex items-start justify-between gap-3">
+            <h1
+              className={cn(
+                TITLE_CLASS,
+                "min-w-0 text-oboya-blue-dark lg:text-[1.75rem] lg:leading-tight",
+              )}
+            >
+              {name}
+            </h1>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => toggleFavorite(product.id)}
+                aria-pressed={favorite}
+                aria-label={t(
+                  favorite ? "card.removeFavorite" : "card.addFavorite",
+                  { name },
+                )}
+                className={cn(iconButton, "hover:text-oboya-orange")}
+              >
+                <Heart
+                  aria-hidden
+                  className={cn(
+                    "size-5",
+                    favorite && "fill-current text-oboya-orange",
+                  )}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const ok = toggleCompare(product.id);
+                  setCompareHint(!ok);
+                }}
+                aria-pressed={compared}
+                aria-label={t(
+                  compared ? "card.removeCompare" : "card.addCompare",
+                  { name },
+                )}
+                title={
+                  !compared && isFull
+                    ? t("card.compareFull", { max: COMPARE_MAX })
+                    : undefined
+                }
+                className={cn(
+                  iconButton,
+                  compared && "border-oboya-green bg-oboya-green text-white",
+                )}
+              >
+                <GitCompare aria-hidden className="size-5" />
+              </button>
+            </div>
+          </div>
+          {compareHint ? (
+            <p role="status" className="mt-2 text-xs text-oboya-orange">
+              {t("card.compareFull", { max: COMPARE_MAX })}
+            </p>
+          ) : null}
+          {displaySku ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("pdp.sku", { sku: displaySku })}
+            </p>
+          ) : null}
+          {excerpt ? (
+            <p className={cn(BODY_CLASS, "mt-3 text-oboya-blue-dark/80")}>
+              {excerpt}
+            </p>
+          ) : null}
+          <p className="mt-4">
+            <span className="inline-flex items-center rounded-full bg-oboya-green/10 px-3 py-1 text-sm font-medium text-oboya-green">
+              {variants.length > 0 && hasColorVariants(product)
+                ? t("pdp.optionsChip", { count: variants.length })
+                : t("pdp.moqChip", { count: displayMoq })}
+            </span>
           </p>
 
-          {isQuote ? (
-            <div className="mt-4">
-              <RfqBadge />
-              <p className="mt-2 text-xs text-muted-foreground">{t("rfqHelper")}</p>
+          {keySpecs.length > 0 ? (
+            <div className="mt-6">
+              <h2 className="text-sm font-semibold text-oboya-blue-dark">
+                {t("pdp.keySpecs")}
+              </h2>
+              <dl className="mt-2 grid grid-cols-2 divide-y divide-border/60 border-y border-border/60 text-sm">
+                {keySpecs.map((spec, i) => (
+                  <div
+                    key={`${i}-${spec.label}`}
+                    className="col-span-2 grid grid-cols-2 gap-3 py-2"
+                  >
+                    <dt className="text-muted-foreground">{spec.label}</dt>
+                    <dd className="min-w-0 break-words font-medium text-oboya-blue-dark">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          ) : isAllCountries && price <= 0 ? (
-            <div className="mt-4">
+          ) : null}
+
+          {benefits.length > 0 ? (
+            <div className="mt-6">
+              <h2 className="sr-only">{t("pdp.benefits")}</h2>
+              <ul className="space-y-2 text-sm text-oboya-blue-dark/80">
+                {benefits.map((line, i) => (
+                  <li key={`${i}-${line}`} className="flex items-start gap-2">
+                    <span
+                      aria-hidden
+                      className="mt-1.5 size-2 shrink-0 rounded-full bg-oboya-green"
+                    />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+
+        <aside
+          aria-label={t("pdp.stickyBarLabel")}
+          className="min-w-0 rounded-2xl border border-border/70 bg-white p-5 md:col-span-2 lg:sticky lg:top-44 lg:col-span-1"
+        >
+          {isQuote ? (
+            <>
+              <RfqBadge />
+              <p className="mt-3 rounded-lg border border-oboya-yellow-dark/30 bg-oboya-yellow-light/25 p-3 text-sm text-oboya-blue-dark">
+                {t("pdp.onDemandBox")}
+              </p>
+            </>
+          ) : localOnly ? (
+            <>
               <LocalPriceBadge />
               <p className="mt-2 text-xs text-muted-foreground">
                 {t("selectCountryForPrice")}
               </p>
-            </div>
-          ) : currency ? (
+            </>
+          ) : showPrice && currency ? (
             <>
-              <p className="mt-4 text-2xl font-semibold text-oboya-blue-dark">
-                {formatShopPrice(price, currency)}
+              <p className="flex items-baseline gap-1">
+                <PriceDisplay amount={price} currency={currency} size="lg" />
+                <span className="text-sm text-muted-foreground">
+                  {t("pdp.perUnit")}
+                </span>
               </p>
-              <p className="text-xs text-muted-foreground">{t("estimatedPrice")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {variantName
+                  ? t("pdp.estimatedPriceVariant", { variant: variantName })
+                  : t("pdp.estimatedPriceNote")}
+              </p>
             </>
           ) : null}
 
@@ -167,66 +485,103 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
               variants={variants}
               selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
               onSelect={setSelectedVariantId}
-              label={t(getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}
+              label={t(
+                getVariantOptionKind(product) === "variation"
+                  ? "variationLabel"
+                  : "colorLabel",
+              )}
             />
           ) : null}
 
-          <p className="mt-4 text-sm font-medium text-oboya-green">
-            {t("moq", { count: displayMoq })}
-          </p>
-
-          {excerpt ? (
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {excerpt}
+          {isQuote ? (
+            <dl className="mt-4 divide-y divide-border/60 border-y border-border/60 text-sm">
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-muted-foreground">{t("pdp.moqRow")}</dt>
+                <dd className="font-medium text-oboya-blue-dark">
+                  {displayMoq}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-muted-foreground">{t("pdp.priceRow")}</dt>
+                <dd className="text-right font-medium text-oboya-blue-dark">
+                  {t("pdp.sharedInQuote")}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-muted-foreground">
+                  {t("pdp.leadTimeRow")}
+                </dt>
+                <dd className="text-right font-medium text-oboya-blue-dark">
+                  {t("pdp.sharedInQuote")}
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="mt-4 flex justify-between gap-3 rounded-lg bg-oboya-green/10 px-3 py-2 text-sm">
+              <span className="text-oboya-blue-dark">{t("pdp.moqRow")}</span>
+              <span className="font-semibold text-oboya-green">
+                {displayMoq}
+              </span>
             </p>
-          ) : null}
+          )}
 
-          {shopConfig.rfq.enabled ? (
-            <button
-              type="button"
-              onClick={() =>
-                openAddToQuoteDialog(
-                  product.id,
-                  toCartVariantId(activeVariant?.id)
-                )
-              }
-              className={buttonVariants({
-                className:
-                  "mt-6 w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90 sm:w-auto sm:px-8",
-              })}
-            >
-              {t("addToQuote")}
-            </button>
-          ) : null}
-        </div>
+          {actions}
+
+          <p className="mt-4 text-xs text-muted-foreground">
+            {t("pdp.soldBy")}{" "}
+            <span className="font-medium text-oboya-blue-dark">
+              {t("pdp.seller")}
+            </span>
+          </p>
+        </aside>
       </div>
 
-      {descriptionHtml ? (
-        <div className="mt-12 border-t border-border/60 pt-10">
-          <ProductDescriptionContent
-            html={descriptionHtml}
-            fallbackHtml={product.description.en}
-            title={t("productInformation")}
-          />
+      <ProductDetailTabs tabs={tabs} />
+
+      <div className="mt-10 md:mt-12">
+        <RecentlyViewed excludeId={product.id} />
+      </div>
+
+      {showActionBar ? (
+        <div
+          role="region"
+          aria-label={t("pdp.stickyBarLabel")}
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+          <div className="flex h-16 items-center gap-3 pl-4 pr-20">
+            <div className="min-w-0 flex-1">
+              {isQuote ? (
+                <p className="truncate text-sm font-semibold text-oboya-blue-dark">
+                  {t("pdp.onDemand")}
+                </p>
+              ) : showPrice && currency ? (
+                <PriceDisplay
+                  amount={price}
+                  currency={currency}
+                  size="sm"
+                  className="text-lg"
+                />
+              ) : localOnly ? (
+                <p className="truncate text-sm font-semibold text-oboya-blue-dark">
+                  {t("localPriceOnly")}
+                </p>
+              ) : null}
+            </div>
+            {rfqEnabled ? (
+              <button
+                type="button"
+                onClick={addToQuote}
+                className={buttonVariants({
+                  className:
+                    "h-11 shrink-0 rounded-full bg-oboya-green px-4 text-sm text-white hover:bg-oboya-green/90",
+                })}
+              >
+                {t("pdp.addToQuoteList")}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
-
-      {product.specs.length > 0 ? (
-        <div className="mt-10">
-          <h2 className="mb-3 text-lg font-semibold text-oboya-blue-dark">
-            {t("specifications")}
-          </h2>
-          <SpecificationTable specs={product.specs} />
-        </div>
-      ) : null}
-
-      {product.documents.length > 0 ? (
-        <div className="mt-8">
-          <DownloadsList documents={product.documents} />
-        </div>
-      ) : null}
-
-      <RelatedProductsCarousel product={product} />
     </div>
   );
 }

@@ -208,6 +208,8 @@ export interface ShopFilters {
   availability: AvailabilityFilter | null;
   priceMin: number | null;
   priceMax: number | null;
+  /** Only products flagged as an offer. */
+  offer: boolean;
 }
 
 export const EMPTY_SHOP_FILTERS: ShopFilters = {
@@ -221,6 +223,7 @@ export const EMPTY_SHOP_FILTERS: ShopFilters = {
   availability: null,
   priceMin: null,
   priceMax: null,
+  offer: false,
 };
 
 export type ShopStatus = "idle" | "loading" | "error" | "offline";

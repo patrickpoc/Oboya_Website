@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { validateShopConfigForSave } from "@/lib/cms/shop-config/defaults";
+import { normalizeShopConfig, validateShopConfigForSave } from "@/lib/cms/shop-config/defaults";
 import type { ShopConfig } from "@/lib/cms/shop-config/types";
 import {
   readMarketplaceShopConfig,
@@ -43,11 +43,18 @@ export async function PUT(request: Request) {
     const auth = await cmsGuard("marketplace", "edit");
     if ("response" in auth) return auth.response;
 
-    const payload = (await request.json().catch(() => null)) as ShopConfig | null;
-    if (!payload || typeof payload !== "object") {
+    const raw: unknown = await request.json().catch(() => null);
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
-    const validationError = validateShopConfigForSave(payload);
+    let payload: ShopConfig;
+    let validationError: string | null;
+    try {
+      payload = normalizeShopConfig(raw);
+      validationError = validateShopConfigForSave(payload);
+    } catch {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }

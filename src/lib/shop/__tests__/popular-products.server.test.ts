@@ -30,4 +30,17 @@ describe("readPopularQuoteProductIds", () => {
     );
     await expect(readPopularQuoteProductIds()).resolves.toEqual(["sku-a", "sku-b"]);
   });
+
+  it("ignores quotes older than 90 days but keeps undated rows", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const old = new Date(Date.now() - 100 * day).toISOString();
+    const recent = new Date(Date.now() - 10 * day).toISOString();
+    const { countProductIds } = await import("@/lib/shop/checkout/popular-products.server");
+    const rows = [
+      { type: "quote", createdAt: old, data: { items: [{ productId: "old" }] } },
+      { type: "quote", createdAt: recent, data: { items: [{ productId: "new" }] } },
+      { type: "quote", data: { items: [{ productId: "undated" }] } },
+    ];
+    expect(countProductIds(rows, { since: Date.now() - 90 * day })).toEqual(["new", "undated"]);
+  });
 });

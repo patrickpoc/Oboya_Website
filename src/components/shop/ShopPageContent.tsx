@@ -2,8 +2,10 @@
 
 import { Container } from "@/components/ui/container";
 import { useShop } from "@/contexts/ShopContext";
-import { ShopBanner } from "@/components/shop/ShopBanner";
-import { ShopToolbar } from "@/components/shop/toolbar/ShopToolbar";
+import { useSearchParams } from "next/navigation";
+import { parseShopUrlState } from "@/lib/shop/url-state";
+import { ShopHeader } from "@/components/shop/header/ShopHeader";
+import { ShopHome } from "@/components/shop/home/ShopHome";
 import { FilterSidebar, FilterDrawer } from "@/components/shop/catalog/FilterSidebar";
 import { ProductCatalog } from "@/components/shop/catalog/ProductCatalog";
 import { ShopOverlays } from "@/components/shop/ShopOverlays";
@@ -13,8 +15,29 @@ import {
   OfflineBanner,
 } from "@/components/shop/states/ShopStateViews";
 
+/** Drops `?all=1` before the state clears rewrite the address bar. */
+function leaveAllProducts() {
+  const next = new URLSearchParams(window.location.search);
+  next.delete("all");
+  const qs = next.toString();
+  window.history.replaceState(window.history.state, "", window.location.pathname + (qs ? `?${qs}` : ""));
+}
+
 export function ShopPageContent() {
-  const { status, catalogReady, filteredProducts } = useShop();
+  const { status, catalogReady, filteredProducts, search, activeFilterCount, shopConfig } =
+    useShop();
+  // Home only without listing params; "All products" links to /shop?all=1.
+  const params = useSearchParams();
+  const url = parseShopUrlState(new URLSearchParams(params.toString()), {
+    sort: shopConfig.catalog.defaultSort,
+    view: shopConfig.catalog.defaultViewMode,
+  });
+  const isHome =
+    !url.all &&
+    search.trim() === "" &&
+    activeFilterCount === 0 &&
+    (!params.has("sort") || url.sort === shopConfig.catalog.defaultSort) &&
+    (!params.has("view") || url.view === shopConfig.catalog.defaultViewMode);
   const hasProducts = filteredProducts.length > 0;
 
   if (!catalogReady) {
@@ -31,9 +54,11 @@ export function ShopPageContent() {
     <>
       {status === "offline" && <OfflineBanner />}
 
-      <ShopBanner />
-      <ShopToolbar />
+      <ShopHeader />
 
+      {isHome && !(status === "error" && !hasProducts) ? (
+        <ShopHome />
+      ) : (
       <section className="py-8 md:py-12">
         <Container size="wide">
           {status === "error" && !hasProducts ? (
@@ -46,12 +71,13 @@ export function ShopPageContent() {
 
               <div className="min-w-0 flex-1">
                 {status === "error" && <ErrorState inline />}
-                <ProductCatalog />
+                <ProductCatalog onBackToHome={leaveAllProducts} />
               </div>
             </div>
           )}
         </Container>
       </section>
+      )}
 
       <FilterDrawer />
       <ShopOverlays />

@@ -126,6 +126,16 @@ export function FilterChips() {
     });
   }
 
+  if (filters.offer) {
+    const text = t("header.offers");
+    chips.push({
+      key: "offer",
+      label: text,
+      ariaLabel: text,
+      onRemove: () => updateFilters({ offer: false }),
+    });
+  }
+
   if (filters.priceMin !== null) {
     const text = `${t("priceMin")}: ${filters.priceMin}`;
     chips.push({

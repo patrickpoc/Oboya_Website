@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { ProductDetailView } from "@/components/shop/product/ProductDetailView";
+import { ShopHeader } from "@/components/shop/header/ShopHeader";
 import { ShopOverlays } from "@/components/shop/ShopOverlays";
 import { readPublishedProductByParam } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
@@ -54,6 +55,7 @@ export default async function ProductDetailPage({ params }: Props) {
   return (
     <SiteLayout>
       <Suspense>
+        <ShopHeader />
         <ProductDetailView product={toPublicProduct(product)} />
         <ShopOverlays />
       </Suspense>

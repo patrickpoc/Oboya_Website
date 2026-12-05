@@ -12,5 +12,5 @@ export function addProductTag(tags: string[], raw: string): string[] {
 export function removeProductTag(tags: string[], raw: string): string[] {
   const tag = normalizeProductTag(raw);
   if (!tag) return tags;
-  return tags.filter((item) => item !== tag);
+  return tags.filter((item) => item.trim().toLowerCase() !== tag);
 }

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ProductCard } from "@/components/shop/catalog/ProductCard";
 import { useShop } from "@/contexts/ShopContext";
 import { useHorizontalCarousel } from "@/hooks/useHorizontalCarousel";
@@ -26,6 +27,10 @@ function cardsPerView(width: number) {
 interface RelatedProductsCarouselProps {
   product: ShopProduct;
   limit?: number;
+  /** Inside the PDP tabs: no own border/margin; shows the heading and the category link. */
+  embedded?: boolean;
+  categoryLabel?: string;
+  categoryHref?: string;
 }
 
 /**
@@ -36,6 +41,9 @@ interface RelatedProductsCarouselProps {
 export function RelatedProductsCarousel({
   product,
   limit = DEFAULT_RELATED_LIMIT,
+  embedded = false,
+  categoryLabel,
+  categoryHref,
 }: RelatedProductsCarouselProps) {
   const t = useTranslations("shop");
   const {
@@ -81,7 +89,14 @@ export function RelatedProductsCarousel({
     measure();
     const id = window.requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
+    // Re-measure when a hidden tab/accordion panel becomes visible.
+    const observer =
+      typeof ResizeObserver !== "undefined" && viewportRef.current
+        ? new ResizeObserver(measure)
+        : null;
+    if (observer && viewportRef.current) observer.observe(viewportRef.current);
     return () => {
+      observer?.disconnect();
       window.cancelAnimationFrame(id);
       window.removeEventListener("resize", measure);
     };
@@ -100,16 +115,37 @@ export function RelatedProductsCarousel({
   const rfqEnabled = shopConfig.rfq.enabled;
 
   return (
-    <section className="mt-12 border-t border-border/60 pt-10" aria-roledescription="carousel">
+    <section
+      className={embedded ? undefined : "mt-12 border-t border-border/60 pt-10"}
+      aria-roledescription="carousel"
+    >
       <div className="mb-4 flex items-end justify-between gap-4">
-        <h2 className="text-lg font-semibold text-oboya-blue-dark">{t("relatedProducts")}</h2>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          {/* The mobile accordion already shows this title as its summary. */}
+          <h2
+            className={cn(
+              "text-lg font-semibold text-oboya-blue-dark",
+              embedded && "sr-only md:not-sr-only"
+            )}
+          >
+            {t("relatedProducts")}
+          </h2>
+          {embedded && categoryHref && categoryLabel ? (
+            <Link
+              href={categoryHref}
+              className="inline-flex min-h-11 items-center text-sm text-oboya-green hover:underline"
+            >
+              {t("pdp.seeAllIn", { category: categoryLabel })}
+            </Link>
+          ) : null}
+        </div>
         {maxIndex > 0 ? (
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => carousel.go(-1)}
               aria-label={t("relatedPrev")}
-              className="flex size-9 items-center justify-center rounded-full border border-oboya-blue-dark/40 text-oboya-blue-dark transition-colors hover:border-oboya-blue-dark hover:bg-oboya-blue-dark/5"
+              className="flex size-11 items-center justify-center rounded-full border border-oboya-blue-dark/40 md:size-9 text-oboya-blue-dark transition-colors hover:border-oboya-blue-dark hover:bg-oboya-blue-dark/5"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -117,7 +153,7 @@ export function RelatedProductsCarousel({
               type="button"
               onClick={() => carousel.go(1)}
               aria-label={t("relatedNext")}
-              className="flex size-9 items-center justify-center rounded-full border border-oboya-blue-dark/40 text-oboya-blue-dark transition-colors hover:border-oboya-blue-dark hover:bg-oboya-blue-dark/5"
+              className="flex size-11 items-center justify-center rounded-full border border-oboya-blue-dark/40 md:size-9 text-oboya-blue-dark transition-colors hover:border-oboya-blue-dark hover:bg-oboya-blue-dark/5"
             >
               <ChevronRight className="size-4" />
             </button>

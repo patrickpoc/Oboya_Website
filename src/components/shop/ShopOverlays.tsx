@@ -1,5 +1,6 @@
 "use client";
 
+import { CompareBar } from "@/components/shop/compare/CompareBar";
 import { ProductDrawer } from "@/components/shop/drawers/ProductDrawer";
 import { QuoteCart } from "@/components/shop/cart/QuoteCart";
 import { QuoteCartFab, QuoteCartSheet } from "@/components/shop/cart/QuoteCartSheet";
@@ -14,6 +15,7 @@ export function ShopOverlays() {
   return (
     <>
       <ProductDrawer />
+      <CompareBar />
       {rfqEnabled ? (
         <>
           <QuoteCart />

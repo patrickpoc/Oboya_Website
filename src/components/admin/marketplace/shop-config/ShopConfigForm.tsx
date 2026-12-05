@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ImageField } from "@/components/admin/media/ImageField";
 import { LocalizedFieldGrid } from "@/components/admin/marketplace/LocalizedFieldGrid";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -18,9 +20,16 @@ import {
 import {
   SHOP_CONFIG_PAGE_SIZES,
   SHOP_CONFIG_RFQ_FIELD_KEYS,
+  SHOP_HOME_MAX_BANNERS,
+  SHOP_HOME_MAX_TRUST_ITEMS,
+  SHOP_TRUST_ICONS,
   type ShopConfig,
+  type ShopConfigHeroSlide,
+  type ShopConfigTrustItem,
+  type ShopTrustIcon,
   type ShopConfigRfqFieldKey,
 } from "@/lib/cms/shop-config/types";
+import { emptyBanner, emptyHeroSlide } from "@/lib/cms/shop-config/defaults";
 import type { CmsLocale, LocalizedString } from "@/lib/cms/types";
 import type { ShopCountry, SortOption, ViewMode } from "@/lib/shop/types";
 
@@ -48,6 +57,8 @@ function asLocalizedString(value: ShopConfig["rfq"]["introI18n"]): LocalizedStri
   };
 }
 
+const EMPTY_LOCALIZED: LocalizedString = { en: "", "pt-BR": "", es: "", "zh-CN": "" };
+
 export function ShopConfigForm({ value, onChange, countries }: Props) {
   const t = useTranslations("admin.shopConfig");
 
@@ -63,8 +74,8 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
   };
 
   const setLocalized = (
-    section: "rfq" | "banner",
-    key: "introI18n" | "confirmationI18n" | "titleI18n" | "subtitleI18n",
+    section: "rfq",
+    key: "introI18n" | "confirmationI18n",
     locale: CmsLocale,
     nextValue: string
   ) => {
@@ -77,15 +88,45 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
       });
       return;
     }
-    if (section === "banner" && (key === "titleI18n" || key === "subtitleI18n")) {
-      patch({
-        banner: {
-          ...value.banner,
-          [key]: { ...value.banner[key], [locale]: nextValue },
-        },
-      });
-    }
   };
+
+  const banners = value.home.banners;
+  const trust = value.home.trust;
+
+  const patchHome = (partial: Partial<ShopConfig["home"]>) => {
+    patch({ home: { ...value.home, ...partial } });
+  };
+
+  // Keep the deprecated single `banner` mirroring the first enabled slide (server does too).
+  const setBanners = (next: ShopConfigHeroSlide[]) => {
+    const first = next.find((slide) => slide.enabled);
+    patch({
+      banner: first
+        ? {
+            enabled: true,
+            imageUrl: first.imageUrl,
+            href: first.href,
+            titleI18n: first.titleI18n,
+            subtitleI18n: first.subtitleI18n,
+          }
+        : emptyBanner(),
+      home: { ...value.home, banners: next },
+    });
+  };
+
+  const setSlide = (index: number, partial: Partial<ShopConfigHeroSlide>) =>
+    setBanners(banners.map((slide, i) => (i === index ? { ...slide, ...partial } : slide)));
+
+  const moveSlide = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= banners.length) return;
+    const next = [...banners];
+    [next[index], next[target]] = [next[target], next[index]];
+    setBanners(next);
+  };
+
+  const setTrust = (index: number, partial: Partial<ShopConfigTrustItem>) =>
+    patchHome({ trust: trust.map((item, i) => (i === index ? { ...item, ...partial } : item)) });
 
   const setRfqField = (
     fieldKey: ShopConfigRfqFieldKey,
@@ -276,57 +317,239 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base text-oboya-blue-dark">
-            {t("bannerSection")}
+            {t("homeSection")}
           </CardTitle>
-          <CardDescription>{t("bannerHint")}</CardDescription>
+          <CardDescription>{t("homeHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={value.banner.enabled}
-              onCheckedChange={(checked) =>
-                patch({
-                  banner: { ...value.banner, enabled: checked === true },
-                })
-              }
-            />
-            {t("bannerEnabled")}
-          </label>
-          <ImageField
-            label={t("bannerImage")}
-            value={value.banner.imageUrl}
-            optional
-            onChange={(url) =>
-              patch({ banner: { ...value.banner, imageUrl: url } })
-            }
-          />
-          <div className="space-y-1.5">
-            <Label htmlFor="shop-banner-href">{t("bannerHref")}</Label>
-            <Input
-              id="shop-banner-href"
-              value={value.banner.href}
-              placeholder={t("bannerHrefPlaceholder")}
-              onChange={(event) =>
-                patch({
-                  banner: { ...value.banner, href: event.target.value },
-                })
-              }
-            />
+        <CardContent className="space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-oboya-blue-dark">
+                {t("slidesTitle")} ({banners.length}/{SHOP_HOME_MAX_BANNERS})
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={banners.length >= SHOP_HOME_MAX_BANNERS}
+                onClick={() =>
+                  setBanners([
+                    ...banners,
+                    { ...emptyHeroSlide(`slide-${Date.now()}`), enabled: true },
+                  ])
+                }
+              >
+                <Plus className="size-4" />
+                {t("addSlide")}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("slidesHint")}</p>
+            {banners.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noSlides")}</p>
+            ) : null}
+            {banners.map((slide, index) => (
+              <div
+                key={slide.id}
+                className="space-y-4 rounded-lg border border-border/60 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={slide.enabled}
+                      onCheckedChange={(checked) =>
+                        setSlide(index, { enabled: checked === true })
+                      }
+                    />
+                    {t("slideEnabled", { number: index + 1 })}
+                  </label>
+                  <div className="flex gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("moveUp")}
+                      disabled={index === 0}
+                      onClick={() => moveSlide(index, -1)}
+                    >
+                      <ArrowUp className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("moveDown")}
+                      disabled={index === banners.length - 1}
+                      onClick={() => moveSlide(index, 1)}
+                    >
+                      <ArrowDown className="size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("removeSlide")}
+                      onClick={() => setBanners(banners.filter((_, i) => i !== index))}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+                <ImageField
+                  label={t("bannerImage")}
+                  value={slide.imageUrl}
+                  optional
+                  onChange={(url) => setSlide(index, { imageUrl: url })}
+                />
+                <div className="space-y-1.5">
+                  <Label htmlFor={`shop-slide-href-${slide.id}`}>{t("bannerHref")}</Label>
+                  <Input
+                    id={`shop-slide-href-${slide.id}`}
+                    value={slide.href}
+                    placeholder={t("bannerHrefPlaceholder")}
+                    onChange={(event) => setSlide(index, { href: event.target.value })}
+                  />
+                </div>
+                <LocalizedFieldGrid
+                  label={t("slideEyebrow")}
+                  value={asLocalizedString(slide.eyebrowI18n)}
+                  onChange={(locale, next) =>
+                    setSlide(index, {
+                      eyebrowI18n: { ...slide.eyebrowI18n, [locale]: next },
+                    })
+                  }
+                />
+                <LocalizedFieldGrid
+                  label={t("bannerTitle")}
+                  value={asLocalizedString(slide.titleI18n)}
+                  onChange={(locale, next) =>
+                    setSlide(index, {
+                      titleI18n: { ...slide.titleI18n, [locale]: next },
+                    })
+                  }
+                />
+                <LocalizedFieldGrid
+                  label={t("bannerSubtitle")}
+                  value={asLocalizedString(slide.subtitleI18n)}
+                  multiline
+                  rows={2}
+                  onChange={(locale, next) =>
+                    setSlide(index, {
+                      subtitleI18n: { ...slide.subtitleI18n, [locale]: next },
+                    })
+                  }
+                />
+                <LocalizedFieldGrid
+                  label={t("slideCta")}
+                  value={asLocalizedString(slide.ctaLabelI18n)}
+                  onChange={(locale, next) =>
+                    setSlide(index, {
+                      ctaLabelI18n: { ...slide.ctaLabelI18n, [locale]: next },
+                    })
+                  }
+                />
+              </div>
+            ))}
           </div>
-          <LocalizedFieldGrid
-            label={t("bannerTitle")}
-            value={asLocalizedString(value.banner.titleI18n)}
-            onChange={(locale, next) => setLocalized("banner", "titleI18n", locale, next)}
-          />
-          <LocalizedFieldGrid
-            label={t("bannerSubtitle")}
-            value={asLocalizedString(value.banner.subtitleI18n)}
-            multiline
-            rows={2}
-            onChange={(locale, next) =>
-              setLocalized("banner", "subtitleI18n", locale, next)
-            }
-          />
+
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-oboya-blue-dark">
+              {t("trustTitle")} ({trust.length}/{SHOP_HOME_MAX_TRUST_ITEMS})
+            </p>
+            <p className="text-xs text-muted-foreground">{t("trustHint")}</p>
+            {trust.map((item, index) => (
+              <div
+                key={item.id}
+                className="space-y-4 rounded-lg border border-border/60 p-4"
+              >
+                <div className="flex items-end justify-between gap-2">
+                  <div className="w-48 space-y-1.5">
+                    <Label>{t("trustIcon")}</Label>
+                    <Select
+                      value={item.icon}
+                      onValueChange={(next) =>
+                        setTrust(index, { icon: next as ShopTrustIcon })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SHOP_TRUST_ICONS.map((icon) => (
+                          <SelectItem key={icon} value={icon}>
+                            {t(`trustIcon_${icon}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("removeTrust")}
+                    onClick={() =>
+                      patchHome({ trust: trust.filter((_, i) => i !== index) })
+                    }
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+                <LocalizedFieldGrid
+                  label={t("bannerTitle")}
+                  value={asLocalizedString(item.titleI18n)}
+                  onChange={(locale, next) =>
+                    setTrust(index, { titleI18n: { ...item.titleI18n, [locale]: next } })
+                  }
+                />
+                <LocalizedFieldGrid
+                  label={t("trustText")}
+                  value={asLocalizedString(item.textI18n)}
+                  multiline
+                  rows={2}
+                  onChange={(locale, next) =>
+                    setTrust(index, { textI18n: { ...item.textI18n, [locale]: next } })
+                  }
+                />
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={trust.length >= SHOP_HOME_MAX_TRUST_ITEMS}
+              onClick={() =>
+                patchHome({
+                  trust: [
+                    ...trust,
+                    {
+                      id: `trust-${Date.now()}`,
+                      icon: "factory",
+                      titleI18n: EMPTY_LOCALIZED,
+                      textI18n: EMPTY_LOCALIZED,
+                    },
+                  ],
+                })
+              }
+            >
+              <Plus className="size-4" />
+              {t("addTrust")}
+            </Button>
+          </div>
+
+          <div className="space-y-2">
+            <LocalizedFieldGrid
+              label={t("benefitBullets")}
+              value={asLocalizedString(value.home.benefitBulletsI18n)}
+              multiline
+              rows={4}
+              onChange={(locale, next) =>
+                patchHome({
+                  benefitBulletsI18n: { ...value.home.benefitBulletsI18n, [locale]: next },
+                })
+              }
+            />
+            <p className="text-xs text-muted-foreground">{t("benefitBulletsHint")}</p>
+          </div>
         </CardContent>
       </Card>
 
