@@ -8,6 +8,7 @@ import type {
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
 import { IMPORT_FIELD_LABELS } from "@/lib/cms/bulk-import/types";
+import { isValidVariationLabel, validateColorVariants } from "@/lib/shop/color-variants";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { MAX_MANUAL_RELATED_PRODUCTS } from "@/lib/shop/related-products";
 import { validateProductVideos } from "@/lib/cms/product-videos-validation";
@@ -230,15 +231,26 @@ function validateRow(
     );
   }
 
-  if (Array.from((product.defaultSwatchLabel ?? "").trim()).length > 2) {
+  const defaultLabel = (product.defaultSwatchLabel ?? "").trim();
+  if (defaultLabel && !isValidVariationLabel(defaultLabel)) {
     pushIssue(
       issues,
       row,
       "defaultSwatchLabel",
-      "warning",
-      "Default swatch label is longer than 2 characters; only the first 2 are kept.",
-      "Use 1 or 2 characters."
+      "blocked",
+      "Default variation label must be 1–2 letters or digits.",
+      "Use e.g. S, M or 10."
     );
+  }
+  if ((product.colorVariants?.length ?? 0) > 0) {
+    const variantError = validateColorVariants(product.colorVariants, {
+      defaultColor: product.defaultColor,
+      defaultColorName: product.defaultColorName,
+      defaultSwatchLabel: product.defaultSwatchLabel,
+    });
+    if (variantError) {
+      pushIssue(issues, row, "product", "blocked", variantError, "Fix the color/variation rows.");
+    }
   }
 
   (product.images ?? []).forEach((url, index) => {

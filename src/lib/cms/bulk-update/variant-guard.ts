@@ -70,6 +70,7 @@ export function findVariantProblem(
   const basic = validateColorVariants(variants, {
     defaultColor: incoming.defaultColor,
     defaultColorName: incoming.defaultColorName,
+    defaultSwatchLabel: incoming.defaultSwatchLabel,
   });
   if (basic) return basic;
 

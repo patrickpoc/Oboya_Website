@@ -1,21 +1,15 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import {
-  ArrowDown,
-  ArrowUp,
-  ImageIcon,
-  Plus,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import {
   MediaLibraryDialog,
   type MediaLibraryItem,
 } from "@/components/admin/media/MediaLibraryDialog";
 import { LocalizedFieldGrid } from "@/components/admin/marketplace/LocalizedFieldGrid";
 import { ColorHexField } from "@/components/admin/marketplace/ColorHexField";
+import { ProductVariationOptionsEditor } from "@/components/admin/marketplace/ProductVariationOptionsEditor";
+import { VariantMediaPricesSection } from "@/components/admin/marketplace/VariantMediaPricesSection";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -42,7 +36,7 @@ import {
   createEmptyColorVariant,
   getFeaturedColorVariantId,
   getSwatchPresentation,
-  normalizeSwatchLabel,
+  sanitizeVariationLabel,
   usesLabelSwatches,
   normalizeLocalizedColorName,
 } from "@/lib/shop/color-variants";
@@ -141,7 +135,7 @@ export function ProductColorVariantsCard({
         void _type;
         // Labels stay in form state (hidden) when switching back to color; normalized on save.
         return mode === "label"
-          ? { ...rest, swatchType: "label", swatchLabel: normalizeSwatchLabel(variant.swatchLabel) }
+          ? { ...rest, swatchType: "label", swatchLabel: sanitizeVariationLabel(variant.swatchLabel) }
           : rest;
       })
     );
@@ -179,10 +173,14 @@ export function ProductColorVariantsCard({
   };
 
   const addVariant = () => {
-    const created = createEmptyColorVariant(variants.length, currencies);
     setVariants([
       ...variants,
-      labelMode ? { ...created, swatchType: "label", swatchLabel: "" } : created,
+      createEmptyColorVariant(
+        variants.length,
+        currencies,
+        "",
+        labelMode ? "variation" : "color"
+      ),
     ]);
   };
 
@@ -259,8 +257,10 @@ export function ProductColorVariantsCard({
   return (
     <Card>
       <CardHeader className="pb-4">
-        <CardTitle>{t("colorsTitle")}</CardTitle>
-        <CardDescription>{t("colorsDescription")}</CardDescription>
+        <CardTitle>{t(labelMode ? "variationsTitle" : "colorsTitle")}</CardTitle>
+        <CardDescription>
+          {t(labelMode ? "variationsDescription" : "colorsDescription")}
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
@@ -310,356 +310,250 @@ export function ProductColorVariantsCard({
           </p>
         </div>
 
-        <div className="rounded-xl border border-oboya-blue/20 bg-oboya-blue/[0.03] p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <span
-              className="size-8 shrink-0 rounded-full border border-border/70 shadow-sm"
-              style={{
-                backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(product.defaultColor)
-                  ? product.defaultColor
-                  : "#888888",
-              }}
-              aria-hidden
-            />
-            <div>
-              <p className="text-sm font-semibold text-oboya-blue-dark">
-                {t("defaultProductColor")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("defaultProductColorHint")}
-              </p>
-            </div>
-            {featuredToggle(DEFAULT_COLOR_VARIANT_ID)}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="default-color-hex">{t("swatchColor")}</Label>
-              <ColorHexField
-                id="default-color-hex"
-                value={product.defaultColor ?? ""}
-                onChange={(next) => onUpdate({ defaultColor: next })}
-                fallback="#000000"
-                placeholder="#000000"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <LocalizedFieldGrid
-              label={t("defaultColorName")}
-              value={defaultColorName}
-              onChange={(locale: CmsLocale, nextValue: string) => {
-                const next = { ...defaultColorName, [locale]: nextValue };
-                onUpdate({
-                  defaultColorName: next,
-                });
-              }}
-              placeholder={t("defaultColorNamePlaceholder")}
-            />
-            {labelMode ? (
-              <div className="mt-3 space-y-1.5">
-                <Label htmlFor="default-swatch-label">{t("defaultSwatchLabel")}</Label>
-                <Input
-                  id="default-swatch-label"
-                  value={product.defaultSwatchLabel ?? ""}
-                  maxLength={2}
-                  onChange={(event) =>
-                    onUpdate({ defaultSwatchLabel: normalizeSwatchLabel(event.target.value) })
-                  }
-                  placeholder={normalizeSwatchLabel(defaultColorName.en) || t("swatchLabelPlaceholder")}
-                  className="w-24"
-                />
-              </div>
-            ) : null}
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t("defaultColorSku", { sku: product.sku || "—" })}
-            </p>
-          </div>
-        </div>
-
-        {variants.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border/70 bg-muted/20 px-4 py-6 text-center text-sm text-muted-foreground">
-            {t("noAdditionalColors")}
-          </p>
+        {labelMode ? (
+          <ProductVariationOptionsEditor
+            product={product}
+            variants={variants}
+            currencies={currencies}
+            currenciesLoading={currenciesLoading}
+            onUpdateProduct={onUpdate}
+            updateVariant={updateVariant}
+            addVariant={addVariant}
+            removeVariant={removeVariant}
+            moveVariant={moveVariant}
+            renderFeatured={featuredToggle}
+            onUpload={openImageUpload}
+            onLibrary={openMediaLibrary}
+          />
         ) : (
-          <div className="space-y-4">
-            <div>
-              <p className="text-sm font-medium text-oboya-blue-dark">
-                {t("additionalColors")}
-              </p>
-              <p className="text-xs text-muted-foreground">{t("featuredColorHint")}</p>
+          <>
+            <div className="rounded-xl border border-oboya-blue/20 bg-oboya-blue/[0.03] p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <span
+                  className="size-8 shrink-0 rounded-full border border-border/70 shadow-sm"
+                  style={{
+                    backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(product.defaultColor)
+                      ? product.defaultColor
+                      : "#888888",
+                  }}
+                  aria-hidden
+                />
+                <div>
+                  <p className="text-sm font-semibold text-oboya-blue-dark">
+                    {t("defaultProductColor")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("defaultProductColorHint")}
+                  </p>
+                </div>
+                {featuredToggle(DEFAULT_COLOR_VARIANT_ID)}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="default-color-hex">{t("swatchColor")}</Label>
+                  <ColorHexField
+                    id="default-color-hex"
+                    value={product.defaultColor ?? ""}
+                    onChange={(next) => onUpdate({ defaultColor: next })}
+                    fallback="#000000"
+                    placeholder="#000000"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <LocalizedFieldGrid
+                  label={t("defaultColorName")}
+                  value={defaultColorName}
+                  onChange={(locale: CmsLocale, nextValue: string) => {
+                    const next = { ...defaultColorName, [locale]: nextValue };
+                    onUpdate({
+                      defaultColorName: next,
+                    });
+                  }}
+                  placeholder={t("defaultColorNamePlaceholder")}
+                />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t("defaultColorSku", { sku: product.sku || "—" })}
+                </p>
+              </div>
             </div>
-            {variants.map((variant, index) => {
-              const nameI18n = toLocalizedString(
-                normalizeLocalizedColorName(variant.nameI18n, variant.name)
-              );
-              return (
-                <div
-                  key={variant.id}
-                  className="rounded-xl border border-border/60 bg-muted/20 p-4"
-                >
-                  <div className="mb-3 flex items-center gap-2">
-                    <p className="min-w-0 truncate text-sm font-semibold text-oboya-blue-dark">
-                      {variant.name || t("colorFallback")}
-                    </p>
-                    {featuredToggle(variant.id)}
-                  </div>
-                  <div className="flex flex-wrap items-start gap-4">
-                    <div className="flex items-center gap-2 pt-1">
-                      {(() => {
-                        const swatch = getSwatchPresentation(variant);
-                        return (
-                          <span
-                            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border/70 text-xs font-semibold leading-none text-oboya-blue-dark"
-                            style={
-                              swatch.kind === "color"
-                                ? { backgroundColor: swatch.color }
-                                : undefined
-                            }
-                            aria-hidden
-                          >
-                            {swatch.kind === "label" ? swatch.label : null}
-                          </span>
-                        );
-                      })()}
-                      <div className="flex flex-col gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={index === 0}
-                          onClick={() => moveVariant(variant.id, -1)}
-                          aria-label={t("moveColorUp")}
-                        >
-                          <ArrowUp className="size-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={index === variants.length - 1}
-                          onClick={() => moveVariant(variant.id, 1)}
-                          aria-label={t("moveColorDown")}
-                        >
-                          <ArrowDown className="size-4" />
-                        </Button>
-                      </div>
-                    </div>
 
-                    <div className="min-w-0 flex-1 space-y-3">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="space-y-3">
-                          <div className="space-y-1.5">
-                            <Label htmlFor={`color-sku-${variant.id}`}>{t("sku")}</Label>
-                            <Input
-                              id={`color-sku-${variant.id}`}
-                              value={variant.sku ?? ""}
-                              onChange={(event) =>
-                                updateVariant(variant.id, {
-                                  sku: event.target.value,
-                                })
-                              }
-                              onBlur={() => {
-                                const trimmed = (variant.sku ?? "").trim();
-                                if (trimmed && trimmed !== variant.id) {
-                                  updateVariant(variant.id, { id: trimmed, sku: trimmed });
-                                }
-                              }}
-                              placeholder={`${product.sku || "SKU"}-COLOR`}
-                            />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label htmlFor={`color-moq-${variant.id}`}>{t("moq")}</Label>
-                            <Input
-                              id={`color-moq-${variant.id}`}
-                              type="number"
-                              min={1}
-                              step={1}
-                              value={variant.moq ?? 1}
-                              onChange={(event) =>
-                                updateVariant(variant.id, {
-                                  moq: Math.max(1, Math.floor(Number(event.target.value) || 1)),
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-                        {labelMode ? (
-                          <div className="space-y-1.5">
-                            <Label htmlFor={`color-label-${variant.id}`}>
-                              {t("swatchLabel")}
-                            </Label>
-                            <Input
-                              id={`color-label-${variant.id}`}
-                              value={variant.swatchLabel ?? ""}
-                              maxLength={2}
-                              onChange={(event) =>
-                                updateVariant(variant.id, {
-                                  swatchLabel: normalizeSwatchLabel(event.target.value),
-                                })
-                              }
-                              placeholder={t("swatchLabelPlaceholder")}
-                              className="w-24"
-                            />
-                          </div>
-                        ) : null}
-                        <div className="space-y-1.5">
-                          <Label htmlFor={`color-hex-${variant.id}`}>
-                            {labelMode ? t("swatchColorOptional") : t("swatchColor")}
-                          </Label>
-                          <ColorHexField
-                            id={`color-hex-${variant.id}`}
-                            value={variant.color}
-                            onChange={(next) =>
-                              updateVariant(variant.id, { color: next })
-                            }
-                            fallback="#4DAF4E"
-                            placeholder="#4DAF4E"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => removeVariant(variant.id)}
-                      aria-label={t("removeColor", { name: variant.name || t("colorFallback") })}
+            {variants.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-border/70 bg-muted/20 px-4 py-6 text-center text-sm text-muted-foreground">
+                {t("noAdditionalColors")}
+              </p>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm font-medium text-oboya-blue-dark">
+                    {t("additionalColors")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{t("featuredColorHint")}</p>
+                </div>
+                {variants.map((variant, index) => {
+                  const nameI18n = toLocalizedString(
+                    normalizeLocalizedColorName(variant.nameI18n, variant.name)
+                  );
+                  return (
+                    <div
+                      key={variant.id}
+                      className="rounded-xl border border-border/60 bg-muted/20 p-4"
                     >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-
-                  <div className="mt-4">
-                    <LocalizedFieldGrid
-                      label={t("colorName")}
-                      value={nameI18n}
-                      onChange={(locale: CmsLocale, nextValue: string) => {
-                        const next = { ...nameI18n, [locale]: nextValue };
-                        updateVariant(variant.id, {
-                          nameI18n: next,
-                          name: next.en || nextValue,
-                        });
-                      }}
-                      placeholder={t("colorNamePlaceholder")}
-                    />
-                  </div>
-
-                  <div className="mt-4 grid gap-4 lg:grid-cols-[11rem_1fr]">
-                    <div className="space-y-2">
-                      <Label>{t("productImage")}</Label>
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border/60 bg-white">
-                        {variant.image ? (
-                          <Image
-                            src={variant.image}
-                            alt={variant.name || t("colorVariantAlt")}
-                            fill
-                            unoptimized
-                            className="object-cover"
-                            sizes="176px"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-muted-foreground">
-                            <ImageIcon className="size-8" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openImageUpload(variant.id)}
-                        >
-                          <Upload className="size-3.5" />
-                          {tProducts("upload")}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openMediaLibrary(variant.id)}
-                        >
-                          {tProducts("library")}
-                        </Button>
-                      </div>
-                      <Input
-                        value={variant.image}
-                        onChange={(event) =>
-                          updateVariant(variant.id, {
-                            image: event.target.value,
-                          })
-                        }
-                        placeholder={t("imageUrl")}
-                        className="text-xs"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>{t("prices")}</Label>
-                      {product.saleMode === "quote" ? (
-                        <p className="text-xs text-muted-foreground">{t("quoteModeNote")}</p>
-                      ) : currenciesLoading ? (
-                        <p className="text-sm text-muted-foreground">
-                          {t("loadingCurrencies")}
+                      <div className="mb-3 flex items-center gap-2">
+                        <p className="min-w-0 truncate text-sm font-semibold text-oboya-blue-dark">
+                          {variant.name || t("colorFallback")}
                         </p>
-                      ) : currencies.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          {t("configureCurrencies")}
-                        </p>
-                      ) : (
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                          {currencies.map((currency) => (
-                            <div key={currency} className="space-y-1.5">
-                              <Label
-                                htmlFor={`variant-price-${variant.id}-${currency}`}
+                        {featuredToggle(variant.id)}
+                      </div>
+                      <div className="flex flex-wrap items-start gap-4">
+                        <div className="flex items-center gap-2 pt-1">
+                          {(() => {
+                            const swatch = getSwatchPresentation(variant);
+                            return (
+                              <span
+                                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border/70 text-xs font-semibold leading-none text-oboya-blue-dark"
+                                style={
+                                  swatch.kind === "color"
+                                    ? { backgroundColor: swatch.color }
+                                    : undefined
+                                }
+                                aria-hidden
                               >
-                                {currency}
-                              </Label>
-                              <Input
-                                id={`variant-price-${variant.id}-${currency}`}
-                                type="number"
-                                min={0}
-                                step="0.001"
-                                value={variant.prices[currency] ?? ""}
-                                onChange={(event) => {
-                                  const value = event.target.value;
-                                  const nextPrices = { ...variant.prices };
-                                  if (value.trim() === "") {
-                                    delete nextPrices[currency];
-                                  } else {
-                                    nextPrices[currency] = Number(value);
+                                {swatch.kind === "label" ? swatch.label : null}
+                              </span>
+                            );
+                          })()}
+                          <div className="flex flex-col gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={index === 0}
+                              onClick={() => moveVariant(variant.id, -1)}
+                              aria-label={t("moveColorUp")}
+                            >
+                              <ArrowUp className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={index === variants.length - 1}
+                              onClick={() => moveVariant(variant.id, 1)}
+                              aria-label={t("moveColorDown")}
+                            >
+                              <ArrowDown className="size-4" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-3">
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-3">
+                              <div className="space-y-1.5">
+                                <Label htmlFor={`color-sku-${variant.id}`}>{t("sku")}</Label>
+                                <Input
+                                  id={`color-sku-${variant.id}`}
+                                  value={variant.sku ?? ""}
+                                  onChange={(event) =>
+                                    updateVariant(variant.id, {
+                                      sku: event.target.value,
+                                    })
                                   }
-                                  updateVariant(variant.id, {
-                                    prices: nextPrices,
-                                  });
-                                }}
-                                placeholder="0"
+                                  onBlur={() => {
+                                    const trimmed = (variant.sku ?? "").trim();
+                                    if (trimmed && trimmed !== variant.id) {
+                                      updateVariant(variant.id, { id: trimmed, sku: trimmed });
+                                    }
+                                  }}
+                                  placeholder={`${product.sku || "SKU"}-COLOR`}
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label htmlFor={`color-moq-${variant.id}`}>{t("moq")}</Label>
+                                <Input
+                                  id={`color-moq-${variant.id}`}
+                                  type="number"
+                                  min={1}
+                                  step={1}
+                                  value={variant.moq ?? 1}
+                                  onChange={(event) =>
+                                    updateVariant(variant.id, {
+                                      moq: Math.max(1, Math.floor(Number(event.target.value) || 1)),
+                                    })
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor={`color-hex-${variant.id}`}>
+                                {t("swatchColor")}
+                              </Label>
+                              <ColorHexField
+                                id={`color-hex-${variant.id}`}
+                                value={variant.color}
+                                onChange={(next) =>
+                                  updateVariant(variant.id, { color: next })
+                                }
+                                fallback="#4DAF4E"
+                                placeholder="#4DAF4E"
                               />
                             </div>
-                          ))}
+                          </div>
                         </div>
-                      )}
-                      {product.saleMode === "quote" ? null : (
-                        <p className="text-xs text-muted-foreground">
-                          {t("variantPriceFallback")}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
 
-        <Button type="button" variant="outline" onClick={addVariant}>
-          <Plus className="size-4" />
-          {t("addColor")}
-        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => removeVariant(variant.id)}
+                          aria-label={t("removeColor", { name: variant.name || t("colorFallback") })}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+
+                      <div className="mt-4">
+                        <LocalizedFieldGrid
+                          label={t("colorName")}
+                          value={nameI18n}
+                          onChange={(locale: CmsLocale, nextValue: string) => {
+                            const next = { ...nameI18n, [locale]: nextValue };
+                            updateVariant(variant.id, {
+                              nameI18n: next,
+                              name: next.en || nextValue,
+                            });
+                          }}
+                          placeholder={t("colorNamePlaceholder")}
+                        />
+                      </div>
+
+                      <VariantMediaPricesSection
+                        variant={variant}
+                        product={product}
+                        currencies={currencies}
+                        currenciesLoading={currenciesLoading}
+                        alt={variant.name || t("colorVariantAlt")}
+                        onUpdate={updateVariant}
+                        onUpload={openImageUpload}
+                        onLibrary={openMediaLibrary}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <Button type="button" variant="outline" onClick={addVariant}>
+              <Plus className="size-4" />
+              {t("addColor")}
+            </Button>
+
+          </>
+        )}
 
         {libraryOpen ? (
           <MediaLibraryDialog

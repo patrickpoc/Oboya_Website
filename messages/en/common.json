@@ -27,6 +27,9 @@
     "colorOptions": "Color options",
     "moreColorOptions": "More color options",
     "showMoreColors": "Show {count} more colors",
+    "variationOptions": "Variation options",
+    "moreVariationOptions": "More variation options",
+    "showMoreVariations": "Show {count} more options",
     "pagination": "Pagination",
     "pageNumber": "Page {page}",
     "exploreSolutions": "Explore Solutions"

@@ -23,6 +23,7 @@ import {
   resolveVariantSku,
   resolveVariantMoq,
   toCartVariantId,
+  getVariantOptionKind,
 } from "@/lib/shop/color-variants";
 import { useProductDescription } from "@/lib/shop/use-product-description";
 import { useProductName } from "@/lib/shop/use-product-name";
@@ -166,7 +167,7 @@ export function ProductDetailView({ product: initialProduct }: ProductDetailView
               variants={variants}
               selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
               onSelect={setSelectedVariantId}
-              label={t("colorLabel")}
+              label={t(getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}
             />
           ) : null}
 

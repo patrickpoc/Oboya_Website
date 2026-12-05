@@ -23,6 +23,7 @@ import type {
   BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
 import { cn } from "@/lib/utils";
+import { sanitizeVariationLabel } from "@/lib/shop/color-variants";
 
 const TH =
   "whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-oboya-blue-dark/70 border-b border-border/60";
@@ -291,7 +292,7 @@ export function BulkContentCells({ row, catalog, locale, issues, expanded, onPat
               className={cn(CONTROL, "min-w-[5rem]")}
               value={variant.swatchLabel ?? ""}
               onChange={(event) =>
-                onPatch(row.productId, { variantSwatchLabel: event.target.value }, row.variantId)
+                onPatch(row.productId, { variantSwatchLabel: sanitizeVariationLabel(event.target.value) }, row.variantId)
               }
             />,
             "min-w-[6rem]"
@@ -307,7 +308,9 @@ export function BulkContentCells({ row, catalog, locale, issues, expanded, onPat
             <Input
               className={cn(CONTROL, "min-w-[5rem]")}
               value={product.defaultSwatchLabel ?? ""}
-              onChange={(event) => onPatch(row.productId, { defaultSwatchLabel: event.target.value })}
+              onChange={(event) => onPatch(row.productId, {
+                  defaultSwatchLabel: sanitizeVariationLabel(event.target.value),
+                })}
             />,
             "min-w-[7rem]"
           )

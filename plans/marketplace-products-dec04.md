@@ -1,6 +1,6 @@
 # Produto: multicategoria, swatch de variação, editor de descrição, relacionados, vídeo e bulk
 
-status: proposto · requested: 2026-12-04 · by: Patrick
+status: done (978dea2 on main, 2026-12-04) · requested: 2026-12-04 · by: Patrick
 
 ## Context
 

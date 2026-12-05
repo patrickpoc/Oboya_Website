@@ -110,6 +110,7 @@
   "quickView": "Quick View",
   "moreInformation": "More information",
   "colorLabel": "Color",
+  "variationLabel": "Variation",
   "selectedColor": "Selected color",
   "playVideo": "Play video: {title}",
   "videoFallbackTitle": "Product video",

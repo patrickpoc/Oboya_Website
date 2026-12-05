@@ -10,6 +10,7 @@ import {
   getVariantDisplayName,
   resolveVariantImage,
   resolveVariantPrice,
+  getVariantOptionKind,
 } from "@/lib/shop/color-variants";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { formatShopPrice } from "@/lib/shop/format-price";
@@ -52,6 +53,7 @@ export function ProductColorThumbnailPicker({
   const { displayCurrency: currency } = useShop();
   if (variants.length === 0) return null;
   const isQuote = getEffectiveSaleMode(product) === "quote";
+  const isVariation = getVariantOptionKind(product) === "variation";
 
   return (
     <div className={cn(className)}>
@@ -72,6 +74,40 @@ export function ProductColorThumbnailPicker({
           const priceLabel = currency && !isQuote && price > 0
             ? formatShopPrice(price, currency)
             : null;
+
+          if (isVariation) {
+            return (
+              <button
+                key={variant.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={priceLabel ? `${name}, ${priceLabel}` : name}
+                onClick={() => onSelect(variant.id)}
+                className={cn(
+                  "flex min-w-14 flex-col items-center gap-0.5 rounded-md border bg-white px-3 py-2 text-center transition-colors",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue focus-visible:ring-offset-2",
+                  selected
+                    ? "border-oboya-blue bg-oboya-blue/5 ring-1 ring-oboya-blue"
+                    : "border-oboya-blue-dark/20 hover:border-oboya-blue/50"
+                )}
+              >
+                <span className="font-semibold leading-none text-oboya-blue-dark">
+                  {swatch.kind === "label" ? swatch.label : name}
+                </span>
+                {swatch.kind === "label" && name && name !== swatch.label ? (
+                  <span className="max-w-[6rem] truncate font-body text-xs leading-tight text-muted-foreground">
+                    {name}
+                  </span>
+                ) : null}
+                {priceLabel ? (
+                  <span className="font-body text-[0.65rem] leading-tight tabular-nums text-oboya-blue">
+                    {priceLabel}
+                  </span>
+                ) : null}
+              </button>
+            );
+          }
 
           return (
             <button

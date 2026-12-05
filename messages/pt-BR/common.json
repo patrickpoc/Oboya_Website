@@ -27,6 +27,9 @@
     "colorOptions": "Opções de cor",
     "moreColorOptions": "Mais opções de cor",
     "showMoreColors": "Mostrar mais {count} cores",
+    "variationOptions": "Opções de variação",
+    "moreVariationOptions": "Mais opções de variação",
+    "showMoreVariations": "Mostrar mais {count} opções",
     "pagination": "Paginação",
     "pageNumber": "Página {page}",
     "exploreSolutions": "Explorar soluções"

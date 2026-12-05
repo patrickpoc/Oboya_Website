@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ProductColorVariant } from "@/lib/shop/types";
-import { getSwatchPresentation, getVariantDisplayName } from "@/lib/shop/color-variants";
+import { getSwatchPresentation, getVariantDisplayName, getVariantOptionKind } from "@/lib/shop/color-variants";
 import { formatShopPrice } from "@/lib/shop/format-price";
 
 const MAX_INLINE = 4;
@@ -59,6 +59,7 @@ export function ColorSwatchGroup({
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const isVariation = getVariantOptionKind({ colorVariants: variants }) === "variation";
 
   const { visible, overflow } = useMemo(
     () => splitVariants(variants, selectedId),
@@ -139,7 +140,7 @@ export function ColorSwatchGroup({
     <div
       ref={rootRef}
       role="radiogroup"
-      aria-label={t("a11y.colorOptions")}
+      aria-label={t(isVariation ? "a11y.variationOptions" : "a11y.colorOptions")}
       className={cn("relative flex flex-nowrap items-center gap-1.5", className)}
     >
       {visible.map(renderSwatch)}
@@ -150,7 +151,9 @@ export function ColorSwatchGroup({
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
-            aria-label={t("a11y.showMoreColors", { count: overflow.length })}
+            aria-label={t(isVariation ? "a11y.showMoreVariations" : "a11y.showMoreColors", {
+              count: overflow.length,
+            })}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -170,7 +173,7 @@ export function ColorSwatchGroup({
             <div
               id={panelId}
               role="group"
-              aria-label={t("a11y.moreColorOptions")}
+              aria-label={t(isVariation ? "a11y.moreVariationOptions" : "a11y.moreColorOptions")}
               className="absolute top-full left-1/2 z-20 mt-1.5 flex -translate-x-1/2 flex-wrap content-start gap-1.5 rounded-lg border border-border/60 bg-white p-1.5 shadow-[var(--shadow-card)]"
               style={{ width: "max-content", maxWidth: "9.5rem" }}
             >

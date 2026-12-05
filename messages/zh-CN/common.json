@@ -27,6 +27,9 @@
     "colorOptions": "颜色选项",
     "moreColorOptions": "更多颜色选项",
     "showMoreColors": "再显示 {count} 种颜色",
+    "variationOptions": "规格选项",
+    "moreVariationOptions": "更多规格选项",
+    "showMoreVariations": "再显示 {count} 个选项",
     "pagination": "分页",
     "pageNumber": "第 {page} 页",
     "exploreSolutions": "探索解决方案"

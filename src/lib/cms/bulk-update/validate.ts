@@ -16,7 +16,7 @@ import type {
 } from "@/lib/cms/bulk-update/types";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
-import { normalizeSwatchLabel, validateColorVariants } from "@/lib/shop/color-variants";
+import { isValidVariationLabel, validateColorVariants } from "@/lib/shop/color-variants";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { MAX_MANUAL_RELATED_PRODUCTS } from "@/lib/shop/related-products";
 import { validateProductVideos } from "@/lib/cms/product-videos-validation";
@@ -437,15 +437,16 @@ function validateContentFields(
 
   if (
     changed.has("defaultSwatchLabel") &&
-    Array.from((product.defaultSwatchLabel ?? "").trim()).length > 2
+    (product.defaultSwatchLabel ?? "").trim() !== "" &&
+    !isValidVariationLabel(product.defaultSwatchLabel)
   ) {
     pushIssue(
       issues,
       row,
       "defaultSwatchLabel",
-      "warning",
-      "Default swatch label is longer than 2 characters; only the first 2 are kept.",
-      "Use 1 or 2 characters."
+      "blocked",
+      "Default variation label must be 1–2 letters or digits.",
+      "Use e.g. S, M or 10."
     );
   }
 }
@@ -586,23 +587,23 @@ function validateVariantRow(
 
   if (changed.has("variantSwatchLabel") || changed.has("variantSwatchType")) {
     const label = variant.swatchLabel ?? "";
-    if (variant.swatchType === "label" && !normalizeSwatchLabel(label)) {
+    if (variant.swatchType === "label" && !isValidVariationLabel(label)) {
       pushIssue(
         issues,
         row,
         "variantSwatchLabel",
         "blocked",
-        "Variation swatch needs a 1–2 character label.",
-        "Fill swatch_label, or set swatch_type to color."
+        "Variation needs a label of 1–2 letters or digits.",
+        "Fill swatch_label (e.g. S, M, 10), or set swatch_type to color."
       );
-    } else if (Array.from(label.trim()).length > 2) {
+    } else if (label.trim() !== "" && !isValidVariationLabel(label)) {
       pushIssue(
         issues,
         row,
         "variantSwatchLabel",
-        "warning",
-        "Swatch label is longer than 2 characters; only the first 2 are kept.",
-        "Use 1 or 2 characters."
+        "blocked",
+        "Swatch label must be 1–2 letters or digits.",
+        "Use e.g. S, M or 10."
       );
     }
   }
@@ -707,6 +708,7 @@ export function validateBulkUpdate(
       const variantError = validateColorVariants(row.pending.colorVariants, {
         defaultColor: row.pending.defaultColor,
         defaultColorName: row.pending.defaultColorName,
+        defaultSwatchLabel: row.pending.defaultSwatchLabel,
       });
       if (variantError && (row.pending.colorVariants?.length ?? 0) > 0) {
         issues.push({

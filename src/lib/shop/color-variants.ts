@@ -60,6 +60,31 @@ export function normalizeSwatchLabel(value: unknown): string {
   return typeof value === "string" ? Array.from(value.trim()).slice(0, 2).join("") : "";
 }
 
+const VARIATION_LABEL_RE = /^[\p{L}\p{N}]{1,2}$/u;
+const LABEL_CHAR_RE = /^[\p{L}\p{N}]$/u;
+
+/** Variation labels: Unicode letters/digits only, max 2 code points (case kept). */
+export function sanitizeVariationLabel(value: unknown): string {
+  return typeof value === "string"
+    ? Array.from(value).filter((ch) => LABEL_CHAR_RE.test(ch)).slice(0, 2).join("")
+    : "";
+}
+
+/** Label of the default variation: explicit label, else the English name's first chars. */
+export function resolveDefaultVariationLabel(product: {
+  defaultSwatchLabel?: string;
+  defaultColorName?: ShopLocalizedText;
+}): string {
+  return (
+    sanitizeVariationLabel(product.defaultSwatchLabel) ||
+    sanitizeVariationLabel(product.defaultColorName?.en)
+  );
+}
+
+export function isValidVariationLabel(value: unknown): boolean {
+  return typeof value === "string" && VARIATION_LABEL_RE.test(value.trim());
+}
+
 export type SwatchPresentation =
   | { kind: "color"; color: string }
   | { kind: "label"; label: string; compact: boolean };
@@ -73,6 +98,15 @@ export function getSwatchPresentation(
     return { kind: "label", label, compact: Array.from(label).length > 1 };
   }
   return { kind: "color", color: variant.color || "#888888" };
+}
+
+export type VariantOptionKind = "color" | "variation";
+
+/** Wording/UI kind of the product's options. */
+export function getVariantOptionKind(
+  product: Pick<ShopProduct, "colorVariants">
+): VariantOptionKind {
+  return usesLabelSwatches(product) ? "variation" : "color";
 }
 
 /** Product-level mode: variants in "label" mode apply to the whole product. */
@@ -101,8 +135,14 @@ export function normalizeColorVariants(
       const moqRaw = Number(row.moq);
       const moq =
         Number.isFinite(moqRaw) && moqRaw >= 1 ? Math.floor(moqRaw) : 1;
+      const swatchType = row.swatchType === "label" ? "label" : undefined;
+      // Variations carry no color: keep it empty instead of inventing one.
       const color =
-        typeof row.color === "string" && row.color ? row.color : "#888888";
+        typeof row.color === "string" && row.color
+          ? row.color
+          : swatchType
+            ? ""
+            : "#888888";
       const image = typeof row.image === "string" ? row.image : "";
       const prices =
         row.prices && typeof row.prices === "object" && !Array.isArray(row.prices)
@@ -112,7 +152,6 @@ export function normalizeColorVariants(
         typeof row.sortOrder === "number" && Number.isFinite(row.sortOrder)
           ? row.sortOrder
           : index;
-      const swatchType = row.swatchType === "label" ? "label" : undefined;
       const swatchLabel = normalizeSwatchLabel(row.swatchLabel);
       return {
         id,
@@ -165,7 +204,9 @@ export function buildDefaultColorVariant(
     nameI18n,
     sku: product.sku || "",
     moq,
-    color: product.defaultColor?.trim() || "#888888",
+    color:
+      product.defaultColor?.trim() ||
+      (usesLabelSwatches({ colorVariants: product.colorVariants ?? [] }) ? "" : "#888888"),
     image: product.images[0] || "",
     prices: {},
     sortOrder: -1,
@@ -173,9 +214,10 @@ export function buildDefaultColorVariant(
     ...(usesLabelSwatches({ colorVariants: product.colorVariants ?? [] })
       ? {
           swatchType: "label" as const,
-          swatchLabel:
-            normalizeSwatchLabel(product.defaultSwatchLabel) ||
-            normalizeSwatchLabel(nameI18n.en),
+          swatchLabel: resolveDefaultVariationLabel({
+            defaultSwatchLabel: product.defaultSwatchLabel,
+            defaultColorName: nameI18n,
+          }),
         }
       : {}),
   };
@@ -455,7 +497,8 @@ export function resolveCatalogPrice(
 export function createEmptyColorVariant(
   sortOrder = 0,
   currencies: CurrencyCode[] = [],
-  sku = ""
+  sku = "",
+  kind: VariantOptionKind = "color"
 ): ProductColorVariant {
   const prices: ProductColorVariant["prices"] = {};
   for (const code of currencies) {
@@ -468,10 +511,11 @@ export function createEmptyColorVariant(
     nameI18n: emptyLocalizedText(),
     sku: trimmedSku,
     moq: 1,
-    color: "#4DAF4E",
+    color: kind === "variation" ? "" : "#4DAF4E",
     image: "",
     prices,
     sortOrder,
+    ...(kind === "variation" ? { swatchType: "label" as const, swatchLabel: "" } : {}),
   };
 }
 
@@ -487,6 +531,9 @@ export function validateColorVariants(
 ): string | null {
   const list = variants ?? [];
   if (list.length === 0) return null;
+  if (usesLabelSwatches({ colorVariants: list })) {
+    return validateVariationOptions(list, options);
+  }
 
   const defaultName =
     options?.defaultColorName?.en?.trim() ||
@@ -497,13 +544,6 @@ export function validateColorVariants(
   }
   if (!defaultName) {
     return "Set a name for the product default color (e.g. Black / Preto).";
-  }
-  if (
-    usesLabelSwatches({ colorVariants: list }) &&
-    !normalizeSwatchLabel(options?.defaultSwatchLabel) &&
-    !normalizeSwatchLabel(options?.defaultColorName?.en)
-  ) {
-    return "Variation mode: set the default option letters (1–2) or an English name to derive them.";
   }
 
   const names = new Set<string>([defaultName.toLowerCase()]);
@@ -528,15 +568,55 @@ export function validateColorVariants(
       return `Duplicate color SKU: ${sku}`;
     }
     skus.add(skuKey);
-    if (variant.swatchType === "label" && !normalizeSwatchLabel(variant.swatchLabel)) {
-      return `Variation "${name}" needs a 1–2 character label.`;
-    }
     if (!HEX_RE.test(variant.color || "")) {
       return `Color for "${name}" must be a valid hex (e.g. #4DAF4E).`;
     }
     if (!variant.image?.trim()) {
       return `Color "${name}" needs an image.`;
     }
+  }
+  return null;
+}
+
+function validateVariationOptions(
+  list: ProductColorVariant[],
+  options?: {
+    defaultColorName?: ShopLocalizedText;
+    defaultSwatchLabel?: string;
+  }
+): string | null {
+  const defaultName =
+    options?.defaultColorName?.en?.trim() ||
+    options?.defaultColorName?.["pt-BR"]?.trim() ||
+    "";
+  if (!defaultName) {
+    return "Set a name for the default variation (e.g. Small / S).";
+  }
+  const explicit = options?.defaultSwatchLabel?.trim() ?? "";
+  const defaultLabel = explicit || resolveDefaultVariationLabel(options ?? {});
+  if (!isValidVariationLabel(defaultLabel)) {
+    return "The default variation needs a label of 1–2 letters or digits (e.g. S, M, 10).";
+  }
+
+  const names = new Set<string>([defaultName.toLowerCase()]);
+  const labels = new Set<string>([defaultLabel.toLowerCase()]);
+  const skus = new Set<string>();
+  for (const variant of list) {
+    const name = variant.nameI18n?.en?.trim() || variant.name?.trim() || "";
+    if (!name) return "Each variation needs a name (at least English).";
+    if (names.has(name.toLowerCase())) return `Duplicate variation name: ${name}`;
+    names.add(name.toLowerCase());
+    const label = variant.swatchLabel?.trim() ?? "";
+    if (!isValidVariationLabel(label)) {
+      return `Variation "${name}" needs a label of 1–2 letters or digits (e.g. S, M, 10).`;
+    }
+    if (labels.has(label.toLowerCase())) return `Duplicate variation label: ${label}`;
+    labels.add(label.toLowerCase());
+    const sku = variant.sku?.trim() ?? "";
+    if (!sku) return `Variation "${name}" needs its own SKU.`;
+    if (skus.has(sku.toLowerCase())) return `Duplicate variation SKU: ${sku}`;
+    skus.add(sku.toLowerCase());
+    if (!variant.image?.trim()) return `Variation "${name}" needs an image.`;
   }
   return null;
 }

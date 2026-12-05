@@ -6,6 +6,7 @@ import { useShop } from "@/contexts/ShopContext";
 import { useProductName } from "@/lib/shop/use-product-name";
 import { getProductMoq } from "@/lib/shop/quantity";
 import { formatShopPrice } from "@/lib/shop/format-price";
+import { getVariantOptionKind } from "@/lib/shop/color-variants";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
 import { QuantityInput } from "@/components/shop/QuantityInput";
 
@@ -64,7 +65,7 @@ export function CartItemRow({
         <p className="text-[11px] text-muted-foreground">{sku}</p>
         {variantName ? (
           <p className="text-[11px] text-oboya-blue-dark/80">
-            {t("colorLabel")}: {variantName}
+            {t(product && getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}: {variantName}
           </p>
         ) : null}
         <p className="text-[10px] text-oboya-green">{t("moq", { count: moq })}</p>

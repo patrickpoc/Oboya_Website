@@ -104,6 +104,7 @@ export async function applyBulkUpdatesSequentially(params: {
     const variantError = validateColorVariants(parent.pending.colorVariants, {
       defaultColor: parent.pending.defaultColor,
       defaultColorName: parent.pending.defaultColorName,
+      defaultSwatchLabel: parent.pending.defaultSwatchLabel,
     });
     if (variantError && (parent.pending.colorVariants?.length ?? 0) > 0) {
       const result: BulkApplyResult = {

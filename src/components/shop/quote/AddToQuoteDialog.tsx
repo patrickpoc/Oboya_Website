@@ -15,6 +15,7 @@ import {
   resolveVariantPrice,
   resolveVariantSku,
   toCartVariantId,
+  getVariantOptionKind,
 } from "@/lib/shop/color-variants";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
@@ -135,7 +136,7 @@ export function AddToQuoteDialog() {
             <p className="mt-1 text-xs text-muted-foreground">{displaySku}</p>
             {activeVariant ? (
               <p className="mt-1 text-xs text-oboya-blue-dark">
-                {t("colorLabel")}: {getVariantDisplayName(activeVariant, locale)}
+                {t(product && getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}: {getVariantDisplayName(activeVariant, locale)}
               </p>
             ) : null}
             <p className="mt-2 text-xs font-medium text-oboya-green">
