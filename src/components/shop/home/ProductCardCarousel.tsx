@@ -21,6 +21,7 @@ interface ProductCardCarouselProps {
   headingLevel?: 2 | 3;
   action?: React.ReactNode;
   belowHeader?: React.ReactNode;
+  headingClassName?: string;
 }
 
 const NAV_BUTTON =
@@ -36,6 +37,7 @@ export function ProductCardCarousel({
   headingLevel = 2,
   action,
   belowHeader,
+  headingClassName,
 }: ProductCardCarouselProps) {
   const t = useTranslations("shop");
   const { isAllCountries, displayCurrency, openAddToQuoteDialog, shopConfig } = useShop();
@@ -73,10 +75,10 @@ export function ProductCardCarousel({
   if (products.length === 0) return null;
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-64">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <Heading id={`${id}-title`} className={SUBTITLE_CLASS}>
+          <Heading id={`${id}-title`} className={headingClassName ?? SUBTITLE_CLASS}>
             {title}
           </Heading>
           {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
@@ -116,14 +118,14 @@ export function ProductCardCarousel({
         ref={trackRef}
         onScroll={update}
         className={cn(
-          "-mx-[var(--container-padding)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--container-padding)] pb-2 sm:gap-4",
-          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0"
+          "-mx-[var(--container-padding)] flex snap-x snap-mandatory -my-2 gap-3 overflow-x-auto px-[var(--container-padding)] py-3 sm:gap-4",
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:-mx-2 lg:scroll-px-2 lg:px-2"
         )}
       >
         {products.map((product) => (
           <li
             key={product.id}
-            className="w-[72vw] max-w-64 shrink-0 snap-start md:w-[calc((100%-2rem)/3)] md:max-w-none lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]"
+            className="grid w-[72vw] max-w-64 shrink-0 snap-start md:w-[calc((100%-2rem)/3)] md:max-w-none lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]"
           >
             <ProductCard
               product={product}

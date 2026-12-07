@@ -220,13 +220,13 @@ export function CheckoutUpsell({ popularProductIds }: { popularProductIds: strin
                 <button
                   type="button"
                   onClick={() => openAddToQuoteDialog(product.id, cartVariantId)}
-                  className="mt-auto inline-flex h-8 items-center justify-center rounded-full bg-oboya-blue px-3 text-xs font-medium text-white hover:bg-oboya-blue/90"
+                  className="mt-auto inline-flex h-11 items-center sm:h-8 justify-center rounded-full bg-oboya-blue px-3 text-xs font-medium text-white hover:bg-oboya-blue/90"
                 >
                   {tShop("addToQuote")}
                 </button>
                 <Link
                   href={detailHref}
-                  className="mt-1.5 text-center text-[11px] text-oboya-blue-light hover:underline"
+                  className="mt-0.5 py-2 text-center text-[11px] text-oboya-blue-light hover:underline sm:mt-1.5 sm:py-0"
                 >
                   {tShop("moreInformation")}
                 </Link>

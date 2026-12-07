@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { X } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
@@ -20,7 +20,41 @@ import { needsUnoptimized } from "@/lib/shop/image-host";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { useProductName } from "@/lib/shop/use-product-name";
+import { useProductDescription } from "@/lib/shop/use-product-description";
+import { ProductDescriptionContent } from "@/components/shop/product/ProductDescriptionContent";
 import type { ShopProduct } from "@/lib/shop/types";
+import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
+
+type DescriptionFields = Pick<CmsProduct, "shortDescription" | "description">;
+
+/** The client catalog is lightweight (no descriptions): fetch them per compared product. */
+function useCompareDescriptions(ids: readonly string[]) {
+  const [map, setMap] = useState<Record<string, DescriptionFields | null>>({});
+  const key = ids.join("|");
+  useEffect(() => {
+    let cancelled = false;
+    const missing = key.split("|").filter((id) => id && !(id in map));
+    if (missing.length === 0) return;
+    Promise.all(
+      missing.map(async (id) => {
+        try {
+          const response = await fetch(`/api/shop/products/${encodeURIComponent(id)}`);
+          if (!response.ok) return [id, null] as const;
+          const product = (await response.json()) as CmsProduct;
+          return [id, { shortDescription: product.shortDescription, description: product.description }] as const;
+        } catch {
+          return [id, null] as const;
+        }
+      })
+    ).then((entries) => {
+      if (!cancelled) setMap((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key, map]);
+  return map;
+}
 
 const LABEL_CELL =
   "sticky left-0 z-10 w-32 min-w-32 bg-oboya-soft-white px-3 py-3 text-left align-top text-xs font-semibold text-oboya-blue-dark sm:w-44 sm:min-w-44 sm:text-sm";
@@ -32,6 +66,8 @@ export function ComparePageContent() {
   const getProductName = useProductName();
   const { catalogReady, getProductById, displayCurrency, isAllCountries } = useShop();
   const { ids, remove, clear } = useCompare();
+  const { getDescriptionHtml, getExcerpt } = useProductDescription();
+  const descriptions = useCompareDescriptions(ids);
 
   const products = useMemo(
     () =>
@@ -109,7 +145,75 @@ export function ComparePageContent() {
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-xl border border-border/60 bg-white">
+                  <ul className="space-y-4 md:hidden">
+                    {products.map((product) => {
+                      const name = getProductName(product);
+                      const image = resolveVariantImage(product, null);
+                      const description = descriptions[product.id];
+                      const loaded = product.id in descriptions;
+                      const excerpt = loaded
+                        ? getExcerpt({ shortDescription: description?.shortDescription, description: description?.description })
+                        : "";
+                      const fullHtml = description?.description ? getDescriptionHtml(description.description) : "";
+                      const facts: Array<[string, string]> = [
+                        ...rows.map((row): [string, string] => [row.label, row.cell(product)]),
+                        [t("compare.rowShortDescription"), loaded ? excerpt || t("compare.noValue") : "…"],
+                        ...specRows.map((row): [string, string] => [
+                          row.label,
+                          row.values[products.indexOf(product)] || t("compare.noValue"),
+                        ]),
+                      ];
+                      return (
+                        <li key={product.id} className="overflow-hidden rounded-xl border border-border/60 bg-white">
+                          <div className="flex items-start gap-3 p-3">
+                            <Link
+                              href={`/shop/products/${encodeURIComponent(product.sku || product.id)}`}
+                              className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none"
+                            >
+                              <span className="relative block size-20 shrink-0 overflow-hidden rounded-lg bg-oboya-soft-white">
+                                <Image
+                                  src={image}
+                                  alt=""
+                                  fill
+                                  sizes="80px"
+                                  unoptimized={needsUnoptimized(image)}
+                                  className="object-contain p-1.5"
+                                />
+                              </span>
+                              <span className="min-w-0 text-sm font-semibold text-oboya-blue">{name}</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => remove(product.id)}
+                              aria-label={t("compare.remove", { name })}
+                              className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-oboya-soft-white focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none"
+                            >
+                              <X className="size-4" aria-hidden />
+                            </button>
+                          </div>
+                          <dl className="divide-y divide-border/60 border-t border-border/60 text-sm">
+                            {facts.map(([label, value]) => (
+                              <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 px-3 py-2.5">
+                                <dt className="text-xs font-semibold text-oboya-blue-dark">{label}</dt>
+                                <dd className="min-w-0 break-words text-oboya-blue-dark">{value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                          {fullHtml.trim() ? (
+                            <details className="border-t border-border/60 px-3 py-2.5 text-sm">
+                              <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-oboya-blue-dark">
+                                {t("compare.rowFullDescription")}
+                              </summary>
+                              <div className="max-h-80 overflow-y-auto overscroll-contain [&_img]:max-w-full">
+                                <ProductDescriptionContent html={fullHtml} fallbackHtml={description?.description?.en} title="" />
+                              </div>
+                            </details>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="hidden overflow-x-auto rounded-xl border border-border/60 bg-white md:block">
                     <table className="w-full border-collapse">
                       <caption className="sr-only">{t("compare.title")}</caption>
                       <thead>
@@ -166,6 +270,43 @@ export function ComparePageContent() {
                             ))}
                           </tr>
                         ))}
+                        <tr>
+                          <th scope="row" className={LABEL_CELL}>
+                            {t("compare.rowShortDescription")}
+                          </th>
+                          {products.map((product) => (
+                            <td key={product.id} className={`${VALUE_CELL} leading-relaxed text-oboya-blue-dark/80`}>
+                              {!(product.id in descriptions)
+                                ? "…"
+                                : getExcerpt({
+                                    shortDescription: descriptions[product.id]?.shortDescription,
+                                    description: descriptions[product.id]?.description,
+                                  }) || t("compare.noValue")}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          <th scope="row" className={LABEL_CELL}>
+                            {t("compare.rowFullDescription")}
+                          </th>
+                          {products.map((product) => {
+                            const full = descriptions[product.id]?.description;
+                            const html = full ? getDescriptionHtml(full) : "";
+                            return (
+                              <td key={product.id} className={VALUE_CELL}>
+                                {!(product.id in descriptions) ? (
+                                  "…"
+                                ) : html.trim() ? (
+                                  <div className="max-h-80 overflow-y-auto overscroll-contain pr-1 text-sm [&_img]:max-w-full">
+                                    <ProductDescriptionContent html={html} fallbackHtml={full?.en} title="" />
+                                  </div>
+                                ) : (
+                                  t("compare.noValue")
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
                         {specRows.length > 0 ? (
                           <tr>
                             <th scope="rowgroup" colSpan={products.length + 1} className="sticky left-0 bg-oboya-blue-dark px-3 py-2 text-left text-xs font-semibold tracking-wide text-white uppercase">

@@ -10,6 +10,7 @@ import { ProductDescriptionContent } from "@/components/shop/product/ProductDesc
 import { ProductGallery } from "@/components/shop/drawers/ProductGallery";
 import { SpecificationTable } from "@/components/shop/drawers/SpecificationTable";
 import {
+  PDP_SECTION_HEADING,
   ProductDetailTabs,
   type ProductTab,
 } from "@/components/shop/product/ProductDetailTabs";
@@ -29,7 +30,6 @@ import {
   resolveVariantSku,
   resolveVariantMoq,
   toCartVariantId,
-  getVariantOptionKind,
   getVariantDisplayName,
 } from "@/lib/shop/color-variants";
 import { useProductDescription } from "@/lib/shop/use-product-description";
@@ -176,6 +176,7 @@ export function ProductDetailView({
   const hasRelated = useMemo(
     () =>
       catalogReady &&
+      !!currency &&
       resolveRelatedProducts(product, getShopCatalog().products, {
         limit: DEFAULT_RELATED_LIMIT,
         countryCode,
@@ -185,6 +186,34 @@ export function ProductDetailView({
   );
 
   const tabs: ProductTab[] = [];
+  if (descriptionHtml.trim()) {
+    tabs.push({
+      id: "description",
+      label: t("pdp.tabs.description"),
+      content: (
+        <ProductDescriptionContent
+          html={descriptionHtml}
+          fallbackHtml={product.description.en}
+          title=""
+        />
+      ),
+    });
+  }
+  if (product.specs.length > 0) {
+    tabs.push({
+      id: "specifications",
+      label: t("pdp.tabs.specifications"),
+      content: <SpecificationTable specs={product.specs} />,
+    });
+  }
+  if (product.documents.length > 0) {
+    tabs.push({
+      id: "downloads",
+      label: t("pdp.tabs.downloads"),
+      content: <DownloadsList documents={product.documents} />,
+    });
+  }
+
   if (hasRelated) {
     tabs.push({
       id: "related",
@@ -199,34 +228,6 @@ export function ProductDetailView({
       ),
     });
   }
-  if (product.specs.length > 0) {
-    tabs.push({
-      id: "specifications",
-      label: t("pdp.tabs.specifications"),
-      content: <SpecificationTable specs={product.specs} />,
-    });
-  }
-  if (descriptionHtml.trim()) {
-    tabs.push({
-      id: "description",
-      label: t("pdp.tabs.description"),
-      content: (
-        <ProductDescriptionContent
-          html={descriptionHtml}
-          fallbackHtml={product.description.en}
-          title=""
-        />
-      ),
-    });
-  }
-  if (product.documents.length > 0) {
-    tabs.push({
-      id: "downloads",
-      label: t("pdp.tabs.downloads"),
-      content: <DownloadsList documents={product.documents} />,
-    });
-  }
-
   const rfqEnabled = shopConfig.rfq.enabled;
   const showActionBar = !consentVisible;
   useShopActionBarVar(64, showActionBar);
@@ -485,11 +486,7 @@ export function ProductDetailView({
               variants={variants}
               selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
               onSelect={setSelectedVariantId}
-              label={t(
-                getVariantOptionKind(product) === "variation"
-                  ? "variationLabel"
-                  : "colorLabel",
-              )}
+              label={t("variationLabel")}
             />
           ) : null}
 
@@ -538,8 +535,8 @@ export function ProductDetailView({
 
       <ProductDetailTabs tabs={tabs} />
 
-      <div className="mt-10 md:mt-12">
-        <RecentlyViewed excludeId={product.id} />
+      <div className="mt-10 border-t border-border/60 [&:not(:has(section))]:hidden">
+        <RecentlyViewed excludeId={product.id} headingClassName={PDP_SECTION_HEADING} />
       </div>
 
       {showActionBar ? (

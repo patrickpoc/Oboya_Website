@@ -1,7 +1,7 @@
 "use client";
 
-import { Globe, Heart, ShoppingBag, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Globe, Heart, House, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
@@ -10,7 +10,7 @@ import { useFavorites } from "@/lib/shop/favorites";
 import { CategoriesDrawer, CategoriesPopover } from "@/components/shop/header/CategoriesMenu";
 import { MarketSheet } from "@/components/shop/header/MarketSheet";
 import { ShopSearch } from "@/components/shop/header/ShopSearch";
-import { useIsLg } from "@/components/shop/header/use-is-lg";
+import { useIsLg, useIsMd } from "@/components/shop/header/use-is-lg";
 import { CountrySelector } from "@/components/shop/toolbar/CountrySelector";
 import { CurrencySelector } from "@/components/shop/toolbar/CurrencySelector";
 import { cn } from "@/lib/utils";
@@ -72,35 +72,14 @@ export function ShopHeader() {
   const t = useTranslations("shop");
   const pathname = usePathname();
   const isLg = useIsLg();
+  const isMd = useIsMd();
   const { itemCount, setCartOpen, activeFilterCount, setFilterDrawerOpen, shopConfig } = useShop();
   const rfqEnabled = shopConfig.rfq.enabled;
   const { count: favoriteCount } = useFavorites();
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
-  const [chipsHidden, setChipsHidden] = useState(false);
   const onListing = pathname === "/shop";
 
-  // Mobile: collapse the chip row while scrolling down, show it again on scroll up or at the top.
-  useEffect(() => {
-    if (isLg) return;
-    let last = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const y = window.scrollY;
-        if (y < 80 || y < last - 4) setChipsHidden(false);
-        else if (y > last + 4) setChipsHidden(true);
-        last = y;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [isLg]);
 
   const quoteLabel = itemCount > 0 ? t("header.quoteListWithCount", { count: itemCount }) : t("header.quoteList");
   const favoritesLabel =
@@ -123,14 +102,18 @@ export function ShopHeader() {
   const wordmark = (
     <Link
       href="/shop"
-      className={cn("font-display text-xl font-light text-oboya-blue-dark", FOCUS_RING)}
+      className={cn(
+        "inline-flex h-10 items-center gap-2 rounded-full border border-border bg-white px-3.5 text-sm font-medium text-oboya-blue-dark hover:border-oboya-blue hover:text-oboya-blue",
+        FOCUS_RING
+      )}
     >
-      {t("header.shop")}
+      <House className="size-4" aria-hidden />
+      {t("header.backToHome")}
     </Link>
   );
 
   return (
-    <div className="sticky top-16 z-30 border-b border-border/60 bg-white/95 shadow-sm backdrop-blur-md md:top-[4.5rem]">
+    <div className="relative z-30 border-b border-border/60 bg-white/95 shadow-sm backdrop-blur-md md:sticky md:top-[4.5rem]">
       <Container size="wide">
         <nav aria-label={t("header.navLabel")}>
           {isLg ? (
@@ -181,16 +164,7 @@ export function ShopHeader() {
                 </div>
               </div>
               <ShopSearch className="w-full" />
-              <div
-                inert={chipsHidden}
-                className={cn(
-                  "grid transition-[grid-template-rows,margin] duration-200 motion-reduce:transition-none",
-                  // -mt-2 cancels the parent's gap so the collapsed row takes no space at all.
-                  chipsHidden ? "-mt-2 grid-rows-[0fr]" : "grid-rows-[1fr]"
-                )}
-              >
-                <div className={cn("min-h-0 overflow-hidden", chipsHidden && "h-0")}>
-                <div className="-mx-[var(--container-padding)] flex snap-x gap-2 overflow-x-auto px-[var(--container-padding)] pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="-mx-[var(--container-padding)] flex snap-x scroll-pl-[var(--container-padding)] gap-2 overflow-x-auto px-[var(--container-padding)] pb-1 md:relative md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {onListing ? (
                   <button type="button" onClick={() => setFilterDrawerOpen(true)} className={cn(chipClass, FOCUS_RING)}>
                     <SlidersHorizontal className="size-4" aria-hidden />
@@ -202,24 +176,29 @@ export function ShopHeader() {
                     ) : null}
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => setCategoriesOpen(true)}
-                  aria-haspopup="dialog"
-                  aria-expanded={categoriesOpen}
-                  className={cn(chipClass, "border-oboya-blue bg-oboya-blue text-white hover:bg-oboya-blue-dark", FOCUS_RING)}
-                >
-                  {t("header.allCategories")}
-                </button>
+                {isMd ? (
+                  <CategoriesPopover
+                    fullWidth
+                    triggerClassName={cn(chipClass, "border-oboya-blue bg-oboya-blue text-white hover:bg-oboya-blue-dark")}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCategoriesOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={categoriesOpen}
+                    className={cn(chipClass, "border-oboya-blue bg-oboya-blue text-white hover:bg-oboya-blue-dark", FOCUS_RING)}
+                  >
+                    {t("header.allCategories")}
+                  </button>
+                )}
                 {quickLinks}
-              </div>
-                </div>
               </div>
             </div>
           )}
         </nav>
       </Container>
-      <CategoriesDrawer open={categoriesOpen && !isLg} onClose={() => setCategoriesOpen(false)} />
+      <CategoriesDrawer open={categoriesOpen && !isMd} onClose={() => setCategoriesOpen(false)} />
       <MarketSheet open={marketOpen && !isLg} onClose={() => setMarketOpen(false)} />
     </div>
   );

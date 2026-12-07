@@ -14,12 +14,12 @@ export function ViewSwitcher({ className }: { className?: string }) {
       <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
         {t("viewMode")}
       </span>
-      <div className="flex h-10 rounded-lg border border-border bg-white p-1 shadow-sm">
+      <div className="flex h-11 rounded-lg border border-border bg-white p-0.5 shadow-sm">
         <button
           type="button"
           onClick={() => setViewMode("grid")}
           className={cn(
-            "flex flex-1 items-center justify-center rounded-md transition-colors",
+            "flex min-w-10 flex-1 items-center justify-center rounded-md transition-colors",
             viewMode === "grid"
               ? "bg-oboya-green/10 text-oboya-blue-dark"
               : "text-muted-foreground hover:text-oboya-blue-dark"
@@ -33,7 +33,7 @@ export function ViewSwitcher({ className }: { className?: string }) {
           type="button"
           onClick={() => setViewMode("list")}
           className={cn(
-            "flex flex-1 items-center justify-center rounded-md transition-colors",
+            "flex min-w-10 flex-1 items-center justify-center rounded-md transition-colors",
             viewMode === "list"
               ? "bg-oboya-green/10 text-oboya-blue-dark"
               : "text-muted-foreground hover:text-oboya-blue-dark"

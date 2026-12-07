@@ -17,7 +17,13 @@ export function useRecentlyViewedProducts(): { products: ShopProduct[]; clear: (
   return { products, clear };
 }
 
-export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
+export function RecentlyViewed({
+  excludeId,
+  headingClassName,
+}: {
+  excludeId?: string;
+  headingClassName?: string;
+}) {
   const t = useTranslations("shop");
   const { products: all, clear } = useRecentlyViewedProducts();
   const products = useMemo(() => all.filter((p) => p.id !== excludeId), [all, excludeId]);
@@ -26,6 +32,7 @@ export function RecentlyViewed({ excludeId }: { excludeId?: string }) {
     <ProductCardCarousel
       id="recently-viewed"
       title={t("home.recentlyViewed")}
+      headingClassName={headingClassName}
       products={products}
       action={
         <button

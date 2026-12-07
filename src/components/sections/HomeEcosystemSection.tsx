@@ -263,7 +263,91 @@ export function HomeEcosystemSection({
           pointerStartX.current = null;
         }}
       >
-        {activeStage ? (
+        {activeStage && width > 0 && width < 640 ? (
+          // Phones: the arc is too tight for readable labels. Show the active stage with its two
+          // neighbours (icons only) in one row, and give the photo the room.
+          <div className="flex flex-col items-center gap-4 px-[var(--container-padding)] pb-6">
+            <ol className="m-0 flex w-full list-none items-center justify-center gap-2 p-0">
+              {[-1, 0, 1].map((offset) => {
+                const i = wrap(active + offset, count);
+                const Icon = ICONS[stages[i].id] ?? Sprout;
+                const isActive = offset === 0;
+                return (
+                  <li key={`${offset}-${stages[i].id}`} className={cn(isActive ? "min-w-0 shrink" : "shrink-0")} aria-current={isActive ? "step" : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={label(i)}
+                      title={label(i)}
+                      className={cn(
+                        "flex min-h-11 max-w-full items-center gap-2 rounded-full p-1 text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
+                        isActive
+                          ? "bg-oboya-blue-light pr-4 shadow-[0_0_24px_color-mix(in_srgb,var(--oboya-blue-light)_50%,transparent)]"
+                          : "bg-oboya-blue",
+                      )}
+                    >
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-oboya-blue-dark">
+                        <Icon className="size-[18px] text-oboya-green-light" strokeWidth={2} aria-hidden />
+                      </span>
+                      {isActive ? <span className="min-w-0 truncate">{label(i)}</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-oboya-blue">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={activeStage.id}
+                  className="absolute inset-0"
+                  initial={still ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: still ? 0 : 0.5, ease: "easeOut" }}
+                >
+                  <Image
+                    src={activeStage.image}
+                    alt={label(active)}
+                    fill
+                    className="object-cover"
+                    sizes="100vw"
+                    priority={active === 0}
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div
+                role="group"
+                aria-label={t("controls")}
+                onKeyDown={onKeyDown}
+                className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  aria-label={t("prev")}
+                  className={cn(navBtn, "size-11 bg-white text-oboya-blue-dark shadow-md hover:bg-white/85")}
+                >
+                  <ChevronLeft className="size-6" strokeWidth={2.25} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  aria-label={isLast ? t("restart", { label: label(0) }) : t("next")}
+                  className={cn(navBtn, "size-11 bg-white text-oboya-blue-dark shadow-md hover:bg-white/85")}
+                >
+                  <ChevronRight className="size-6" strokeWidth={2.25} aria-hidden />
+                </button>
+              </div>
+            </div>
+            <p className="text-xs font-medium text-white/60" aria-hidden>
+              {active + 1} / {count}
+            </p>
+            <p className="sr-only" aria-live="polite">
+              {t("stageStatus", { label: label(active), current: active + 1, total: count })}
+            </p>
+          </div>
+        ) : activeStage ? (
           <div
             style={
               {

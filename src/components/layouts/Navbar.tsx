@@ -59,7 +59,7 @@ function ShopButton({
         size: "cta",
         variant,
         className: cn(
-          "gap-1.5 max-lg:aspect-square max-lg:px-0 max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
+          "gap-1.5 max-lg:aspect-square max-lg:px-0 max-sm:h-10 max-sm:min-h-10 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
           className,
         ),
       })}
@@ -283,7 +283,7 @@ export function Navbar({
                         size: "cta",
                         variant: "outline",
                         className:
-                          "max-sm:h-8 max-sm:min-h-8 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
+                          "max-sm:h-10 max-sm:min-h-10 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em] border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
                       })}
                     >
                       <span className="sm:hidden">{cta.shortLabel}</span>

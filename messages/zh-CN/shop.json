@@ -192,6 +192,7 @@
   "relatedNext": "下一组相关产品",
   "header": {
     "shop": "店铺",
+    "backToHome": "返回首页",
     "searchLabel": "搜索店铺",
     "searchSubmit": "搜索",
     "openSearch": "打开搜索",
@@ -366,6 +367,8 @@
     "saleModeQuote": "按需报价",
     "specsHeading": "规格",
     "noValue": "—",
-    "viewProduct": "查看产品"
+    "viewProduct": "查看产品",
+    "rowShortDescription": "简短描述",
+    "rowFullDescription": "完整描述"
   }
 }

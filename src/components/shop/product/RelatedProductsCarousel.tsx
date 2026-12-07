@@ -121,15 +121,10 @@ export function RelatedProductsCarousel({
     >
       <div className="mb-4 flex items-end justify-between gap-4">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          {/* The mobile accordion already shows this title as its summary. */}
-          <h2
-            className={cn(
-              "text-lg font-semibold text-oboya-blue-dark",
-              embedded && "sr-only md:not-sr-only"
-            )}
-          >
-            {t("relatedProducts")}
-          </h2>
+          {/* Embedded in the PDP, the section heading already shows this title. */}
+          {embedded ? null : (
+            <h2 className="text-lg font-semibold text-oboya-blue-dark">{t("relatedProducts")}</h2>
+          )}
           {embedded && categoryHref && categoryLabel ? (
             <Link
               href={categoryHref}

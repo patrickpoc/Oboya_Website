@@ -18,3 +18,20 @@ export function useIsLg() {
     () => false
   );
 }
+
+const MD_QUERY = "(min-width: 768px)";
+
+function subscribeMd(onChange: () => void) {
+  const mq = window.matchMedia(MD_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** True from the `md` breakpoint up. */
+export function useIsMd() {
+  return useSyncExternalStore(
+    subscribeMd,
+    () => window.matchMedia(MD_QUERY).matches,
+    () => false
+  );
+}

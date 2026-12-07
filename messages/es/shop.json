@@ -192,6 +192,7 @@
   "relatedNext": "Siguientes productos relacionados",
   "header": {
     "shop": "Tienda",
+    "backToHome": "Volver al inicio",
     "searchLabel": "Buscar en la tienda",
     "searchSubmit": "Buscar",
     "openSearch": "Abrir búsqueda",
@@ -366,6 +367,8 @@
     "saleModeQuote": "Bajo consulta",
     "specsHeading": "Especificaciones",
     "noValue": "—",
-    "viewProduct": "Ver producto"
+    "viewProduct": "Ver producto",
+    "rowShortDescription": "Descripción corta",
+    "rowFullDescription": "Descripción completa"
   }
 }

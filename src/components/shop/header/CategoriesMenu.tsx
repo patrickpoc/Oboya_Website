@@ -31,7 +31,10 @@ const FOCUS_RING =
   "focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none";
 
 /** Desktop: "All categories" trigger + popover with categories on the left, subcategories and cover on the right. */
-export function CategoriesPopover() {
+export function CategoriesPopover({
+  triggerClassName,
+  fullWidth = false,
+}: { triggerClassName?: string; fullWidth?: boolean } = {}) {
   const t = useTranslations("shop");
   const locale = useLocale();
   const categories = useMenuCategories();
@@ -40,6 +43,30 @@ export function CategoriesPopover() {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  // Opens on hover (mouse) and on click; a short delay lets the pointer cross the gap to the panel.
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedByHover = useRef(false);
+  const onPointerEnter = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    if (!open) openedByHover.current = true;
+    setOpen(true);
+  };
+  const onPointerLeave = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    // Only auto-close menus opened by hover, and never while keyboard focus is inside.
+    if (!openedByHover.current) return;
+    hoverTimer.current = setTimeout(() => {
+      const focused = document.activeElement;
+      if (focused && focused !== triggerRef.current && rootRef.current?.contains(focused)) return;
+      openedByHover.current = false;
+      setOpen(false);
+    }, 200);
+  };
+  useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  }, []);
 
   const active = categories.find((category) => category.id === activeId) ?? categories[0];
   const cover = useMemo(
@@ -48,6 +75,7 @@ export function CategoriesPopover() {
   );
 
   const close = useCallback((returnFocus: boolean) => {
+    openedByHover.current = false;
     setOpen(false);
     if (returnFocus) triggerRef.current?.focus();
   }, []);
@@ -101,14 +129,21 @@ export function CategoriesPopover() {
     pickLocalizedLabel(locale, category.name, category.nameI18n);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={fullWidth ? undefined : "relative"} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-haspopup="true"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (openedByHover.current) {
+            openedByHover.current = false;
+            setOpen(true);
+            return;
+          }
+          setOpen((value) => !value);
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -117,7 +152,8 @@ export function CategoriesPopover() {
           }
         }}
         className={cn(
-          "inline-flex h-11 items-center gap-2 rounded-lg bg-oboya-blue px-4 text-sm font-semibold text-white hover:bg-oboya-blue-dark",
+          triggerClassName ??
+            "inline-flex h-11 items-center gap-2 rounded-lg bg-oboya-blue px-4 text-sm font-semibold text-white hover:bg-oboya-blue-dark",
           FOCUS_RING
         )}
       >
@@ -129,7 +165,7 @@ export function CategoriesPopover() {
       {open && active ? (
         <div
           id={panelId}
-          className="absolute top-full left-0 z-50 mt-2 grid w-[min(58rem,calc(100vw-3rem))] grid-cols-[16rem_1fr] overflow-hidden rounded-2xl border border-border bg-white shadow-xl"
+          className={cn("absolute top-full left-0 z-50 mt-2 grid grid-cols-[16rem_1fr]", fullWidth ? "right-0" : "w-[min(58rem,calc(100vw-3rem))]", " overflow-hidden rounded-2xl border border-border bg-white shadow-xl")}
         >
           <ul className="max-h-[70vh] overflow-y-auto border-r border-border bg-oboya-soft-white/60 py-2">
             {categories.map((category, index) => {
@@ -159,7 +195,7 @@ export function CategoriesPopover() {
             })}
           </ul>
 
-          <div className="grid min-w-0 grid-cols-[1fr_12rem] gap-6 p-5">
+          <div className="grid min-w-0 gap-6 p-5 xl:grid-cols-[1fr_12rem]">
             <div className="min-w-0">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                 {t("header.subcategories")}

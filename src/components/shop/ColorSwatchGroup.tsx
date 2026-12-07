@@ -88,7 +88,7 @@ export function ColorSwatchGroup({
 
   if (variants.length === 0) return null;
 
-  const dim = size === "md" ? "size-7" : "size-5";
+  const dim = size === "md" ? "size-7" : "size-6 sm:size-5";
   const textSize = size === "md" ? "text-[10px]" : "text-[9px]";
 
   const renderSwatch = (variant: ProductColorVariant) => {
@@ -117,7 +117,7 @@ export function ColorSwatchGroup({
           setOpen(false);
         }}
         className={cn(
-          "box-border shrink-0 rounded-full border border-black/10 p-0 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue focus-visible:ring-offset-2",
+          "relative box-border shrink-0 rounded-full border after:absolute after:-inset-1 after:content-[''] sm:after:inset-0 border border-black/10 p-0 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue focus-visible:ring-offset-2",
           dim,
           swatch.kind === "label"
             ? "flex items-center justify-center border-oboya-blue-dark/40 bg-transparent font-semibold leading-none text-oboya-blue-dark"

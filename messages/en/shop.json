@@ -192,6 +192,7 @@
   "quoteSentBodyQuoteOnly": "Thank you. Our sales team will send you the prices and contact you shortly.",
   "header": {
     "shop": "Shop",
+    "backToHome": "Back to home",
     "searchLabel": "Search the shop",
     "searchSubmit": "Search",
     "openSearch": "Open search",
@@ -366,6 +367,8 @@
     "saleModeQuote": "On demand",
     "specsHeading": "Specifications",
     "noValue": "—",
-    "viewProduct": "View product"
+    "viewProduct": "View product",
+    "rowShortDescription": "Short description",
+    "rowFullDescription": "Full description"
   }
 }

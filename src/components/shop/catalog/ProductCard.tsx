@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Heart } from "lucide-react";
+import { Check, FileText, GitCompare, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ColorSwatchGroup } from "@/components/shop/ColorSwatchGroup";
@@ -130,7 +130,7 @@ function ProductCardComponent({
   return (
     <article
       className={cn(
-        "group relative flex overflow-hidden rounded-xl border border-border/60 bg-white shadow-[var(--shadow-card)] transition-shadow hover:shadow-md",
+        "group relative flex overflow-hidden rounded-xl border border-border/70 bg-white shadow-[0_1px_2px_rgba(1,32,63,0.05)] transition-shadow hover:shadow-[0_10px_24px_-14px_rgba(1,32,63,0.3)]",
         list ? "flex-col sm:flex-row" : "flex-col"
       )}
     >
@@ -174,7 +174,7 @@ function ProductCardComponent({
           onClick={() => toggleFavorite(product.id)}
           aria-pressed={favorite}
           aria-label={t(favorite ? "card.removeFavorite" : "card.addFavorite", { name })}
-          className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full bg-white/90 text-oboya-blue-dark shadow transition-colors hover:text-oboya-orange focus-visible:ring-2 focus-visible:ring-oboya-blue"
+          className="absolute top-1.5 right-1.5 flex size-9 items-center after:absolute after:-inset-1 after:content-[''] justify-center rounded-full bg-white/90 text-oboya-blue-dark shadow transition-colors hover:text-oboya-orange focus-visible:ring-2 focus-visible:ring-oboya-blue"
         >
           <Heart
             aria-hidden
@@ -227,7 +227,7 @@ function ProductCardComponent({
             className={buttonVariants({
               size: "sm",
               className:
-                "h-9 w-full rounded-full bg-oboya-green text-xs font-semibold text-white hover:bg-oboya-green/90",
+                "h-11 w-full rounded-full bg-oboya-green sm:h-9 text-xs font-semibold text-white hover:bg-oboya-green/90",
             })}
           >
             {t("card.addToQuoteList")}
@@ -237,20 +237,19 @@ function ProductCardComponent({
           type="button"
           onClick={onCompare}
           aria-pressed={compared}
-          aria-label={t(compared ? "card.removeCompare" : "card.addCompare", { name })}
-          className="flex min-h-11 w-fit items-center gap-2 text-xs text-oboya-blue-dark"
+          aria-label={t("card.addCompare", { name })}
+          className={cn(
+            "inline-flex h-11 w-full sm:h-9 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none",
+            compared
+              ? "border-oboya-blue bg-oboya-blue/10 text-oboya-blue"
+              : "border-border bg-white text-oboya-blue-dark hover:border-oboya-blue hover:text-oboya-blue"
+          )}
         >
-          <span
-            aria-hidden
-            className={cn(
-              "flex size-4 items-center justify-center rounded border text-[10px] leading-none",
-              compared
-                ? "border-oboya-green bg-oboya-green text-white"
-                : "border-oboya-blue-dark/40 bg-white"
-            )}
-          >
-            {compared ? "\u2713" : ""}
-          </span>
+          {compared ? (
+            <Check aria-hidden className="size-3.5" />
+          ) : (
+            <GitCompare aria-hidden className="size-3.5" />
+          )}
           {t("card.compare")}
         </button>
         {compareHint ? (
