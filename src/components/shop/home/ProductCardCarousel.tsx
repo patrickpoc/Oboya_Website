@@ -76,7 +76,7 @@ export function ProductCardCarousel({
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-64">
-      <div className="mb-4 flex items-end justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 sm:mb-4">
         <div className="min-w-0">
           <Heading id={`${id}-title`} className={headingClassName ?? SUBTITLE_CLASS}>
             {title}

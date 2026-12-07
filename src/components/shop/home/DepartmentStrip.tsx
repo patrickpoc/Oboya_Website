@@ -10,7 +10,7 @@ import { entityPublicKey } from "@/lib/shop/filter-groups";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 
 const TILE =
-  "flex min-h-24 w-28 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl bg-oboya-blue-dark px-2 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green lg:w-auto";
+  "flex min-h-24 w-32 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl bg-oboya-blue-dark px-2 py-3 text-center text-[13px] leading-snug font-medium text-white transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green lg:w-auto lg:text-sm";
 
 export function DepartmentStrip() {
   const t = useTranslations("shop");
@@ -30,7 +30,7 @@ export function DepartmentStrip() {
               className={TILE}
             >
               <CategoryIcon category={category} className="size-6" />
-              <span className="line-clamp-2">
+              <span className="line-clamp-2 break-words [hyphens:auto]">
                 {pickLocalizedLabel(locale, category.name, category.nameI18n)}
               </span>
             </Link>

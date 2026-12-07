@@ -35,7 +35,7 @@ export function CategoryGrid() {
 
   return (
     <section aria-labelledby="home-categories-title">
-      <h2 id="home-categories-title" className={`${TITLE_CLASS} mb-5`}>
+      <h2 id="home-categories-title" className={`${TITLE_CLASS} mb-4 sm:mb-5`}>
         {t("home.shopByCategory")}
       </h2>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
@@ -67,12 +67,18 @@ export function CategoryGrid() {
                     </div>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-1 p-3">
-                  <h3 className="text-base font-semibold text-oboya-blue-dark">{name}</h3>
+                <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
+                  <h3 className="flex items-start justify-between gap-1 text-sm leading-snug font-semibold break-words text-oboya-blue-dark [hyphens:auto] sm:text-base">
+                    <span className="min-w-0">{name}</span>
+                    <ChevronRight
+                      className="mt-0.5 size-4 shrink-0 text-oboya-blue transition-transform group-hover:translate-x-0.5 sm:hidden"
+                      aria-hidden
+                    />
+                  </h3>
                   {hint ? (
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{hint}</p>
+                    <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">{hint}</p>
                   ) : null}
-                  <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-1 text-sm font-medium text-oboya-blue">
+                  <span className="mt-auto hidden min-h-11 items-center gap-1 pt-1 text-sm font-medium text-oboya-blue sm:inline-flex">
                     {t("home.shopCategory", { category: name })}
                     <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
@@ -86,11 +92,11 @@ export function CategoryGrid() {
         <li>
           <Link
             href="#best-sellers"
-            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-blue-dark p-4 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start ${FOCUS}`}
+            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-blue-dark p-3.5 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
           >
-            <Star className="size-8 shrink-0 text-oboya-yellow-light" aria-hidden />
-            <span>
-              <span className="block text-base font-semibold">{t("home.bestSellers")}</span>
+            <Star className="size-7 shrink-0 text-oboya-yellow-light sm:size-8" aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-sm leading-snug font-semibold sm:text-base">{t("home.bestSellers")}</span>
               <span className="mt-1 block text-xs text-white/80">{t("home.bestSellersHint")}</span>
             </span>
           </Link>
@@ -98,11 +104,11 @@ export function CategoryGrid() {
         <li>
           <Link
             href="/shop?available=quote"
-            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-4 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start ${FOCUS}`}
+            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-3.5 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
           >
-            <MessageSquareQuote className="size-8 shrink-0" aria-hidden />
-            <span>
-              <span className="block text-base font-semibold">{t("home.askForQuotation")}</span>
+            <MessageSquareQuote className="size-7 shrink-0 sm:size-8" aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-sm leading-snug font-semibold sm:text-base">{t("home.askForQuotation")}</span>
               <span className="mt-1 block text-xs text-white/90">{t("home.askForQuotationHint")}</span>
             </span>
           </Link>

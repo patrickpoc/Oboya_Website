@@ -34,6 +34,7 @@ export function QuoteCartMinimizedButton({
       {...(isMobile ? mobileFabMotion : desktopChipMotion)}
       transition={isMobile ? mobileFadeTransition : desktopChipTransition}
       aria-label={t("expandQuoteList")}
+      style={isMobile ? { bottom: "calc(var(--shop-action-bar, 0px) + 1rem)" } : undefined}
       className={cn(
         "fixed right-4 bottom-4 z-40 shadow-[0_8px_32px_rgb(1_32_63/22%)]",
         isMobile

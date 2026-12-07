@@ -295,7 +295,7 @@ export function ShopSearch({ className }: { className?: string }) {
         }}
         className={cn(
           "h-11 w-full rounded-full border border-border bg-white pl-10 text-base leading-normal text-oboya-blue-dark shadow-sm outline-none placeholder:text-muted-foreground focus-visible:border-oboya-blue focus-visible:ring-2 focus-visible:ring-oboya-blue/30 md:text-sm",
-          "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+          "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::placeholder]:overflow-hidden [&::placeholder]:text-ellipsis",
           value ? "pr-11" : "pr-4"
         )}
       />
@@ -393,7 +393,7 @@ export function ShopSearch({ className }: { className?: string }) {
   };
 
   const list = (
-    <div className="max-h-[70vh] overflow-y-auto overscroll-contain py-1 lg:max-h-[28rem]">
+    <div className="max-h-[70dvh] overflow-y-auto overscroll-contain py-1 lg:max-h-[28rem]">
       {!showList ? (
         <p className="px-3 py-3 text-sm text-muted-foreground">{t("search.hint")}</p>
       ) : (
@@ -453,7 +453,7 @@ export function ShopSearch({ className }: { className?: string }) {
                   {t("header.closeSearch")}
                 </button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">{list}</div>
             </div>,
             document.body
           )

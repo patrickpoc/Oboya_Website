@@ -242,7 +242,7 @@ export function ProductDetailView({
           onClick={addToQuote}
           className={buttonVariants({
             className:
-              "h-11 w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+              "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
           })}
         >
           {t("pdp.addToQuoteList")}
@@ -266,12 +266,12 @@ export function ProductDetailView({
   return (
     <div
       className={cn(
-        "mx-auto max-w-7xl px-[var(--container-padding)] py-6 md:py-10 lg:pb-12",
-        showActionBar ? "pb-28" : "pb-6",
+        "mx-auto max-w-7xl px-[var(--container-padding)] py-5 md:py-10 lg:pb-12",
+        showActionBar ? "pb-24" : "pb-6",
       )}
     >
-      <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-5">
-        <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+      <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-4 md:mb-5">
+        <ol className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground sm:text-sm">
           <li>
             <Link
               href="/shop"
@@ -447,7 +447,7 @@ export function ProductDetailView({
 
         <aside
           aria-label={t("pdp.stickyBarLabel")}
-          className="min-w-0 rounded-2xl border border-border/70 bg-white p-5 md:col-span-2 lg:sticky lg:top-44 lg:col-span-1"
+          className="min-w-0 rounded-2xl border border-border/70 bg-white p-4 sm:p-5 md:col-span-2 lg:sticky lg:top-44 lg:col-span-1"
         >
           {isQuote ? (
             <>
@@ -545,10 +545,10 @@ export function ProductDetailView({
           aria-label={t("pdp.stickyBarLabel")}
           className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
-          <div className="flex h-16 items-center gap-3 pl-4 pr-20">
+          <div className="flex h-16 items-center gap-3 px-[var(--container-padding)]">
             <div className="min-w-0 flex-1">
               {isQuote ? (
-                <p className="truncate text-sm font-semibold text-oboya-blue-dark">
+                <p className="line-clamp-2 text-sm leading-snug font-semibold text-oboya-blue-dark">
                   {t("pdp.onDemand")}
                 </p>
               ) : showPrice && currency ? (
@@ -559,7 +559,7 @@ export function ProductDetailView({
                   className="text-lg"
                 />
               ) : localOnly ? (
-                <p className="truncate text-sm font-semibold text-oboya-blue-dark">
+                <p className="line-clamp-2 text-xs leading-snug font-semibold text-oboya-blue-dark">
                   {t("localPriceOnly")}
                 </p>
               ) : null}
@@ -570,7 +570,7 @@ export function ProductDetailView({
                 onClick={addToQuote}
                 className={buttonVariants({
                   className:
-                    "h-11 shrink-0 rounded-full bg-oboya-green px-4 text-sm text-white hover:bg-oboya-green/90",
+                    "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-green px-4 py-1.5 text-sm leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
                 })}
               >
                 {t("pdp.addToQuoteList")}

@@ -12,7 +12,7 @@ import { TrustStrip } from "@/components/shop/home/TrustStrip";
 
 function Band({ children }: { children: React.ReactNode }) {
   return (
-    <Container size="wide" className="py-8 empty:hidden md:py-10">
+    <Container size="wide" className="py-6 empty:hidden md:py-10">
       {children}
     </Container>
   );
