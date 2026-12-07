@@ -39,6 +39,7 @@ export function CookieConsentBanner() {
 
   return (
     <div
+      data-cookie-consent=""
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 border-t border-oboya-blue-dark/10 bg-white/75 p-4 shadow-[0_-8px_30px_rgba(1,32,63,0.08)] backdrop-blur-[2px] md:p-5"
       onWheel={passWheelToPage}
     >

@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { memo, useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Check, FileText, GitCompare, Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ColorSwatchGroup } from "@/components/shop/ColorSwatchGroup";
 import { buttonVariants } from "@/components/ui/button";
-import { getCategoryById } from "@/lib/shop/catalog";
 import { needsUnoptimized } from "@/lib/shop/image-host";
 import {
   DEFAULT_COLOR_VARIANT_ID,
@@ -25,8 +25,11 @@ import { useProductDescription } from "@/lib/shop/use-product-description";
 import type { ShopProduct } from "@/lib/shop/types";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
-import { formatShopPrice } from "@/lib/shop/format-price";
-import { pickLocalizedLabel } from "@/lib/shop/localized-label";
+import { PriceDisplay } from "@/components/shop/product/PriceDisplay";
+import { COMPARE_MAX, useCompare } from "@/lib/shop/compare";
+import { useFavorites } from "@/lib/shop/favorites";
+import { isNewProduct, isOfferProduct } from "@/lib/shop/product-flags";
+import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: ShopProduct;
@@ -35,6 +38,7 @@ interface ProductCardProps {
   allCountries?: boolean;
   viewMode?: "grid" | "list";
   onAddToQuote?: (variantId?: string | null) => void;
+  isBestSeller?: boolean;
 }
 
 function ProductCardComponent({
@@ -43,19 +47,15 @@ function ProductCardComponent({
   allCountries = false,
   viewMode = "grid",
   onAddToQuote,
+  isBestSeller = false,
 }: ProductCardProps) {
   const t = useTranslations("shop");
-  const locale = useLocale();
   const getProductName = useProductName();
   const { getShortDescription } = useProductDescription();
   const name = getProductName(product as Parameters<typeof getProductName>[0]);
   const shortDescription = getShortDescription(
     (product as CmsProduct).shortDescription
   );
-  const category = getCategoryById(product.categoryId);
-  const categoryLabel = category
-    ? pickLocalizedLabel(locale, category.name, category.nameI18n)
-    : "";
   const variants = useMemo(() => getDisplayColorVariants(product), [product]);
   const featuredVariantId = getFeaturedColorVariantId(product);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
@@ -81,120 +81,123 @@ function ProductCardComponent({
     detailVariantParam ? `?variant=${encodeURIComponent(detailVariantParam)}` : ""
   }`;
 
-  if (viewMode === "list") {
-    return (
-      <article className="flex flex-col gap-4 rounded-xl border border-border/60 bg-white p-4 shadow-[var(--shadow-card)] transition-shadow hover:shadow-md sm:flex-row">
-        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-oboya-soft-white sm:aspect-auto sm:size-24">
-          <Image
-            src={imageSrc}
-            alt={name}
-            fill
-            unoptimized={needsUnoptimized(imageSrc)}
-            className="object-cover transition-opacity duration-200"
-            sizes="(max-width: 640px) 100vw, 96px"
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
-              {categoryLabel}
-            </p>
-          </div>
-          <h3 className="mt-0.5 leading-snug font-semibold text-oboya-blue-dark">
-            {name}
-          </h3>
-          {showSwatches ? (
-            <ColorSwatchGroup
-              className="mt-1.5"
-              variants={variants}
-              selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
-              onSelect={setSelectedVariantId}
-              currency={isQuote ? null : currency}
-            />
-          ) : null}
-          {shortDescription ? (
-            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-              {shortDescription}
-            </p>
-          ) : null}
-          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-            <span>{displaySku}</span>
-          </p>
-          {isQuote ? (
-            <p className="mt-2 text-xs leading-5 font-semibold text-oboya-blue-dark">
-              {t("rfqBadge")}
-            </p>
-          ) : localOnly ? (
-            <p
-              title={t("selectCountryForPrice")}
-              className="mt-2 text-xs leading-5 font-semibold text-oboya-blue-dark"
-            >
-              {t("localPriceOnly")}
-              <span className="sr-only"> {t("selectCountryForPrice")}</span>
-            </p>
-          ) : (
-            <p className="mt-2 text-sm font-semibold text-oboya-blue-dark">
-              {t("estimatedPrice")}: {formatShopPrice(price, currency)}
-            </p>
-          )}
-          <p className="text-[11px] text-oboya-green">
-            {t("moq", { count: displayMoq })}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col justify-center gap-2 sm:min-w-[10rem]">
-          {onAddToQuote ? (
-            <button
-              type="button"
-              onClick={() => onAddToQuote(cartVariantId)}
-              className={buttonVariants({
-                size: "cta",
-                className: "w-full bg-oboya-green text-white hover:bg-oboya-green/90",
-              })}
-            >
-              {t("addToQuote")}
-            </button>
-          ) : null}
-          <Link
-            href={detailHref}
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "w-full rounded-full",
-            })}
-          >
-            {t("moreInformation")}
-          </Link>
-        </div>
-      </article>
-    );
-  }
+  const { isFavorite, toggle: toggleFavorite } = useFavorites();
+  const { isCompared, toggle: toggleCompare } = useCompare();
+  const [compareHint, setCompareHint] = useState(false);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (hintTimer.current) clearTimeout(hintTimer.current);
+    },
+    []
+  );
+  const favorite = isFavorite(product.id);
+  const compared = isCompared(product.id);
+  const onCompare = () => {
+    if (toggleCompare(product.id)) return;
+    setCompareHint(true);
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setCompareHint(false), 2500);
+  };
+
+  const badge = isOfferProduct(product)
+    ? { label: t("card.badgeOffer"), className: "bg-oboya-orange text-white" }
+    : isNewProduct(product)
+      ? { label: t("card.badgeNew"), className: "bg-oboya-green text-white" }
+      : isBestSeller
+        ? { label: t("card.badgeBestSeller"), className: "bg-oboya-yellow-light text-oboya-blue-dark" }
+        : null;
+
+  const list = viewMode === "list";
+
+  const priceLine = isQuote ? (
+    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-oboya-blue/10 px-2 py-0.5 text-[11px] font-semibold text-oboya-blue">
+      <FileText aria-hidden className="size-3" />
+      {t("card.askForQuotation")}
+    </span>
+  ) : localOnly ? (
+    <p title={t("selectCountryForPrice")} className="text-sm font-semibold text-oboya-blue-dark">
+      {t("localPriceOnly")}
+      <span className="sr-only"> {t("selectCountryForPrice")}</span>
+    </p>
+  ) : (
+    <p className="flex flex-wrap items-baseline gap-x-1">
+      <PriceDisplay amount={price} currency={currency} size="sm" />
+      <span className="text-xs text-muted-foreground">{t("card.perUnit")}</span>
+    </p>
+  );
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-[var(--shadow-card)] transition-shadow hover:-translate-y-0.5 hover:shadow-md">
-      <Link href={detailHref} className="relative aspect-[5/4] bg-oboya-soft-white">
-        <Image
-          key={imageSrc}
-          src={imageSrc}
-          alt={name}
-          fill
-          unoptimized={needsUnoptimized(imageSrc)}
-          className="object-cover transition-opacity duration-200 group-hover:opacity-95"
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-        />
-      </Link>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2.5 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-2.5">
-        {category ? (
-          <p className="truncate text-[10px] font-medium uppercase tracking-wide text-oboya-green">
-            {categoryLabel}
-          </p>
+    <article
+      className={cn(
+        "group relative flex overflow-hidden rounded-xl border border-border/70 bg-white shadow-[0_1px_2px_rgba(1,32,63,0.05)] transition-shadow hover:shadow-[0_10px_24px_-14px_rgba(1,32,63,0.3)]",
+        list ? "flex-col sm:flex-row" : "flex-col"
+      )}
+    >
+      <div
+        className={cn(
+          "relative shrink-0 bg-oboya-soft-white",
+          list ? "aspect-[5/4] w-full sm:aspect-auto sm:w-32 md:w-40" : "aspect-[5/4]"
+        )}
+      >
+        <Link
+          href={detailHref}
+          aria-label={t("card.viewProduct", { name })}
+          className="absolute inset-0"
+        >
+          <Image
+            key={imageSrc}
+            src={imageSrc}
+            alt=""
+            fill
+            unoptimized={needsUnoptimized(imageSrc)}
+            className="object-contain p-2 transition-opacity duration-200 group-hover:opacity-95"
+            sizes={
+              list
+                ? "(max-width: 640px) 100vw, 160px"
+                : "(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+            }
+          />
+        </Link>
+        {badge ? (
+          <span
+            className={cn(
+              "pointer-events-none absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold leading-4",
+              badge.className
+            )}
+          >
+            {badge.label}
+          </span>
         ) : null}
-        <h3 className="line-clamp-2 min-h-[2lh] text-sm leading-snug font-semibold text-oboya-blue-dark sm:text-[0.9375rem]">
+        <button
+          type="button"
+          onClick={() => toggleFavorite(product.id)}
+          aria-pressed={favorite}
+          aria-label={t(favorite ? "card.removeFavorite" : "card.addFavorite", { name })}
+          className="absolute top-1.5 right-1.5 flex size-9 items-center after:absolute after:-inset-1 after:content-[''] justify-center rounded-full bg-white/90 text-oboya-blue-dark shadow transition-colors hover:text-oboya-orange focus-visible:ring-2 focus-visible:ring-oboya-blue"
+        >
+          <Heart
+            aria-hidden
+            className={cn("size-4", favorite && "fill-current text-oboya-orange")}
+          />
+        </button>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2.5 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-2.5">
+        <h3 className="line-clamp-2 text-sm leading-snug font-semibold text-oboya-blue-dark">
           <Link href={detailHref} className="hover:text-oboya-blue">
             {name}
           </Link>
         </h3>
         {displaySku ? (
-          <p className="truncate text-[11px] text-muted-foreground">{displaySku}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {t("card.sku", { sku: displaySku })}
+          </p>
+        ) : null}
+        {list && shortDescription ? (
+          <p className="line-clamp-2 hidden text-xs text-muted-foreground sm:block">
+            {shortDescription}
+          </p>
         ) : null}
         {showSwatches ? (
           <ColorSwatchGroup
@@ -204,58 +207,56 @@ function ProductCardComponent({
             onSelect={setSelectedVariantId}
             currency={isQuote ? null : currency}
           />
-        ) : (
-          <div className="flex min-h-5 flex-1 items-center" aria-hidden>
-            <div className="h-px w-full bg-oboya-blue/25" />
-          </div>
-        )}
-        <div className={showSwatches ? "mt-auto space-y-0.5 pt-2" : "space-y-0.5"}>
-          {isQuote ? (
-            <p className="text-sm leading-6 font-semibold text-oboya-blue-dark">
-              {t("rfqBadge")}
-            </p>
-          ) : localOnly ? (
-            <p
-              title={t("selectCountryForPrice")}
-              className="text-sm leading-6 font-semibold text-oboya-blue-dark"
-            >
-              {t("localPriceOnly")}
-              <span className="sr-only"> {t("selectCountryForPrice")}</span>
-            </p>
-          ) : (
-            <p className="text-base font-semibold tabular-nums text-oboya-blue-dark">
-              {formatShopPrice(price, currency)}
-            </p>
-          )}
-          <p className="text-[11px] leading-tight text-oboya-green">
-            {t("moq", { count: displayMoq })}
-          </p>
+        ) : null}
+        <div className="mt-auto space-y-0.5 pt-1">
+          {priceLine}
+          <p className="text-xs text-oboya-green">{t("card.moqShort", { count: displayMoq })}</p>
         </div>
-        <div className="flex flex-col gap-1.5 pt-2.5">
-          {onAddToQuote ? (
-            <button
-              type="button"
-              onClick={() => onAddToQuote(cartVariantId)}
-              className={buttonVariants({
-                size: "sm",
-                className:
-                  "h-8 w-full rounded-full bg-oboya-green text-xs font-semibold text-white hover:bg-oboya-green/90",
-              })}
-            >
-              {t("addToQuote")}
-            </button>
-          ) : null}
-          <Link
-            href={detailHref}
+      </div>
+
+      <div
+        className={cn(
+          "flex flex-col gap-1 px-2.5 pb-2.5 sm:px-3.5 sm:pb-3.5",
+          list && "sm:w-52 sm:shrink-0 sm:justify-center sm:pt-3.5"
+        )}
+      >
+        {onAddToQuote ? (
+          <button
+            type="button"
+            onClick={() => onAddToQuote(cartVariantId)}
             className={buttonVariants({
-              variant: "outline",
-              size: "xs",
-              className: "h-7 w-full rounded-full text-[11px]",
+              size: "sm",
+              className:
+                "h-11 w-full rounded-full bg-oboya-green sm:h-9 text-xs font-semibold text-white hover:bg-oboya-green/90",
             })}
           >
-            {t("moreInformation")}
-          </Link>
-        </div>
+            {t("card.addToQuoteList")}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={onCompare}
+          aria-pressed={compared}
+          aria-label={t("card.addCompare", { name })}
+          className={cn(
+            "inline-flex h-11 w-full sm:h-9 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none",
+            compared
+              ? "border-oboya-blue bg-oboya-blue/10 text-oboya-blue"
+              : "border-border bg-white text-oboya-blue-dark hover:border-oboya-blue hover:text-oboya-blue"
+          )}
+        >
+          {compared ? (
+            <Check aria-hidden className="size-3.5" />
+          ) : (
+            <GitCompare aria-hidden className="size-3.5" />
+          )}
+          {t("card.compare")}
+        </button>
+        {compareHint ? (
+          <p role="status" className="text-xs text-oboya-orange">
+            {t("card.compareFull", { max: COMPARE_MAX })}
+          </p>
+        ) : null}
       </div>
     </article>
   );

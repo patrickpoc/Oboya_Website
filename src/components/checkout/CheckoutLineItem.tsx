@@ -80,7 +80,7 @@ export function CheckoutLineItem({
           </p>
         )}
       </div>
-      <div className="col-span-2 flex items-center justify-between gap-4 md:contents">
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:contents">
         <QuantityInput
           value={quantity}
           onChange={onUpdateQuantity}
@@ -88,7 +88,7 @@ export function CheckoutLineItem({
           size="md"
           className="md:justify-self-end"
         />
-        <div className="flex items-center gap-2 md:justify-self-end">
+        <div className="ml-auto flex items-center gap-1 md:justify-self-end">
           <p className="text-right">
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-oboya-blue-dark/45">
               {t("lineSubtotal")}
@@ -108,7 +108,7 @@ export function CheckoutLineItem({
           <button
             type="button"
             onClick={onRemove}
-            className="inline-flex size-9 items-center justify-center rounded-full text-oboya-blue-dark/50 hover:bg-oboya-soft-white hover:text-oboya-orange"
+            className="inline-flex size-11 items-center justify-center rounded-full text-oboya-blue-dark/50 hover:bg-oboya-soft-white hover:text-oboya-orange"
             aria-label={t("remove")}
           >
             <Trash2 className="size-4" aria-hidden />

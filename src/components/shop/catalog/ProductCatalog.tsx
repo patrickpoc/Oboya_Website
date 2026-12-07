@@ -9,10 +9,12 @@ import {
   EmptyResults,
   LoadingSkeleton,
 } from "@/components/shop/states/ShopStateViews";
+import { SortDropdown } from "@/components/shop/toolbar/SortDropdown";
+import { ViewSwitcher } from "@/components/shop/toolbar/ViewSwitcher";
 import { ALL_COUNTRIES_CURRENCY } from "@/lib/shop/market";
 import { countActiveSkus } from "@/lib/shop/color-variants";
 
-export function ProductCatalog() {
+export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) {
   const t = useTranslations("shop");
   const {
     isAllCountries,
@@ -25,6 +27,8 @@ export function ProductCatalog() {
     status,
     openAddToQuoteDialog,
     shopConfig,
+    clearFilters,
+    setSearch,
   } = useShop();
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const activeSkuCount = countActiveSkus(filteredProducts);
@@ -58,10 +62,27 @@ export function ProductCatalog() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {t("resultsCount", { count: activeSkuCount })}
-        </p>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">
+            {t("resultsCount", { count: activeSkuCount })}
+          </p>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-oboya-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green"
+            onClick={() => {
+              clearFilters();
+              setSearch("");
+              onBackToHome?.();
+            }}
+          >
+            {t("home.backToShop")}
+          </button>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <SortDropdown />
+          <ViewSwitcher />
+        </div>
       </div>
       {isAllCountries ? (
         <p className="mb-3 text-xs text-muted-foreground">{t("allCountriesPriceNote")}</p>

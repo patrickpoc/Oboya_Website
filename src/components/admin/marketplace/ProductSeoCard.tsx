@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { CmsLocale } from "@/lib/cms/types";
+import { RESERVED_TAG_PREFIX, visibleProductTags } from "@/lib/shop/product-flags";
 import { addProductTag, removeProductTag } from "@/lib/shop/product-tags";
 
 interface ProductSeoCardProps {
@@ -22,6 +23,8 @@ export function ProductSeoCard({ product, onUpdate }: ProductSeoCardProps) {
   const t = useTranslations("admin.products.editor");
   const tCommon = useTranslations("admin.common");
   const [newKeyword, setNewKeyword] = useState("");
+  const [reserved, setReserved] = useState(false);
+  const keywords = visibleProductTags(product.tags ?? []);
 
   const updateSeoField = (
     key: "title" | "description",
@@ -37,6 +40,12 @@ export function ProductSeoCard({ product, onUpdate }: ProductSeoCardProps) {
   };
 
   const addKeyword = () => {
+    const isReserved = newKeyword
+      .trim()
+      .toLowerCase()
+      .startsWith(RESERVED_TAG_PREFIX);
+    setReserved(isReserved);
+    if (isReserved) return;
     const nextTags = addProductTag(product.tags ?? [], newKeyword);
     if (nextTags === product.tags) return;
     onUpdate({ tags: nextTags });
@@ -78,9 +87,9 @@ export function ProductSeoCard({ product, onUpdate }: ProductSeoCardProps) {
 
         <RegistrationSection title={t("keywords")} description={t("keywordsHint")}>
           <div className="space-y-3 rounded-lg bg-muted/30 p-4">
-            {(product.tags ?? []).length > 0 ? (
+            {keywords.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
-                {(product.tags ?? []).map((tag) => (
+                {keywords.map((tag) => (
                   <Badge key={tag} variant="secondary" className="gap-1 pr-1">
                     {tag}
                     <button
@@ -114,6 +123,9 @@ export function ProductSeoCard({ product, onUpdate }: ProductSeoCardProps) {
                 {tCommon("add")}
               </Button>
             </div>
+            {reserved ? (
+              <p className="text-xs text-destructive">{t("reservedKeyword")}</p>
+            ) : null}
           </div>
         </RegistrationSection>
       </CardContent>

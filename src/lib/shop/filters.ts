@@ -6,6 +6,7 @@ import type {
 } from "@/lib/shop/types";
 import { resolveCatalogPrice } from "@/lib/shop/color-variants";
 import { compareBoostDesc } from "@/lib/shop/boost";
+import { isOfferProduct, visibleProductTags } from "@/lib/shop/product-flags";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { productCategoryIds, productInCategory, productSubcategoryIds } from "@/lib/shop/product-taxonomy";
 
@@ -31,7 +32,7 @@ function matchesSearch(product: ShopProduct, query: string): boolean {
     (product.colorVariants ?? []).some((variant) =>
       (variant.sku || "").toLowerCase().includes(q)
     ) ||
-    product.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+    visibleProductTags(product.tags).some((tag) => tag.toLowerCase().includes(q)) ||
     productCategoryIds(product).some((id) => id.toLowerCase().includes(q)) ||
     nameValues.some((name) => name.includes(q))
   );
@@ -82,6 +83,7 @@ function matchesFilters(
       return false;
     }
   }
+  if (filters.offer && !isOfferProduct(product)) return false;
   if (!matchesAvailability(product, filters.availability, currency)) return false;
   return true;
 }
@@ -238,6 +240,7 @@ export function countActiveFilters(filters: ShopFilters): number {
     count += selectedIds.length;
   }
   if (filters.availability) count += 1;
+  if (filters.offer) count += 1;
   if (filters.priceMin !== null) count += 1;
   if (filters.priceMax !== null) count += 1;
   return count;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterProducts, sortProducts } from "@/lib/shop/filters";
+import { countActiveFilters, filterProducts, sortProducts } from "@/lib/shop/filters";
 import { EMPTY_SHOP_FILTERS, type ShopProduct } from "@/lib/shop/types";
 
 function product(overrides: Partial<ShopProduct> = {}): ShopProduct {
@@ -42,6 +42,16 @@ const base = {
   search: "",
   filters: EMPTY_SHOP_FILTERS,
 };
+
+describe("filterProducts search", () => {
+  it("does not match products through reserved flag tags", () => {
+    const flagged = product({ tags: ["oboya:offer", "seed"] });
+    const search = (q: string) => filterProducts([flagged], { ...base, search: q }).length;
+    expect(search("oboya")).toBe(0);
+    expect(search("offer")).toBe(0);
+    expect(search("seed")).toBe(1);
+  });
+});
 
 describe("filterProducts", () => {
   it("keeps every visible product when no filter is set", () => {
@@ -202,5 +212,14 @@ describe("sortProducts determinism on ties", () => {
     const b = sortProducts(serverOrder(shuffled(tied, 7)), "price_asc", "BRL");
     expect(ids(a)).toEqual(ids(b));
     expect(ids(a)).toEqual(ids(serverOrder(tied)));
+  });
+});
+
+describe("offer filter", () => {
+  it("keeps only products tagged as offers and counts as an active filter", () => {
+    const products = [product({ id: "a", tags: ["oboya:offer"] }), product({ id: "b", sku: "B" })];
+    const filters = { ...EMPTY_SHOP_FILTERS, offer: true };
+    expect(filterProducts(products, { ...base, filters }).map((p) => p.id)).toEqual(["a"]);
+    expect(countActiveFilters(filters)).toBe(1);
   });
 });

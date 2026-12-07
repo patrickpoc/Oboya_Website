@@ -6,6 +6,8 @@ const routes = [
   { path: "", heading: "h2" },
   { path: "/solutions", heading: "h1" },
   { path: "/shop", heading: "h1, h2, h3" },
+  { path: "/shop/favorites", heading: "h1" },
+  { path: "/shop/compare", heading: "h1" },
   { path: "/shop/products/SKU-001", heading: "h1" },
   { path: "/checkout", heading: "h1" },
   { path: "/work", heading: "h1" },

@@ -81,7 +81,7 @@ export function FaqsPageView({ locale, categories, faqs, heroTitle, heroSubtitle
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("searchPlaceholder")}
-                className="h-14 rounded-none border-oboya-blue-dark/15 bg-oboya-soft-white pl-12 text-base font-normal text-oboya-blue-dark sm:pl-14"
+                className="h-14 rounded-none border-oboya-blue-dark/15 bg-oboya-soft-white pl-11 text-base font-normal text-oboya-blue-dark placeholder:text-sm sm:pl-14 sm:placeholder:text-base"
                 aria-label={t("searchPlaceholder")}
               />
             </div>

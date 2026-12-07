@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { CmsStatus } from "@/lib/cms/types";
+import { isNewProduct, isOfferProduct, NEW_TAG, OFFER_TAG, setProductFlag } from "@/lib/shop/product-flags";
 
 export function isProductPublished(status: CmsStatus) {
   return status === "published";
@@ -53,6 +54,33 @@ export function ProductPublicationCard({ product, onUpdate }: ProductPublication
             <Badge variant={published ? "default" : "secondary"}>
               {published ? t("published") : t("draft")}
             </Badge>
+          </div>
+        </RegistrationSection>
+
+        <RegistrationSection title={t("badgesTitle")} description={t("badgesHint")}>
+          <div className="space-y-3 rounded-lg bg-muted/30 p-4">
+            {(
+              [
+                [OFFER_TAG, isOfferProduct(product), "badgeOffer"],
+                [NEW_TAG, isNewProduct(product), "badgeNew"],
+              ] as const
+            ).map(([flag, checked, key]) => (
+              <div key={flag} className="flex items-start gap-3">
+                <input
+                  id={`product-flag-${flag}`}
+                  type="checkbox"
+                  className="mt-0.5 size-4 rounded border-input"
+                  checked={checked}
+                  onChange={(e) =>
+                    onUpdate({ tags: setProductFlag(product.tags ?? [], flag, e.target.checked) })
+                  }
+                />
+                <div className="space-y-1">
+                  <Label htmlFor={`product-flag-${flag}`}>{t(key)}</Label>
+                  <p className="text-xs text-muted-foreground">{t(`${key}Hint`)}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </RegistrationSection>
       </CardContent>

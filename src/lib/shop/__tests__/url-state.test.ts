@@ -69,3 +69,49 @@ describe("shop url-state All countries", () => {
     expect(build(br.country, br.currency).toString()).toBe("country=BR&currency=BRL");
   });
 });
+
+describe("shop url-state offer", () => {
+  it("round-trips ?offer=1", () => {
+    const parsed = parseShopUrlState(new URLSearchParams("offer=1"));
+    expect(parsed.filters.offer).toBe(true);
+    const params = buildShopSearchParams({
+      countryCode: null,
+      currency: null,
+      search: "",
+      sort: "relevance",
+      viewMode: "grid",
+      filters: parsed.filters,
+      quickViewProductId: null,
+      isCartOpen: false,
+      isQuoteModalOpen: false,
+    });
+    expect(params.toString()).toBe("offer=1");
+    expect(parseShopUrlState(new URLSearchParams("")).filters.offer).toBe(false);
+  });
+});
+
+describe("shop url-state all=1", () => {
+  it("parses all=1 and defaults to false", () => {
+    expect(parseShopUrlState(new URLSearchParams("all=1")).all).toBe(true);
+    expect(parseShopUrlState(new URLSearchParams("sort=price_asc")).all).toBe(false);
+  });
+
+  it("keeps all=1 when building and never treats it as a filter", () => {
+    const parsed = parseShopUrlState(new URLSearchParams("all=1&sort=price_asc"));
+    const params = buildShopSearchParams({
+      countryCode: null,
+      currency: null,
+      search: "",
+      sort: parsed.sort,
+      viewMode: parsed.view,
+      filters: parsed.filters,
+      quickViewProductId: null,
+      isCartOpen: false,
+      isQuoteModalOpen: false,
+      all: parsed.all,
+    });
+    expect(params.get("all")).toBe("1");
+    expect(params.get("sort")).toBe("price_asc");
+    expect(parsed.filters.customFilters).toEqual({});
+  });
+});

@@ -132,7 +132,7 @@ export function ShopToolbarSelect<T extends string>({
               id={listId}
               role="listbox"
               aria-label={label}
-              className="fixed z-[80] max-h-64 overflow-y-auto rounded-lg border border-border bg-white py-1 shadow-sm"
+              className="fixed z-[120] max-h-64 overflow-y-auto rounded-lg border border-border bg-white py-1 shadow-sm"
               style={{
                 top: menuBox.top,
                 left: menuBox.left,

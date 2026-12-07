@@ -24,6 +24,38 @@ export type ShopConfigRfqField = {
   required: boolean;
 };
 
+/** Legacy single banner (kept for back-compat; mirrors `home.banners[0]`). */
+export type ShopConfigBanner = {
+  enabled: boolean;
+  imageUrl: string;
+  href: string;
+  titleI18n: ShopLocalizedText;
+  subtitleI18n: ShopLocalizedText;
+};
+
+/** One slide of the shop home hero carousel. */
+export type ShopConfigHeroSlide = ShopConfigBanner & {
+  id: string;
+  /** Small uppercase line above the title (e.g. "New in the shop"). */
+  eyebrowI18n: ShopLocalizedText;
+  /** Primary button label; empty = "Shop best sellers" default copy. `href` is its target. */
+  ctaLabelI18n: ShopLocalizedText;
+};
+
+export const SHOP_TRUST_ICONS = ["factory", "shield", "clock", "headset"] as const;
+export type ShopTrustIcon = (typeof SHOP_TRUST_ICONS)[number];
+
+/** One item of the trust strip on the shop home. Empty texts fall back to the shop copy. */
+export type ShopConfigTrustItem = {
+  id: string;
+  icon: ShopTrustIcon;
+  titleI18n: ShopLocalizedText;
+  textI18n: ShopLocalizedText;
+};
+
+export const SHOP_HOME_MAX_BANNERS = 6;
+export const SHOP_HOME_MAX_TRUST_ITEMS = 4;
+
 export type ShopConfig = {
   catalog: {
     defaultViewMode: ViewMode;
@@ -36,12 +68,18 @@ export type ShopConfig = {
     introI18n: ShopLocalizedText;
     confirmationI18n: ShopLocalizedText;
   };
-  banner: {
-    enabled: boolean;
-    imageUrl: string;
-    href: string;
-    titleI18n: ShopLocalizedText;
-    subtitleI18n: ShopLocalizedText;
+  /** @deprecated Read `home.banners`; kept in sync with `home.banners[0]` for old readers. */
+  banner: ShopConfigBanner;
+  home: {
+    /** Hero carousel slides (max SHOP_HOME_MAX_BANNERS). Only enabled slides with an image render. */
+    banners: ShopConfigHeroSlide[];
+    /** Trust strip (max SHOP_HOME_MAX_TRUST_ITEMS). Defaults to the four shop defaults. */
+    trust: ShopConfigTrustItem[];
+    /**
+     * Default benefit bullets shown on every product page, one per line.
+     * Empty for a locale = built-in shop copy.
+     */
+    benefitBulletsI18n: ShopLocalizedText;
   };
   market: {
     defaultCountryCode: string | null;

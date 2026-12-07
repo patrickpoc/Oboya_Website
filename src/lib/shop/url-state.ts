@@ -19,6 +19,8 @@ export interface ShopUrlState {
   product: string | null;
   cart: boolean;
   quote: boolean;
+  /** `?all=1` opens the unfiltered catalog instead of the shop home. */
+  all: boolean;
 }
 
 /** Legacy `available=1` (in stock only) maps to "priced". */
@@ -52,11 +54,13 @@ const RESERVED_QUERY_KEYS = new Set([
   "certification",
   "origin",
   "available",
+  "offer",
   "priceMin",
   "priceMax",
   "product",
   "cart",
   "quote",
+  "all",
   ...BUILTIN_FILTER_GROUP_IDS,
 ]);
 
@@ -145,12 +149,14 @@ export function parseShopUrlState(
       countriesOfOrigin: parseList(searchParams.get("origin")),
       customFilters: parseCustomFilters(searchParams),
       availability: parseAvailability(searchParams.get("available")),
+      offer: searchParams.get("offer") === "1",
       priceMin: parseNumber(searchParams.get("priceMin")),
       priceMax: parseNumber(searchParams.get("priceMax")),
     },
     product: searchParams.get("product"),
     cart: searchParams.get("cart") === "open",
     quote: searchParams.get("quote") === "open",
+    all: searchParams.get("all") === "1",
   };
 }
 
@@ -164,8 +170,10 @@ export function buildShopSearchParams(state: {
   quickViewProductId: string | null;
   isCartOpen: boolean;
   isQuoteModalOpen: boolean;
+  all?: boolean;
 }): URLSearchParams {
   const params = new URLSearchParams();
+  if (state.all) params.set("all", "1");
 
   // All countries keeps the address bar clean: no country/currency params.
   if (!isAllCountries(state.countryCode)) {
@@ -196,6 +204,7 @@ export function buildShopSearchParams(state: {
   }
 
   if (filters.availability) params.set("available", filters.availability);
+  if (filters.offer) params.set("offer", "1");
   if (filters.priceMin !== null) params.set("priceMin", String(filters.priceMin));
   if (filters.priceMax !== null) params.set("priceMax", String(filters.priceMax));
 

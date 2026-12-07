@@ -2,10 +2,17 @@ import type { ShopCountry, ShopLocalizedText, SortOption, ViewMode } from "@/lib
 import {
   SHOP_CONFIG_PAGE_SIZES,
   SHOP_CONFIG_RFQ_FIELD_KEYS,
+  SHOP_HOME_MAX_BANNERS,
+  SHOP_HOME_MAX_TRUST_ITEMS,
+  SHOP_TRUST_ICONS,
   type ShopConfig,
+  type ShopConfigBanner,
+  type ShopConfigHeroSlide,
   type ShopConfigPageSize,
   type ShopConfigRfqField,
   type ShopConfigRfqFieldKey,
+  type ShopConfigTrustItem,
+  type ShopTrustIcon,
 } from "@/lib/cms/shop-config/types";
 
 const SORT_OPTIONS: SortOption[] = [
@@ -39,6 +46,35 @@ function defaultRfqFields(): ShopConfig["rfq"]["fields"] {
   };
 }
 
+export function emptyBanner(): ShopConfigBanner {
+  return {
+    enabled: false,
+    imageUrl: "",
+    href: "",
+    titleI18n: emptyLocalized(),
+    subtitleI18n: emptyLocalized(),
+  };
+}
+
+export function emptyHeroSlide(id: string): ShopConfigHeroSlide {
+  return {
+    ...emptyBanner(),
+    id,
+    eyebrowI18n: emptyLocalized(),
+    ctaLabelI18n: emptyLocalized(),
+  };
+}
+
+/** The four default trust items; texts stay empty so the storefront uses its own copy. */
+export function defaultTrustItems(): ShopConfigTrustItem[] {
+  return SHOP_TRUST_ICONS.map((icon) => ({
+    id: icon,
+    icon,
+    titleI18n: emptyLocalized(),
+    textI18n: emptyLocalized(),
+  }));
+}
+
 export const DEFAULT_SHOP_CONFIG: ShopConfig = {
   catalog: {
     defaultViewMode: "grid",
@@ -51,12 +87,11 @@ export const DEFAULT_SHOP_CONFIG: ShopConfig = {
     introI18n: emptyLocalized(),
     confirmationI18n: emptyLocalized(),
   },
-  banner: {
-    enabled: false,
-    imageUrl: "",
-    href: "",
-    titleI18n: emptyLocalized(),
-    subtitleI18n: emptyLocalized(),
+  banner: emptyBanner(),
+  home: {
+    banners: [],
+    trust: defaultTrustItems(),
+    benefitBulletsI18n: emptyLocalized(),
   },
   market: {
     defaultCountryCode: null,
@@ -69,14 +104,35 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
 }
 
-function normalizeLocalized(raw: unknown): ShopLocalizedText {
+const MAX_URL_LENGTH = 2048;
+const MAX_TEXT_LENGTH = 500;
+const MAX_BULLETS_LENGTH = 2000;
+
+function normalizeLocalized(raw: unknown, maxLength = MAX_TEXT_LENGTH): ShopLocalizedText {
   const source = asRecord(raw);
   const next = emptyLocalized();
   for (const key of ["en", "pt-BR", "es", "zh-CN"] as const) {
     const value = source[key];
-    next[key] = typeof value === "string" ? value : "";
+    next[key] = typeof value === "string" ? value.slice(0, maxLength) : "";
   }
   return next;
+}
+
+/** Same-origin path, `#anchor` or absolute http(s) URL; anything else becomes "". */
+export function sanitizeShopUrl(raw: unknown, allowAnchor = true): string {
+  if (typeof raw !== "string") return "";
+  const value = raw.trim();
+  if (!value || value.length > MAX_URL_LENGTH) return "";
+  if (value.startsWith("/")) {
+    return value.startsWith("//") || value.startsWith("/\\") ? "" : value;
+  }
+  if (value.startsWith("#")) return allowAnchor ? value : "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? value : "";
+  } catch {
+    return "";
+  }
 }
 
 function normalizePageSize(raw: unknown): ShopConfigPageSize {
@@ -105,6 +161,72 @@ function normalizeGlobalCountryCode(value: unknown): string | null {
   return /^[A-Z]{2}$/.test(code) ? code : null;
 }
 
+function normalizeBanner(raw: unknown): ShopConfigBanner {
+  const source = asRecord(raw);
+  const imageUrl = sanitizeShopUrl(source.imageUrl, false);
+  return {
+    enabled: Boolean(source.enabled) && Boolean(imageUrl),
+    imageUrl,
+    href: sanitizeShopUrl(source.href),
+    titleI18n: normalizeLocalized(source.titleI18n),
+    subtitleI18n: normalizeLocalized(source.subtitleI18n),
+  };
+}
+
+function slideId(raw: unknown, index: number): string {
+  return typeof raw === "string" && raw.trim() ? raw.trim().slice(0, 64) : `slide-${index + 1}`;
+}
+
+function normalizeHeroSlide(raw: unknown, index: number): ShopConfigHeroSlide {
+  const source = asRecord(raw);
+  return {
+    ...normalizeBanner(source),
+    id: slideId(source.id, index),
+    eyebrowI18n: normalizeLocalized(source.eyebrowI18n),
+    ctaLabelI18n: normalizeLocalized(source.ctaLabelI18n),
+  };
+}
+
+/**
+ * `home.banners` wins; a config saved before the carousel existed only has the
+ * single `banner`, which becomes the first slide (with its enabled flag) when it has an image or title.
+ */
+function normalizeBanners(homeRaw: Record<string, unknown>, legacyBanner: ShopConfigBanner): ShopConfigHeroSlide[] {
+  if (Array.isArray(homeRaw.banners)) {
+    return homeRaw.banners
+      .slice(0, SHOP_HOME_MAX_BANNERS)
+      .map((slide, index) => normalizeHeroSlide(slide, index));
+  }
+  const hasContent =
+    Boolean(legacyBanner.imageUrl) ||
+    Object.values(legacyBanner.titleI18n).some((text) => text.trim());
+  if (hasContent) {
+    return [{ ...emptyHeroSlide("slide-1"), ...legacyBanner }];
+  }
+  return [];
+}
+
+function normalizeTrustIcon(raw: unknown, fallback: ShopTrustIcon): ShopTrustIcon {
+  return (SHOP_TRUST_ICONS as readonly string[]).includes(raw as string)
+    ? (raw as ShopTrustIcon)
+    : fallback;
+}
+
+function normalizeTrust(raw: unknown): ShopConfigTrustItem[] {
+  const defaults = defaultTrustItems();
+  if (!Array.isArray(raw)) return defaults;
+  return raw.slice(0, SHOP_HOME_MAX_TRUST_ITEMS).map((item, index) => {
+    const source = asRecord(item);
+    const fallback = defaults[index] ?? defaults[0];
+    return {
+      id: slideId(source.id, index),
+      icon: normalizeTrustIcon(source.icon, fallback.icon),
+      titleI18n: normalizeLocalized(source.titleI18n),
+      textI18n: normalizeLocalized(source.textI18n),
+    };
+  });
+}
+
 export type NormalizeShopConfigOptions = {
   countries?: ShopCountry[];
 };
@@ -119,7 +241,7 @@ export function normalizeShopConfig(
   const root = asRecord(raw);
   const catalogRaw = asRecord(root.catalog);
   const rfqRaw = asRecord(root.rfq);
-  const bannerRaw = asRecord(root.banner);
+  const homeRaw = asRecord(root.home);
   const marketRaw = asRecord(root.market);
   const fieldsRaw = asRecord(rfqRaw.fields);
 
@@ -166,9 +288,18 @@ export function normalizeShopConfig(
     }
   }
 
-  const bannerEnabled = Boolean(bannerRaw.enabled);
-  const imageUrl =
-    typeof bannerRaw.imageUrl === "string" ? bannerRaw.imageUrl.trim() : "";
+  const legacyBanner = normalizeBanner(root.banner);
+  const banners = normalizeBanners(homeRaw, legacyBanner);
+  const firstEnabled = banners.find((slide) => slide.enabled);
+  const banner: ShopConfigBanner = firstEnabled
+    ? {
+        enabled: true,
+        imageUrl: firstEnabled.imageUrl,
+        href: firstEnabled.href,
+        titleI18n: firstEnabled.titleI18n,
+        subtitleI18n: firstEnabled.subtitleI18n,
+      }
+    : { ...emptyBanner(), enabled: false };
 
   return {
     catalog: {
@@ -189,12 +320,11 @@ export function normalizeShopConfig(
       introI18n: normalizeLocalized(rfqRaw.introI18n),
       confirmationI18n: normalizeLocalized(rfqRaw.confirmationI18n),
     },
-    banner: {
-      enabled: bannerEnabled && Boolean(imageUrl),
-      imageUrl,
-      href: typeof bannerRaw.href === "string" ? bannerRaw.href.trim() : "",
-      titleI18n: normalizeLocalized(bannerRaw.titleI18n),
-      subtitleI18n: normalizeLocalized(bannerRaw.subtitleI18n),
+    banner,
+    home: {
+      banners,
+      trust: normalizeTrust(homeRaw.trust),
+      benefitBulletsI18n: normalizeLocalized(homeRaw.benefitBulletsI18n, MAX_BULLETS_LENGTH),
     },
     market: {
       defaultCountryCode,
@@ -205,8 +335,20 @@ export function normalizeShopConfig(
 }
 
 export function validateShopConfigForSave(config: ShopConfig): string | null {
-  if (config.banner.enabled && !config.banner.imageUrl.trim()) {
+  if (config.banner?.enabled && !config.banner.imageUrl.trim()) {
     return "Banner requires an image when enabled.";
+  }
+  const banners = config.home?.banners ?? [];
+  if (banners.length > SHOP_HOME_MAX_BANNERS) {
+    return `At most ${SHOP_HOME_MAX_BANNERS} hero slides are allowed.`;
+  }
+  for (const slide of banners) {
+    if (slide.enabled && !slide.imageUrl.trim()) {
+      return "Every enabled hero slide requires an image.";
+    }
+  }
+  if ((config.home?.trust ?? []).length > SHOP_HOME_MAX_TRUST_ITEMS) {
+    return `At most ${SHOP_HOME_MAX_TRUST_ITEMS} trust items are allowed.`;
   }
   for (const key of SHOP_CONFIG_RFQ_FIELD_KEYS) {
     const fieldCfg = config.rfq.fields[key as ShopConfigRfqFieldKey];
