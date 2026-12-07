@@ -34,7 +34,7 @@ const TEXT_FIELDS: Array<{
   { key: "email", formKey: "email", labelKey: "email", inputType: "email" },
 ];
 
-const fieldClass = "h-10 w-full rounded-lg border border-border px-3 text-sm";
+const fieldClass = "h-11 w-full rounded-lg border border-border px-3 text-base sm:h-10 sm:text-sm";
 
 function composePhone(dial: string, local: string) {
   const national = local.trim().replace(/^0+/, "");
@@ -126,7 +126,7 @@ export function RfqDetailsForm({
               label={tContact("phoneCountry")}
               searchPlaceholder={tContact("phoneCountrySearch")}
               emptyLabel={tContact("phoneCountryEmpty")}
-              buttonClassName="h-10 rounded-lg border border-border bg-white px-2.5 text-sm"
+              buttonClassName="h-11 rounded-lg border border-border bg-white px-2.5 text-sm sm:h-10"
             />
             <input
               id="checkout-rfq-phone"
@@ -143,7 +143,7 @@ export function RfqDetailsForm({
                 onChange({ ...form, phone: composePhone(dial, local) });
               }}
               placeholder={tContact("phoneLocalPlaceholder")}
-              className="h-10 min-w-0 flex-1 rounded-lg border border-border px-3 text-sm"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-border px-3 text-base sm:h-10 sm:text-sm"
             />
           </div>
         </div>
@@ -174,7 +174,7 @@ export function RfqDetailsForm({
             otherLabel={tContact("countryOther")}
             searchPlaceholder={tContact("countrySearch")}
             emptyLabel={tContact("countryEmpty")}
-            buttonClassName="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm"
+            buttonClassName="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm sm:h-10"
           />
         </div>
       ) : null}
@@ -194,7 +194,7 @@ export function RfqDetailsForm({
             onChange={(event) =>
               onChange({ ...form, message: event.target.value.slice(0, NOTES_MAX) })
             }
-            className="w-full resize-none rounded-lg border border-border px-3 py-2 text-sm"
+            className="w-full resize-none rounded-lg border border-border px-3 py-2 text-base sm:text-sm"
           />
           <CharCount remaining={NOTES_MAX - form.message.length} />
         </div>
@@ -216,7 +216,7 @@ export function RfqDetailsForm({
             required
             checked={form.privacyAccepted}
             onChange={(event) => onChange({ ...form, privacyAccepted: event.target.checked })}
-            className="mt-0.5 size-4 accent-oboya-blue-dark"
+            className="mt-0.5 size-5 shrink-0 accent-oboya-blue-dark sm:size-4"
           />
           <span>{t("privacyAccept")}</span>
         </label>
@@ -225,7 +225,7 @@ export function RfqDetailsForm({
             type="checkbox"
             checked={form.marketingOptIn}
             onChange={(event) => onChange({ ...form, marketingOptIn: event.target.checked })}
-            className="mt-0.5 size-4 accent-oboya-blue-dark"
+            className="mt-0.5 size-5 shrink-0 accent-oboya-blue-dark sm:size-4"
           />
           <span>{t("marketingOptIn")}</span>
         </label>

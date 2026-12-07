@@ -42,7 +42,7 @@ export function ShopPageContent() {
 
   if (!catalogReady) {
     return (
-      <section className="py-8 md:py-12">
+      <section className="py-6 md:py-12">
         <Container size="wide">
           <CatalogLoading />
         </Container>
@@ -54,12 +54,12 @@ export function ShopPageContent() {
     <>
       {status === "offline" && <OfflineBanner />}
 
-      <ShopHeader />
+      <ShopHeader showHome={!isHome} />
 
       {isHome && !(status === "error" && !hasProducts) ? (
         <ShopHome />
       ) : (
-      <section className="py-8 md:py-12">
+      <section className="py-5 pb-24 md:py-12 lg:pb-12">
         <Container size="wide">
           {status === "error" && !hasProducts ? (
             <ErrorState />

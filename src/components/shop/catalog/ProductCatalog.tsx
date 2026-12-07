@@ -62,14 +62,15 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3 flex items-end justify-between gap-3 lg:mb-4">
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
             {t("resultsCount", { count: activeSkuCount })}
           </p>
+          {/* Below lg the header already has a "Back to home" chip. */}
           <button
             type="button"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-oboya-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green"
+            className="hidden min-h-11 items-center text-sm font-medium text-oboya-blue hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green lg:inline-flex"
             onClick={() => {
               clearFilters();
               setSearch("");
@@ -79,13 +80,13 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
             {t("home.backToShop")}
           </button>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <SortDropdown />
-          <ViewSwitcher />
+        <div className="flex shrink-0 items-end gap-2 lg:gap-3">
+          <SortDropdown className="max-lg:w-[9.5rem] max-lg:min-w-0 max-sm:w-[8.25rem] max-lg:[&>span:first-child]:sr-only" />
+          <ViewSwitcher className="max-lg:[&>span:first-child]:sr-only" />
         </div>
       </div>
       {isAllCountries ? (
-        <p className="mb-3 text-xs text-muted-foreground">{t("allCountriesPriceNote")}</p>
+        <p className="mb-3 text-xs leading-snug text-muted-foreground">{t("allCountriesPriceNote")}</p>
       ) : null}
       <FilterChips />
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { X } from "lucide-react";
+import { countActiveSkus } from "@/lib/shop/color-variants";
+import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useShop } from "@/contexts/ShopContext";
 import { useOverlayA11y } from "@/hooks/use-overlay-a11y";
@@ -44,16 +45,16 @@ function CheckboxRow({
   return (
     <label
       htmlFor={id}
-      className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground hover:text-oboya-blue-dark"
+      className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground hover:text-oboya-blue-dark max-lg:min-h-11"
     >
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="size-4 shrink-0 rounded border-border text-oboya-green focus:ring-oboya-green/30"
+        className="size-4 shrink-0 rounded border-border text-oboya-green focus:ring-oboya-green/30 max-lg:size-5"
       />
-      <span className="min-w-0">{label}</span>
+      <span className="min-w-0 break-words">{label}</span>
     </label>
   );
 }
@@ -140,7 +141,7 @@ export function FilterSidebar({ className }: { className?: string }) {
           type="button"
           onClick={() => updateFilters({ categoryId: null, subcategoryIds: [] })}
           className={cn(
-            "block w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+            "block w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors max-lg:min-h-11 max-lg:py-2.5",
             !filters.categoryId
               ? "bg-oboya-green/10 font-medium text-oboya-blue-dark"
               : "text-muted-foreground hover:bg-muted"
@@ -159,7 +160,7 @@ export function FilterSidebar({ className }: { className?: string }) {
               })
             }
             className={cn(
-              "block w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors",
+              "block w-full rounded-md px-2 py-1.5 text-left text-sm transition-colors max-lg:min-h-11 max-lg:py-2.5",
               filters.categoryId === category.id
                 ? "bg-oboya-green/10 font-medium text-oboya-blue-dark"
                 : "text-muted-foreground hover:bg-muted"
@@ -215,16 +216,16 @@ export function FilterSidebar({ className }: { className?: string }) {
           {([null, "priced", "quote"] as const).map((value) => (
             <label
               key={value ?? "all"}
-              className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground hover:text-oboya-blue-dark"
+              className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground hover:text-oboya-blue-dark max-lg:min-h-11"
             >
               <input
                 type="radio"
                 name="shop-availability"
                 checked={filters.availability === value}
                 onChange={() => updateFilters({ availability: value })}
-                className="size-4 shrink-0 border-border text-oboya-green focus:ring-oboya-green/30"
+                className="size-4 shrink-0 border-border text-oboya-green focus:ring-oboya-green/30 max-lg:size-5"
               />
-              <span className="min-w-0">
+              <span className="min-w-0 break-words">
                 {t(
                   value === "priced"
                     ? "availabilityPriced"
@@ -261,7 +262,7 @@ export function FilterSidebar({ className }: { className?: string }) {
                       : null,
                   })
                 }
-                className="h-9 w-full rounded-lg border border-border px-2 text-sm"
+                className="h-9 w-full rounded-lg border border-border px-2 text-sm max-lg:h-11"
               />
             </div>
             <div className="space-y-1">
@@ -284,7 +285,7 @@ export function FilterSidebar({ className }: { className?: string }) {
                       : null,
                   })
                 }
-                className="h-9 w-full rounded-lg border border-border px-2 text-sm"
+                className="h-9 w-full rounded-lg border border-border px-2 text-sm max-lg:h-11"
               />
             </div>
           </div>
@@ -299,7 +300,9 @@ export function FilterSidebar({ className }: { className?: string }) {
 
 export function FilterDrawer() {
   const t = useTranslations("shop");
-  const { isFilterDrawerOpen, setFilterDrawerOpen } = useShop();
+  const { isFilterDrawerOpen, setFilterDrawerOpen, filteredProducts, activeFilterCount, clearFilters } =
+    useShop();
+  const resultCount = countActiveSkus(filteredProducts);
   const panelRef = useRef<HTMLDivElement>(null);
   const handleClose = useCallback(() => setFilterDrawerOpen(false), [setFilterDrawerOpen]);
 
@@ -312,7 +315,7 @@ export function FilterDrawer() {
   if (!isFilterDrawerOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden">
+    <div className="fixed inset-0 z-[110] lg:hidden">
       <button
         type="button"
         className="absolute inset-0 bg-oboya-blue-dark/40"
@@ -325,33 +328,46 @@ export function FilterDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label={t("filters")}
-        className="absolute inset-y-0 left-0 flex w-full max-w-sm flex-col bg-white pt-[env(safe-area-inset-top)] shadow-xl"
+        className="absolute inset-y-0 left-0 flex h-dvh w-[min(24rem,90vw)] flex-col bg-white pt-[env(safe-area-inset-top)] shadow-xl"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 py-2 pr-2 pl-4">
           <h2 className="font-semibold text-oboya-blue-dark">{t("filters")}</h2>
           <button
             type="button"
             onClick={handleClose}
-            aria-label={t("close")}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border/70 bg-white text-oboya-blue-dark shadow-sm"
+            aria-label={t("closeFilters")}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-oboya-blue-dark hover:bg-oboya-soft-white focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none"
           >
             <X className="size-5" aria-hidden />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <FilterSidebar className="border-0 p-0 shadow-none" />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          <FilterSidebar className="border-0 p-0 shadow-none [&>div:first-child]:hidden" />
         </div>
-        <div className="shrink-0 border-t border-border/60 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 gap-2 border-t border-border/60 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {activeFilterCount > 0 ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={buttonVariants({
+                variant: "outline",
+                className:
+                  "h-auto min-h-11 shrink-0 rounded-full border-oboya-blue-dark/30 bg-white px-4 py-1.5 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-soft-white hover:text-oboya-blue-dark",
+              })}
+            >
+              {t("clearFilters")}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={handleClose}
             className={buttonVariants({
-              variant: "outline",
               className:
-                "w-full rounded-full border-oboya-blue-dark/30 bg-white text-oboya-blue-dark hover:bg-oboya-soft-white hover:text-oboya-blue-dark",
+                "h-auto min-h-11 min-w-0 flex-1 rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
             })}
           >
-            {t("close")}
+            <Check className="size-4" aria-hidden />
+            {t("resultsCount", { count: resultCount })}
           </button>
         </div>
       </div>

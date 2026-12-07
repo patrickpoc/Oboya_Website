@@ -59,7 +59,7 @@ export function CartItemRow({
         />
       </div>
       <div className="min-w-0 flex-1">
-        <h4 className="truncate text-sm font-medium text-oboya-blue-dark">
+        <h4 className="line-clamp-2 text-sm leading-snug font-medium break-words text-oboya-blue-dark">
           {getProductName(product ?? productId)}
         </h4>
         <p className="text-[11px] text-muted-foreground">{sku}</p>
@@ -90,7 +90,7 @@ export function CartItemRow({
           <button
             type="button"
             onClick={onRemove}
-            className="shrink-0 pb-1 text-[11px] text-muted-foreground hover:text-oboya-green"
+            className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs text-muted-foreground hover:text-oboya-green lg:min-h-0 lg:pb-1 lg:text-[11px]"
           >
             {t("remove")}
           </button>

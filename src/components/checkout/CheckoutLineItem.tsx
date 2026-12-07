@@ -45,8 +45,8 @@ export function CheckoutLineItem({
   const imageSrc = image || product?.images[0] || FALLBACK_IMAGE;
 
   return (
-    <article className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-border/50 py-4 last:border-b-0 md:grid-cols-[9.5rem_minmax(0,1fr)_auto_auto]">
-      <div className="relative h-24 w-[7.5rem] md:h-32 md:w-[9.5rem]">
+    <article className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 border-b border-border/50 py-4 last:border-b-0 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-4 md:grid-cols-[9.5rem_minmax(0,1fr)_auto_auto]">
+      <div className="relative h-20 w-24 sm:h-24 sm:w-[7.5rem] md:h-32 md:w-[9.5rem]">
         <Image
           src={imageSrc}
           alt={getProductName(product ?? productId)}
@@ -57,7 +57,7 @@ export function CheckoutLineItem({
         />
       </div>
       <div className="min-w-0">
-        <h3 className="font-semibold text-oboya-blue-dark">
+        <h3 className="text-sm leading-snug font-semibold break-words text-oboya-blue-dark sm:text-base">
           {getProductName(product ?? productId)}
         </h3>
         <p className="text-xs text-oboya-blue-dark/60">{sku}</p>

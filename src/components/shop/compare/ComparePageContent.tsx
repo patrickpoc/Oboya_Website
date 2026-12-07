@@ -105,13 +105,13 @@ export function ComparePageContent() {
   return (
     <>
       <ShopHeader />
-      <section className="py-8 md:py-12" aria-labelledby="compare-title">
+      <section className="py-5 md:py-12" aria-labelledby="compare-title">
         <Container size="wide">
           {!catalogReady ? (
             <CatalogLoading />
           ) : (
             <>
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-6">
                 <div className="min-w-0">
                   <h1 id="compare-title" className={`${TITLE_CLASS} text-oboya-blue-dark`}>
                     {t("compare.title")}
@@ -194,7 +194,7 @@ export function ComparePageContent() {
                           <dl className="divide-y divide-border/60 border-t border-border/60 text-sm">
                             {facts.map(([label, value]) => (
                               <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 px-3 py-2.5">
-                                <dt className="text-xs font-semibold text-oboya-blue-dark">{label}</dt>
+                                <dt className="text-xs font-semibold break-words text-oboya-blue-dark [hyphens:auto]">{label}</dt>
                                 <dd className="min-w-0 break-words text-oboya-blue-dark">{value}</dd>
                               </div>
                             ))}

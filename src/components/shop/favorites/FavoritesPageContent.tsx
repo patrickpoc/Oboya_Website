@@ -35,13 +35,13 @@ export function FavoritesPageContent() {
   return (
     <>
       <ShopHeader />
-      <section className="py-8 md:py-12" aria-labelledby="favorites-title">
+      <section className="py-5 md:py-12" aria-labelledby="favorites-title">
         <Container size="wide">
           {!catalogReady ? (
             <CatalogLoading />
           ) : (
             <>
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-6">
                 <div className="min-w-0">
                   <h1 id="favorites-title" className={`${TITLE_CLASS} text-oboya-blue-dark`}>
                     {t("favorites.title")}

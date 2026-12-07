@@ -114,7 +114,7 @@ export function AddToQuoteDialog() {
       open={Boolean(addToQuoteProductId)}
       onOpenChange={(open) => !open && closeAddToQuoteDialog()}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("addToQuoteDialogTitle")}</DialogTitle>
           <DialogDescription>{t("addToQuoteDialogDescription")}</DialogDescription>
@@ -132,7 +132,7 @@ export function AddToQuoteDialog() {
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-oboya-blue-dark">{name}</p>
+            <p className="font-semibold leading-snug break-words text-oboya-blue-dark">{name}</p>
             <p className="mt-1 text-xs text-muted-foreground">{displaySku}</p>
             {activeVariant ? (
               <p className="mt-1 text-xs text-oboya-blue-dark">
@@ -161,7 +161,7 @@ export function AddToQuoteDialog() {
                   id="quote-country"
                   value={pickedCode}
                   onChange={(event) => setPickedCode(event.target.value)}
-                  className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-oboya-blue-dark shadow-sm"
+                  className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-oboya-blue-dark shadow-sm sm:h-10"
                 >
                   <option value="" disabled>
                     {t("chooseCountry")}
@@ -202,7 +202,7 @@ export function AddToQuoteDialog() {
           <button
             type="button"
             onClick={closeAddToQuoteDialog}
-            className={buttonVariants({ variant: "outline", className: "rounded-full" })}
+            className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-full sm:min-h-8" })}
           >
             {t("cancel")}
           </button>
@@ -212,7 +212,7 @@ export function AddToQuoteDialog() {
             disabled={isAllCountries && !picked}
             className={buttonVariants({
               className:
-                "rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+                "min-h-11 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90 sm:min-h-8",
             })}
           >
             {t("confirmAddToQuote")}

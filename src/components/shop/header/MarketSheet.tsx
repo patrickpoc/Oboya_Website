@@ -32,7 +32,7 @@ export function MarketSheet({ open, onClose }: { open: boolean; onClose: () => v
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-6 shadow-xl"
+        className="relative max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 id={titleId} className="text-base font-semibold text-oboya-blue-dark">

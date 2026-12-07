@@ -109,7 +109,7 @@ export function ShopToolbarSelect<T extends string>({
           setOpen((prev) => !prev);
         }}
         className={cn(
-          "flex h-10 w-full items-center gap-2 overflow-hidden rounded-lg border border-border bg-white px-3 text-left shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-oboya-green/40",
+          "flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border border-border bg-white px-3 text-left shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-oboya-green/40 lg:h-10",
           disabled && "cursor-not-allowed opacity-50"
         )}
       >
@@ -152,7 +152,7 @@ export function ShopToolbarSelect<T extends string>({
                         close();
                       }}
                       className={cn(
-                        "flex h-10 w-full items-center gap-2 px-3 text-left text-sm text-oboya-blue-dark transition-colors",
+                        "flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm text-oboya-blue-dark transition-colors lg:min-h-10",
                         isSelected
                           ? "bg-oboya-soft-white"
                           : "hover:bg-oboya-soft-white/80"

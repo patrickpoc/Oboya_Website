@@ -49,11 +49,11 @@ export function QuantityInput({
 
   const buttonSize =
     size === "sm"
-      ? "size-6 text-xs sm:size-6"
+      ? "size-10 text-base lg:size-6 lg:text-xs"
       : "min-h-11 min-w-11 text-base sm:size-8 sm:text-sm";
   const inputSize =
     size === "sm"
-      ? "h-7 w-14 text-xs"
+      ? "h-10 w-16 text-base lg:h-7 lg:w-14 lg:text-xs"
       : "h-11 w-20 text-base sm:h-8 sm:w-16 sm:text-sm";
 
   return (
@@ -108,7 +108,7 @@ export function QuantityInput({
               key={increment}
               type="button"
               onClick={() => adjust(increment)}
-              className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-oboya-blue-dark hover:bg-muted"
+              className="min-h-9 rounded-full border border-border px-3 py-1 text-xs font-medium text-oboya-blue-dark hover:bg-muted"
             >
               +{increment.toLocaleString()}
             </button>

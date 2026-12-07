@@ -88,7 +88,7 @@ export function QuoteCartSheet() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="fixed inset-0 z-[60] lg:hidden"
+          className="fixed inset-0 z-[110] lg:hidden"
         >
           <button
             type="button"
@@ -106,20 +106,20 @@ export function QuoteCartSheet() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={mobileSheetTransition}
-            className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl border border-border/60 bg-white shadow-2xl"
+            className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-border/60 bg-white shadow-2xl"
           >
             <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border" aria-hidden />
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/50 px-4 py-3">
               <div className="min-w-0">
                 <h2 className="font-semibold text-oboya-blue-dark">{t("quoteList")}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {itemCount} {t("items")}
+                  {tCheckout("itemCount", { count: itemCount })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleClose}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border/70 bg-white text-oboya-blue-dark shadow-sm"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border/70 bg-white text-oboya-blue-dark shadow-sm"
                 aria-label={t("close")}
               >
                 <X className="size-5" aria-hidden />
@@ -172,7 +172,7 @@ export function QuoteCartSheet() {
                     }}
                     className={buttonVariants({
                       className:
-                        "min-h-11 w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+                        "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
                     })}
                   >
                     {tCheckout("goToQuotation")}
@@ -185,7 +185,7 @@ export function QuoteCartSheet() {
                 className={buttonVariants({
                   variant: "outline",
                   className:
-                    "w-full rounded-full border-oboya-blue-dark/30 bg-white text-oboya-blue-dark hover:bg-oboya-soft-white hover:text-oboya-blue-dark",
+                    "min-h-11 w-full rounded-full border-oboya-blue-dark/30 bg-white text-oboya-blue-dark hover:bg-oboya-soft-white hover:text-oboya-blue-dark",
                 })}
               >
                 {t("close")}

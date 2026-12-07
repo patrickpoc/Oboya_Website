@@ -184,7 +184,7 @@ function ProductCardComponent({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2.5 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-2.5">
-        <h3 className="line-clamp-2 text-sm leading-snug font-semibold text-oboya-blue-dark">
+        <h3 className="line-clamp-2 text-sm leading-snug font-semibold break-words text-oboya-blue-dark [hyphens:auto]">
           <Link href={detailHref} className="hover:text-oboya-blue">
             {name}
           </Link>
@@ -210,7 +210,7 @@ function ProductCardComponent({
         ) : null}
         <div className="mt-auto space-y-0.5 pt-1">
           {priceLine}
-          <p className="text-xs text-oboya-green">{t("card.moqShort", { count: displayMoq })}</p>
+          <p className="text-xs leading-snug text-oboya-green">{t("card.moqShort", { count: displayMoq })}</p>
         </div>
       </div>
 
@@ -227,10 +227,11 @@ function ProductCardComponent({
             className={buttonVariants({
               size: "sm",
               className:
-                "h-11 w-full rounded-full bg-oboya-green sm:h-9 text-xs font-semibold text-white hover:bg-oboya-green/90",
+                "h-auto min-h-11 w-full rounded-full bg-oboya-green px-2 py-1.5 text-xs leading-tight font-semibold whitespace-normal text-white hover:bg-oboya-green/90 sm:min-h-9 sm:px-2.5",
             })}
           >
-            {t("card.addToQuoteList")}
+            <span className="sm:hidden">{t("addToQuote")}</span>
+            <span className="hidden sm:inline">{t("card.addToQuoteList")}</span>
           </button>
         ) : null}
         <button
@@ -239,7 +240,7 @@ function ProductCardComponent({
           aria-pressed={compared}
           aria-label={t("card.addCompare", { name })}
           className={cn(
-            "inline-flex h-11 w-full sm:h-9 items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none",
+            "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none sm:min-h-9",
             compared
               ? "border-oboya-blue bg-oboya-blue/10 text-oboya-blue"
               : "border-border bg-white text-oboya-blue-dark hover:border-oboya-blue hover:text-oboya-blue"
@@ -253,7 +254,7 @@ function ProductCardComponent({
           {t("card.compare")}
         </button>
         {compareHint ? (
-          <p role="status" className="text-xs text-oboya-orange">
+          <p role="status" className="text-xs leading-snug text-oboya-orange">
             {t("card.compareFull", { max: COMPARE_MAX })}
           </p>
         ) : null}

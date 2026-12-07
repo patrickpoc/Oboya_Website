@@ -30,10 +30,10 @@ export function TrustStrip() {
             <li key={item.id} className="flex items-start gap-3">
               <Icon className="mt-0.5 size-6 shrink-0 text-oboya-green" aria-hidden />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-oboya-blue-dark">
+                <p className="text-sm leading-snug font-semibold break-words text-oboya-blue-dark [hyphens:auto]">
                   {pickLocalizedLabel(locale, t(`home.trust.${item.icon}.title`), item.titleI18n)}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                   {pickLocalizedLabel(locale, t(`home.trust.${item.icon}.text`), item.textI18n)}
                 </p>
               </div>

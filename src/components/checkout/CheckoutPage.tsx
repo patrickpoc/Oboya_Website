@@ -123,9 +123,9 @@ export function CheckoutPage({
     shopConfig.rfq.enabled && lineItems.length > 0 && Boolean(currency) && !hasUnavailable;
 
   return (
-    <section className="bg-oboya-soft-white py-8 md:py-12">
+    <section className="bg-oboya-soft-white py-6 md:py-12">
       <Container size="wide">
-        <h1 className="font-display text-3xl font-semibold text-oboya-blue-dark md:text-4xl">
+        <h1 className="font-display text-2xl font-semibold text-oboya-blue-dark sm:text-3xl md:text-4xl">
           {t("title")}
         </h1>
 
@@ -133,13 +133,13 @@ export function CheckoutPage({
           <p className="mt-8 text-sm text-oboya-blue-dark/70">{t("quotesDisabled")}</p>
         ) : null}
 
-        <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 md:mt-8 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="min-w-0">
-            <section className="rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)]">
+            <section className="rounded-2xl border border-border/60 bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-oboya-blue-dark">{t("itemsTitle")}</h2>
                 {lineItems.length > 0 ? (
-                  <p className="text-sm text-oboya-blue-dark/60">
+                  <p className="shrink-0 text-sm text-oboya-blue-dark/60">
                     {t("itemCount", { count: lineItems.length })}
                   </p>
                 ) : null}
@@ -191,18 +191,18 @@ export function CheckoutPage({
 
           <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
             <form
-              className="rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)]"
+              className="rounded-2xl border border-border/60 bg-white p-4 shadow-[var(--shadow-card)] sm:p-5"
               onSubmit={(event) => void handleSubmit(event)}
             >
               <h2 className="font-semibold text-oboya-blue-dark">{t("summaryTitle")}</h2>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-oboya-blue-dark/70">
+                  <dt className="min-w-0 text-oboya-blue-dark/70">
                     {pricing === "mixed"
                       ? t("subtotalPriced", { count: pricedCount })
                       : t("subtotal", { count: itemCount - (hasUnavailable ? lineItems.filter((i) => i.unavailable).length : 0) })}
                   </dt>
-                  <dd className="font-medium text-oboya-blue-dark">
+                  <dd className="shrink-0 font-medium text-oboya-blue-dark">
                     {pricing === "quote_only"
                       ? "—"
                       : currency
@@ -217,11 +217,11 @@ export function CheckoutPage({
               </dl>
               {pricing !== "quote_only" ? (
                 <div className="mt-4 border-t border-border/60 pt-4">
-                  <div className="flex items-end justify-between">
-                    <p className="font-semibold text-oboya-blue-dark">
+                  <div className="flex items-end justify-between gap-3">
+                    <p className="min-w-0 leading-snug font-semibold text-oboya-blue-dark">
                       {pricing === "mixed" ? t("partialTotal") : t("estimatedTotal")}
                     </p>
-                    <p className="text-xl font-semibold text-oboya-green">
+                    <p className="shrink-0 text-xl font-semibold text-oboya-green">
                       {currency ? formatShopPrice(estimatedTotal, currency) : "—"}
                     </p>
                   </div>
@@ -253,7 +253,7 @@ export function CheckoutPage({
                 disabled={!canSubmit || rfqStatus === "submitting"}
                 className={buttonVariants({
                   className:
-                    "mt-4 h-12 w-full rounded-lg bg-oboya-blue text-white hover:bg-oboya-blue/90",
+                    "mt-4 h-auto min-h-12 w-full rounded-lg bg-oboya-blue px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-blue/90",
                 })}
               >
                 {rfqStatus === "submitting" ? t("submitting") : t("requestQuotation")}
@@ -263,7 +263,7 @@ export function CheckoutPage({
                 className={buttonVariants({
                   variant: "outline",
                   className:
-                    "mt-3 h-12 w-full rounded-lg border-oboya-green text-oboya-green hover:bg-oboya-green/10 hover:text-oboya-green",
+                    "mt-3 h-auto min-h-12 w-full rounded-lg border-oboya-green px-4 py-2 leading-tight whitespace-normal text-oboya-green hover:bg-oboya-green/10 hover:text-oboya-green",
                 })}
               >
                 {t("continueShopping")}
