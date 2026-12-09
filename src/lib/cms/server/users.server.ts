@@ -81,7 +81,8 @@ export function profileToCmsUser(
 
 export async function getOrCreateProfileForAuthUser(
   userId: string,
-  email: string
+  email: string,
+  accountType?: unknown
 ): Promise<CmsUser | null> {
   if (!isSupabaseConfigured()) {
     return (
@@ -110,16 +111,28 @@ export async function getOrCreateProfileForAuthUser(
     return profileToCmsUser(existing as ProfileRow, email);
   }
 
-  const bootstrapEmail = process.env.CMS_BOOTSTRAP_ADMIN_EMAIL?.toLowerCase();
-  const isBootstrap =
-    Boolean(bootstrapEmail && email.toLowerCase() === bootstrapEmail);
-
-  let role: CmsRole = "viewer";
-  let mustChange = true;
-  if (isBootstrap && isServiceRoleConfigured()) {
-    role = "super_admin";
-    mustChange = false;
+  // The "Users insert own profile" policy is dropped (customer accounts M3): profiles are
+  // provisioned only with the service role, never with the signed-in user's client.
+  if (!isServiceRoleConfigured()) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is missing on the server, so the admin profile cannot be created. Add it in the environment variables, then redeploy."
+    );
   }
+
+  // Only the bootstrap admin is auto-provisioned. Every other auth user (e.g. a customer
+  // OTP signup) must be created explicitly (Casdoor login or /api/cms/users).
+  const bootstrapEmail = process.env.CMS_BOOTSTRAP_ADMIN_EMAIL?.toLowerCase();
+  if (!bootstrapEmail || email.toLowerCase() !== bootstrapEmail) return null;
+  if (accountType === "customer") return null;
+  const { data: customer } = await reader
+    .from("customer_profiles")
+    .select("id")
+    .eq("id", userId)
+    .maybeSingle();
+  if (customer) return null;
+
+  const role: CmsRole = "super_admin";
+  const mustChange = false;
 
   const now = new Date().toISOString();
   const row = {
@@ -134,7 +147,7 @@ export async function getOrCreateProfileForAuthUser(
     updated_at: now,
   };
 
-  const writer = reader;
+  const writer = reader; // service client (checked above)
 
   // Never overwrite: if a row appeared meanwhile, the insert is skipped and we re-read it.
   const { data, error } = await writer
