@@ -8,6 +8,7 @@ import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { EditorGuard, ErrorState, FormSkeleton } from "@/components/admin/common";
 import { LocaleFieldTabs } from "@/components/admin/forms/LocaleFieldTabs";
 import { ImageField } from "@/components/admin/media/ImageField";
+import { RelatedContentPicker } from "@/components/admin/solutions/RelatedContentPicker";
 import { Can } from "@/components/admin/permissions/Can";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
@@ -18,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { withoutApprovalMeta } from "@/lib/cms/approvals/client";
-import { OBOYA_TERRA_MAX_WHY_ITEMS } from "@/lib/cms/repositories/oboya-terra-repository";
+import { OBOYA_TERRA_MAX_RELATED, OBOYA_TERRA_MAX_WHY_ITEMS } from "@/lib/cms/repositories/oboya-terra-repository";
 import type {
   OboyaTerraBlock,
   OboyaTerraSettings,
@@ -116,6 +117,7 @@ function ShopTargetFields({
 
 export default function OboyaTerraAdmin() {
   const t = useTranslations("admin.website.oboyaTerra");
+  const tRelated = useTranslations("admin.website.solutions.related");
   const tCommon = useTranslations("admin.common");
   const [settings, setSettings] = useState<OboyaTerraSettings | null>(null);
   const [categories, setCategories] = useState<ShopCategory[]>([]);
@@ -522,6 +524,28 @@ export default function OboyaTerraAdmin() {
                       <Plus className="size-4" />
                       {t("addWhyItem")}
                     </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{tRelated("sectionTitle")}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <LocField
+                      label={tRelated("title")}
+                      value={settings.related.title}
+                      locale={loc}
+                      onChange={(title) => setSettings({ ...settings, related: { ...settings.related, title } })}
+                    />
+                    <RelatedContentPicker
+                      caseStudyIds={settings.related.caseStudyIds}
+                      insightIds={settings.related.insightIds}
+                      max={OBOYA_TERRA_MAX_RELATED}
+                      caseStudiesHint={tRelated("terraCaseStudiesHint", { max: OBOYA_TERRA_MAX_RELATED })}
+                      insightsHint={tRelated("terraInsightsHint", { max: OBOYA_TERRA_MAX_RELATED })}
+                      onChange={(next) => setSettings({ ...settings, related: { ...settings.related, ...next } })}
+                    />
                   </CardContent>
                 </Card>
 

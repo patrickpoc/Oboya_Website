@@ -28,6 +28,29 @@ export interface OboyaTerraWhyItem {
   image: string;
 }
 
+export const OBOYA_TERRA_MAX_RELATED = 3;
+
+export interface OboyaTerraRelated {
+  title: LocalizedString;
+  /** Manual picks; remaining insight slots auto-fill with posts mentioning Terra. */
+  caseStudyIds: string[];
+  insightIds: string[];
+}
+
+const RELATED_TITLE: LocalizedString = {
+  en: "Featured Case Studies & Related Insights",
+  "pt-BR": "Estudos de Caso em Destaque e Insights Relacionados",
+  es: "Casos de Estudio Destacados e Insights Relacionados",
+  "zh-CN": "精选案例研究与相关洞察",
+};
+
+function relatedIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const v of value) if (typeof v === "string" && v.trim()) seen.add(v.trim().slice(0, 200));
+  return [...seen].slice(0, OBOYA_TERRA_MAX_RELATED);
+}
+
 export interface OboyaTerraSettings {
   meta: { title: LocalizedString; description: LocalizedString };
   hero: { title: LocalizedString; body: LocalizedString; image: string };
@@ -37,6 +60,8 @@ export interface OboyaTerraSettings {
   cta: { title: LocalizedString; body: LocalizedString; button: LocalizedString; href: string; image: string };
   blocks: OboyaTerraBlock[];
   exploreShop: OboyaTerraShopTarget;
+  /** "Featured Case Studies & Related Insights" grid before the CTA. */
+  related: OboyaTerraRelated;
   updatedAt: string;
 }
 
@@ -179,6 +204,7 @@ export const DEFAULT_OBOYA_TERRA_SETTINGS: OboyaTerraSettings = {
     shop: {},
   })),
   exploreShop: {},
+  related: { title: RELATED_TITLE, caseStudyIds: [], insightIds: [] },
   updatedAt: "",
 };
 
@@ -290,6 +316,11 @@ export function normalizeOboyaTerraSettings(raw: unknown): OboyaTerraSettings {
       button: fill(cta.button, d.cta.button, MAX_SHORT),
       href: sanitizeCmsHref(cta.href, d.cta.href, MAX_HREF),
       image: sanitizeSiteImageUrl(cta.image) || d.cta.image,
+    },
+    related: {
+      title: fill(obj(src.related).title, d.related.title, MAX_SHORT),
+      caseStudyIds: relatedIds(obj(src.related).caseStudyIds),
+      insightIds: relatedIds(obj(src.related).insightIds),
     },
   };
   if (!Array.isArray(src.blocks)) {

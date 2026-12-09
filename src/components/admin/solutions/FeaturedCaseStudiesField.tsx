@@ -19,6 +19,10 @@ interface Props {
   onChange: (ids: string[]) => void;
   studies: StudyOption[];
   loadFailed: boolean;
+  /** Defaults to MAX_FEATURED_CASE_STUDIES. */
+  max?: number;
+  label?: string;
+  hint?: string;
 }
 
 function Row({ study, children }: { study: StudyOption; children: React.ReactNode }) {
@@ -43,7 +47,15 @@ function Row({ study, children }: { study: StudyOption; children: React.ReactNod
   );
 }
 
-export function FeaturedCaseStudiesField({ value, onChange, studies, loadFailed }: Props) {
+export function FeaturedCaseStudiesField({
+  value,
+  onChange,
+  studies,
+  loadFailed,
+  max = MAX_FEATURED_CASE_STUDIES,
+  label,
+  hint,
+}: Props) {
   const t = useTranslations("admin.website.solutions");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -70,9 +82,9 @@ export function FeaturedCaseStudiesField({ value, onChange, studies, loadFailed 
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={searchId}>{t("featuredCases")}</Label>
+      <Label htmlFor={searchId}>{label ?? t("featuredCases")}</Label>
       <p className="text-xs text-muted-foreground">
-        {t("featuredCasesHint", { max: MAX_FEATURED_CASE_STUDIES })}
+        {hint ?? t("featuredCasesHint", { max })}
       </p>
       {loadFailed ? (
         <p className="text-xs text-destructive">{t("featuredCasesLoadFailed")}</p>
@@ -110,7 +122,7 @@ export function FeaturedCaseStudiesField({ value, onChange, studies, loadFailed 
           </div>
         );
       })}
-      {value.length < MAX_FEATURED_CASE_STUDIES ? (
+      {value.length < max ? (
         <div className="space-y-1">
           <Input
             id={searchId}

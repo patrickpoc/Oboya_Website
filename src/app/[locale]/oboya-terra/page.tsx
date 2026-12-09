@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OboyaTerraPageContent } from "@/components/oboya-terra/OboyaTerraPageContent";
-import { readOboyaTerraSettings } from "@/lib/cms/readers";
+import { readBlogCategories, readBlogPosts, readCaseStudies, readOboyaTerraSettings, readSolutionsPageSettings } from "@/lib/cms/readers";
+import { RelatedContentSection } from "@/components/solutions/RelatedContentSection";
+import { postMentionsTerra, resolveRelatedContent } from "@/lib/solutions/related-content";
+import { toRelatedItems } from "@/lib/solutions/related-items";
 import { localizeOboyaTerraPage, oboyaTerraShopHref } from "@/lib/cms/repositories/oboya-terra-repository";
 import { pickLocalized } from "@/lib/cms/utils";
 import { routing } from "@/i18n/routing";
@@ -38,7 +41,36 @@ export default async function OboyaTerraPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const settings = await readOboyaTerraSettings();
+  const [settings, studies, posts, categories, solutions] = await Promise.all([
+    readOboyaTerraSettings(),
+    readCaseStudies(),
+    readBlogPosts(),
+    readBlogCategories(),
+    readSolutionsPageSettings(),
+  ]);
+  const { caseStudies, insights } = resolveRelatedContent({
+    caseStudyIds: settings.related.caseStudyIds,
+    insightIds: settings.related.insightIds,
+    match: postMentionsTerra,
+    studies,
+    posts,
+  });
+  // Card labels share the Solutions category page copy.
+  const label = (key: "caseStudyTag" | "blogTag" | "newsTag" | "readArticle" | "readCaseStudy") =>
+    pickLocalized(solutions.categoryPage.texts[key], locale);
+  const relatedItems = toRelatedItems({
+    caseStudies,
+    insights,
+    categories,
+    locale,
+    labels: {
+      caseStudy: label("caseStudyTag"),
+      blog: label("blogTag"),
+      news: label("newsTag"),
+      readArticle: label("readArticle"),
+      readCaseStudy: label("readCaseStudy"),
+    },
+  });
   const blocks = settings.blocks.map((block) => ({
     id: block.id,
     title: pickLocalized(block.title, locale),
@@ -49,7 +81,16 @@ export default async function OboyaTerraPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <OboyaTerraPageContent content={localizeOboyaTerraPage(settings, locale)} blocks={blocks} exploreHref={oboyaTerraShopHref(settings.exploreShop)} />
+      <OboyaTerraPageContent content={localizeOboyaTerraPage(settings, locale)} blocks={blocks} exploreHref={oboyaTerraShopHref(settings.exploreShop)}
+        related={
+          <RelatedContentSection
+            title={pickLocalized(settings.related.title, locale)}
+            className="bg-oboya-soft-white"
+            cardClassName="bg-white"
+            items={relatedItems}
+          />
+        }
+      />
     </SiteLayout>
   );
 }

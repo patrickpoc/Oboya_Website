@@ -1,45 +1,11 @@
 import type { LocalizedString } from "@/lib/cms/types";
 
-/** Constants mirror the CHECK constraints in supabase/migrations/20261020_cms_careers.sql + 20261209_careers_option_lists.sql. */
+/** Constants mirror the CHECK constraints in supabase/migrations/20261020_cms_careers.sql. */
 export const WORK_MODELS = ["onsite", "hybrid", "remote"] as const;
-export const EMPLOYMENT_TYPES = [
-  "full_time",
-  "freelance",
-  "part_time",
-  "contract",
-  "temporary",
-  "internship",
-  "apprenticeship",
-] as const;
-export const SENIORITIES = [
-  "junior",
-  "specialist",
-  "senior",
-  "manager",
-  "director",
-  // Legacy values: still valid/readable on stored openings, no longer offered in the admin.
-  "intern",
-  "mid",
-  "lead",
-  "executive",
-] as const;
-
-/** Values offered when creating/editing an opening (HR list, Dec 2026). Legacy values stay readable. */
-export const SELECTABLE_EMPLOYMENT_TYPES = ["full_time", "freelance"] as const;
-/** "Experience level" options. */
-export const SELECTABLE_SENIORITIES = ["junior", "specialist", "senior", "manager", "director"] as const;
-/** Department / area options (stored as key in cms_job_openings.department; legacy free text stays readable). */
-export const CAREER_DEPARTMENTS = [
-  "finance",
-  "sales_business_development",
-  "logistics_operations",
-  "pr_marketing",
-] as const;
-/** Countries an opening can be posted in (ISO 3166-1 alpha-2). */
-export const CAREER_COUNTRIES = [
-  "BR", "US", "CO", "MX", "PE", "EC", "PL", "SE", "ET", "DK", "NL", "GB", "ZA", "KE",
-] as const;
-export type CareerDepartment = (typeof CAREER_DEPARTMENTS)[number];
+/**
+ * Employment type, seniority ("experience level"), department and country values are admin-managed
+ * (see ./options.ts, Careers -> Filters & options) and validated server-side against those lists.
+ */
 export const SALARY_PERIODS = ["hour", "month", "year"] as const;
 export const OPENING_STATUSES = ["draft", "published", "closed", "archived"] as const;
 export const PIPELINE_STATUSES = [
@@ -81,8 +47,9 @@ export const ACTIVITY_KINDS = [
 ] as const;
 
 export type WorkModel = (typeof WORK_MODELS)[number];
-export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
-export type Seniority = (typeof SENIORITIES)[number];
+/** Managed option ids (see ./options.ts). */
+export type EmploymentType = string;
+export type Seniority = string;
 export type SalaryPeriod = (typeof SALARY_PERIODS)[number];
 export type OpeningStatus = (typeof OPENING_STATUSES)[number];
 export type PipelineStatus = (typeof PIPELINE_STATUSES)[number];

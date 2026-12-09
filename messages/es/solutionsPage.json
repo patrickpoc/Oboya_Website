@@ -8,9 +8,12 @@
   "heroTitle": "Cultivos diferentes, mercados diferentes, realidades operativas diferentes. Cada negocio enfrenta retos únicos, pero el objetivo sigue siendo el mismo: mejorar el rendimiento, proteger la calidad y respaldar un crecimiento sostenible. Explore soluciones adaptadas a su sector y diseñadas para apoyar cada etapa de su operación hortícola.",
   "backToSolutions": "Todas las Soluciones",
   "featured": {
-    "title": "Destacados",
+    "title": "Insights y Casos de Estudio Destacados",
     "caseStudyTag": "Caso de estudio",
-    "readArticle": "Leer artículo"
+    "readArticle": "Leer artículo",
+    "blogTag": "Blog",
+    "newsTag": "Noticias",
+    "readCaseStudy": "Leer caso de estudio"
   },
   "filters": {
     "all": "Todos los cultivos",

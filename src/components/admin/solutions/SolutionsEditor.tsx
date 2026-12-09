@@ -25,11 +25,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MasterDetailLayout, StatusPill } from "@/components/admin/common";
 import { FeaturedCaseStudiesField } from "@/components/admin/solutions/FeaturedCaseStudiesField";
+import { FeaturedInsightsField } from "@/components/admin/solutions/RelatedContentPicker";
+import { ImageField } from "@/components/admin/media/ImageField";
 import { ShopFilterTargetFields } from "@/components/admin/solutions/ShopFilterTargetFields";
 import { CMS_LOCALES } from "@/contexts/AdminContext";
 import type { CmsCaseStudy } from "@/lib/cms/repositories/case-studies-repository";
 import {
   MAX_FEATURED_CASE_STUDIES,
+  CATEGORY_PAGE_TEXT_KEYS,
+  MAX_CATEGORY_RELATED,
   type SolutionsBannerCropId,
   type SolutionsPageBanner,
   type SolutionsPageCrop,
@@ -46,6 +50,7 @@ const BANNER_CROP_IDS: SolutionsBannerCropId[] = ["flowers", "vegetables", "frui
 type Selection =
   | { kind: "hero" }
   | { kind: "cta" }
+  | { kind: "categoryTexts" }
   | { kind: "crop"; id: string }
   | { kind: "banner"; id: string };
 
@@ -145,10 +150,13 @@ export function SolutionsEditor({
   const matches = (...texts: string[]) =>
     !q || texts.some((text) => text.toLowerCase().includes(q));
 
-  const isModified = (kind: "hero" | "cta" | "crop" | "banner", id?: string) => {
+  const isModified = (
+    kind: "hero" | "cta" | "crop" | "banner" | "categoryTexts",
+    id?: string
+  ) => {
     if (!saved) return false;
-    if (kind === "hero") return JSON.stringify(settings.hero) !== JSON.stringify(saved.hero);
-    if (kind === "cta") return JSON.stringify(settings.cta) !== JSON.stringify(saved.cta);
+    if (kind === "categoryTexts")
+      return JSON.stringify(settings.categoryPage.texts) !== JSON.stringify(saved.categoryPage?.texts);
     const list = kind === "crop" ? settings.crops : settings.banners;
     const savedList = kind === "crop" ? saved.crops : saved.banners;
     const current = list.find((item) => item.id === id);
@@ -159,6 +167,11 @@ export function SolutionsEditor({
   const pageItems = [
     { key: { kind: "hero" } as Selection, label: t("hero"), subtitle: settings.hero.headline.en },
     { key: { kind: "cta" } as Selection, label: t("cta"), subtitle: settings.cta.title.en },
+    {
+      key: { kind: "categoryTexts" } as Selection,
+      label: t("related.textsItem"),
+      subtitle: settings.categoryPage.texts.featuredTitle.en,
+    },
   ].filter((item) => matches(item.label, item.subtitle));
 
   const cropItems = settings.crops.filter((crop) =>
@@ -168,7 +181,9 @@ export function SolutionsEditor({
     matches(banner.id, allLocalesText(banner.title))
   );
   const nothingMatches =
-    pageItems.length === 0 && cropItems.length === 0 && bannerItems.length === 0;
+    pageItems.length === 0 &&
+    cropItems.length === 0 &&
+    bannerItems.length === 0;
 
   const selectedCrop =
     selection.kind === "crop" ? settings.crops.find((c) => c.id === selection.id) : undefined;
@@ -412,6 +427,46 @@ export function SolutionsEditor({
                     />
                   </Field>
                 </div>
+                <ImageField
+                  label={t("related.ctaImage")}
+                  value={settings.cta.image}
+                  onChange={(image) => onChange({ ...settings, cta: { ...settings.cta, image } })}
+                />
+              </>
+            ) : null}
+
+            {selection.kind === "categoryTexts" ? (
+              <>
+                <DetailHeader title={t("related.textsItem")} />
+                <p className="text-xs text-muted-foreground">{t("related.textsHint")}</p>
+                <LocaleTabs
+                  idPrefix="category-texts-locale"
+                  value={locale}
+                  onChange={setLocale}
+                  incomplete={(loc) =>
+                    anyMissing(Object.values(settings.categoryPage.texts), loc)
+                  }
+                />
+                <div className="grid gap-3 md:grid-cols-2">
+                  {CATEGORY_PAGE_TEXT_KEYS.map((key) => (
+                    <LocalizedField
+                      key={key}
+                      id={`category-text-${key}`}
+                      label={t(`related.texts.${key}`)}
+                      locale={locale}
+                      value={settings.categoryPage.texts[key]}
+                      onChange={(next) =>
+                        onChange({
+                          ...settings,
+                          categoryPage: {
+                            ...settings.categoryPage,
+                            texts: { ...settings.categoryPage.texts, [key]: next },
+                          },
+                        })
+                      }
+                    />
+                  ))}
+                </div>
               </>
             ) : null}
 
@@ -445,6 +500,7 @@ export function SolutionsEditor({
 
             {selection.kind !== "hero" &&
             selection.kind !== "cta" &&
+            selection.kind !== "categoryTexts" &&
             !selectedCrop &&
             !selectedBanner ? (
               <p className="py-10 text-center text-sm text-muted-foreground">
@@ -653,6 +709,20 @@ function CropDetail({
         />
       </Section>
 
+      <Section
+        title={t("related.insights")}
+        count={`${crop.featuredInsightIds.length}/${MAX_CATEGORY_RELATED}`}
+      >
+        <FeaturedInsightsField
+          value={crop.featuredInsightIds}
+          max={MAX_CATEGORY_RELATED}
+          hint={t(crop.id === "all" ? "related.insightsHintAll" : "related.insightsHint", {
+            max: MAX_CATEGORY_RELATED,
+          })}
+          onChange={(featuredInsightIds) => onChange({ featuredInsightIds })}
+        />
+      </Section>
+
       <Section title={t("editor.sectionShop")}>
         <ShopFilterTargetFields
           value={crop.shop}
@@ -745,35 +815,27 @@ function BannerDetail({
       </Section>
 
       <Section title={t("editor.sectionImages")} defaultOpen>
-        <Field
-          id={`banner-${banner.id}-image`}
-          label={t("editor.defaultImage")}
-          hint={t("editor.defaultImageHint")}
-        >
-          <Input
-            id={`banner-${banner.id}-image`}
+        <div className="space-y-1">
+          <ImageField
+            label={t("editor.defaultImage")}
             value={banner.image}
-            aria-invalid={!banner.image.trim() || undefined}
-            onChange={(event) => onChange({ image: event.target.value })}
+            onChange={(image) => onChange({ image })}
           />
-        </Field>
-        <div className="grid gap-3 md:grid-cols-3">
+          <p className="text-xs text-muted-foreground">{t("editor.defaultImageHint")}</p>
+        </div>
+        <div className="grid gap-4 xl:grid-cols-3">
           {BANNER_CROP_IDS.map((cropId) => {
             const cropLabel = crops.find((crop) => crop.id === cropId)?.label.en ?? cropId;
-            const id = `banner-${banner.id}-image-${cropId}`;
             return (
-              <Field
-                key={cropId}
-                id={id}
-                label={t("editor.cropImage", { crop: cropLabel })}
-                hint={t("editor.cropImageHint")}
-              >
-                <Input
-                  id={id}
+              <div key={cropId} className="space-y-1">
+                <ImageField
+                  label={t("editor.cropImage", { crop: cropLabel })}
                   value={banner.cropImages?.[cropId] ?? ""}
-                  onChange={(event) => setCropImage(cropId, event.target.value)}
+                  onChange={(url) => setCropImage(cropId, url)}
+                  optional
                 />
-              </Field>
+                <p className="text-xs text-muted-foreground">{t("editor.cropImageHint")}</p>
+              </div>
             );
           })}
         </div>

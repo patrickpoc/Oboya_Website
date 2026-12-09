@@ -41,10 +41,13 @@ export function OboyaTerraPageContent({
   content,
   blocks,
   exploreHref,
+  related,
 }: {
   content: OboyaTerraContent;
   blocks: OboyaTerraCardData[];
   exploreHref: string;
+  /** Server-rendered related content grid, placed right before the CTA. */
+  related?: React.ReactNode;
 }) {
   const t = useTranslations("oboyaTerraPage");
   const challenges = t.raw("challenges") as string[];
@@ -180,6 +183,8 @@ export function OboyaTerraPageContent({
           })}
         </div>
       </section>
+
+      {related}
 
       <section aria-labelledby="terra-cta-title" className="relative overflow-hidden bg-oboya-blue-dark">
         <Image src={content.cta.image} alt="" fill className="object-cover" sizes="100vw" />

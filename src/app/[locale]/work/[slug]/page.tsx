@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OpeningDetail } from "@/components/work-with-us/OpeningDetail";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
-import { readCareersPageSettings } from "@/lib/cms/readers";
+import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
 import { routing } from "@/i18n/routing";
 import { getPublicOpeningBySlug, listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 
@@ -48,7 +48,7 @@ export default async function OpeningPage({ params }: Props) {
 
   return (
     <SiteLayout navbarSolidTone="dark">
-      <OpeningDetail opening={opening} all={all} c={resolveCareersView(settings, locale)} />
+      <OpeningDetail opening={opening} all={all} c={resolveCareersView(settings, locale, await readCareersOptions())} />
     </SiteLayout>
   );
 }

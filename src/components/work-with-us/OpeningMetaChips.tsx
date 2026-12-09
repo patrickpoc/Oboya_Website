@@ -16,7 +16,7 @@ type Props = {
 
 export function OpeningMetaChips({ opening, tone = "light", className, c }: Props) {
   const locale = useLocale();
-  const location = locationLabel(opening, locale);
+  const location = (opening.countryCode && c.opt.country?.[opening.countryCode]) || locationLabel(opening, locale);
   const chip = cn(
     "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
     tone === "dark" ? "bg-white/10 text-white" : "bg-oboya-soft-white text-oboya-blue-dark"

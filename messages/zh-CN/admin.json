@@ -246,7 +246,8 @@
     "approvalsReview": "待我审核",
     "approvalsMine": "我的申请",
     "accessApprovals": "审批流程",
-    "contactPage": "联系页面"
+    "contactPage": "联系页面",
+    "careersOptions": "筛选与选项"
   },
   "filters": {
     "title": "筛选",
@@ -1995,7 +1996,11 @@
           "positionsMin": "至少需要一个招聘名额。",
           "slugRequired": "必须填写 slug。",
           "slugReserved": "此 slug 为保留字，请选择其他 slug。",
-          "salaryNegative": "薪资不能为负数。"
+          "salaryNegative": "薪资不能为负数。",
+          "invalidOption_country": "请在“招聘 → 筛选与选项”中选择国家。",
+          "invalidOption_department": "请在“招聘 → 筛选与选项”中选择部门。",
+          "invalidOption_employmentType": "请在“招聘 → 筛选与选项”中选择雇佣类型。",
+          "invalidOption_seniority": "请在“招聘 → 筛选与选项”中选择经验级别。"
         }
       },
       "resultCount": "{count, plural, other {# 个职位}}"
@@ -2409,6 +2414,37 @@
       "loadFailed": "无法加载招聘页面设置",
       "discardTitle": "放弃未保存的更改？",
       "discardBody": "自上次保存以来的所有编辑都将丢失。"
+    },
+    "options": {
+      "title": "招聘筛选与选项",
+      "description": "管理职位和公开“加入我们”筛选所使用的国家、部门、雇佣类型和经验级别。",
+      "lists": {
+        "country": "国家",
+        "department": "部门",
+        "employmentType": "雇佣类型",
+        "seniority": "经验级别"
+      },
+      "showFilter": "在公开页面显示此筛选",
+      "countryHint": "标签可选；留空时使用各语言的国家名称。",
+      "labelHint": "英文为必填；留空的翻译将使用英文。",
+      "empty": "暂无选项。",
+      "hiddenBadge": "已隐藏",
+      "usedBy": "{count, plural, =0 {未使用} other {被 # 个职位使用}}",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "hide": "隐藏（现有职位保留）",
+      "show": "显示",
+      "delete": "删除",
+      "deleteBlocked": "{count, plural, other {被 # 个职位使用——请改为隐藏}}",
+      "addCountry": "添加国家…",
+      "newLabel": "新选项（英文标签）",
+      "add": "添加",
+      "invalidId": "请输入有效的选项。",
+      "duplicateId": "该选项已存在。",
+      "save": "保存选项",
+      "saved": "选项已保存。",
+      "saveFailed": "无法保存选项。",
+      "inUseError": "部分选项正被职位使用，无法删除：{ids}。请改为隐藏。"
     }
   },
   "settings": {
@@ -3343,6 +3379,38 @@
           "noTitle": "缺少英文标题",
           "noTags": "无标签"
         }
+      },
+      "related": {
+        "textsItem": "解决方案页面文案",
+        "textsHint": "解决方案页面的标签（作物筛选和相关版块）。卡片标签也用于 Oboya Terra。",
+        "ctaImage": "背景图片",
+        "caseStudies": "精选案例研究",
+        "insights": "相关洞察（博客与新闻）",
+        "insightsHint": "最多 {max} 个。手动选择优先；剩余位置自动填入标记该作物的最新已发布文章。",
+        "insightsEmpty": "无手动选择——自动填充。",
+        "insightsSearch": "搜索要添加的博客和新闻文章",
+        "insightsLoadFailed": "无法加载博客/新闻文章。",
+        "noResults": "没有匹配的文章。",
+        "draft": "草稿",
+        "missing": "未找到文章（{id}）",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "remove": "移除文章",
+        "sectionTitle": "精选案例研究与相关洞察",
+        "title": "版块标题",
+        "terraCaseStudiesHint": "最多 {max} 个案例研究，按此顺序。",
+        "terraInsightsHint": "最多 {max} 个。手动选择优先；剩余位置自动填入标题或摘要中提到 \"Terra\" 的最新文章。",
+        "texts": {
+          "featuredTitle": "相关版块标题",
+          "caseStudyTag": "案例研究标签",
+          "blogTag": "博客标签",
+          "newsTag": "新闻标签",
+          "readArticle": "阅读文章链接",
+          "readCaseStudy": "阅读案例链接",
+          "challengesLabel": "挑战标题",
+          "headingAll": "版块标题（全部作物）"
+        },
+        "insightsHintAll": "最多 {max} 个。手动选择优先；剩余位置自动填入最新已发布的博客/新闻文章。"
       }
     },
     "contactPage": {

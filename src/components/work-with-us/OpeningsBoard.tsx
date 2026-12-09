@@ -16,7 +16,7 @@ import {
   type PublicJobOpening,
   type SalaryRangeId,
 } from "@/lib/cms/careers/public";
-import { EMPLOYMENT_TYPES, SENIORITIES, type Seniority } from "@/lib/cms/careers/types";
+import type { CareersOptionListKey } from "@/lib/cms/careers/options";
 import { getWorldCountryByCode } from "@/lib/contact/world-countries";
 import { cn } from "@/lib/utils";
 import { fill, optLabel, type CareersView } from "./careers-view";
@@ -60,12 +60,22 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
   const rawSeniority = params.get("seniority") ?? "";
   const rawSalary = params.get("salary") ?? "";
   const on = c.filters;
+  // Any managed id (hidden included, so old links keep working).
+  const listed = (key: CareersOptionListKey, v: string) => Object.hasOwn(c.opt[key] ?? {}, v);
+  /** Facets present on openings, limited to visible managed options, in admin order; keeps the current pick. */
+  const managed = (key: CareersOptionListKey, values: string[], selected: string) => {
+    const order = c.order[key] ?? [];
+    const present = new Set(values);
+    const out = order.filter((id) => present.has(id));
+    if (selected && !out.includes(selected)) out.push(selected);
+    return out.map((id) => ({ value: id, label: optLabel(c, key, id) }));
+  };
   const raw: Record<Key, string> = {
     country: getWorldCountryByCode(rawCountry) ? rawCountry : "",
     q: params.get("q") ?? "",
     department: params.get("department") ?? "",
-    employmentType: (EMPLOYMENT_TYPES as readonly string[]).includes(rawType) ? rawType : "",
-    seniority: (SENIORITIES as readonly string[]).includes(rawSeniority) ? rawSeniority : "",
+    employmentType: listed("employmentType", rawType) ? rawType : "",
+    seniority: listed("seniority", rawSeniority) ? rawSeniority : "",
     salary: (SALARY_RANGE_IDS as readonly string[]).includes(rawSalary) ? rawSalary : "",
   };
   // A switched-off filter ignores its URL param.
@@ -74,20 +84,14 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
   ) as Record<Key, string>;
   const visible = Object.values(on).filter(Boolean).length;
 
-  const countries = useMemo(
-    () =>
-      countryFacets(openings)
-        .map((f) => ({ ...f, name: countryName(f.code, locale) }))
-        .sort((a, b) => a.name.localeCompare(b.name, locale)),
-    [openings, locale]
-  );
-  const departments = useMemo(() => departmentFacets(openings), [openings]);
-  const types = useMemo(() => employmentTypeFacets(openings), [openings]);
-  const seniorities = useMemo(() => seniorityFacets(openings), [openings]);
+  const countryFacetCodes = useMemo(() => countryFacets(openings).map((f) => f.code), [openings]);
+  const departmentFacetIds = useMemo(() => departmentFacets(openings).map((f) => f.name), [openings]);
+  const typeFacetIds = useMemo(() => employmentTypeFacets(openings).map((f) => f.value), [openings]);
+  const seniorityFacetIds = useMemo(() => seniorityFacets(openings).map((f) => f.value), [openings]);
   const salaries = useMemo(() => salaryRangeFacets(openings), [openings]);
   const results = filterPublicOpenings(openings, {
     ...current,
-    seniority: (current.seniority || undefined) as Seniority | undefined,
+    seniority: current.seniority || undefined,
     salaryRange: (current.salary || undefined) as SalaryRangeId | undefined,
   });
 
@@ -106,13 +110,12 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
 
   const chips: { key: Key; label: string }[] = [];
   if (current.q) chips.push({ key: "q", label: `"${current.q}"` });
-  if (current.country) chips.push({ key: "country", label: countryName(current.country, locale) });
+  const countryLabel = current.country ? c.opt.country?.[current.country] || countryName(current.country, locale) : "";
+  if (current.country) chips.push({ key: "country", label: countryLabel });
   if (current.department) chips.push({ key: "department", label: optLabel(c, "department", current.department) });
   if (current.employmentType) chips.push({ key: "employmentType", label: optLabel(c, "employmentType", current.employmentType) });
   if (current.seniority) chips.push({ key: "seniority", label: optLabel(c, "seniority", current.seniority) });
   if (current.salary) chips.push({ key: "salary", label: optLabel(c, "salary", current.salary) });
-
-  const countryLabel = current.country ? countryName(current.country, locale) : "";
 
   return (
     <div>
@@ -154,12 +157,10 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           label={x.filterCountry}
           value={current.country}
           anyLabel={x.filterAllCountries}
-          options={[
-            ...countries.map((c) => ({ value: c.code, label: c.name })),
-            ...(current.country && !countries.some((c) => c.code === current.country)
-              ? [{ value: current.country, label: countryLabel }]
-              : []),
-          ]}
+          options={managed("country", countryFacetCodes, current.country).map((o) => ({
+            ...o,
+            label: o.label === o.value ? countryName(o.value, locale) : o.label,
+          }))}
           onChange={(v) => update({ country: v })}
         /> : null}
         {on.department ? <FilterSelect
@@ -167,7 +168,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           label={x.filterDepartment}
           value={current.department}
           anyLabel={x.filterAllDepartments}
-          options={departments.map((d) => ({ value: d.name, label: optLabel(c, "department", d.name) }))}
+          options={managed("department", departmentFacetIds, current.department)}
           onChange={(v) => update({ department: v })}
         /> : null}
         {on.employmentType ? <FilterSelect
@@ -175,7 +176,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           label={x.filterEmploymentType}
           value={current.employmentType}
           anyLabel={x.filterAny}
-          options={types.map((f) => ({ value: f.value, label: optLabel(c, "employmentType", f.value) }))}
+          options={managed("employmentType", typeFacetIds, current.employmentType)}
           onChange={(v) => update({ employmentType: v })}
         /> : null}
         {on.seniority ? <FilterSelect
@@ -183,7 +184,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           label={x.filterSeniority}
           value={current.seniority}
           anyLabel={x.filterAny}
-          options={seniorities.map((f) => ({ value: f.value, label: optLabel(c, "seniority", f.value) }))}
+          options={managed("seniority", seniorityFacetIds, current.seniority)}
           onChange={(v) => update({ seniority: v })}
         /> : null}
         {on.salary ? <FilterSelect

@@ -246,7 +246,8 @@
     "approvalsReview": "To review",
     "approvalsMine": "My requests",
     "accessApprovals": "Approval workflow",
-    "contactPage": "Contact page"
+    "contactPage": "Contact page",
+    "careersOptions": "Filters & options"
   },
   "filters": {
     "title": "Filters",
@@ -1995,7 +1996,11 @@
           "positionsMin": "At least one position is required.",
           "slugRequired": "A slug is required.",
           "slugReserved": "This slug is reserved. Choose a different one.",
-          "salaryNegative": "Salary cannot be negative."
+          "salaryNegative": "Salary cannot be negative.",
+          "invalidOption_country": "Choose a country from Careers → Filters & options.",
+          "invalidOption_department": "Choose a department from Careers → Filters & options.",
+          "invalidOption_employmentType": "Choose an employment type from Careers → Filters & options.",
+          "invalidOption_seniority": "Choose an experience level from Careers → Filters & options."
         }
       },
       "resultCount": "{count, plural, one {# opening} other {# openings}}"
@@ -2409,6 +2414,37 @@
       "loadFailed": "Could not load Careers page settings",
       "discardTitle": "Discard unsaved changes?",
       "discardBody": "All edits since the last save will be lost."
+    },
+    "options": {
+      "title": "Careers filters & options",
+      "description": "Manage the countries, departments, employment types and experience levels used by job openings and the public Work With Us filters.",
+      "lists": {
+        "country": "Countries",
+        "department": "Departments",
+        "employmentType": "Employment types",
+        "seniority": "Experience levels"
+      },
+      "showFilter": "Show filter on the public page",
+      "countryHint": "Labels are optional; blank uses the country name in each language.",
+      "labelHint": "English is required; blank translations fall back to English.",
+      "empty": "No options yet.",
+      "hiddenBadge": "Hidden",
+      "usedBy": "{count, plural, =0 {Not used} one {Used by # opening} other {Used by # openings}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "hide": "Hide (keep for existing openings)",
+      "show": "Show",
+      "delete": "Delete",
+      "deleteBlocked": "{count, plural, one {Used by # opening — hide it instead} other {Used by # openings — hide it instead}}",
+      "addCountry": "Add a country…",
+      "newLabel": "New option (English label)",
+      "add": "Add",
+      "invalidId": "Enter a valid option.",
+      "duplicateId": "This option already exists.",
+      "save": "Save options",
+      "saved": "Options saved.",
+      "saveFailed": "Could not save the options.",
+      "inUseError": "Some options are used by openings and cannot be deleted: {ids}. Hide them instead."
     }
   },
   "settings": {
@@ -3343,6 +3379,38 @@
           "noTitle": "No English title",
           "noTags": "No tags"
         }
+      },
+      "related": {
+        "textsItem": "Solutions page texts",
+        "textsHint": "Labels on the Solutions page (crop filters and the related section). Card labels are also used on Oboya Terra.",
+        "ctaImage": "Background image",
+        "caseStudies": "Featured case studies",
+        "insights": "Related insights (blog & news)",
+        "insightsHint": "Up to {max}. Your picks come first; free slots auto-fill with the newest published posts tagged with this crop.",
+        "insightsEmpty": "No manual picks — filled automatically.",
+        "insightsSearch": "Search blog and news posts to add",
+        "insightsLoadFailed": "Could not load blog/news posts.",
+        "noResults": "No matching posts.",
+        "draft": "Draft",
+        "missing": "Post not found ({id})",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove post",
+        "sectionTitle": "Featured Case Studies & Related Insights",
+        "title": "Section title",
+        "terraCaseStudiesHint": "Up to {max} case studies, in this order.",
+        "terraInsightsHint": "Up to {max}. Your picks come first; free slots auto-fill with the newest posts that mention \"Terra\" in the title or excerpt.",
+        "texts": {
+          "featuredTitle": "Related section title",
+          "caseStudyTag": "Case study tag",
+          "blogTag": "Blog tag",
+          "newsTag": "News tag",
+          "readArticle": "Read article link",
+          "readCaseStudy": "Read case study link",
+          "challengesLabel": "Challenges heading",
+          "headingAll": "Section heading (All Crops)"
+        },
+        "insightsHintAll": "Up to {max}. Your picks come first; free slots auto-fill with the newest published blog/news posts."
       }
     },
     "contactPage": {

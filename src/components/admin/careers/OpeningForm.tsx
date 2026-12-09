@@ -12,10 +12,6 @@ import { Switch } from "@/components/ui/switch";
 import { slugify } from "@/lib/cms/slugify";
 import type { CmsLocale, CmsUser } from "@/lib/cms/types";
 import {
-  CAREER_COUNTRIES,
-  CAREER_DEPARTMENTS,
-  SELECTABLE_EMPLOYMENT_TYPES,
-  SELECTABLE_SENIORITIES,
   OPENING_STATUSES,
   SALARY_PERIODS,
   WORK_MODELS,
@@ -23,6 +19,7 @@ import {
   type OpeningLocalizedField,
 } from "@/lib/cms/careers/types";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
+import { defaultCareersOptions, type CareersOptionListKey, type CareersOptions } from "@/lib/cms/careers/options";
 import { Field } from "./Field";
 import { OpeningStatusPill } from "./OpeningStatusPill";
 
@@ -111,6 +108,41 @@ export function OpeningForm({
     set({ [field]: { ...opening[field], [loc]: value } } as Partial<JobOpening>);
   const num = (v: string) => (v === "" ? undefined : Number(v));
   const f = (key: string) => t(`fields.${key}`);
+  // Managed lists (Careers -> Filters & options); defaults until loaded.
+  const [managed, setManaged] = useState<CareersOptions>(defaultCareersOptions);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/cms/careers/options", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { options?: CareersOptions } | null) => {
+        if (alive && data?.options) setManaged(data.options);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  /** Visible managed ids in admin order; the stored value stays selectable even when hidden/legacy. */
+  const managedSelect = (
+    key: Exclude<CareersOptionListKey, "country">,
+    value: string | undefined,
+    onPick: (v: string | undefined) => void
+  ) => {
+    const items = managed.lists[key];
+    const ids = items.filter((i) => !i.hidden).map((i) => i.id);
+    if (value && !ids.includes(value)) ids.push(value);
+    const label = (id: string) => items.find((i) => i.id === id)?.label.en || id;
+    return (
+      <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
+        <option value="">—</option>
+        {ids.map((id) => (
+          <option key={id} value={id}>
+            {label(id)}
+          </option>
+        ))}
+      </select>
+    );
+  };
 
   const enumSelect = (
     value: string | undefined,
@@ -131,9 +163,12 @@ export function OpeningForm({
       </select>
     );
   };
-  const countryOptions = WORLD_COUNTRIES.filter(
-    (c) => (CAREER_COUNTRIES as readonly string[]).includes(c.code) || c.code === opening.countryCode
-  );
+  const countryIds = managed.lists.country.filter((i) => !i.hidden).map((i) => i.id);
+  if (opening.countryCode && !countryIds.includes(opening.countryCode)) countryIds.push(opening.countryCode);
+  const countryOptions = countryIds.map((code) => {
+    const item = managed.lists.country.find((i) => i.id === code);
+    return { code, name: item?.label.en || WORLD_COUNTRIES.find((c) => c.code === code)?.name || code };
+  });
 
   return (
     <div className="space-y-6">
@@ -192,15 +227,13 @@ export function OpeningForm({
             />
           </Field>
           <Field label={f("department")}>
-            {enumSelect(opening.department, CAREER_DEPARTMENTS, "department", (v) => set({ department: v }))}
+            {managedSelect("department", opening.department, (v) => set({ department: v }))}
           </Field>
           <Field label={f("employmentType")}>
-            {enumSelect(opening.employmentType, SELECTABLE_EMPLOYMENT_TYPES, "employmentType", (v) =>
-              set({ employmentType: v as JobOpening["employmentType"] })
-            )}
+            {managedSelect("employmentType", opening.employmentType, (v) => set({ employmentType: v }))}
           </Field>
           <Field label={f("seniority")}>
-            {enumSelect(opening.seniority, SELECTABLE_SENIORITIES, "seniority", (v) => set({ seniority: v as JobOpening["seniority"] }))}
+            {managedSelect("seniority", opening.seniority, (v) => set({ seniority: v }))}
           </Field>
         </CardContent>
       </Card>

@@ -246,7 +246,8 @@
     "approvalsReview": "Por revisar",
     "approvalsMine": "Mis solicitudes",
     "accessApprovals": "Flujo de aprobación",
-    "contactPage": "Página de contacto"
+    "contactPage": "Página de contacto",
+    "careersOptions": "Filtros y opciones"
   },
   "filters": {
     "title": "Filtros",
@@ -1995,7 +1996,11 @@
           "positionsMin": "Se requiere al menos un puesto.",
           "slugRequired": "El slug es obligatorio.",
           "slugReserved": "Este slug está reservado. Elige otro.",
-          "salaryNegative": "El salario no puede ser negativo."
+          "salaryNegative": "El salario no puede ser negativo.",
+          "invalidOption_country": "Elige un país en Empleo → Filtros y opciones.",
+          "invalidOption_department": "Elige un departamento en Empleo → Filtros y opciones.",
+          "invalidOption_employmentType": "Elige un tipo de empleo en Empleo → Filtros y opciones.",
+          "invalidOption_seniority": "Elige un nivel de experiencia en Empleo → Filtros y opciones."
         }
       },
       "resultCount": "{count, plural, one {# vacante} other {# vacantes}}"
@@ -2409,6 +2414,37 @@
       "loadFailed": "No se pudieron cargar los ajustes de la página Carreras",
       "discardTitle": "¿Descartar los cambios sin guardar?",
       "discardBody": "Se perderán todas las ediciones desde el último guardado."
+    },
+    "options": {
+      "title": "Filtros y opciones de empleo",
+      "description": "Gestiona los países, departamentos, tipos de empleo y niveles de experiencia usados por las vacantes y los filtros públicos de Trabaja con nosotros.",
+      "lists": {
+        "country": "Países",
+        "department": "Departamentos",
+        "employmentType": "Tipos de empleo",
+        "seniority": "Niveles de experiencia"
+      },
+      "showFilter": "Mostrar filtro en la página pública",
+      "countryHint": "Las etiquetas son opcionales; en blanco se usa el nombre del país en cada idioma.",
+      "labelHint": "El inglés es obligatorio; las traducciones en blanco usan el inglés.",
+      "empty": "Aún no hay opciones.",
+      "hiddenBadge": "Oculto",
+      "usedBy": "{count, plural, =0 {Sin uso} one {Usado por # vacante} other {Usado por # vacantes}}",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "hide": "Ocultar (se mantiene en vacantes existentes)",
+      "show": "Mostrar",
+      "delete": "Eliminar",
+      "deleteBlocked": "{count, plural, one {Usado por # vacante — ocúltalo en su lugar} other {Usado por # vacantes — ocúltalo en su lugar}}",
+      "addCountry": "Añadir un país…",
+      "newLabel": "Nueva opción (etiqueta en inglés)",
+      "add": "Añadir",
+      "invalidId": "Introduce una opción válida.",
+      "duplicateId": "Esta opción ya existe.",
+      "save": "Guardar opciones",
+      "saved": "Opciones guardadas.",
+      "saveFailed": "No se pudieron guardar las opciones.",
+      "inUseError": "Algunas opciones están en uso por vacantes y no se pueden eliminar: {ids}. Ocúltalas en su lugar."
     }
   },
   "settings": {
@@ -3343,6 +3379,38 @@
           "noTitle": "Sin título en inglés",
           "noTags": "Sin etiquetas"
         }
+      },
+      "related": {
+        "textsItem": "Textos de la página Soluciones",
+        "textsHint": "Etiquetas de la página Soluciones (filtros de cultivo y sección relacionada). Las etiquetas de las tarjetas también se usan en Oboya Terra.",
+        "ctaImage": "Imagen de fondo",
+        "caseStudies": "Casos de estudio destacados",
+        "insights": "Insights relacionados (blog y noticias)",
+        "insightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes etiquetadas con este cultivo.",
+        "insightsEmpty": "Sin selecciones manuales: se completa automáticamente.",
+        "insightsSearch": "Buscar publicaciones del blog y noticias para agregar",
+        "insightsLoadFailed": "No se pudieron cargar las publicaciones.",
+        "noResults": "No hay publicaciones coincidentes.",
+        "draft": "Borrador",
+        "missing": "Publicación no encontrada ({id})",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "remove": "Quitar publicación",
+        "sectionTitle": "Casos de Estudio Destacados e Insights Relacionados",
+        "title": "Título de la sección",
+        "terraCaseStudiesHint": "Hasta {max} casos de estudio, en este orden.",
+        "terraInsightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes que mencionan \"Terra\" en el título o resumen.",
+        "texts": {
+          "featuredTitle": "Título de la sección relacionada",
+          "caseStudyTag": "Etiqueta de caso de estudio",
+          "blogTag": "Etiqueta de blog",
+          "newsTag": "Etiqueta de noticias",
+          "readArticle": "Enlace leer artículo",
+          "readCaseStudy": "Enlace leer caso de estudio",
+          "challengesLabel": "Título de desafíos",
+          "headingAll": "Título de la sección (Todos los cultivos)"
+        },
+        "insightsHintAll": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes del blog/noticias."
       }
     },
     "contactPage": {

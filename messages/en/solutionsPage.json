@@ -8,9 +8,12 @@
   "heroTitle": "Different crops, different markets and different operational realities. Every business faces unique challenges, but the objective remains the same: improve performance, protect quality, and support sustainable growth. Explore solutions tailored to your sector and designed to support every stage of your horticultural operation.",
   "backToSolutions": "All Solutions",
   "featured": {
-    "title": "Featured",
+    "title": "Featured Insights & Case Studies",
     "caseStudyTag": "Case Study",
-    "readArticle": "Read Article"
+    "readArticle": "Read Article",
+    "blogTag": "Blog",
+    "newsTag": "News",
+    "readCaseStudy": "Read Case Study"
   },
   "filters": {
     "all": "All Crops",

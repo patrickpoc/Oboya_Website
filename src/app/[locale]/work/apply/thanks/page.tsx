@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
-import { readCareersPageSettings } from "@/lib/cms/readers";
+import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
 import { ThanksContent } from "@/components/work-with-us/ThanksContent";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -18,7 +18,7 @@ export default async function TalentPoolThanksPage({ params }: Props) {
   setRequestLocale(locale);
   return (
     <SiteLayout navbarSolidTone="dark">
-      <ThanksContent talentPool c={resolveCareersView(await readCareersPageSettings(), locale)} />
+      <ThanksContent talentPool c={resolveCareersView(await readCareersPageSettings(), locale, await readCareersOptions())} />
     </SiteLayout>
   );
 }

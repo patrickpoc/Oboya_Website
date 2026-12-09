@@ -9,7 +9,7 @@ import { CareersHero } from "@/components/work-with-us/CareersHero";
 import { OpeningsBoard, OpeningsList } from "@/components/work-with-us/OpeningsBoard";
 import { Container } from "@/components/ui/container";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
-import { readCareersPageSettings } from "@/lib/cms/readers";
+import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
 import { routing } from "@/i18n/routing";
 import { listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 
@@ -37,7 +37,7 @@ export default async function WorkPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const [openings, settings] = await Promise.all([listPublicOpenings(locale), readCareersPageSettings()]);
-  const c = resolveCareersView(settings, locale);
+  const c = resolveCareersView(settings, locale, await readCareersOptions());
 
   return (
     <SiteLayout navbarSolidTone="dark">

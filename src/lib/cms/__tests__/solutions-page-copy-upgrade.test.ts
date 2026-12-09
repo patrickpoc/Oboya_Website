@@ -57,9 +57,8 @@ describe("solutions page copy upgrades", () => {
       ],
     });
     const byId = Object.fromEntries(out.crops.map((c) => [c.id, c]));
-    expect(byId.vegetables.description.en).toBe(
-      "Solutions that support efficient production, handling, packaging, and commercialization."
-    );
+    // Sector descriptions are no longer shown by default: previous defaults clear.
+    expect(byId.vegetables.description.en).toBe("");
     expect(byId.fruits.description.en).toBe("My own fruit text.");
   });
 

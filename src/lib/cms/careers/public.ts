@@ -1,5 +1,6 @@
 import type { LocalizedString } from "@/lib/cms/types";
 import { pickLocalized } from "@/lib/cms/utils";
+import { jsonLdEmploymentType } from "./options";
 import type {
   EmploymentType,
   JobOpening,
@@ -184,15 +185,6 @@ export function salaryRangeFacets(list: PublicJobOpening[]): { id: SalaryRangeId
   return SALARY_RANGE_IDS.filter((id) => counts.has(id)).map((id) => ({ id, count: counts.get(id) as number }));
 }
 
-const JSON_LD_EMPLOYMENT: Record<EmploymentType, string> = {
-  full_time: "FULL_TIME",
-  freelance: "CONTRACTOR",
-  part_time: "PART_TIME",
-  contract: "CONTRACTOR",
-  temporary: "TEMPORARY",
-  internship: "INTERN",
-  apprenticeship: "OTHER",
-};
 const JSON_LD_PERIOD: Record<SalaryPeriod, string> = { hour: "HOUR", month: "MONTH", year: "YEAR" };
 
 export interface JobPostingOrg {
@@ -229,7 +221,7 @@ export function buildJobPostingJsonLd(
     },
   };
   if (dto.closeAt) ld.validThrough = dto.closeAt;
-  if (dto.employmentType) ld.employmentType = JSON_LD_EMPLOYMENT[dto.employmentType];
+  if (dto.employmentType) ld.employmentType = jsonLdEmploymentType(dto.employmentType);
   if (dto.countryCode) {
     ld.jobLocation = {
       "@type": "Place",

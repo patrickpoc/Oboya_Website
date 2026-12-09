@@ -155,6 +155,7 @@ export const adminNavigation: AdminNavItem[] = [
     children: [
       { labelKey: "jobOpenings", label: "Job Openings", href: "/admin/careers/openings" },
       { labelKey: "applications", label: "Applications", href: "/admin/careers/applications" },
+      { labelKey: "careersOptions", label: "Filters & options", href: "/admin/careers/options" },
       { labelKey: "pageSettings", label: "Page settings", href: "/admin/careers/page-settings" },
     ],
   },

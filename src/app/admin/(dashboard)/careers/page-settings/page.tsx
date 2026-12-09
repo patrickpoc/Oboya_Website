@@ -218,7 +218,8 @@ export default function CareersPageSettingsAdmin() {
                         <>
                           <p className="text-xs text-muted-foreground">{t("filtersHint")}</p>
                           <div className="grid gap-2 sm:grid-cols-2">
-                            {CAREERS_FILTER_KEYS.map((fk) => (
+                            {/* Country / department / employment type / experience level: Careers -> Filters & options. */}
+                            {CAREERS_FILTER_KEYS.filter((fk) => fk === "salary").map((fk) => (
                               <label key={fk} className="flex items-center gap-2 text-sm">
                                 <Switch
                                   checked={settings.filtersEnabled[fk]}

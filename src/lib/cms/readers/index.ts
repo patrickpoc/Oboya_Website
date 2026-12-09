@@ -23,6 +23,7 @@ import { readOboyaTerraSettingsDurable } from "@/lib/cms/server/oboya-terra.serv
 import { readCaseStudiesPageSettingsDurable } from "@/lib/cms/server/case-studies-page.server";
 import { readBlogPageSettingsDurable } from "@/lib/cms/server/blog-page.server";
 import { readCareersPageSettingsDurable } from "@/lib/cms/server/careers-page.server";
+import { readCareersOptionsDurable } from "@/lib/cms/server/careers-options.server";
 import { readNewsPageSettingsDurable } from "@/lib/cms/server/news-page.server";
 import { readHeaderSettingsDurable } from "@/lib/cms/server/header.server";
 import { readFooterSettingsDurable } from "@/lib/cms/server/footer.server";
@@ -146,6 +147,8 @@ export const readCaseStudiesPageSettings = cache(async () => readCaseStudiesPage
 export const readBlogPageSettings = cache(async () => readBlogPageSettingsDurable());
 /** Careers (/work) static copy, list items, filter toggles and option labels. Tolerant: defaults equal current messages. */
 export const readCareersPageSettings = cache(async () => readCareersPageSettingsDurable());
+/** Careers managed option lists (country, department, employment type, experience level) + filter toggles. */
+export const readCareersOptions = cache(async () => readCareersOptionsDurable());
 export const readNewsPageSettings = cache(async () => readNewsPageSettingsDurable());
 
 /** Site header, locale-resolved (tolerant read; defaults equal the previous hard-coded header). */
