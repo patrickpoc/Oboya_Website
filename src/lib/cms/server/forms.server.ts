@@ -336,6 +336,12 @@ async function highestQuoteSequence(prefix: string): Promise<number> {
   );
 }
 
+/** Next free per-market reference (OBOYA-BR-7). Callers retry on a unique-index collision. */
+export async function nextQuoteReference(countryCode: string): Promise<string> {
+  const prefix = quoteReferencePrefix(countryCode);
+  return `${prefix}${(await highestQuoteSequence(prefix)) + 1}`;
+}
+
 /**
  * Stores a quote with a per-market sequential reference (OBOYA-BR-1, OBOYA-BR-2, OBOYA-US-1…).
  * The unique index on data->>referenceId turns a concurrent collision into a retry.

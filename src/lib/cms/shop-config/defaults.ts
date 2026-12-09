@@ -1,6 +1,8 @@
 import type { ShopCountry, ShopLocalizedText, SortOption, ViewMode } from "@/lib/shop/types";
 import {
   SHOP_CONFIG_PAGE_SIZES,
+  SHOP_CONFIG_QUOTE_REMINDER_RANGE,
+  SHOP_CONFIG_QUOTE_VALIDITY_RANGE,
   SHOP_CONFIG_RFQ_FIELD_KEYS,
   SHOP_HOME_MAX_BANNERS,
   SHOP_HOME_MAX_TRUST_ITEMS,
@@ -76,6 +78,7 @@ export function defaultTrustItems(): ShopConfigTrustItem[] {
 }
 
 export const DEFAULT_SHOP_CONFIG: ShopConfig = {
+  header: { quickLinks: { offers: false, bestSellers: false, quote: false } },
   catalog: {
     defaultViewMode: "grid",
     defaultSort: "relevance",
@@ -83,6 +86,9 @@ export const DEFAULT_SHOP_CONFIG: ShopConfig = {
   },
   rfq: {
     enabled: true,
+    requireAccount: true,
+    quoteValidityDays: 15,
+    quoteReminderDays: 3,
     fields: defaultRfqFields(),
     introI18n: emptyLocalized(),
     confirmationI18n: emptyLocalized(),
@@ -231,6 +237,16 @@ export type NormalizeShopConfigOptions = {
   countries?: ShopCountry[];
 };
 
+function clampInt(
+  value: unknown,
+  range: { min: number; max: number },
+  fallback: number
+): number {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof n !== "number" || !Number.isFinite(n)) return fallback;
+  return Math.min(range.max, Math.max(range.min, Math.round(n)));
+}
+
 /**
  * Fill defaults, clamp enums, and optionally drop invalid market country/currency.
  */
@@ -242,6 +258,7 @@ export function normalizeShopConfig(
   const catalogRaw = asRecord(root.catalog);
   const rfqRaw = asRecord(root.rfq);
   const homeRaw = asRecord(root.home);
+  const quickRaw = asRecord(asRecord(root.header).quickLinks);
   const marketRaw = asRecord(root.market);
   const fieldsRaw = asRecord(rfqRaw.fields);
 
@@ -302,6 +319,13 @@ export function normalizeShopConfig(
     : { ...emptyBanner(), enabled: false };
 
   return {
+    header: {
+      quickLinks: {
+        offers: quickRaw.offers === true,
+        bestSellers: quickRaw.bestSellers === true,
+        quote: quickRaw.quote === true,
+      },
+    },
     catalog: {
       defaultViewMode: VIEW_MODES.includes(viewMode as ViewMode)
         ? (viewMode as ViewMode)
@@ -316,6 +340,20 @@ export function normalizeShopConfig(
         typeof rfqRaw.enabled === "boolean"
           ? rfqRaw.enabled
           : DEFAULT_SHOP_CONFIG.rfq.enabled,
+      requireAccount:
+        typeof rfqRaw.requireAccount === "boolean"
+          ? rfqRaw.requireAccount
+          : DEFAULT_SHOP_CONFIG.rfq.requireAccount,
+      quoteValidityDays: clampInt(
+        rfqRaw.quoteValidityDays,
+        SHOP_CONFIG_QUOTE_VALIDITY_RANGE,
+        DEFAULT_SHOP_CONFIG.rfq.quoteValidityDays
+      ),
+      quoteReminderDays: clampInt(
+        rfqRaw.quoteReminderDays,
+        SHOP_CONFIG_QUOTE_REMINDER_RANGE,
+        DEFAULT_SHOP_CONFIG.rfq.quoteReminderDays
+      ),
       fields,
       introI18n: normalizeLocalized(rfqRaw.introI18n),
       confirmationI18n: normalizeLocalized(rfqRaw.confirmationI18n),

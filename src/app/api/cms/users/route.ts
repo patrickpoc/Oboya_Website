@@ -3,8 +3,10 @@ import {
   createCmsUserDurable,
   listCmsUsersDurable,
 } from "@/lib/cms/server/users.server";
+import { isCustomerEmail } from "@/lib/cms/server/account-identity.server";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import { isValidRoleId } from "@/lib/cms/permissions/access-types";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { CmsLocale, CmsRole } from "@/lib/cms/types";
 
 export async function GET() {
@@ -55,6 +57,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Only Super Admins can assign the Super Admin role" },
         { status: 403 }
+      );
+    }
+
+    // Shop customers and staff never share an e-mail (plan 2.2).
+    if (isSupabaseConfigured() && (await isCustomerEmail(body.email))) {
+      return NextResponse.json(
+        { error: "customer_account", code: "customer_account" },
+        { status: 409 }
       );
     }
 

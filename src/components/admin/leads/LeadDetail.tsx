@@ -230,6 +230,9 @@ export function LeadDetail({
   };
 
   const tags = submission.tags ?? [];
+  const linkedOrderId = /^[0-9a-f-]{36}$/i.test(String(submission.data.customerOrderId ?? ""))
+    ? String(submission.data.customerOrderId)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -263,6 +266,15 @@ export function LeadDetail({
         ) : null}
       </header>
 
+      {linkedOrderId ? (
+        <div role="note" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-oboya-blue/30 bg-oboya-soft-white p-3 text-sm text-oboya-blue-dark">
+          <span>{t("detail.linkedOrder")}</span>
+          <Link href={`/admin/orders/${linkedOrderId}`} className="font-semibold text-oboya-blue-light hover:underline">
+            {t("detail.openOrder")}
+          </Link>
+        </div>
+      ) : null}
+
       {canEdit ? (
         <div className="flex flex-wrap gap-3">
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -288,7 +300,8 @@ export function LeadDetail({
             {tCommon("status")}
             <select
               value={submission.status}
-              disabled={saving}
+              disabled={saving || Boolean(linkedOrderId)}
+              title={linkedOrderId ? t("detail.statusManagedByOrder") : undefined}
               onChange={(e) => void patch({ status: e.target.value as FormSubmissionStatus })}
               className="h-8 rounded-md border border-border/70 bg-white px-2 text-xs text-oboya-blue-dark"
             >
@@ -491,7 +504,7 @@ export function LeadDetail({
             {t("detail.reply")}
           </Button>
         ) : null}
-        {canEdit && submission.status !== "replied" ? (
+        {canEdit && !linkedOrderId && submission.status !== "replied" ? (
           <Button type="button" variant="outline" className="rounded-full" onClick={() => void patch({ status: "replied" })}>
             {t("detail.markReplied")}
           </Button>

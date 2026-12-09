@@ -30,15 +30,15 @@ export const HOME_I18N = {
       "助力园艺行业卓越发展。\n从育苗到零售终端，Oboya 帮助种植者与合作伙伴提升绩效、保障品质并强化供应链——兼具全球实力与本地支持。"
     ),
     ctaPrimary: homeLoc(
-      "Request a quote",
-      "Solicitar orçamento",
-      "Solicitar presupuesto",
+      "Request a Quote",
+      "Solicitar Orçamento",
+      "Solicitar Presupuesto",
       "索取报价"
     ),
     ctaSecondary: homeLoc(
-      "Explore solutions",
-      "Explorar soluções",
-      "Explorar soluciones",
+      "Explore Solutions",
+      "Explorar Soluções",
+      "Explorar Soluciones",
       "探索解决方案"
     ),
   },
@@ -105,7 +105,7 @@ export const HOME_I18N = {
       "Historias y fortalezas que definen cómo colaboramos con productores en todo el mundo.",
       "彰显我们如何与全球种植者合作的实力与故事。"
     ),
-    ctaLabel: homeLoc("Learn more", "Saiba mais", "Saber más", "了解更多"),
+    ctaLabel: homeLoc("Learn More", "Saiba Mais", "Saber Más", "了解更多"),
     item1Title: homeLoc(
       "One Partner Across the Entire Value Chain",
       "Um parceiro em toda a cadeia de valor",
@@ -153,8 +153,8 @@ export const HOME_I18N = {
     title: homeLoc("", "", "", ""),
     cta: homeLoc(
       "Explore Solutions",
-      "Explorar soluções",
-      "Explorar soluciones",
+      "Explorar Soluções",
+      "Explorar Soluciones",
       "探索解决方案"
     ),
     flowersTitle: homeLoc("Flowers", "Flores", "Flores", "花卉"),

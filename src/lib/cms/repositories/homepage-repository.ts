@@ -266,7 +266,7 @@ const defaultSettings = (): HomepageSettings => ({
     description: H.hero.description,
     ctaPrimary: {
       label: H.hero.ctaPrimary,
-      href: "/contact",
+      href: "/contact#contact-form",
     },
     ctaSecondary: {
       label: H.hero.ctaSecondary,

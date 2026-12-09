@@ -38,6 +38,7 @@ const CASDOOR_ERRORS = new Set([
   "casdoor_account_type_not_allowed",
   "casdoor_organization_not_allowed",
   "casdoor_failed",
+  "customer_account",
 ]);
 
 export function AdminLoginForm({

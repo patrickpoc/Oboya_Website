@@ -1,0 +1,761 @@
+{
+  "metaTitle": "Iniciar sesión o crear cuenta",
+  "metaDescription": "Inicia sesión en tu cuenta Oboya con un código de un solo uso. Sin contraseña.",
+  "login": {
+    "back": "Volver a la Tienda",
+    "title": "Iniciar sesión o crear cuenta",
+    "lead": "Introduce tu correo electrónico y te enviaremos un código por correo.",
+    "country": "País",
+    "countryHint": "Lo usamos para mostrar los documentos y formatos correctos para tu mercado.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "tu@empresa.com",
+    "sendCode": "Enviar Código",
+    "sending": "Enviando...",
+    "privacy": "Al continuar, aceptas el aviso de privacidad.",
+    "privacyLink": "Leer aviso",
+    "codeTitle": "Introduce el código del correo",
+    "codeLead": "Si este correo puede recibir mensajes, un código va en camino a {email}.",
+    "codeLabel": "Código del correo",
+    "verify": "Verificar y continuar",
+    "verifying": "Verificando...",
+    "edit": "Cambiar correo",
+    "resend": "Reenviar Código",
+    "resendIn": "Reenviar Código en {seconds} s",
+    "resent": "Se solicitó un nuevo código.",
+    "captchaRequired": "Completa la verificación de seguridad.",
+    "errors": {
+      "email": "Ingresa un correo válido.",
+      "country": "Selecciona tu país.",
+      "code": "Introduce el código que recibiste por correo.",
+      "send": "No pudimos enviar el código. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "invalidCode": "Este código no es válido o ha caducado. Solicita uno nuevo.",
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "auth": "No se pudo completar el inicio de sesión. Solicita un nuevo código.",
+      "passwordRequired": "Introduce tu contraseña.",
+      "invalidCredentials": "El correo o la contraseña son incorrectos.",
+      "reauth": "Por tu seguridad, solicita un nuevo código por correo e inténtalo de nuevo."
+    },
+    "or": "o",
+    "oauth": {
+      "google": "Continuar con Google",
+      "microsoft": "Continuar con Microsoft",
+      "error": "No pudimos iniciar el acceso. Inténtalo de nuevo."
+    },
+    "signInTitle": "Iniciar sesión",
+    "signInLead": "Accede a tus pedidos, cotizaciones y datos de la empresa.",
+    "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "signIn": "Iniciar Sesión",
+    "signingIn": "Iniciando sesión...",
+    "createAccount": "Crear Cuenta",
+    "useCode": "Iniciar sesión con un código por correo",
+    "backToSignIn": "Volver a Iniciar Sesión",
+    "start": {
+      "create": {
+        "title": "Crea tu cuenta",
+        "lead": "Elige tu país e introduce tu correo. Te enviaremos un código por correo para confirmarlo."
+      },
+      "code": {
+        "title": "Iniciar sesión con un código por correo",
+        "lead": "Introduce tu correo y te enviaremos un código por correo."
+      },
+      "reset": {
+        "title": "Restablece tu contraseña",
+        "lead": "Introduce tu correo y te enviaremos un código por correo. Después podrás elegir una nueva contraseña."
+      }
+    },
+    "newPassword": {
+      "resetTitle": "Elige una nueva contraseña",
+      "lead": "La usarás para iniciar sesión la próxima vez. Si la olvidas, aún podrás pedir un código por correo.",
+      "strength": {
+        "short": "Demasiado corta: usa al menos {min} caracteres.",
+        "ok": "Bien. Cuanto más larga, más segura.",
+        "strong": "Segura."
+      },
+      "save": "Guardar Contraseña y Continuar",
+      "saving": "Guardando..."
+    }
+  },
+  "staffAccount": {
+    "title": "Cuenta de equipo detectada",
+    "body": "Este correo pertenece a una cuenta del equipo Oboya. Usa el acceso del panel administrativo.",
+    "cta": "Ir al Acceso Administrativo"
+  },
+  "password": {
+    "securityMetaTitle": "Seguridad",
+    "newPassword": "Nueva contraseña",
+    "hint": "Mínimo {min} caracteres. Cuanto más larga, mejor; unas cuantas palabras al azar funcionan bien.",
+    "errors": {
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "tooShort": "Usa al menos {min} caracteres.",
+      "tooLong": "Esta contraseña es demasiado larga.",
+      "breached": "Esta contraseña apareció en una filtración de datos. Elige otra.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "security": {
+    "title": "Seguridad",
+    "lead": "Administra cómo inicias sesión.",
+    "passwordTitle": "Contraseña",
+    "passwordLead": "Define o cambia tu contraseña. Aún podrás iniciar sesión con un código por correo.",
+    "save": "Guardar Contraseña",
+    "saving": "Guardando...",
+    "saved": "Contraseña actualizada.",
+    "back": "Volver a la Cuenta"
+  },
+  "nav": {
+    "label": "Navegación de la cuenta",
+    "overview": "Resumen",
+    "orders": "Pedidos",
+    "company": "Empresa",
+    "profile": "Perfil",
+    "actionBadge": "{count, plural, one {# elemento requiere tu acción} other {# elementos requieren tu acción}}",
+    "incompleteBadge": "Registro incompleto",
+    "team": "Equipo"
+  },
+  "shell": {
+    "title": "Mi cuenta",
+    "signedInAs": "Sesión iniciada como {name}"
+  },
+  "completeness": {
+    "title": "Completa tu registro",
+    "titleCount": "Completa tu registro (faltan {count})",
+    "body": "Para enviar solicitudes de cotización en {country} aún necesitamos: {fields}.",
+    "cta": "Completar Ahora",
+    "done": "Tu registro está completo.",
+    "fields": {
+      "country": "país",
+      "fullName": "tu nombre",
+      "phone": "teléfono",
+      "accountType": "tipo de cuenta",
+      "legalName": "razón social",
+      "billingAddress": "dirección de facturación",
+      "document": "documento de la empresa"
+    },
+    "backToCheckout": "Volver al Checkout"
+  },
+  "dashboard": {
+    "metaTitle": "Mi cuenta",
+    "title": "Hola, {name}",
+    "titleNoName": "Bienvenido",
+    "lead": "Sigue tus solicitudes de cotización, revisa propuestas y mantén actualizados los datos de tu empresa.",
+    "actionTitle": "Acción requerida",
+    "actionQuote": "Cotización {reference} lista{validUntil, select, none {} other { · válida hasta {validUntil}}}",
+    "actionMessages": "{count, plural, one {# mensaje nuevo} other {# mensajes nuevos}} en {reference}",
+    "review": "Revisar",
+    "read": "Leer",
+    "allClear": "Todo al día. Nada requiere tu atención por ahora.",
+    "recentTitle": "Solicitudes recientes",
+    "seeAll": "Ver Todas",
+    "quickTitle": "Accesos rápidos",
+    "quick": {
+      "shop": "Explorar la Tienda",
+      "orders": "Mis solicitudes",
+      "company": "Empresa y documentos",
+      "profile": "Perfil y notificaciones"
+    },
+    "noOrdersTitle": "Aún no hay solicitudes",
+    "noOrdersBody": "Agrega productos a tu lista de cotización y envía tu primera solicitud.",
+    "goShop": "Ir a la Tienda"
+  },
+  "orders": {
+    "metaTitle": "Mis solicitudes",
+    "title": "Solicitudes",
+    "lead": "Solicitudes de cotización enviadas desde esta cuenta y su estado.",
+    "tabs": {
+      "orders": "Solicitudes",
+      "history": "Historial"
+    },
+    "filters": {
+      "label": "Filtrar por estado",
+      "all": "Todas",
+      "open": "Abiertas",
+      "action": "Requieren acción",
+      "closed": "Cerradas"
+    },
+    "search": {
+      "label": "Buscar por referencia o SKU",
+      "placeholder": "Referencia o SKU",
+      "submit": "Buscar",
+      "clear": "Borrar búsqueda"
+    },
+    "count": "{count, plural, =0 {Sin solicitudes} one {# solicitud} other {# solicitudes}}",
+    "items": "{count, plural, one {# artículo} other {# artículos}}",
+    "sent": "Enviada el {date}",
+    "updated": "Actualizada el {date}",
+    "validUntil": "Válida hasta {date}",
+    "quoteVersion": "Cotización v{version}",
+    "unread": "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+    "view": "Ver Solicitud",
+    "empty": {
+      "title": "Aún no hay solicitudes",
+      "body": "Los productos que agregues a tu lista de cotización y envíes aparecen aquí.",
+      "filtered": "Ninguna solicitud coincide con este filtro.",
+      "cta": "Ir a la Tienda",
+      "clearFilters": "Borrar filtros"
+    },
+    "loadError": "No pudimos cargar tus solicitudes. Inténtalo de nuevo."
+  },
+  "history": {
+    "title": "Historial",
+    "lead": "Solicitudes de cotización enviadas con este correo antes de que tuvieras una cuenta. Solo lectura.",
+    "legacyHint": "Enviada antes de que tuvieras una cuenta",
+    "empty": "No se encontraron solicitudes anteriores para este correo.",
+    "relink": "Buscar Solicitudes Anteriores",
+    "relinking": "Buscando...",
+    "relinked": "{count, plural, =0 {No se encontraron solicitudes nuevas.} one {# solicitud vinculada.} other {# solicitudes vinculadas.}}",
+    "view": "Ver Detalles",
+    "detailTitle": "Solicitud {reference}",
+    "yourMessage": "Tu mensaje",
+    "itemsTitle": "Artículos",
+    "quantity": "Cant. {quantity}",
+    "status": {
+      "received": "Recibida",
+      "inReview": "En revisión",
+      "replied": "Respondida",
+      "closedWon": "Cerrada – ganada",
+      "closed": "Cerrada"
+    },
+    "noReference": "Sin referencia",
+    "itemsCount": "{count, plural, one {# artículo} other {# artículos}}"
+  },
+  "status": {
+    "submitted": "Recibida",
+    "under_review": "En revisión",
+    "quoted": "Cotización lista",
+    "revision_requested": "Revisión solicitada",
+    "accepted": "Aceptada",
+    "declined": "Rechazada",
+    "expired": "Vencida",
+    "cancelled": "Cancelada",
+    "in_production": "En producción",
+    "shipped": "Enviada",
+    "delivered": "Entregada",
+    "closed": "Cerrada"
+  },
+  "order": {
+    "metaTitle": "Solicitud {reference}",
+    "back": "Todas las Solicitudes",
+    "reference": "Referencia",
+    "sentOn": "Enviada el {date}",
+    "contact": "Tu contacto: {name}",
+    "itemsTitle": "Artículos ({count})",
+    "notesTitle": "Tus notas",
+    "qty": "Cant.",
+    "sku": "SKU {sku}",
+    "pricePending": "Precio por cotización",
+    "nextAction": {
+      "quotedTitle": "Tu cotización está lista",
+      "quotedBody": "Revisa la cotización v{version}{validUntil, select, none {} other {, válida hasta {validUntil}}}. Acéptala, pide cambios o recházala.",
+      "submittedTitle": "Solicitud recibida",
+      "submittedBody": "Nuestro equipo revisará tu solicitud y te responderá con una cotización.",
+      "underReviewTitle": "En revisión",
+      "underReviewBody": "{name, select, none {Nuestro equipo está} other {{name} está}} preparando tu cotización.",
+      "revisionTitle": "Revisión solicitada",
+      "revisionBody": "Estamos preparando una cotización actualizada.",
+      "acceptedTitle": "Cotización aceptada",
+      "acceptedBody": "Gracias. Nuestro equipo se pondrá en contacto contigo sobre los siguientes pasos.",
+      "expiredTitle": "Cotización vencida",
+      "expiredBody": "Esta cotización ya no es válida. Envíanos un mensaje para renovarla o haz una nueva solicitud.",
+      "closedTitle": "Solicitud cerrada",
+      "closedBody": "Esta solicitud está cerrada. Puedes solicitar los mismos artículos de nuevo.",
+      "accept": "Aceptar cotización",
+      "decline": "Rechazar",
+      "requestRevision": "Pedir Cambios",
+      "cancel": "Cancelar solicitud",
+      "requestAgain": "Solicitar de Nuevo"
+    },
+    "accept": {
+      "title": "Aceptar cotización v{version}",
+      "body": "Al aceptar, confirmas los artículos, cantidades y condiciones cotizados para {reference}.",
+      "consent": "Confirmo esta aceptación en nombre de mi empresa.",
+      "confirm": "Aceptar cotización",
+      "working": "Aceptando..."
+    },
+    "decline": {
+      "title": "Rechazar cotización",
+      "body": "Cuéntanos el motivo (opcional). Nos ayuda a mejorar las próximas cotizaciones.",
+      "reason": "Motivo",
+      "confirm": "Rechazar cotización",
+      "working": "Rechazando..."
+    },
+    "revision": {
+      "title": "Pedir cambios",
+      "body": "Describe qué debe cambiar (cantidades, artículos, entrega, condiciones).",
+      "message": "¿Qué debe cambiar?",
+      "confirm": "Enviar solicitud",
+      "working": "Enviando..."
+    },
+    "cancelDialog": {
+      "title": "¿Cancelar esta solicitud?",
+      "body": "La solicitud {reference} será cancelada. Puedes enviar una nueva en cualquier momento.",
+      "confirm": "Cancelar solicitud",
+      "working": "Cancelando..."
+    },
+    "keep": "Mantener",
+    "close": "Cerrar",
+    "timeline": {
+      "title": "Cronología",
+      "by": "por {name}",
+      "system": "Automático",
+      "current": "Paso actual",
+      "kinds": {
+        "submitted": "Solicitud enviada",
+        "start_review": "Revisión iniciada",
+        "quote_published": "Cotización v{version} publicada",
+        "request_revision": "Cambios solicitados",
+        "accept": "Cotización aceptada",
+        "decline": "Cotización rechazada",
+        "cancel": "Solicitud cancelada",
+        "expire": "Cotización vencida",
+        "expired": "Cotización vencida",
+        "start_production": "Producción iniciada",
+        "ship": "Enviado",
+        "deliver": "Entregado",
+        "close": "Solicitud cerrada",
+        "other": "Actualizado"
+      }
+    },
+    "versions": {
+      "title": "Cotizaciones",
+      "empty": "Aún no se ha publicado ninguna cotización.",
+      "version": "Versión {version}",
+      "current": "Actual",
+      "status": {
+        "published": "Abierta",
+        "superseded": "Reemplazada",
+        "accepted": "Aceptada",
+        "declined": "Rechazada",
+        "expired": "Vencida"
+      },
+      "publishedBy": "Publicada el {date}{name, select, none {} other { por {name}}}",
+      "validUntil": "Válida hasta {date}",
+      "total": "Total",
+      "download": "Descargar PDF",
+      "noDocument": "PDF no adjunto",
+      "note": "Nota de nuestro equipo",
+      "lines": "{count, plural, one {# línea} other {# líneas}}",
+      "linesLabel": "Artículos cotizados",
+      "onRequest": "Bajo consulta",
+      "lineSummary": "{quantity} × {unit}"
+    },
+    "messages": {
+      "title": "Mensajes",
+      "empty": "Aún no hay mensajes. Escribe a nuestro equipo sobre esta solicitud.",
+      "placeholder": "Escribe un mensaje...",
+      "send": "Enviar",
+      "sending": "Enviando...",
+      "sent": "Mensaje enviado.",
+      "you": "Tú",
+      "team": "Equipo Oboya",
+      "closed": "Esta solicitud está cerrada; los mensajes nuevos están desactivados.",
+      "readOnly": "Solo compradores y administradores pueden enviar mensajes.",
+      "newCount": "{count, plural, one {# mensaje nuevo} other {# mensajes nuevos}}",
+      "limit": "{count}/5000"
+    },
+    "reorder": {
+      "title": "Solicitar de nuevo",
+      "body": "{count, plural, one {# artículo puede agregarse} other {# artículos pueden agregarse}} a tu lista de cotización.",
+      "skipped": "{count, plural, one {# artículo ya no está disponible y se omitirá} other {# artículos ya no están disponibles y se omitirán}}.",
+      "cartNotEmpty": "Tu lista de cotización ya tiene {count, plural, one {# artículo} other {# artículos}}.",
+      "merge": "Agregar a la lista",
+      "replace": "Reemplazar lista",
+      "confirm": "Agregar a la lista de cotización",
+      "working": "Agregando...",
+      "nothing": "Ninguno de estos artículos está disponible ya.",
+      "done": "Artículos agregados a tu lista de cotización.",
+      "noCountry": "Primero selecciona un país en la tienda."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para esta acción.",
+      "notFound": "No se encontró esta solicitud.",
+      "quoteExpired": "Esta cotización venció. Pide una nueva a nuestro equipo.",
+      "invalidTransition": "Esta acción ya no está disponible. Actualiza la página.",
+      "consentRequired": "Confirma la aceptación.",
+      "messageRequired": "Describe los cambios que necesitas.",
+      "orderClosed": "Esta solicitud está cerrada.",
+      "rateLimited": "Demasiadas acciones. Espera un momento e inténtalo de nuevo."
+    }
+  },
+  "errorPage": {
+    "title": "Algo salió mal",
+    "body": "No pudimos cargar esta página. Inténtalo de nuevo.",
+    "retry": "Intentar de Nuevo",
+    "home": "Volver a mi cuenta"
+  },
+  "loading": "Cargando tu cuenta...",
+  "documents": {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "ie": "Registro estatal (IE)",
+    "ein": "EIN",
+    "resale_certificate": "Certificado de reventa",
+    "vat": "Número de IVA (VAT)",
+    "uscc": "Código unificado de crédito social (USCC)",
+    "rfc": "RFC",
+    "tax_id": "Identificación fiscal"
+  },
+  "company": {
+    "metaTitle": "Empresa y documentos fiscales",
+    "title": "Empresa",
+    "titleIndividual": "Tu cuenta",
+    "lead": "Datos legales usados en tus cotizaciones y facturas.",
+    "tabs": {
+      "label": "Secciones de la empresa",
+      "company": "Datos",
+      "addresses": "Direcciones",
+      "team": "Equipo"
+    },
+    "readOnly": "Solo propietarios y administradores pueden editar estos datos.",
+    "country": "País",
+    "countryHint": "Cambia tu país en tu perfil.",
+    "accountType": "Tipo de cuenta",
+    "types": {
+      "company": "Empresa",
+      "individual": "Persona natural"
+    },
+    "legalName": "Razón social",
+    "legalNameIndividual": "Nombre completo",
+    "tradeName": "Nombre comercial (opcional)",
+    "website": "Sitio web (opcional)",
+    "phone": "Teléfono de la empresa",
+    "phoneHint": "Empieza con el código de país, p. ej.: {example}",
+    "documentsTitle": "Documentos fiscales",
+    "documentsLead": "Obligatorios para {country}. Las letras y la puntuación se formatean automáticamente.",
+    "required": "obligatorio",
+    "optional": "opcional",
+    "taxIdLabel": "Nombre del documento (p. ej.: VAT, TIN)",
+    "valid": "Formato válido",
+    "invalid": "Este documento parece incorrecto. Revisa los dígitos.",
+    "save": "Guardar Cambios",
+    "saving": "Guardando...",
+    "saved": "Cambios guardados.",
+    "savedComplete": "Cambios guardados. Tu registro está completo y ya puedes enviar solicitudes de cotización.",
+    "stillMissing": "Guardado. Aún falta: {fields}.",
+    "fieldInvalid": "Revisa este campo.",
+    "create": {
+      "title": "Configura tu cuenta",
+      "lead": "Cuéntanos quién compra. Luego podrás agregar documentos y direcciones.",
+      "fullName": "Tu nombre completo",
+      "submit": "Crear Cuenta"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "last_owner": "Una empresa debe conservar al menos un propietario.",
+      "tax_id_taken": "Este documento fiscal ya está registrado en otra cuenta. Contáctanos si crees que es un error.",
+      "team_not_available": "Los miembros de equipo solo están disponibles para cuentas de empresa.",
+      "conflict": "Este registro ya existe.",
+      "limit": "Alcanzaste el número máximo de direcciones guardadas.",
+      "notFound": "Este elemento ya no existe.",
+      "validation": "Revisa los campos resaltados.",
+      "no_company": "Completa primero los datos de la empresa."
+    }
+  },
+  "addresses": {
+    "metaTitle": "Direcciones",
+    "title": "Direcciones",
+    "lead": "Direcciones de facturación y envío en el formato usado en {country}.",
+    "readOnly": "Tu rol puede ver las direcciones, pero no modificarlas.",
+    "empty": {
+      "title": "Aún no hay direcciones",
+      "body": "Agrega una dirección de facturación para poder enviar solicitudes de cotización."
+    },
+    "billingNeeded": "Se requiere una dirección de facturación antes de tu primera solicitud de cotización.",
+    "add": "Agregar dirección",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar esta dirección?",
+    "confirmYes": "Sí, eliminar",
+    "cancel": "Cancelar",
+    "formTitleNew": "Nueva dirección",
+    "formTitleEdit": "Editar dirección",
+    "defaultBilling": "Facturación predeterminada",
+    "defaultShipping": "Envío predeterminado",
+    "kinds": {
+      "billing": "Facturación",
+      "shipping": "Envío",
+      "both": "Facturación y envío"
+    },
+    "fields": {
+      "kind": "Uso",
+      "label": "Identificación (opcional)",
+      "recipientName": "Destinatario (opcional)",
+      "line1": "Dirección",
+      "line2": "Complemento (opcional)",
+      "district": "Colonia / barrio",
+      "city": "Ciudad",
+      "stateCode": "Estado",
+      "stateFree": "Estado / región (opcional)",
+      "stateSelect": "Selecciona un estado",
+      "postalCode": "Código postal",
+      "phone": "Teléfono (opcional)",
+      "isDefaultBilling": "Usar como dirección de facturación predeterminada",
+      "isDefaultShipping": "Usar como dirección de envío predeterminada",
+      "state": "Estado"
+    },
+    "save": "Guardar Dirección",
+    "saving": "Guardando...",
+    "saved": "Dirección guardada.",
+    "deleted": "Dirección eliminada.",
+    "fieldInvalid": "Revisa este campo.",
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "last_owner": "Una empresa debe conservar al menos un propietario.",
+      "tax_id_taken": "Este documento fiscal ya está registrado en otra cuenta. Contáctanos si crees que es un error.",
+      "team_not_available": "Los miembros de equipo solo están disponibles para cuentas de empresa.",
+      "conflict": "Este registro ya existe.",
+      "limit": "Alcanzaste el número máximo de direcciones guardadas.",
+      "notFound": "Este elemento ya no existe.",
+      "validation": "Revisa los campos resaltados.",
+      "no_company": "Completa primero los datos de la empresa."
+    }
+  },
+  "team": {
+    "metaTitle": "Equipo",
+    "title": "Equipo",
+    "lead": "Personas que pueden usar esta cuenta de empresa.",
+    "individualNotice": "Los miembros de equipo solo están disponibles para cuentas de empresa.",
+    "membersTitle": "Miembros",
+    "you": "Tú",
+    "since": "Se unió el {date}",
+    "nameMissing": "Aún sin nombre",
+    "roles": {
+      "owner": "Propietario",
+      "admin": "Administrador",
+      "buyer": "Comprador",
+      "viewer": "Lector"
+    },
+    "roleHelp": {
+      "owner": "Control total, incluidos el equipo y los propietarios.",
+      "admin": "Edita los datos de la empresa y gestiona el equipo, salvo los propietarios.",
+      "buyer": "Envía solicitudes de cotización, gestiona direcciones y responde cotizaciones.",
+      "viewer": "Acceso de solo lectura a solicitudes y cotizaciones."
+    },
+    "changeRole": "Rol de {name}",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar a {name} de la empresa?",
+    "removeYes": "Sí, quitar",
+    "cancel": "Cancelar",
+    "removed": "Miembro eliminado.",
+    "roleChanged": "Rol actualizado.",
+    "invitesTitle": "Invitaciones pendientes",
+    "invitesEmpty": "No hay invitaciones pendientes.",
+    "expired": "Vencida",
+    "expiresOn": "Vence el {date}",
+    "resend": "Reenviar",
+    "revoke": "Revocar",
+    "resent": "Invitación reenviada.",
+    "revoked": "Invitación revocada.",
+    "inviteTitle": "Invitar a alguien",
+    "email": "Correo corporativo",
+    "role": "Rol",
+    "send": "Enviar Invitación",
+    "sending": "Enviando...",
+    "sent": "Invitación enviada. Es válida por 7 días.",
+    "emailInvalid": "Ingresa un correo válido.",
+    "readOnly": "Solo propietarios y administradores pueden gestionar el equipo.",
+    "empty": {
+      "title": "Eres el único miembro",
+      "body": "Invita a colegas para que sigan cotizaciones y envíen solicitudes."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "last_owner": "Una empresa debe conservar al menos un propietario.",
+      "tax_id_taken": "Este documento fiscal ya está registrado en otra cuenta. Contáctanos si crees que es un error.",
+      "team_not_available": "Los miembros de equipo solo están disponibles para cuentas de empresa.",
+      "conflict": "Este registro ya existe.",
+      "limit": "Alcanzaste el número máximo de direcciones guardadas.",
+      "notFound": "Este elemento ya no existe.",
+      "validation": "Revisa los campos resaltados.",
+      "no_company": "Completa primero los datos de la empresa.",
+      "incompleteCompany": "Complete el perfil de su empresa (documentos y dirección de facturación) antes de invitar a otras personas."
+    }
+  },
+  "invite": {
+    "metaTitle": "Invitación a una empresa",
+    "title": "Unirse a {company}",
+    "titleNoName": "Unirse a una empresa",
+    "lead": "Te invitaron como {role}. Iniciaste sesión como {email}.",
+    "accept": "Aceptar invitación",
+    "accepting": "Uniéndote...",
+    "success": "Te uniste a la empresa.",
+    "goCompany": "Ir a la empresa",
+    "states": {
+      "invalid": {
+        "title": "Invitación no encontrada",
+        "body": "Este enlace no es válido. Pide a quien te invitó que envíe una nueva invitación."
+      },
+      "expired": {
+        "title": "Invitación vencida",
+        "body": "Las invitaciones son válidas por 7 días. Pide al propietario o administrador de la empresa que envíe una nueva."
+      },
+      "used": {
+        "title": "Invitación ya utilizada",
+        "body": "Esta invitación ya fue aceptada. Si fuiste tú, abre tu cuenta."
+      },
+      "mismatch": {
+        "title": "Correo incorrecto",
+        "body": "Esta invitación se envió a {maskedEmail}, pero iniciaste sesión con {email}. Cierra sesión y vuelve a entrar con la dirección invitada."
+      }
+    },
+    "openAccount": "Abrir mi cuenta",
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "last_owner": "Una empresa debe conservar al menos un propietario.",
+      "tax_id_taken": "Este documento fiscal ya está registrado en otra cuenta. Contáctanos si crees que es un error.",
+      "team_not_available": "Los miembros de equipo solo están disponibles para cuentas de empresa.",
+      "conflict": "Este registro ya existe.",
+      "limit": "Alcanzaste el número máximo de direcciones guardadas.",
+      "notFound": "Este elemento ya no existe.",
+      "validation": "Revisa los campos resaltados.",
+      "no_company": "Completa primero los datos de la empresa."
+    }
+  },
+  "profile": {
+    "metaTitle": "Perfil",
+    "title": "Perfil y notificaciones",
+    "lead": "Tus datos personales, el idioma de nuestros correos y sobre qué te avisamos.",
+    "personal": {
+      "title": "Datos personales",
+      "fullName": "Nombre completo",
+      "phone": "Teléfono",
+      "phoneHint": "Formato internacional, por ejemplo {example}",
+      "phoneBad": "Usa el formato internacional con el código {dial}.",
+      "country": "País",
+      "countryHint": "Define los campos de registro y los documentos que solicitamos.",
+      "countryChange": "Cambiar país",
+      "countryWarn": "Cambiar el país borra los documentos específicos del país de las empresas de las que eres propietario. Tendrás que completarlos de nuevo.",
+      "countryConfirm": "Cambiar país",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "saved": "Perfil guardado.",
+      "countrySaved": "País actualizado.",
+      "cancel": "Cancelar"
+    },
+    "language": {
+      "title": "Idioma de los correos",
+      "lead": "Las notificaciones y los correos de pedidos se envían en este idioma.",
+      "label": "Idioma"
+    },
+    "email": {
+      "title": "Correo de inicio de sesión",
+      "current": "Correo actual: {email}",
+      "lead": "Enviamos un enlace de confirmación a tu dirección actual y a la nueva. El cambio se aplica cuando ambas se confirman, y luego se cerrará la sesión en tus otros dispositivos.",
+      "new": "Nuevo correo",
+      "submit": "Cambiar Correo",
+      "sending": "Enviando...",
+      "sent": "Revisa ambas bandejas de entrada y confirma el cambio. Hasta entonces seguirás iniciando sesión con tu correo actual."
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "lead": "Elige qué correos enviamos sobre tus pedidos.",
+      "orderUpdates": "Actualizaciones de pedidos",
+      "orderUpdatesHint": "Cotizaciones, cambios de estado, recordatorios de vencimiento y confirmaciones. Necesario para el servicio, siempre activo.",
+      "messages": "Mensajes de nuestro equipo",
+      "messagesHint": "Correo cuando nuestro equipo comercial te escriba sobre un pedido.",
+      "marketing": "Novedades y ofertas",
+      "marketingHint": "Opcional, desactivado por defecto. Adminístralo en Privacidad.",
+      "marketingLink": "Administrar en Privacidad",
+      "on": "Activado",
+      "off": "Desactivado"
+    },
+    "links": {
+      "security": "Contraseña y proveedores de inicio de sesión"
+    },
+    "errors": {
+      "validation": "Revisa los campos resaltados.",
+      "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
+      "same_email": "Ese ya es tu correo.",
+      "generic": "No pudimos guardar. Inténtalo de nuevo."
+    }
+  },
+  "privacy": {
+    "lead": "Administra consentimientos, descarga una copia o elimina tu cuenta.",
+    "policyLink": "Leer la Política de Privacidad",
+    "consent": {
+      "title": "Consentimientos",
+      "lead": "El procesamiento de la cuenta y de las cotizaciones se basa en el contrato contigo y no requiere consentimiento adicional.",
+      "marketing": "Enviarme novedades y ofertas por correo",
+      "marketingHint": "Opcional y desactivado por defecto. Nunca se envía junto con los correos de pedidos y puedes retirarlo en cualquier momento.",
+      "since": "Otorgado el {date} (aviso {version})",
+      "off": "No otorgado",
+      "save": "Guardar Preferencia",
+      "saving": "Guardando...",
+      "saved": "Preferencia guardada.",
+      "error": "No pudimos guardar tu preferencia."
+    },
+    "dpo": {
+      "title": "Delegado de protección de datos",
+      "body": "Para solicitudes no disponibles aquí, escribe a nuestro delegado de protección de datos:"
+    },
+    "export": {
+      "title": "Descarga tus datos",
+      "lead": "Un archivo JSON con tu perfil, empresa, direcciones, pedidos, cotizaciones, mensajes, historial de cotizaciones y consentimientos. Excluye notas internas del equipo y correos de otras personas. Puedes exportar una vez cada 24 horas.",
+      "button": "Descargar JSON",
+      "preparing": "Preparando...",
+      "done": "Tu exportación fue descargada.",
+      "limit": "Ya exportaste en las últimas 24 horas. Inténtalo mañana.",
+      "error": "No pudimos preparar tu exportación."
+    },
+    "delete": {
+      "title": "Eliminar cuenta",
+      "lead": "Esto elimina tu perfil personal y tu acceso. No se puede deshacer.",
+      "retention": "Los pedidos, cotizaciones y aceptaciones se conservan durante 5 años según lo exige la ley, sin tu perfil personal. Los equipos de los que eres propietario y que no tienen pedidos se eliminan. Los correos en cola dirigidos a ti se cancelan.",
+      "confirmLabel": "Escribe tu correo ({email}) para confirmar",
+      "button": "Eliminar Mi Cuenta",
+      "deleting": "Eliminando...",
+      "confirm": "Eliminar definitivamente",
+      "cancel": "Cancelar",
+      "done": "Tu cuenta fue eliminada.",
+      "errors": {
+        "email_mismatch": "El correo no coincide con tu cuenta.",
+        "reauth_required": "Por tu seguridad, inicia sesión de nuevo y vuelve aquí en un plazo de 15 minutos.",
+        "last_owner": "Eres el último propietario de un equipo que aún tiene miembros. Transfiere la propiedad o elimina primero a los miembros.",
+        "rateLimited": "Demasiados intentos. Inténtalo más tarde.",
+        "generic": "No pudimos eliminar la cuenta. Inténtalo de nuevo o contacta al delegado de protección de datos."
+      },
+      "reauth": "Iniciar sesión de nuevo"
+    },
+    "summary": "Privacidad y datos",
+    "overview": "Tratamos tus datos para gestionar tu cuenta y tus cotizaciones, como se describe en nuestra política de privacidad."
+  },
+  "reconsent": {
+    "title": "Actualizamos nuestro aviso de privacidad",
+    "body": "La versión {version} explica las transferencias internacionales y a nuestros encargados del tratamiento. Revísala y acéptala para confirmar que estás al tanto.",
+    "review": "Revisar Aviso",
+    "accept": "Acepto",
+    "accepting": "Guardando...",
+    "error": "No pudimos guardar. Inténtalo de nuevo."
+  },
+  "setup": {
+    "title": "Finaliza tu registro",
+    "lead": "Tu correo electrónico está confirmado. Crea una contraseña y completa tus datos para comprar más rápido.",
+    "progress": "{done} de {total} pasos completados",
+    "dismiss": "Descartar",
+    "done": "Hecho",
+    "todo": "Pendiente",
+    "steps": {
+      "password": "Crear una contraseña",
+      "personal": "Tu nombre y teléfono",
+      "company": "Empresa o persona física y documentos"
+    },
+    "passwordLabel": "Nueva contraseña",
+    "savePassword": "Guardar Contraseña",
+    "success": "Contraseña guardada. Podrás iniciar sesión con ella la próxima vez.",
+    "companyCta": "Ir a los Datos de la Empresa",
+    "continueShopping": "Seguir Comprando",
+    "back": "Volver a Donde Estabas"
+  }
+}

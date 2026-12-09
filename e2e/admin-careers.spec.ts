@@ -7,8 +7,8 @@ const opening: JobOpeningWithStats = {
   id: "11111111-1111-4111-8111-111111111111", slug: "greenhouse-specialist", title: localized("Greenhouse specialist"),
   summary: localized("Help our growers thrive."), description: localized("<p>Work with growers.</p>"),
   responsibilities: localized(), requirements: localized(), niceToHave: localized(), benefits: localized(),
-  department: "Operations", countryCode: "BR", city: "Fortaleza", workModel: "hybrid",
-  employmentType: "full_time", seniority: "mid", positions: 1, showSalary: false, status: "draft",
+  department: "logistics_operations", countryCode: "BR", workModel: "hybrid",
+  employmentType: "full_time", seniority: "specialist", positions: 1, showSalary: false, status: "draft",
   createdAt: timestamp, updatedAt: timestamp,
 };
 const candidate: JobApplication = {
@@ -92,6 +92,23 @@ test.describe("admin careers with isolated mock APIs", () => {
     await slug.fill("custom-growing-role");
     await title.fill("Senior growing specialist");
     await expect(slug).toHaveValue("custom-growing-role");
+  });
+
+  test("opening editor offers only the HR option lists", async ({ page }) => {
+    await mockCareers(page);
+    await page.goto("/admin/careers/openings/new");
+    const options = (label: string) =>
+      page.getByLabel(label, { exact: true }).locator("option").evaluateAll((els) =>
+        els.map((el) => el.textContent?.trim()).filter(Boolean)
+      );
+    await expect(page.getByLabel("Title", { exact: true })).toBeVisible();
+    expect(await options("Department")).toEqual([
+      "—", "Finance", "Sales & Business Development", "Logistics & Operations", "PR & Marketing",
+    ]);
+    expect(await options("Experience level")).toEqual(["—", "Junior", "Specialist", "Senior", "Manager", "Director"]);
+    expect(await options("Employment type")).toEqual(["—", "Full-time", "Freelance"]);
+    expect(await options("Country")).toHaveLength(15);
+    await expect(page.getByLabel("City", { exact: true })).toHaveCount(0);
   });
 
   test("pipeline filtering persists in URL and CSV export", async ({ page }) => {

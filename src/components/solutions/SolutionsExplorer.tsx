@@ -24,9 +24,9 @@ import {
   mergeShopFilterTargets,
 } from "@/lib/solutions/solutions-shop-linking";
 import {
-  SolutionsFeatured,
-  type FeaturedItem,
-} from "@/components/solutions/SolutionsFeatured";
+  RelatedContentSection,
+  type RelatedContentItem,
+} from "@/components/solutions/RelatedContentSection";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -34,14 +34,15 @@ const focusRing =
 
 interface SolutionsExplorerProps {
   settings: SolutionsPageSettings;
-  featuredByFilter: Record<string, FeaturedItem[]>;
-  featuredLabels: { title: string; tagLabel: string; readLabel: string };
+  /** Per crop filter id: featured case studies, then related blog/news posts. */
+  relatedByFilter: Record<string, RelatedContentItem[]>;
+  labels: { relatedTitle: string; headingAll: string; challengesTitle: string };
 }
 
 export function SolutionsExplorer({
   settings,
-  featuredByFilter,
-  featuredLabels,
+  relatedByFilter,
+  labels,
 }: SolutionsExplorerProps) {
   const t = useTranslations("solutionsPage.explorer");
   const locale = useLocale();
@@ -69,7 +70,7 @@ export function SolutionsExplorer({
 
   const heading =
     activeFilter === "all"
-      ? t("headingAll")
+      ? labels.headingAll
       : t("headingFor", {
           sector: pickLocalized(activeCrop?.sectorTitle ?? { en: "" }, locale),
         });
@@ -86,7 +87,7 @@ export function SolutionsExplorer({
           .map((c) => pickLocalized(c, locale))
           .filter(Boolean);
 
-  const featuredItems = featuredByFilter[activeCrop?.id ?? activeFilter] ?? [];
+  const relatedItems = relatedByFilter[activeCrop?.id ?? activeFilter] ?? [];
 
   return (
     <>
@@ -156,7 +157,7 @@ export function SolutionsExplorer({
             className="mt-10"
           >
             <h2 className="font-body text-sm font-semibold text-oboya-green md:text-base">
-              {t("challengesTitle")}
+              {labels.challengesTitle}
             </h2>
             <div className="mt-3 h-px w-full bg-oboya-green/50 md:mt-4" />
             <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -231,9 +232,7 @@ export function SolutionsExplorer({
         </motion.div>
       </Container>
     </section>
-    {featuredItems.length > 0 ? (
-      <SolutionsFeatured key={activeFilter} {...featuredLabels} items={featuredItems} />
-    ) : null}
+    <RelatedContentSection key={activeFilter} title={labels.relatedTitle} items={relatedItems} />
     </>
   );
 }

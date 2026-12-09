@@ -523,7 +523,7 @@ export function HomeEcosystemSection({
 
       <div className="mx-auto flex w-full max-w-[var(--container-max)] flex-col gap-12 px-[var(--container-padding)] py-[var(--section-y)] md:gap-14">
         {/* Header row: title and body close the section, under the plate and rail */}
-        <div className="grid grid-cols-12 gap-x-6 gap-y-6 border-t border-white/15 pt-10 md:pt-12">
+        <div className="grid grid-cols-12 gap-x-6 gap-y-6">
           <h2 className={cn(TITLE_CLASS, "col-span-12 max-w-xl whitespace-pre-line text-white text-balance lg:col-span-5")}>
             {pick(data.title)}
           </h2>

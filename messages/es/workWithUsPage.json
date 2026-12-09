@@ -12,7 +12,7 @@
     "description": "Encuentra una vacante en la que tu trabajo llegue a productores, plantas y comunidades de muchos países.",
     "openingsCount": "{count, plural, =0 {Sin vacantes abiertas} one {# vacante abierta} other {# vacantes abiertas}}",
     "countriesCount": "{count, plural, one {# país} other {# países}}",
-    "ctaTalentPool": "Unirme a la bolsa de talento"
+    "ctaTalentPool": "Unirme a la Bolsa de Talento"
   },
   "about": {
     "title": "Por qué Oboya",
@@ -84,7 +84,7 @@
     "title": "Vacantes abiertas",
     "resultCount": "{count, plural, =0 {No se encontraron vacantes} one {# vacante encontrada} other {# vacantes encontradas}}",
     "searchLabel": "Buscar vacantes",
-    "searchPlaceholder": "Cargo, palabra clave o ciudad",
+    "searchPlaceholder": "Cargo o palabra clave",
     "searchSubmit": "Buscar",
     "clearFilters": "Borrar todos los filtros",
     "activeFilters": "Filtros activos",
@@ -109,7 +109,7 @@
       "description": "Prueba con otras palabras clave o quita algunos filtros.",
       "countryTitle": "No hay vacantes abiertas en {country} por ahora",
       "clearFilters": "Borrar filtros",
-      "talentPoolCta": "Unirme a la bolsa de talento"
+      "talentPoolCta": "Unirme a la Bolsa de Talento"
     },
     "salary": {
       "upTo30k": "Hasta 30k",
@@ -119,7 +119,7 @@
     }
   },
   "card": {
-    "viewOpening": "Ver vacante",
+    "viewOpening": "Ver Vacante",
     "posted": "Publicada el {date}",
     "positions": "{count, plural, one {# puesto} other {# puestos}}"
   },
@@ -129,8 +129,15 @@
       "hybrid": "Híbrido",
       "remote": "Remoto"
     },
+    "department": {
+      "finance": "Finanzas",
+      "sales_business_development": "Ventas y Desarrollo de Negocios",
+      "logistics_operations": "Logística y Operaciones",
+      "pr_marketing": "Relaciones Públicas y Marketing"
+    },
     "employmentType": {
       "full_time": "Tiempo completo",
+      "freelance": "Freelance",
       "part_time": "Medio tiempo",
       "contract": "Por contrato",
       "temporary": "Temporal",
@@ -140,6 +147,7 @@
     "seniority": {
       "intern": "Practicante",
       "junior": "Junior",
+      "specialist": "Especialista",
       "mid": "Semi senior",
       "senior": "Senior",
       "lead": "Líder",
@@ -173,7 +181,7 @@
     "breadcrumbLabel": "Ruta de navegación",
     "breadcrumbHome": "Inicio",
     "breadcrumbWork": "Carreras",
-    "backToOpenings": "Volver a todas las vacantes",
+    "backToOpenings": "Volver a Todas las Vacantes",
     "posted": "Publicada el {date}",
     "closes": "Postulaciones hasta el {date}",
     "positions": "{count, plural, one {# puesto} other {# puestos}}",
@@ -192,23 +200,23 @@
     "apply": {
       "title": "¿Te interesa esta vacante?",
       "description": "Postula en pocos minutos. El CV es obligatorio.",
-      "cta": "Postular ahora",
+      "cta": "Postular Ahora",
       "mobileCta": "Postular"
     },
     "share": {
       "title": "Compartir esta vacante",
-      "copyLink": "Copiar enlace",
+      "copyLink": "Copiar Enlace",
       "copied": "Enlace copiado",
       "linkedin": "Compartir en LinkedIn"
     },
     "other": {
       "title": "Otras vacantes abiertas",
-      "viewAll": "Ver todas las vacantes"
+      "viewAll": "Ver Todas las Vacantes"
     },
     "notFound": {
       "title": "Esta vacante ya no está disponible",
       "description": "Es posible que el puesto se haya cubierto o cerrado. Echa un vistazo a nuestras otras vacantes abiertas.",
-      "cta": "Ver vacantes abiertas"
+      "cta": "Ver Vacantes Abiertas"
     }
   },
   "apply": {
@@ -216,10 +224,10 @@
     "subtitle": "Cuéntanos sobre ti. Los campos marcados con * son obligatorios.",
     "talentPoolTitle": "Únete a nuestra bolsa de talento",
     "talentPoolSubtitle": "¿Ninguna vacante encaja hoy? Comparte tu perfil y te contactaremos cuando se abra una oportunidad afín.",
-    "backToOpening": "Volver a la vacante",
+    "backToOpening": "Volver a la Vacante",
     "applyingFor": "Postulando a: {title}",
     "nextStepsTitle": "Qué sigue",
-    "submit": "Enviar postulación",
+    "submit": "Enviar Postulación",
     "sections": {
       "personal": "Datos personales",
       "professional": "Trayectoria profesional",
@@ -263,7 +271,7 @@
       "consentPrivacy": "He leído el aviso de privacidad y acepto el tratamiento de mis datos para este proceso de selección.",
       "consentTalentPool": "Conservar mi perfil para futuras oportunidades hasta por 24 meses.",
       "privacyNotice": "Tus datos se usan solo para reclutamiento y se conservan durante 12 meses, o 24 meses si te unes a la bolsa de talento.",
-      "privacyLink": "Leer el aviso de privacidad de reclutamiento",
+      "privacyLink": "Leer el Aviso de Privacidad de Reclutamiento",
       "optional": "Opcional",
       "yes": "Sí",
       "no": "No"
@@ -295,7 +303,7 @@
       "submitting": "Enviando tu postulación...",
       "uploading": "Subiendo tu CV...",
       "confirming": "Finalizando...",
-      "retryUpload": "Reintentar la subida"
+      "retryUpload": "Reintentar la Subida"
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
@@ -308,7 +316,7 @@
       "title": "Postulación recibida",
       "description": "Gracias. Nuestro equipo de reclutamiento revisará tu perfil y te responderá.",
       "talentPoolNote": "Conservaremos tu perfil y te contactaremos cuando se abra una vacante afín.",
-      "backToOpenings": "Volver a las vacantes abiertas"
+      "backToOpenings": "Volver a las Vacantes Abiertas"
     }
   },
   "thanks": {
@@ -334,9 +342,9 @@
       }
     },
     "privacy": "Tus datos se tratan de acuerdo con nuestro aviso de privacidad de selección de personal.",
-    "privacyLink": "Lee el aviso de privacidad de selección de personal",
+    "privacyLink": "Lee el Aviso de Privacidad de Selección de Personal",
     "seeOpenings": "Ver otras vacantes",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al Inicio"
   },
   "intro": {
     "eyebrow": "Crece con Nosotros",

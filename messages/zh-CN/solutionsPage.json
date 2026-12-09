@@ -8,9 +8,12 @@
   "heroTitle": "不同作物、不同市场、不同运营现实。每家企业都面临独特挑战，但目标始终如一：提升表现、守护品质、支持可持续增长。探索针对您所在行业量身打造、并覆盖园艺运营每一阶段的解决方案。",
   "backToSolutions": "全部解决方案",
   "featured": {
-    "title": "精选",
+    "title": "精选洞察与案例研究",
     "caseStudyTag": "案例研究",
-    "readArticle": "阅读文章"
+    "readArticle": "阅读文章",
+    "blogTag": "博客",
+    "newsTag": "新闻",
+    "readCaseStudy": "阅读案例研究"
   },
   "filters": {
     "all": "全部作物",

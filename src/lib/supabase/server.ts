@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
 import {
   PUBLIC_DATA_REVALIDATE_SECONDS,
   PUBLIC_DATA_TAG,
@@ -13,6 +14,7 @@ export async function createClient() {
   const { url, anonKey } = getSupabaseEnv();
 
   return createServerClient(url, anonKey, {
+    cookieOptions: supabaseCookieOptions(),
     cookies: {
       getAll() {
         return cookieStore.getAll();

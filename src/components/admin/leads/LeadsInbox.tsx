@@ -202,7 +202,8 @@ export function LeadsInbox({
       const data = (await res.json()) as { error?: string };
       throw new Error(data.error ?? tCommon("updateFailed"));
     }
-    toast.success(t("updated"));
+    const { skipped = 0 } = (await res.json().catch(() => ({}))) as { skipped?: number };
+    toast.success(skipped > 0 ? t("updatedSkipped", { count: skipped }) : t("updated"));
     setSelectedIds([]);
     emitLeadsChanged();
     setRefreshKey((k) => k + 1);

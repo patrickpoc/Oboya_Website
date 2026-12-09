@@ -132,7 +132,7 @@ export function CaseStudyContentBlock({
 
         <Link
           href={href}
-          className="group mt-4 inline-flex min-h-10 items-center gap-2.5 self-start rounded-full py-1 pr-2 font-display text-[0.8125rem] font-semibold tracking-[0.08em] text-oboya-blue-dark uppercase transition-colors hover:text-oboya-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue-light focus-visible:ring-offset-2 sm:mt-5"
+          className="group mt-4 inline-flex min-h-10 items-center gap-2.5 self-start rounded-full py-1 pr-2 font-display text-[0.8125rem] font-semibold text-oboya-blue-dark transition-colors hover:text-oboya-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue-light focus-visible:ring-offset-2 sm:mt-5"
         >
           <span
             aria-hidden

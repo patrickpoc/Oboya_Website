@@ -73,7 +73,7 @@ export async function SolutionCategoryPageContent({
               stages={stages}
               primaryCta={{
                 label: t("links.requestQuote"),
-                href: "/contact",
+                href: "/contact#contact-form",
               }}
               secondaryLinks={[
                 {

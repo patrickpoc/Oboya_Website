@@ -34,6 +34,6 @@ export const FOOTER_TEXT = {
   terms: { "en": "Terms of Use", "pt-BR": "Termos de Uso", "es": "Términos de Uso", "zh-CN": "使用条款" },
   cookieSettings: { "en": "Cookie settings", "pt-BR": "Configurações de cookies", "es": "Configuración de cookies", "zh-CN": "Cookie 设置" },
   rights: { "en": "All rights reserved.", "pt-BR": "Todos os direitos reservados.", "es": "Todos los derechos reservados.", "zh-CN": "版权所有。" },
-  adminLogin: { "en": "Admin login", "pt-BR": "Login admin", "es": "Acceso admin", "zh-CN": "管理员登录" },
+  adminLogin: { "en": "Admin Login", "pt-BR": "Login Admin", "es": "Acceso Admin", "zh-CN": "管理员登录" },
 } satisfies Record<string, LocalizedString>;
 

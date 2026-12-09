@@ -12,7 +12,7 @@
     "description": "Encontre uma vaga em que o seu trabalho chega a produtores, plantas e comunidades em vários países.",
     "openingsCount": "{count, plural, =0 {Nenhuma vaga aberta} one {# vaga aberta} other {# vagas abertas}}",
     "countriesCount": "{count, plural, one {# país} other {# países}}",
-    "ctaTalentPool": "Entrar no banco de talentos"
+    "ctaTalentPool": "Entrar no Banco de Talentos"
   },
   "about": {
     "title": "Por que a Oboya",
@@ -84,7 +84,7 @@
     "title": "Vagas abertas",
     "resultCount": "{count, plural, =0 {Nenhuma vaga encontrada} one {# vaga encontrada} other {# vagas encontradas}}",
     "searchLabel": "Buscar vagas",
-    "searchPlaceholder": "Cargo, palavra-chave ou cidade",
+    "searchPlaceholder": "Cargo ou palavra-chave",
     "searchSubmit": "Buscar",
     "clearFilters": "Limpar todos os filtros",
     "activeFilters": "Filtros ativos",
@@ -101,7 +101,7 @@
       "any": "Qualquer",
       "city": "Cidade",
       "allCities": "Todas as cidades",
-      "seniority": "Senioridade",
+      "seniority": "Nível de experiência",
       "salaryRange": "Faixa salarial"
     },
     "empty": {
@@ -109,7 +109,7 @@
       "description": "Tente outras palavras-chave ou remova alguns filtros.",
       "countryTitle": "Não há vagas abertas em {country} no momento",
       "clearFilters": "Limpar filtros",
-      "talentPoolCta": "Entrar no banco de talentos"
+      "talentPoolCta": "Entrar no Banco de Talentos"
     },
     "salary": {
       "upTo30k": "Até 30k",
@@ -119,7 +119,7 @@
     }
   },
   "card": {
-    "viewOpening": "Ver vaga",
+    "viewOpening": "Ver Vaga",
     "posted": "Publicada em {date}",
     "positions": "{count, plural, one {# posição} other {# posições}}"
   },
@@ -129,8 +129,15 @@
       "hybrid": "Híbrido",
       "remote": "Remoto"
     },
+    "department": {
+      "finance": "Finanças",
+      "sales_business_development": "Vendas e Desenvolvimento de Negócios",
+      "logistics_operations": "Logística e Operações",
+      "pr_marketing": "Relações Públicas e Marketing"
+    },
     "employmentType": {
       "full_time": "Tempo integral",
+      "freelance": "Freelancer",
       "part_time": "Meio período",
       "contract": "Prestação de serviços",
       "temporary": "Temporário",
@@ -140,6 +147,7 @@
     "seniority": {
       "intern": "Estagiário",
       "junior": "Júnior",
+      "specialist": "Especialista",
       "mid": "Pleno",
       "senior": "Sênior",
       "lead": "Liderança",
@@ -173,7 +181,7 @@
     "breadcrumbLabel": "Trilha de navegação",
     "breadcrumbHome": "Início",
     "breadcrumbWork": "Carreiras",
-    "backToOpenings": "Voltar para todas as vagas",
+    "backToOpenings": "Voltar para Todas as Vagas",
     "posted": "Publicada em {date}",
     "closes": "Inscrições até {date}",
     "positions": "{count, plural, one {# posição} other {# posições}}",
@@ -192,23 +200,23 @@
     "apply": {
       "title": "Interessou-se por esta vaga?",
       "description": "Candidate-se em poucos minutos. O currículo é obrigatório.",
-      "cta": "Candidatar-se agora",
+      "cta": "Candidatar-se Agora",
       "mobileCta": "Candidatar-se"
     },
     "share": {
       "title": "Compartilhar esta vaga",
-      "copyLink": "Copiar link",
+      "copyLink": "Copiar Link",
       "copied": "Link copiado",
       "linkedin": "Compartilhar no LinkedIn"
     },
     "other": {
       "title": "Outras vagas abertas",
-      "viewAll": "Ver todas as vagas"
+      "viewAll": "Ver Todas as Vagas"
     },
     "notFound": {
       "title": "Esta vaga não está mais disponível",
       "description": "A posição pode ter sido preenchida ou encerrada. Confira nossas outras vagas abertas.",
-      "cta": "Ver vagas abertas"
+      "cta": "Ver Vagas Abertas"
     }
   },
   "apply": {
@@ -216,10 +224,10 @@
     "subtitle": "Conte um pouco sobre você. Os campos marcados com * são obrigatórios.",
     "talentPoolTitle": "Entre para o nosso banco de talentos",
     "talentPoolSubtitle": "Nenhuma vaga combina hoje? Compartilhe seu perfil e entraremos em contato quando surgir uma oportunidade compatível.",
-    "backToOpening": "Voltar para a vaga",
+    "backToOpening": "Voltar para a Vaga",
     "applyingFor": "Candidatura para: {title}",
     "nextStepsTitle": "Próximos passos",
-    "submit": "Enviar candidatura",
+    "submit": "Enviar Candidatura",
     "sections": {
       "personal": "Dados pessoais",
       "professional": "Experiência profissional",
@@ -263,7 +271,7 @@
       "consentPrivacy": "Li o aviso de privacidade e concordo com o tratamento dos meus dados neste processo seletivo.",
       "consentTalentPool": "Manter meu perfil para oportunidades futuras por até 24 meses.",
       "privacyNotice": "Seus dados são usados apenas para recrutamento, mantidos por 12 meses, ou por 24 meses se você entrar no banco de talentos.",
-      "privacyLink": "Ler o aviso de privacidade de recrutamento",
+      "privacyLink": "Ler o Aviso de Privacidade de Recrutamento",
       "optional": "Opcional",
       "yes": "Sim",
       "no": "Não"
@@ -295,7 +303,7 @@
       "submitting": "Enviando sua candidatura...",
       "uploading": "Enviando seu currículo...",
       "confirming": "Finalizando...",
-      "retryUpload": "Tentar o envio novamente"
+      "retryUpload": "Tentar o Envio Novamente"
     },
     "errors": {
       "generic": "Algo deu errado. Tente novamente.",
@@ -308,7 +316,7 @@
       "title": "Candidatura recebida",
       "description": "Obrigado. Nosso time de recrutamento vai analisar seu perfil e retornar para você.",
       "talentPoolNote": "Manteremos seu perfil arquivado e entraremos em contato quando surgir uma vaga compatível.",
-      "backToOpenings": "Voltar para as vagas abertas"
+      "backToOpenings": "Voltar para as Vagas Abertas"
     }
   },
   "thanks": {
@@ -334,9 +342,9 @@
       }
     },
     "privacy": "Seus dados são tratados de acordo com o nosso aviso de privacidade de recrutamento.",
-    "privacyLink": "Leia o aviso de privacidade de recrutamento",
+    "privacyLink": "Leia o Aviso de Privacidade de Recrutamento",
     "seeOpenings": "Ver outras vagas",
-    "backHome": "Voltar para o início"
+    "backHome": "Voltar para o Início"
   },
   "intro": {
     "eyebrow": "Cresça Conosco",

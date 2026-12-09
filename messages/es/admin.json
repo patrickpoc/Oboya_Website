@@ -1,5 +1,12 @@
 {
   "common": {
+    "countryPicker": {
+      "label": "País",
+      "placeholder": "Selecciona un país",
+      "search": "Buscar país o código",
+      "clear": "Sin país",
+      "empty": "Ningún país coincide"
+    },
     "loading": "Cargando…",
     "loadingAccount": "Cargando tu cuenta…",
     "save": "Guardar",
@@ -151,13 +158,6 @@
     "clearSelection": "Borrar selección",
     "showing": "Mostrando {from}–{to} de {total}",
     "readOnlyNotice": "Solo lectura por ahora: la edición se habilitará cuando este módulo esté conectado.",
-    "countryPicker": {
-      "label": "País",
-      "placeholder": "Selecciona un país",
-      "search": "Buscar país o código",
-      "clear": "Sin país",
-      "empty": "Ningún país coincide"
-    },
     "regions": {
       "label": "Regiones",
       "all": "Todas las regiones",
@@ -178,14 +178,19 @@
   },
   "nav": {
     "dashboard": "Panel",
+    "customers": "Clientes",
+    "customersList": "Clientes",
+    "orders": "Pedidos",
     "website": "Sitio web",
     "home": "Inicio",
     "aboutUs": "Sobre nosotros",
     "newsPage": "Sala de prensa",
     "oboyaTerra": "Oboya Terra",
+    "innovation": "Innovación con Propósito",
     "contactTeam": "Equipo de contacto",
     "faqs": "FAQs",
     "terms": "Términos y condiciones",
+    "privacy": "Política de Privacidad",
     "header": "Encabezado",
     "footer": "Pie de página",
     "seo": "SEO",
@@ -205,6 +210,7 @@
     "interactiveMap": "Mapa interactivo",
     "caseStudies": "Casos de estudio",
     "allCases": "Todos los casos",
+    "pageSettings": "Ajustes de la página",
     "blog": "Blog",
     "posts": "Publicaciones",
     "categories": "Categorías",
@@ -225,8 +231,10 @@
     "localization": "Localización",
     "languages": "Idiomas",
     "socialNetworks": "Redes sociales",
+    "privacySettings": "Privacidad",
     "integrations": "Integraciones",
     "emailTemplates": "Plantillas de email",
+    "emailOutbox": "Bandeja de salida de correo",
     "analytics": "Analytics",
     "backups": "Copias de seguridad",
     "auditLogs": "Registros",
@@ -238,10 +246,8 @@
     "approvalsReview": "Por revisar",
     "approvalsMine": "Mis solicitudes",
     "accessApprovals": "Flujo de aprobación",
-    "innovation": "Innovación con Propósito",
-    "privacy": "Política de Privacidad",
-    "pageSettings": "Ajustes de la página",
-    "contactPage": "Página de contacto"
+    "contactPage": "Página de contacto",
+    "careersOptions": "Filtros y opciones"
   },
   "filters": {
     "title": "Filtros",
@@ -354,6 +360,15 @@
       "colEur": "EUR",
       "colStock": "Stock",
       "colStatus": "Estado",
+      "colImages": "Imágenes",
+      "colShortEn": "Descripción corta EN",
+      "colShortPtBr": "Descripción corta PT",
+      "colShortEs": "Descripción corta ES",
+      "colShortZhCn": "Descripción corta ZH",
+      "imagesEdit": "{count, plural, =0 {Añadir imágenes} one {Imágenes (#)} other {Imágenes (#)}}",
+      "imagesHide": "Ocultar imágenes",
+      "imageSlot": "Imagen {n}",
+      "imagesHint": "Suba un archivo, pegue un enlace https o elija de la biblioteca multimedia. Los enlaces de otros sitios se copian a la biblioteca multimedia al importar.",
       "none": "Ninguno",
       "namePlaceholder": "Nombre del producto (EN)",
       "selectAll": "Seleccionar todo",
@@ -409,21 +424,13 @@
         "failed": "Falló",
         "skipped": "Omitido"
       },
-      "colImages": "Imágenes",
-      "colShortEn": "Descripción corta EN",
-      "colShortPtBr": "Descripción corta PT",
-      "colShortEs": "Descripción corta ES",
-      "colShortZhCn": "Descripción corta ZH",
-      "imagesEdit": "{count, plural, =0 {Añadir imágenes} one {Imágenes (#)} other {Imágenes (#)}}",
-      "imagesHide": "Ocultar imágenes",
-      "imageSlot": "Imagen {n}",
-      "imagesHint": "Suba un archivo, pegue un enlace https o elija de la biblioteca multimedia. Los enlaces de otros sitios se copian a la biblioteca multimedia al importar.",
       "instructions": {
         "title": "Cómo completar la hoja de cálculo",
         "intro": "Cada columna a continuación aparece exactamente como en la plantilla. Los ejemplos son datos genéricos: reemplácelos por los suyos.",
         "rule1": "La fila 1 debe contener los nombres de las columnas. Elimine la fila de ejemplo antes de subir el archivo. Las columnas que el importador no reconoce se ignoran; puede omitir las columnas opcionales.",
         "rule2": "Un producto por fila, hasta {max} productos. Las filas totalmente vacías se omiten.",
         "rule3": "No se guarda nada al subir el archivo. Usted revisa y corrige los productos en la tabla y luego confirma la importación. La hoja no define mercados, así que actívelos después.",
+        "rule4": "Use punto como separador decimal (12.50). En un archivo CSV, un decimal con coma debe ir entre comillas (\"12,50\"); de lo contrario, use punto. No use separadores de miles.",
         "exampleLabel": "Ejemplo:",
         "requirement": {
           "required": "Obligatorio",
@@ -487,6 +494,10 @@
             "meaning": "stock vende desde existencias a precio fijo; quote significa bajo pedido (RFQ). También se aceptan: in stock, on request, request, rfq. Vacío equivale a stock. Cualquier otro valor pasa a stock y genera un error.",
             "example": "stock"
           },
+          "boost": {
+            "meaning": "Impulso en el listado: número entero de 0 a 100. Los valores más altos muestran el producto antes en el orden predeterminado de la tienda. Vacío equivale a 0. Un valor no válido se convierte en 0 y genera un error.",
+            "example": "0"
+          },
           "status": {
             "meaning": "draft o published (yes/no, true/false, 1/0 y on/off también funcionan). También se acepta archived. Vacío equivale a draft. Un valor no reconocido pasa a draft sin aviso.",
             "example": "draft"
@@ -535,10 +546,6 @@
             "meaning": "Descripción completa del producto en chino simplificado.",
             "example": "包含特点和使用说明的演示描述。"
           },
-          "boost": {
-            "meaning": "Impulso en el listado: número entero de 0 a 100. Los valores más altos muestran el producto antes en el orden predeterminado de la tienda. Vacío equivale a 0. Un valor no válido se convierte en 0 y genera un error.",
-            "example": "0"
-          },
           "related_skus": {
             "meaning": "SKUs de productos ya existentes, separados por ; (hasta 24). Se muestran primero en el carrusel de productos relacionados. Un SKU desconocido genera un error y la celda se ignora.",
             "example": "DEMO-002;DEMO-003"
@@ -555,8 +562,7 @@
             "meaning": "1-2 letras para la opción base cuando el producto usa muestras de variación. Vacío usa los primeros caracteres de su nombre en inglés.",
             "example": "P"
           }
-        },
-        "rule4": "Use punto como separador decimal (12.50). En un archivo CSV, un decimal con coma debe ir entre comillas (\"12,50\"); de lo contrario, use punto. No use separadores de miles."
+        }
       },
       "colExtras": "Relacionados, vídeos, descripción",
       "extrasSummary": "{related} relacionados · {videos} vídeos"
@@ -673,6 +679,19 @@
       "preview": "Vista previa",
       "previewHint": "Renderizado aproximado de la tienda.",
       "imagesTitle": "Imágenes",
+      "videosTitle": "Vídeos",
+      "videosHint": "Hasta {max} vídeos, mostrados después de las imágenes en la galería de la tienda. Añada un enlace de YouTube o Vimeo, suba un archivo o elija uno de la biblioteca multimedia.",
+      "videoLinkPlaceholder": "Enlace de YouTube o Vimeo",
+      "videoLinkInvalid": "Introduzca un enlace válido de YouTube o Vimeo, o use un vídeo subido.",
+      "videoAddLink": "Añadir enlace",
+      "videoUploaded": "Vídeo subido.",
+      "videoTitle": "Título del vídeo (opcional)",
+      "videoMoveUp": "Mover vídeo hacia arriba",
+      "videoMoveDown": "Mover vídeo hacia abajo",
+      "videoRemove": "Eliminar vídeo",
+      "videoPosterSelect": "Elegir imagen de portada",
+      "videoPosterChange": "Cambiar imagen de portada",
+      "videoPosterRemove": "Quitar portada",
       "imagesBaseHint": "La primera imagen es la principal del catálogo. Tamaño recomendado: {size} ({ratio}) para evitar recortes.",
       "imagesColorAssignHint": " Asigna cada espacio a uno o más colores para que el carrusel de la tienda cambie con la muestra seleccionada.",
       "imagesAddColorsHint": " Añade primero variaciones de color para asignar imágenes por color.",
@@ -698,6 +717,11 @@
       "defaultProductColor": "Color predeterminado del producto",
       "defaultProductColorHint": "Usa la imagen de la galería, precios base y SKU del producto. Se muestra primero por defecto cuando hay colores adicionales.",
       "swatchColor": "Color de muestra",
+      "swatchMode": "Tipo de muestra",
+      "swatchModeColor": "Color",
+      "swatchModeLabel": "Variación",
+      "swatchModeColorHint": "La tienda muestra cada opción como un punto de color.",
+      "swatchModeLabelHint": "La tienda muestra cada opción como una etiqueta corta (p. ej., S, M, 10) en lugar de un punto de color.",
       "defaultColorName": "Nombre del color predeterminado",
       "defaultColorNamePlaceholder": "ej.: Black / Preto",
       "defaultColorSku": "SKU del color predeterminado: {sku} (del registro del producto)",
@@ -761,6 +785,13 @@
       "seoDescriptionLabel": "Descripción SEO",
       "keywords": "Palabras clave",
       "keywordsHint": "Usado en la búsqueda de la tienda (nombre, SKU y palabras clave).",
+      "reservedKeyword": "Las palabras clave que empiezan por \"oboya:\" están reservadas para las insignias de la tienda definidas en Publicación.",
+      "badgesTitle": "Insignias de la tienda",
+      "badgesHint": "Destaca el producto en la tienda.",
+      "badgeOffer": "Oferta",
+      "badgeOfferHint": "Muestra el producto en Ofertas y exhibe la insignia Oferta.",
+      "badgeNew": "Nuevo",
+      "badgeNewHint": "Muestra la insignia Nuevo en el producto.",
       "noKeywords": "Aún no hay palabras clave.",
       "removeKeyword": "Eliminar palabra clave {tag}",
       "addKeyword": "Añadir palabra clave",
@@ -793,24 +824,6 @@
       "featuredColor": "Mostrar primero en la tienda",
       "featuredColorBadge": "Predeterminado en la tienda",
       "featuredColorHint": "Elija qué color aparece primero y preseleccionado en las tarjetas de la tienda, la página del producto y las sugerencias del checkout.",
-      "videosTitle": "Vídeos",
-      "videosHint": "Hasta {max} vídeos, mostrados después de las imágenes en la galería de la tienda. Añada un enlace de YouTube o Vimeo, suba un archivo o elija uno de la biblioteca multimedia.",
-      "videoLinkPlaceholder": "Enlace de YouTube o Vimeo",
-      "videoLinkInvalid": "Introduzca un enlace válido de YouTube o Vimeo, o use un vídeo subido.",
-      "videoAddLink": "Añadir enlace",
-      "videoUploaded": "Vídeo subido.",
-      "videoTitle": "Título del vídeo (opcional)",
-      "videoMoveUp": "Mover vídeo hacia arriba",
-      "videoMoveDown": "Mover vídeo hacia abajo",
-      "videoRemove": "Eliminar vídeo",
-      "videoPosterSelect": "Elegir imagen de portada",
-      "videoPosterChange": "Cambiar imagen de portada",
-      "videoPosterRemove": "Quitar portada",
-      "swatchMode": "Tipo de muestra",
-      "swatchModeColor": "Color",
-      "swatchModeLabel": "Variación",
-      "swatchModeColorHint": "La tienda muestra cada opción como un punto de color.",
-      "swatchModeLabelHint": "La tienda muestra cada opción como una etiqueta corta (p. ej., S, M, 10) en lugar de un punto de color.",
       "relatedTitle": "Productos relacionados",
       "relatedDescription": "El carrusel que se muestra debajo de este producto. Los productos elegidos a mano van primero; las sugerencias automáticas completan los espacios restantes.",
       "relatedManualTitle": "Productos elegidos a mano",
@@ -844,14 +857,7 @@
       "relatedPreviewHint": "Lo que verán los visitantes (primeros {count}, solo productos publicados, todos los países). Se actualiza mientras edita.",
       "relatedPreviewEmpty": "Nada que mostrar todavía: añada productos o amplíe los filtros automáticos.",
       "relatedSourceManual": "Manual",
-      "relatedSourceAuto": "Auto",
-      "reservedKeyword": "Las palabras clave que empiezan por \"oboya:\" están reservadas para las insignias de la tienda definidas en Publicación.",
-      "badgesTitle": "Insignias de la tienda",
-      "badgesHint": "Destaca el producto en la tienda.",
-      "badgeOffer": "Oferta",
-      "badgeOfferHint": "Muestra el producto en Ofertas y exhibe la insignia Oferta.",
-      "badgeNew": "Nuevo",
-      "badgeNewHint": "Muestra la insignia Nuevo en el producto."
+      "relatedSourceAuto": "Auto"
     },
     "stubs": {
       "categories": {
@@ -920,6 +926,7 @@
       "description": "Actualiza varios productos a la vez.",
       "searchProducts": "Buscar productos",
       "selectedFraction": "{count}/{max} seleccionados",
+      "productGroupsHint": "(30 productos / grupos de color)",
       "maxReached": "Máximo de {max} productos / grupos de color alcanzado. Elimina uno para añadir otro.",
       "selectedProducts": "Productos / grupos de color seleccionados ({count}/{max})",
       "changed": "Modificados: {count}",
@@ -939,6 +946,12 @@
       "importWithErrors": "Importación completada con errores — revisa la lista abajo.",
       "searchPlaceholder": "Buscar por SKU padre o de color, nombre del color o nombre del producto...",
       "maxSelectedPlaceholder": "Máximo de 30 productos / grupos de color seleccionados",
+      "childSkuHint": "{child} · color de {parent}",
+      "colorOfParent": "Color de {parentSku}",
+      "expandColors": "Expandir {count} variantes de color",
+      "collapseColors": "Contraer {count} variantes de color",
+      "colorsCollapsed": "{count} colores ocultos",
+      "colorsExpanded": "{count} colores",
       "noProductsFound": "No se encontraron productos.",
       "reviewTitle": "Revisión de actualización masiva",
       "reviewDescription": "Confirma antes de escribir los cambios en la base de datos.",
@@ -967,6 +980,7 @@
       "removeProduct": "Eliminar {sku}",
       "saleModeStock": "En stock",
       "saleModeQuote": "Bajo consulta (RFQ)",
+      "boostHint": "Impulso en el listado, de 0 a 100. Los valores más altos muestran el producto antes en la tienda. 0 mantiene el orden normal.",
       "priceDisabledOnRequest": "Los productos bajo consulta nunca muestran precio.",
       "noOptions": "Sin opciones",
       "updating": "Actualizando productos…",
@@ -982,6 +996,10 @@
       "executionQueue": "Cola de ejecución ({count})",
       "executionQueueRunning": "Procesando con intervalo entre productos…",
       "clearExecutionQueue": "Vaciar cola",
+      "queueVariants": "Colores: {skus}",
+      "queueFailedDetail": "Falló — {error}",
+      "blockedBeforeApply": "{count} problema(s) bloqueante(s): {detail}",
+      "applyFailedCount": "{count} producto(s) fallaron: {detail}",
       "queueStatus": {
         "pending": "En espera",
         "running": "Procesando…",
@@ -998,18 +1016,6 @@
       "rowSkuSuffix": " ({sku})",
       "moq": "MOQ",
       "sku": "SKU",
-      "emptyWorkspace": "Busca y selecciona productos, o importa una hoja de cálculo para empezar a editar.",
-      "productGroupsHint": "(30 productos / grupos de color)",
-      "childSkuHint": "{child} · color de {parent}",
-      "colorOfParent": "Color de {parentSku}",
-      "expandColors": "Expandir {count} variantes de color",
-      "collapseColors": "Contraer {count} variantes de color",
-      "colorsCollapsed": "{count} colores ocultos",
-      "colorsExpanded": "{count} colores",
-      "queueVariants": "Colores: {skus}",
-      "queueFailedDetail": "Falló — {error}",
-      "blockedBeforeApply": "{count} problema(s) bloqueante(s): {detail}",
-      "applyFailedCount": "{count} producto(s) fallaron: {detail}",
       "colColorHex": "Hex del color",
       "colColorNameEn": "Nombre del color EN",
       "colColorNamePt": "Nombre del color PT",
@@ -1020,12 +1026,14 @@
       "imageUrlPlaceholder": "https://… o /ruta",
       "openMediaLibrary": "Abrir biblioteca multimedia",
       "productIssue": "Problema del producto",
+      "emptyWorkspace": "Busca y selecciona productos, o importa una hoja de cálculo para empezar a editar.",
       "instructions": {
         "title": "Cómo completar la hoja de cálculo",
         "intro": "Cada columna a continuación aparece exactamente como en la plantilla. Los ejemplos son datos genéricos: reemplácelos por los suyos.",
         "rule1": "La fila 1 debe contener los nombres de las columnas y la columna SKU es obligatoria. Elimine las filas de ejemplo y de NOTES antes de subir el archivo. La antigua columna Brand se ignora; cualquier otra columna desconocida provoca el rechazo del archivo.",
         "rule2": "Las celdas en blanco conservan el valor actual. Nunca borran un campo, así que complete solo las celdas que quiera cambiar.",
         "rule3": "Use una fila de SKU padre para datos del producto y una fila de SKU de color para un solo color; un SKU de color carga todo su grupo de colores. Hasta {max} productos a la vez. Los cambios se previsualizan y solo se aplican tras confirmar.",
+        "rule4": "Use punto como separador decimal (10.50). En un archivo CSV, un decimal con coma debe ir entre comillas (\"10,50\"); de lo contrario, use punto. No use separadores de miles.",
         "exampleLabel": "Ejemplo:",
         "requirement": {
           "required": "Obligatorio",
@@ -1133,45 +1141,45 @@
             "meaning": "Solo filas principales. Nombre del producto en inglés. Vacío mantiene el nombre actual.",
             "example": "Demo drip irrigation tape"
           },
-          "short_en": {
-            "meaning": "Solo filas principales. Descripción corta en inglés, texto sin formato. Vacío mantiene el texto actual.",
-            "example": "Drip tape for greenhouses"
-          },
-          "desc_en": {
-            "meaning": "Solo filas principales. Descripción larga en inglés, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
-            "example": "<p>Long description</p>"
-          },
           "name_ptBR": {
             "meaning": "Solo filas principales. Nombre del producto en portugués de Brasil. Vacío mantiene el nombre actual.",
             "example": "Fita de irrigação demo"
-          },
-          "short_ptBR": {
-            "meaning": "Solo filas principales. Descripción corta en portugués de Brasil, texto sin formato. Vacío mantiene el texto actual.",
-            "example": "Fita gotejadora para estufas"
-          },
-          "desc_ptBR": {
-            "meaning": "Solo filas principales. Descripción larga en portugués de Brasil, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
-            "example": "<p>Descrição longa</p>"
           },
           "name_es": {
             "meaning": "Solo filas principales. Nombre del producto en español. Vacío mantiene el nombre actual.",
             "example": "Cinta de riego demo"
           },
-          "short_es": {
-            "meaning": "Solo filas principales. Descripción corta en español, texto sin formato. Vacío mantiene el texto actual.",
-            "example": "Cinta de goteo para invernaderos"
-          },
-          "desc_es": {
-            "meaning": "Solo filas principales. Descripción larga en español, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
-            "example": "<p>Descripción larga</p>"
-          },
           "name_zhCN": {
             "meaning": "Solo filas principales. Nombre del producto en chino simplificado. Vacío mantiene el nombre actual.",
             "example": "演示滴灌带"
           },
+          "short_en": {
+            "meaning": "Solo filas principales. Descripción corta en inglés, texto sin formato. Vacío mantiene el texto actual.",
+            "example": "Drip tape for greenhouses"
+          },
+          "short_ptBR": {
+            "meaning": "Solo filas principales. Descripción corta en portugués de Brasil, texto sin formato. Vacío mantiene el texto actual.",
+            "example": "Fita gotejadora para estufas"
+          },
+          "short_es": {
+            "meaning": "Solo filas principales. Descripción corta en español, texto sin formato. Vacío mantiene el texto actual.",
+            "example": "Cinta de goteo para invernaderos"
+          },
           "short_zhCN": {
             "meaning": "Solo filas principales. Descripción corta en chino simplificado, texto sin formato. Vacío mantiene el texto actual.",
             "example": "温室滴灌带"
+          },
+          "desc_en": {
+            "meaning": "Solo filas principales. Descripción larga en inglés, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
+            "example": "<p>Long description</p>"
+          },
+          "desc_ptBR": {
+            "meaning": "Solo filas principales. Descripción larga en portugués de Brasil, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
+            "example": "<p>Descrição longa</p>"
+          },
+          "desc_es": {
+            "meaning": "Solo filas principales. Descripción larga en español, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
+            "example": "<p>Descripción larga</p>"
           },
           "desc_zhCN": {
             "meaning": "Solo filas principales. Descripción larga en chino simplificado, con HTML básico. Las etiquetas no permitidas se eliminan al guardar y se muestra una advertencia. Vacío mantiene el texto actual.",
@@ -1197,10 +1205,8 @@
             "meaning": "Solo filas principales. 1-2 letras para la opción base en modo variation. Vacío usa los primeros caracteres de su nombre en inglés.",
             "example": "P"
           }
-        },
-        "rule4": "Use punto como separador decimal (10.50). En un archivo CSV, un decimal con coma debe ir entre comillas (\"10,50\"); de lo contrario, use punto. No use separadores de miles."
+        }
       },
-      "boostHint": "Impulso en el listado, de 0 a 100. Los valores más altos muestran el producto antes en la tienda. 0 mantiene el orden normal.",
       "showLocaleColumns": "Mostrar todos los idiomas",
       "hideLocaleColumns": "Solo inglés",
       "editDescription": "Editar descripción",
@@ -1230,18 +1236,6 @@
     "classificationHint": "Dónde pertenece este producto en el catálogo.",
     "category": "Categoría",
     "subcategory": "Subcategoría",
-    "shopFilterAttributes": "Atributos de filtro de tienda",
-    "shopFilterHint": "Visibles para compradores en la barra de filtros del catálogo.",
-    "manageOptions": "Gestionar opciones",
-    "loadingOptions": "Cargando opciones de filtro…",
-    "application": "Aplicación",
-    "cultures": "Cultivo",
-    "certifications": "Certificaciones",
-    "countryOfOrigin": "País de fabricación",
-    "removeChip": "Quitar {label}",
-    "unknownId": "Desconocido: {id}",
-    "clearAll": "Borrar todo",
-    "notSpecified": "No especificado",
     "categoriesLabel": "Categorías y subcategorías",
     "categories": "Categorías",
     "subcategories": "Subcategorías",
@@ -1253,7 +1247,19 @@
     "makePrimary": "Hacer de {label} la principal",
     "addedParentCategory": "También se añadió la categoría \"{label}\".",
     "removedCategoryWithSubs": "Se quitó \"{label}\" y {count, plural, one {# subcategoría} other {# subcategorías}}.",
-    "categoryRequired": "Seleccione al menos una categoría y una subcategoría."
+    "categoryRequired": "Seleccione al menos una categoría y una subcategoría.",
+    "shopFilterAttributes": "Atributos de filtro de tienda",
+    "shopFilterHint": "Visibles para compradores en la barra de filtros del catálogo.",
+    "manageOptions": "Gestionar opciones",
+    "loadingOptions": "Cargando opciones de filtro…",
+    "application": "Aplicación",
+    "cultures": "Cultivo",
+    "certifications": "Certificaciones",
+    "countryOfOrigin": "País de fabricación",
+    "removeChip": "Quitar {label}",
+    "unknownId": "Desconocido: {id}",
+    "clearAll": "Borrar todo",
+    "notSpecified": "No especificado"
   },
   "roles": {
     "super_admin": "Superadministrador",
@@ -1269,8 +1275,8 @@
     "marketplace_analyst": "Analista de marketplace",
     "sales_analyst": "Analista comercial",
     "hr_analyst": "Analista de RR. HH.",
-    "viewer": "Visualizador",
-    "recruiter": "Reclutador"
+    "recruiter": "Reclutador",
+    "viewer": "Visualizador"
   },
   "auth": {
     "signInTitle": "Iniciar sesión en Admin",
@@ -1334,6 +1340,7 @@
     "statOverdueLeads": "Leads abiertos",
     "statPendingApprovals": "Aprobaciones pendientes",
     "statPublishedProducts": "SKUs en la tienda",
+    "statOrdersAction": "Pedidos que requieren acción",
     "recentLeads": "Leads recientes",
     "viewInbox": "Abrir bandeja",
     "noRecentLeads": "No hay leads abiertos ahora.",
@@ -1348,6 +1355,9 @@
     "loadErrorTitle": "No se pudieron cargar los usuarios",
     "nameEmailRequired": "Nombre y correo son obligatorios",
     "createFailed": "No se pudo crear el usuario",
+    "errors": {
+      "customerAccount": "Este correo pertenece a una cuenta de cliente de la tienda y no puede usarse para el acceso del equipo."
+    },
     "createdWithPassword": "Usuario creado. Contraseña temporal: {password}",
     "created": "Usuario creado",
     "updateFailed": "No se pudo actualizar el usuario",
@@ -1420,8 +1430,8 @@
       "marketplace_analyst": "Market An.",
       "sales_analyst": "Ventas An.",
       "hr_analyst": "RR. HH. An.",
-      "viewer": "Viewer",
-      "recruiter": "Reclutador"
+      "recruiter": "Reclutador",
+      "viewer": "Viewer"
     },
     "levels": {
       "full": "Total",
@@ -1628,7 +1638,33 @@
     }
   },
   "blog": {
+    "pageSettings": {
+      "title": "Ajustes de la página Blog",
+      "description": "Edita el hero, las etiquetas del listado y los textos SEO del listado público del Blog (/blog).",
+      "heroSection": "Hero",
+      "labelsSection": "Etiquetas del listado",
+      "seoSection": "SEO",
+      "heroTitle": "Título del hero",
+      "heroBody": "Texto del hero",
+      "filterLabel": "Etiqueta de accesibilidad del filtro de categorías",
+      "filterAll": "Etiqueta del filtro \"Todos\"",
+      "emptyAll": "Mensaje de listado vacío (aún sin artículos)",
+      "emptyCategory": "Mensaje de categoría vacía",
+      "articleLabel": "Etiqueta de categoría predeterminada en las tarjetas",
+      "featuredLabel": "Etiqueta de la insignia de destacado",
+      "readMore": "Etiqueta del enlace de la tarjeta",
+      "metaTitle": "Título de la página (navegador y buscadores)",
+      "metaDescription": "Meta descripción",
+      "save": "Guardar ajustes de la página",
+      "saved": "Ajustes de la página Blog guardados",
+      "saveFailed": "Error al guardar los ajustes de la página Blog",
+      "loadFailed": "No se pudieron cargar los ajustes de la página Blog",
+      "defaultHint": "Déjalo vacío para usar el texto predeterminado.",
+      "discardTitle": "¿Descartar los cambios sin guardar?",
+      "discardBody": "Se perderán todas las ediciones desde el último guardado."
+    },
     "posts": {
+      "featuredBadge": "Destacado",
       "title": "Posts del blog",
       "description": "Crea y gestiona artículos mostrados en /news y /blog.",
       "loadFailed": "No se pudieron cargar los posts del blog",
@@ -1646,31 +1682,25 @@
       "reorderHint": "Arrastra las publicaciones para cambiar el orden en la página pública del blog.",
       "reorderSaved": "Orden del blog guardado",
       "reorderFailed": "No se pudo guardar el orden del blog",
-      "dragHandle": "Arrastrar para reordenar {title}",
-      "featuredBadge": "Destacado"
+      "dragHandle": "Arrastrar para reordenar {title}"
+    },
+    "newsPosts": {
+      "title": "Sala de prensa",
+      "description": "Crea y gestiona los artículos que se muestran en /news. Solo publicaciones en categorías de noticias.",
+      "pageSettings": "Ajustes de la página",
+      "newArticle": "Nuevo artículo",
+      "newExternalLink": "Añadir enlace externo",
+      "externalBadge": "Externo",
+      "missingTranslationsBadge": "Traducciones incompletas",
+      "editorTitleExternal": "Nuevo enlace externo"
     },
     "postEditor": {
       "newPost": "Nuevo post",
       "notFound": "Post no encontrado",
       "loadFailed": "No se pudo cargar el post",
       "saved": "Post guardado",
-      "featuredImage": "Imagen destacada",
-      "excerpt": "Extracto",
-      "content": "Contenido",
-      "seoTitle": "Título SEO",
-      "seoDescription": "Descripción SEO",
-      "selectAuthor": "Seleccionar autor",
-      "selectCategory": "Seleccionar categoría",
-      "draft": "Borrador",
-      "published": "Publicado",
-      "contentPanel": "Contenido",
-      "settingsPanel": "Ajustes",
-      "schedulePublish": "Programar publicación",
-      "publishedDate": "Fecha de publicación",
       "savePost": "Guardar publicación",
-      "publishedDateHint": "Se publica a las 00:00 de esta fecha (visible todo el día).",
-      "slugPlaceholder": "auto-del-titulo",
-      "slugHint": "Solo minúsculas, números y guiones.",
+      "featuredImage": "Imagen destacada",
       "crops": "Cultivos",
       "cropsHint": "Déjelo vacío para publicaciones generales, que se muestran en Todos los cultivos",
       "cropOptions": {
@@ -1680,6 +1710,23 @@
       },
       "featured": "Publicación destacada",
       "featuredHint": "Se muestra en el espacio destacado en la parte superior del blog. Solo una publicación debe estar destacada.",
+      "excerpt": "Extracto",
+      "content": "Contenido",
+      "seoTitle": "Título SEO",
+      "seoDescription": "Descripción SEO",
+      "seoHint": "Opcional. Sustituye el título y la descripción de la página en los resultados de búsqueda para este idioma; vacío usa el título y el extracto de la publicación.",
+      "authorNotRegistered": "{name} — autor no registrado",
+      "selectAuthor": "Seleccionar autor",
+      "selectCategory": "Seleccionar categoría",
+      "draft": "Borrador",
+      "published": "Publicado",
+      "contentPanel": "Contenido",
+      "settingsPanel": "Ajustes",
+      "schedulePublish": "Programar publicación",
+      "publishedDate": "Fecha de publicación",
+      "publishedDateHint": "Se publica a las 00:00 de esta fecha (visible todo el día).",
+      "slugPlaceholder": "auto-del-titulo",
+      "slugHint": "Solo minúsculas, números y guiones.",
       "kind": {
         "label": "Tipo",
         "article": "Artículo",
@@ -1732,9 +1779,7 @@
           "empty": "Vacío",
           "identical": "Igual a otro idioma"
         }
-      },
-      "seoHint": "Opcional. Sustituye el título y la descripción de la página en los resultados de búsqueda para este idioma; vacío usa el título y el extracto de la publicación.",
-      "authorNotRegistered": "{name} — autor no registrado"
+      }
     },
     "authors": {
       "title": "Autores del blog",
@@ -1753,6 +1798,8 @@
     "categories": {
       "title": "Categorías del blog",
       "description": "Las categorías aparecen en el filtro de /news y en las tarjetas de artículos.",
+      "newsTitle": "Categorías de la Sala de prensa",
+      "newsDescription": "Categorías que se muestran en el filtro de la Sala de prensa y en las tarjetas de noticias.",
       "loadFailed": "No se pudieron cargar las categorías",
       "saved": "Categoría guardada",
       "deleted": "Categoría eliminada",
@@ -1762,97 +1809,10 @@
       "scope": {
         "blog": "Blog",
         "news": "Sala de Prensa"
-      },
-      "newsTitle": "Categorías de la Sala de prensa",
-      "newsDescription": "Categorías que se muestran en el filtro de la Sala de prensa y en las tarjetas de noticias."
-    },
-    "newsPosts": {
-      "title": "Sala de prensa",
-      "description": "Crea y gestiona los artículos que se muestran en /news. Solo publicaciones en categorías de noticias.",
-      "pageSettings": "Ajustes de la página",
-      "newArticle": "Nuevo artículo",
-      "newExternalLink": "Añadir enlace externo",
-      "externalBadge": "Externo",
-      "missingTranslationsBadge": "Traducciones incompletas",
-      "editorTitleExternal": "Nuevo enlace externo"
-    },
-    "pageSettings": {
-      "title": "Ajustes de la página Blog",
-      "description": "Edita el hero, las etiquetas del listado y los textos SEO del listado público del Blog (/blog).",
-      "heroSection": "Hero",
-      "labelsSection": "Etiquetas del listado",
-      "seoSection": "SEO",
-      "heroTitle": "Título del hero",
-      "heroBody": "Texto del hero",
-      "filterLabel": "Etiqueta de accesibilidad del filtro de categorías",
-      "filterAll": "Etiqueta del filtro \"Todos\"",
-      "emptyAll": "Mensaje de listado vacío (aún sin artículos)",
-      "emptyCategory": "Mensaje de categoría vacía",
-      "articleLabel": "Etiqueta de categoría predeterminada en las tarjetas",
-      "featuredLabel": "Etiqueta de la insignia de destacado",
-      "readMore": "Etiqueta del enlace de la tarjeta",
-      "metaTitle": "Título de la página (navegador y buscadores)",
-      "metaDescription": "Meta descripción",
-      "save": "Guardar ajustes de la página",
-      "saved": "Ajustes de la página Blog guardados",
-      "saveFailed": "Error al guardar los ajustes de la página Blog",
-      "loadFailed": "No se pudieron cargar los ajustes de la página Blog",
-      "defaultHint": "Déjalo vacío para usar el texto predeterminado.",
-      "discardTitle": "¿Descartar los cambios sin guardar?",
-      "discardBody": "Se perderán todas las ediciones desde el último guardado."
+      }
     }
   },
   "caseStudies": {
-    "title": "Casos de estudio",
-    "description": "Gestiona historias de éxito con desafío, solución y resultados.",
-    "loadFailed": "No se pudieron cargar los casos de estudio",
-    "deleteConfirm": "¿Eliminar este caso de estudio?",
-    "deleted": "Caso de estudio eliminado",
-    "deleteAria": "Eliminar caso de estudio",
-    "add": "Nuevo caso de estudio",
-    "columns": {
-      "title": "Título",
-      "country": "País",
-      "industry": "Industria",
-      "region": "Región",
-      "status": "Estado",
-      "regions": "Regiones"
-    },
-    "editor": {
-      "new": "Nuevo caso de estudio",
-      "notFound": "Caso de estudio no encontrado",
-      "loadFailed": "No se pudo cargar el caso de estudio",
-      "saved": "Caso de estudio guardado",
-      "outcomeMetric": "Métrica de resultado (p. ej. −18% tiempo de manejo)",
-      "excerpt": "Extracto (listado / intro del hero)",
-      "timeline": "Línea de tiempo",
-      "challenge": "Desafío",
-      "solution": "Solución",
-      "implementation": "Implementación",
-      "results": "Resultados",
-      "clientQuote": "Cita del cliente",
-      "client": "Cliente",
-      "industry": "Industria / Segmento",
-      "region": "Región",
-      "authorName": "Nombre del autor",
-      "draft": "Borrador",
-      "published": "Publicado",
-      "settingsPanel": "Ajustes",
-      "content": "Contenido",
-      "media": "Medios",
-      "metadata": "Metadatos",
-      "testimonialAttribution": "Atribución del testimonio",
-      "storyImage1": "Imagen 1 (Desafío / Solución)",
-      "storyImage2": "Imagen 2 (Implementación / Resultados)",
-      "coverImage": "Imagen de portada",
-      "archived": "Archivado",
-      "bullets": "Puntos clave",
-      "bulletsHint": "Se muestran bajo Resultados en el listado de Casos de Estudio",
-      "bulletAdd": "Añadir punto clave",
-      "bulletRemove": "Quitar punto clave",
-      "bulletUp": "Mover arriba",
-      "bulletDown": "Mover abajo"
-    },
     "pageSettings": {
       "title": "Ajustes de la página Casos de Estudio",
       "description": "Edita el hero, la introducción, las etiquetas y los textos SEO del listado público de Casos de Estudio (/case-studies).",
@@ -1879,6 +1839,56 @@
       "defaultHint": "Déjalo vacío para usar el texto predeterminado.",
       "discardTitle": "¿Descartar los cambios sin guardar?",
       "discardBody": "Se perderán todas las ediciones desde el último guardado."
+    },
+    "title": "Casos de estudio",
+    "description": "Gestiona historias de éxito con desafío, solución y resultados.",
+    "loadFailed": "No se pudieron cargar los casos de estudio",
+    "deleteConfirm": "¿Eliminar este caso de estudio?",
+    "deleted": "Caso de estudio eliminado",
+    "deleteAria": "Eliminar caso de estudio",
+    "add": "Nuevo caso de estudio",
+    "columns": {
+      "title": "Título",
+      "country": "País",
+      "industry": "Industria",
+      "region": "Región",
+      "regions": "Regiones",
+      "status": "Estado"
+    },
+    "editor": {
+      "new": "Nuevo caso de estudio",
+      "notFound": "Caso de estudio no encontrado",
+      "loadFailed": "No se pudo cargar el caso de estudio",
+      "saved": "Caso de estudio guardado",
+      "outcomeMetric": "Métrica de resultado (p. ej. −18% tiempo de manejo)",
+      "excerpt": "Extracto (listado / intro del hero)",
+      "timeline": "Línea de tiempo",
+      "challenge": "Desafío",
+      "solution": "Solución",
+      "implementation": "Implementación",
+      "results": "Resultados",
+      "bullets": "Puntos clave",
+      "bulletsHint": "Se muestran bajo Resultados en el listado de Casos de Estudio",
+      "bulletAdd": "Añadir punto clave",
+      "bulletRemove": "Quitar punto clave",
+      "bulletUp": "Mover arriba",
+      "bulletDown": "Mover abajo",
+      "clientQuote": "Cita del cliente",
+      "client": "Cliente",
+      "industry": "Industria / Segmento",
+      "region": "Región",
+      "authorName": "Nombre del autor",
+      "draft": "Borrador",
+      "published": "Publicado",
+      "settingsPanel": "Ajustes",
+      "content": "Contenido",
+      "media": "Medios",
+      "metadata": "Metadatos",
+      "testimonialAttribution": "Atribución del testimonio",
+      "storyImage1": "Imagen 1 (Desafío / Solución)",
+      "storyImage2": "Imagen 2 (Implementación / Resultados)",
+      "coverImage": "Imagen de portada",
+      "archived": "Archivado"
     }
   },
   "careers": {
@@ -1986,7 +1996,11 @@
           "positionsMin": "Se requiere al menos un puesto.",
           "slugRequired": "El slug es obligatorio.",
           "slugReserved": "Este slug está reservado. Elige otro.",
-          "salaryNegative": "El salario no puede ser negativo."
+          "salaryNegative": "El salario no puede ser negativo.",
+          "invalidOption_country": "Elige un país en Empleo → Filtros y opciones.",
+          "invalidOption_department": "Elige un departamento en Empleo → Filtros y opciones.",
+          "invalidOption_employmentType": "Elige un tipo de empleo en Empleo → Filtros y opciones.",
+          "invalidOption_seniority": "Elige un nivel de experiencia en Empleo → Filtros y opciones."
         }
       },
       "resultCount": "{count, plural, one {# vacante} other {# vacantes}}"
@@ -2146,8 +2160,15 @@
         "hybrid": "Híbrido",
         "remote": "Remoto"
       },
+      "department": {
+        "finance": "Finanzas",
+        "sales_business_development": "Ventas y Desarrollo de Negocios",
+        "logistics_operations": "Logística y Operaciones",
+        "pr_marketing": "Relaciones Públicas y Marketing"
+      },
       "employmentType": {
         "full_time": "Jornada completa",
+        "freelance": "Freelance",
         "part_time": "Media jornada",
         "contract": "Contrato",
         "temporary": "Temporal",
@@ -2157,6 +2178,7 @@
       "seniority": {
         "intern": "Becario",
         "junior": "Júnior",
+        "specialist": "Especialista",
         "mid": "Semisénior",
         "senior": "Sénior",
         "lead": "Líder",
@@ -2372,18 +2394,19 @@
         "city": "Filtro de ciudad",
         "department": "Filtro de departamento",
         "employmentType": "Filtro de tipo de contrato",
-        "seniority": "Filtro de nivel",
+        "seniority": "Filtro de nivel de experiencia",
         "salary": "Filtro de rango salarial"
       },
-      "filtersHint": "Las opciones de país, ciudad y departamento proceden de las vacantes publicadas. Los valores de tipo de contrato, nivel y modelo de trabajo son fijos; solo se pueden cambiar sus etiquetas.",
+      "filtersHint": "Las opciones de país y área provienen de las vacantes publicadas. Los valores de tipo de contrato, nivel de experiencia, área y modalidad de trabajo son fijos; solo se pueden cambiar sus etiquetas.",
       "optionGroups": {
         "employmentType": "Etiquetas de tipo de contrato",
-        "seniority": "Etiquetas de nivel",
+        "seniority": "Etiquetas de nivel de experiencia",
         "salary": "Etiquetas de rango salarial",
         "workModel": "Etiquetas de modelo de trabajo",
         "heardFrom": "Opciones de \"Cómo nos conociste\"",
         "workAuthorization": "Opciones de autorización de trabajo",
-        "languageLevel": "Opciones de nivel de idioma"
+        "languageLevel": "Opciones de nivel de idioma",
+        "department": "Etiquetas de área"
       },
       "save": "Guardar ajustes de la página",
       "saved": "Ajustes de la página Carreras guardados",
@@ -2391,6 +2414,37 @@
       "loadFailed": "No se pudieron cargar los ajustes de la página Carreras",
       "discardTitle": "¿Descartar los cambios sin guardar?",
       "discardBody": "Se perderán todas las ediciones desde el último guardado."
+    },
+    "options": {
+      "title": "Filtros y opciones de empleo",
+      "description": "Gestiona los países, departamentos, tipos de empleo y niveles de experiencia usados por las vacantes y los filtros públicos de Trabaja con nosotros.",
+      "lists": {
+        "country": "Países",
+        "department": "Departamentos",
+        "employmentType": "Tipos de empleo",
+        "seniority": "Niveles de experiencia"
+      },
+      "showFilter": "Mostrar filtro en la página pública",
+      "countryHint": "Las etiquetas son opcionales; en blanco se usa el nombre del país en cada idioma.",
+      "labelHint": "El inglés es obligatorio; las traducciones en blanco usan el inglés.",
+      "empty": "Aún no hay opciones.",
+      "hiddenBadge": "Oculto",
+      "usedBy": "{count, plural, =0 {Sin uso} one {Usado por # vacante} other {Usado por # vacantes}}",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "hide": "Ocultar (se mantiene en vacantes existentes)",
+      "show": "Mostrar",
+      "delete": "Eliminar",
+      "deleteBlocked": "{count, plural, one {Usado por # vacante — ocúltalo en su lugar} other {Usado por # vacantes — ocúltalo en su lugar}}",
+      "addCountry": "Añadir un país…",
+      "newLabel": "Nueva opción (etiqueta en inglés)",
+      "add": "Añadir",
+      "invalidId": "Introduce una opción válida.",
+      "duplicateId": "Esta opción ya existe.",
+      "save": "Guardar opciones",
+      "saved": "Opciones guardadas.",
+      "saveFailed": "No se pudieron guardar las opciones.",
+      "inUseError": "Algunas opciones están en uso por vacantes y no se pueden eliminar: {ids}. Ocúltalas en su lugar."
     }
   },
   "settings": {
@@ -2416,6 +2470,68 @@
     "languages": {
       "title": "Idiomas",
       "description": "Gestiona los idiomas disponibles del sitio."
+    },
+    "emailOutbox": {
+      "title": "Bandeja de salida de correo",
+      "description": "Correos transaccionales a clientes pendientes de envío, enviados y fallidos.",
+      "loadFailed": "No se pudo cargar la bandeja de salida de correo.",
+      "actionFailed": "No se pudo completar la acción. Es posible que el elemento haya cambiado de estado.",
+      "stats": {
+        "queued": "En cola",
+        "sent24h": "Enviados (24 h)",
+        "failed24h": "Fallidos (24 h)",
+        "oldest": "Más antiguo en cola",
+        "none": "Ninguno",
+        "budget": "Límite por hora",
+        "budgetValue": "{used} / {limit}"
+      },
+      "paused": "El envío está en pausa. Los correos en cola se conservan hasta que lo reanudes.",
+      "pause": "Pausar envío",
+      "resume": "Reanudar envío",
+      "warnings": {
+        "backlog": "Hay más de 200 correos en cola. El envío puede limitarse por el límite por hora.",
+        "failures": "Más de 5 correos fallaron en la última hora.",
+        "provider": "El proveedor de correo rechazó la autenticación o suspendió el buzón. Revisa el buzón de Simply o cambia de proveedor (plan 16.5)."
+      },
+      "filters": {
+        "status": "Estado",
+        "template": "Plantilla",
+        "from": "Desde",
+        "to": "Hasta",
+        "all": "Todos"
+      },
+      "status": {
+        "queued": "En cola",
+        "sending": "Enviando",
+        "sent": "Enviado",
+        "failed": "Fallido",
+        "cancelled": "Cancelado"
+      },
+      "columns": {
+        "recipient": "Destinatario",
+        "template": "Plantilla",
+        "status": "Estado",
+        "attempts": "Intentos",
+        "error": "Error",
+        "created": "Creado",
+        "actions": "Acciones"
+      },
+      "retry": "Reintentar",
+      "cancel": "Cancelar",
+      "empty": "Ningún correo coincide con estos filtros.",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "Página {page} de {pages}"
+    },
+    "privacy": {
+      "title": "Configuración de privacidad",
+      "description": "Contacto de privacidad mostrado a los clientes.",
+      "dpoEmail": "Correo de contacto de protección de datos",
+      "dpoEmailHint": "Se muestra en la página de privacidad de la cuenta del cliente, en el aviso de privacidad y en los pies de los correos.",
+      "invalidEmail": "Ingresa un correo válido.",
+      "saved": "Configuración de privacidad guardada.",
+      "loadFailed": "No se pudo cargar la configuración de privacidad.",
+      "saveFailed": "No se pudo guardar la configuración de privacidad."
     },
     "social": {
       "title": "Redes sociales",
@@ -2567,6 +2683,15 @@
       "placingActive": "Haz clic en el mapa para colocar el nuevo país. Pulsa Esc para cancelar.",
       "cancelPlacing": "Cancelar colocación",
       "mapHint": "Haz clic en un marcador para seleccionar un país. Arrastra un marcador para moverlo, o enfócalo y usa las teclas de flecha (Shift para pasos más grandes).",
+      "onMapCount": "{count} en el mapa",
+      "flagSizeLabel": "Tamaño de la bandera",
+      "flagSize": {
+        "sm": "Pequeña",
+        "md": "Mediana",
+        "lg": "Grande"
+      },
+      "showPinDotsLabel": "Mostrar punto verde bajo las banderas",
+      "showPinDotsHint": "Desactivado: solo banderas. Activado: se muestra un punto verde bajo cada bandera en el mapa público.",
       "countryName": "Nombre del país",
       "flagHint": "Se muestra junto al marcador y en el panel de información.",
       "positionLabel": "Posición en el mapa",
@@ -2599,15 +2724,6 @@
         "officeNoEmail": "Oficina sin correo",
         "officeInvalidEmail": "Oficina con correo no válido",
         "officeNoCompany": "Oficina sin nombre de empresa"
-      },
-      "showPinDotsLabel": "Mostrar punto verde bajo las banderas",
-      "showPinDotsHint": "Desactivado: solo banderas. Activado: se muestra un punto verde bajo cada bandera en el mapa público.",
-      "onMapCount": "{count} en el mapa",
-      "flagSizeLabel": "Tamaño de la bandera",
-      "flagSize": {
-        "sm": "Pequeña",
-        "md": "Mediana",
-        "lg": "Grande"
       }
     }
   },
@@ -2634,6 +2750,8 @@
       "ctaEnabled": "Mostrar el botón",
       "ctaLabel": "Etiqueta",
       "ctaShortLabel": "Etiqueta corta",
+      "shopCtaSection": "Botón de la tienda",
+      "shopCtaHint": "Segundo botón junto a la llamada a la acción. La etiqueta corta se usa en pantallas pequeñas.",
       "languageSection": "Idioma",
       "languageSwitcher": "Mostrar el selector de idioma",
       "links": {
@@ -2648,9 +2766,7 @@
         "moveUp": "Mover arriba",
         "moveDown": "Mover abajo",
         "empty": "Sin enlaces."
-      },
-      "shopCtaSection": "Botón de la tienda",
-      "shopCtaHint": "Segundo botón junto a la llamada a la acción. La etiqueta corta se usa en pantallas pequeñas."
+      }
     },
     "footer": {
       "title": "Pie de página",
@@ -2699,6 +2815,53 @@
       "title": "Términos y condiciones",
       "description": "Edita los Términos de Uso que se muestran en /terms."
     },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "description": "Edita la Política de Privacidad que se muestra en /privacy."
+    },
+    "legal": {
+      "pageIntro": "Título e introducción",
+      "heroTitle": "Título de la página",
+      "heroBody": "Texto de introducción de la página",
+      "updated": "Fecha de última actualización",
+      "updatedHint": "Se muestra tras \"Last Updated:\" en la parte superior e inferior de la página. Texto libre, por ejemplo, 14 de septiembre de 2026.",
+      "introSection": "Párrafos de introducción",
+      "addParagraph": "Añadir párrafo",
+      "sections": "Secciones",
+      "section": "Sección {index}",
+      "sectionTitle": "Título de la sección",
+      "addSection": "Añadir sección",
+      "removeSection": "Quitar sección",
+      "addBlock": "Añadir contenido",
+      "removeBlock": "Quitar",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo",
+      "blockParagraph": "Párrafo",
+      "blockHeading": "Subtítulo",
+      "blockBullets": "Lista con viñetas",
+      "blockLetters": "Lista con letras",
+      "blockContact": "Bloque de datos de contacto",
+      "contactBlockHint": "Muestra a continuación los datos de contacto de la empresa.",
+      "listHint": "Un elemento por línea.",
+      "footerNote": "Nota final",
+      "contactSection": "Datos de contacto de la empresa (todos los idiomas)",
+      "company": "Empresa",
+      "headquarters": "Sede central",
+      "website": "Sitio web",
+      "legalEntity": "Entidad jurídica",
+      "registeredAddress": "Domicilio social",
+      "registrationNumber": "Número de registro de la empresa",
+      "privacyEmail": "Correo de contacto legal",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "saveFailed": "Error al guardar",
+      "loadFailed": "No se pudo cargar esta página",
+      "empty": "Los textos vacíos se descartan al guardar.",
+      "anchorId": "ID de ancla (avanzado)",
+      "anchorIdHint": "Letras minúsculas, dígitos y guiones. Se usa en enlaces como /privacy#recruitment. No lo cambies salvo que sepas que un enlace depende de él.",
+      "errorNoSections": "No se puede guardar: la versión {locale} no tiene secciones.",
+      "errorEmptyTitle": "No se puede guardar: la sección {index} en {locale} no tiene título."
+    },
     "home": {
       "title": "Página de inicio",
       "description": "Edita cada sección de la homepage por separado. El mapa interactivo es fijo y no se puede cambiar aquí.",
@@ -2745,13 +2908,13 @@
           "title": "Socios y colaboraciones",
           "description": "Logos, nombres y enlaces opcionales de socios."
         },
-        "settings": {
-          "title": "Ajustes",
-          "description": "Metadatos de la página, visibilidad de las secciones y animaciones de la página de inicio."
-        },
         "cta": {
           "title": "CTA final",
           "description": "Título, texto, botón e imagen de fondo de la banda final de llamada a la acción."
+        },
+        "settings": {
+          "title": "Ajustes",
+          "description": "Metadatos de la página, visibilidad de las secciones y animaciones de la página de inicio."
         }
       },
       "fields": {
@@ -2765,6 +2928,8 @@
         "primaryCta": "CTA primario",
         "secondaryCta": "CTA secundario",
         "sectionTitle": "Título de sección",
+        "showConnections": "Mostrar flechas de conexión",
+        "showConnectionsHint": "Muestra u oculta las flechas verdes que unen las ubicaciones en el mapa.",
         "ctaLabel": "Etiqueta del CTA",
         "exploreLabel": "Etiqueta Explorar",
         "quote": "Cita",
@@ -2819,6 +2984,10 @@
         "name": "Nombre",
         "linkOptional": "Enlace (opcional)",
         "ctaLink": "Enlace del CTA",
+        "ctaImage": "Imagen de fondo",
+        "metaSection": "Metadatos de la página",
+        "metaTitle": "Título de la página (SEO)",
+        "metaDescription": "Descripción de la página (SEO)",
         "tone": "Tono",
         "segmentsHint": "Los segmentos del titular controlan saltos de línea multicolor. Los campos verde/blanco obsoletos siguen como respaldo cuando no hay segmentos.",
         "segmentN": "Segmento {index}",
@@ -2827,13 +2996,7 @@
         "toneGreen": "Verde",
         "toneWhite": "Blanco",
         "statN": "Estadística {index}",
-        "addStat": "Añadir estadística",
-        "showConnections": "Mostrar flechas de conexión",
-        "showConnectionsHint": "Muestra u oculta las flechas verdes que unen las ubicaciones en el mapa.",
-        "ctaImage": "Imagen de fondo",
-        "metaSection": "Metadatos de la página",
-        "metaTitle": "Título de la página (SEO)",
-        "metaDescription": "Descripción de la página (SEO)"
+        "addStat": "Añadir estadística"
       }
     },
     "about": {
@@ -2842,10 +3005,13 @@
       "saved": "Página Sobre guardada en el CMS en vivo",
       "saveFailed": "Error al guardar los ajustes de la página Sobre",
       "loadFailed": "No se pudieron cargar los ajustes de la página Sobre",
+      "discardTitle": "¿Descartar los cambios sin guardar?",
+      "discardBody": "Se perderán todas las ediciones desde el último guardado.",
       "otherSections": "Otras secciones",
       "otherSectionsHint": "Hero, línea de tiempo, callout, cultura, misión, visión y honores siguen usando el documento About compartido — amplía los editores aquí según sea necesario. Guardar persiste el documento completo.",
       "fields": {
         "sectionEnabled": "Sección activada",
+        "impactEyebrow": "Eyebrow (opcional)",
         "accentHint": "El color de acento tiñe la tarjeta colapsada y la barra de texto abierta. Guarda en el CMS en vivo con el documento About.",
         "stat": "Métrica",
         "addStat": "Añadir métrica",
@@ -2855,8 +3021,7 @@
         "removeValue": "Quitar valor",
         "sectionTitle": "Título de sección",
         "pending": "Pendiente",
-        "customAccent": "Personalizado ({color})",
-        "impactEyebrow": "Eyebrow (opcional)"
+        "customAccent": "Personalizado ({color})"
       },
       "impactTitle": "Oboya en Números",
       "pendingMetricsHint": "Las métricas pendientes muestran XX en el sitio hasta que se defina un valor verificado. ",
@@ -2938,9 +3103,7 @@
           "vision": "Visión",
           "values": "Valores"
         }
-      },
-      "discardTitle": "¿Descartar los cambios sin guardar?",
-      "discardBody": "Se perderán todas las ediciones desde el último guardado."
+      }
     },
     "news": {
       "title": "Sala de prensa",
@@ -2952,14 +3115,43 @@
       "listing": "Listado",
       "postsPerPage": "Posts por página",
       "listingHint": "Los artículos se gestionan en Blog → Posts. Las categorías controlan el filtro.",
-      "save": "Guardar página de noticias",
-      "saved": "Ajustes de la página de noticias guardados",
-      "saveFailed": "Error al guardar los ajustes de la página de noticias",
-      "loadFailed": "No se pudieron cargar los ajustes de la página de noticias",
       "seoSection": "SEO",
       "metaTitle": "Título de la página (navegador y buscadores)",
       "metaDescription": "Descripción de la página (buscadores)",
-      "metaDescriptionHint": "Déjalo vacío para usar el subtítulo del hero como descripción."
+      "metaDescriptionHint": "Déjalo vacío para usar el subtítulo del hero como descripción.",
+      "save": "Guardar página de noticias",
+      "saved": "Ajustes de la página de noticias guardados",
+      "saveFailed": "Error al guardar los ajustes de la página de noticias",
+      "loadFailed": "No se pudieron cargar los ajustes de la página de noticias"
+    },
+    "innovation": {
+      "title": "Innovación con Propósito",
+      "description": "Edita los textos, imágenes y enlaces de /innovation-with-purpose.",
+      "metaTitle": "Título de la página (navegador y buscadores)",
+      "heroTitle": "Título del hero",
+      "heroBody": "Texto del hero (línea en blanco = nuevo párrafo)",
+      "image": "Imagen",
+      "imageAlt": "Descripción de la imagen (texto alternativo)",
+      "itemTitle": "Título",
+      "itemBody": "Texto",
+      "link": "Enlace",
+      "linkHint": "Ruta interna como /shop o una URL completa con https://.",
+      "heroSection": "Hero",
+      "valueSection": "Cómo creamos valor",
+      "valueTitle": "Título de la sección",
+      "valueItem": "Elemento {index}",
+      "featuredSection": "Innovaciones destacadas",
+      "featuredTitle": "Título de la sección",
+      "featuredLearnMore": "Etiqueta del enlace",
+      "featuredItem": "Tarjeta {index}",
+      "commitmentSection": "Nuestro compromiso",
+      "commitmentTitle": "Título",
+      "commitmentBody": "Texto",
+      "commitmentCta": "Etiqueta del botón",
+      "save": "Guardar página Innovación",
+      "saved": "Página Innovación guardada",
+      "saveFailed": "Error al guardar la página Innovación",
+      "loadFailed": "No se pudo cargar la página Innovación"
     },
     "oboyaTerra": {
       "title": "Oboya Terra",
@@ -2980,11 +3172,6 @@
       "category": "Categoría",
       "subcategory": "Subcategoría",
       "exploreSection": "Sección Explorar Productos",
-      "maxBlocks": "Máximo de 12 bloques.",
-      "save": "Guardar página Oboya Terra",
-      "saved": "Página Oboya Terra guardada",
-      "saveFailed": "Error al guardar la página Oboya Terra",
-      "loadFailed": "No se pudo cargar la página Oboya Terra",
       "metaSection": "Metadatos de la página",
       "metaTitle": "Título de la página (SEO)",
       "metaDescription": "Descripción de la página (SEO)",
@@ -3009,7 +3196,12 @@
       "ctaButton": "Etiqueta del botón",
       "ctaHref": "Enlace del botón",
       "ctaHrefHint": "Empieza con / para una página de este sitio o con https:// para un enlace externo.",
-      "ctaImage": "Imagen de fondo"
+      "ctaImage": "Imagen de fondo",
+      "maxBlocks": "Máximo de 12 bloques.",
+      "save": "Guardar página Oboya Terra",
+      "saved": "Página Oboya Terra guardada",
+      "saveFailed": "Error al guardar la página Oboya Terra",
+      "loadFailed": "No se pudo cargar la página Oboya Terra"
     },
     "contactTeam": {
       "title": "Equipo de contacto",
@@ -3064,6 +3256,11 @@
       "faqDeleted": "FAQ eliminada",
       "untitledFaq": "FAQ sin título",
       "deleteCategoryAria": "Eliminar categoría",
+      "deleteFaqAria": "Eliminar FAQ",
+      "deleteFaqTitle": "¿Eliminar esta FAQ?",
+      "deleteFaqConfirm": "\"{question}\" se eliminará de forma permanente.",
+      "deleteCategoryTitle": "¿Eliminar esta categoría?",
+      "deleteCategoryConfirm": "La categoría \"{name}\" y {count, plural, one {# FAQ} other {# FAQs}} se eliminarán de forma permanente.",
       "emptyCategory": "No hay FAQs en esta categoría.",
       "editCategory": "Editar categoría",
       "editCategoryDesc": "Los títulos localizados aparecen en la página pública de FAQs.",
@@ -3081,24 +3278,19 @@
       "order": "Orden",
       "published": "Publicada",
       "saveCategoryFailed": "Error al guardar la categoría",
+      "heroSection": "Hero",
+      "heroTitle": "Título del hero",
+      "heroSubtitle": "Subtítulo del hero",
+      "saveHero": "Guardar hero",
+      "heroSaved": "Hero de las FAQ guardado",
+      "heroSaveFailed": "Error al guardar el hero de las FAQ",
       "saveFaqFailed": "Error al guardar la FAQ",
       "deleteCategoryFailed": "Error al eliminar la categoría",
       "deleteFaqFailed": "Error al eliminar la FAQ",
       "loadFailedError": "Error al cargar las FAQs",
       "keywords": "Palabras clave (separadas por comas)",
       "orderCol": "Orden",
-      "searchPlaceholder": "Buscar FAQs…",
-      "deleteFaqAria": "Eliminar FAQ",
-      "deleteFaqTitle": "¿Eliminar esta FAQ?",
-      "deleteFaqConfirm": "\"{question}\" se eliminará de forma permanente.",
-      "deleteCategoryTitle": "¿Eliminar esta categoría?",
-      "deleteCategoryConfirm": "La categoría \"{name}\" y {count, plural, one {# FAQ} other {# FAQs}} se eliminarán de forma permanente.",
-      "heroSection": "Hero",
-      "heroTitle": "Título del hero",
-      "heroSubtitle": "Subtítulo del hero",
-      "saveHero": "Guardar hero",
-      "heroSaved": "Hero de las FAQ guardado",
-      "heroSaveFailed": "Error al guardar el hero de las FAQ"
+      "searchPlaceholder": "Buscar FAQs…"
     },
     "solutions": {
       "title": "Soluciones",
@@ -3113,6 +3305,17 @@
       "challengesHint": "Viñetas breves que se muestran para este cultivo (máx. 8). Los elementos vacíos se descartan al guardar.",
       "addChallenge": "Añadir desafío",
       "removeChallenge": "Quitar desafío",
+      "featuredCases": "Casos de estudio destacados",
+      "featuredCasesHint": "Se muestran solo en este filtro (máx. {max}). En el sitio solo aparecen los casos de estudio publicados.",
+      "featuredCasesEmpty": "No hay casos de estudio seleccionados para este filtro.",
+      "featuredCasesSearch": "Buscar casos de estudio para añadir",
+      "featuredCasesNoResults": "Ningún caso de estudio coincide.",
+      "featuredCasesDraft": "Borrador",
+      "featuredCasesMissing": "Caso de estudio no encontrado ({id})",
+      "featuredCasesMoveUp": "Mover arriba",
+      "featuredCasesMoveDown": "Mover abajo",
+      "featuredCasesRemove": "Quitar caso de estudio",
+      "featuredCasesLoadFailed": "No se pudieron cargar los casos de estudio.",
       "addBanner": "Añadir banner",
       "removeBanner": "Quitar banner",
       "buttonLabel": "Etiqueta del botón",
@@ -3139,17 +3342,6 @@
       "applicationsStages": "Aplicaciones / Etapas",
       "subcategories": "Subcategorías",
       "countryOfManufacture": "País de fabricación",
-      "featuredCases": "Casos de estudio destacados",
-      "featuredCasesHint": "Se muestran solo en este filtro (máx. {max}). En el sitio solo aparecen los casos de estudio publicados.",
-      "featuredCasesEmpty": "No hay casos de estudio seleccionados para este filtro.",
-      "featuredCasesSearch": "Buscar casos de estudio para añadir",
-      "featuredCasesNoResults": "Ningún caso de estudio coincide.",
-      "featuredCasesDraft": "Borrador",
-      "featuredCasesMissing": "Caso de estudio no encontrado ({id})",
-      "featuredCasesMoveUp": "Mover arriba",
-      "featuredCasesMoveDown": "Mover abajo",
-      "featuredCasesRemove": "Quitar caso de estudio",
-      "featuredCasesLoadFailed": "No se pudieron cargar los casos de estudio.",
       "editor": {
         "pageGroup": "Página",
         "cropsGroup": "Filtros de cultivo",
@@ -3187,83 +3379,39 @@
           "noTitle": "Sin título en inglés",
           "noTags": "Sin etiquetas"
         }
+      },
+      "related": {
+        "textsItem": "Textos de la página Soluciones",
+        "textsHint": "Etiquetas de la página Soluciones (filtros de cultivo y sección relacionada). Las etiquetas de las tarjetas también se usan en Oboya Terra.",
+        "ctaImage": "Imagen de fondo",
+        "caseStudies": "Casos de estudio destacados",
+        "insights": "Insights relacionados (blog y noticias)",
+        "insightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes etiquetadas con este cultivo.",
+        "insightsEmpty": "Sin selecciones manuales: se completa automáticamente.",
+        "insightsSearch": "Buscar publicaciones del blog y noticias para agregar",
+        "insightsLoadFailed": "No se pudieron cargar las publicaciones.",
+        "noResults": "No hay publicaciones coincidentes.",
+        "draft": "Borrador",
+        "missing": "Publicación no encontrada ({id})",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "remove": "Quitar publicación",
+        "sectionTitle": "Casos de Estudio Destacados e Insights Relacionados",
+        "title": "Título de la sección",
+        "terraCaseStudiesHint": "Hasta {max} casos de estudio, en este orden.",
+        "terraInsightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes que mencionan \"Terra\" en el título o resumen.",
+        "texts": {
+          "featuredTitle": "Título de la sección relacionada",
+          "caseStudyTag": "Etiqueta de caso de estudio",
+          "blogTag": "Etiqueta de blog",
+          "newsTag": "Etiqueta de noticias",
+          "readArticle": "Enlace leer artículo",
+          "readCaseStudy": "Enlace leer caso de estudio",
+          "challengesLabel": "Título de desafíos",
+          "headingAll": "Título de la sección (Todos los cultivos)"
+        },
+        "insightsHintAll": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes del blog/noticias."
       }
-    },
-    "privacy": {
-      "title": "Política de Privacidad",
-      "description": "Edita la Política de Privacidad que se muestra en /privacy."
-    },
-    "legal": {
-      "pageIntro": "Título e introducción",
-      "heroTitle": "Título de la página",
-      "heroBody": "Texto de introducción de la página",
-      "updated": "Fecha de última actualización",
-      "updatedHint": "Se muestra tras \"Last Updated:\" en la parte superior e inferior de la página. Texto libre, por ejemplo, 14 de septiembre de 2026.",
-      "introSection": "Párrafos de introducción",
-      "addParagraph": "Añadir párrafo",
-      "sections": "Secciones",
-      "section": "Sección {index}",
-      "sectionTitle": "Título de la sección",
-      "addSection": "Añadir sección",
-      "removeSection": "Quitar sección",
-      "addBlock": "Añadir contenido",
-      "removeBlock": "Quitar",
-      "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo",
-      "blockParagraph": "Párrafo",
-      "blockHeading": "Subtítulo",
-      "blockBullets": "Lista con viñetas",
-      "blockLetters": "Lista con letras",
-      "blockContact": "Bloque de datos de contacto",
-      "contactBlockHint": "Muestra a continuación los datos de contacto de la empresa.",
-      "listHint": "Un elemento por línea.",
-      "footerNote": "Nota final",
-      "contactSection": "Datos de contacto de la empresa (todos los idiomas)",
-      "company": "Empresa",
-      "headquarters": "Sede central",
-      "website": "Sitio web",
-      "legalEntity": "Entidad jurídica",
-      "registeredAddress": "Domicilio social",
-      "registrationNumber": "Número de registro de la empresa",
-      "privacyEmail": "Correo de contacto legal",
-      "save": "Guardar",
-      "saved": "Guardado",
-      "saveFailed": "Error al guardar",
-      "loadFailed": "No se pudo cargar esta página",
-      "empty": "Los textos vacíos se descartan al guardar.",
-      "anchorId": "ID de ancla (avanzado)",
-      "anchorIdHint": "Letras minúsculas, dígitos y guiones. Se usa en enlaces como /privacy#recruitment. No lo cambies salvo que sepas que un enlace depende de él.",
-      "errorNoSections": "No se puede guardar: la versión {locale} no tiene secciones.",
-      "errorEmptyTitle": "No se puede guardar: la sección {index} en {locale} no tiene título."
-    },
-    "innovation": {
-      "title": "Innovación con Propósito",
-      "description": "Edita los textos, imágenes y enlaces de /innovation-with-purpose.",
-      "metaTitle": "Título de la página (navegador y buscadores)",
-      "heroTitle": "Título del hero",
-      "heroBody": "Texto del hero (línea en blanco = nuevo párrafo)",
-      "image": "Imagen",
-      "imageAlt": "Descripción de la imagen (texto alternativo)",
-      "itemTitle": "Título",
-      "itemBody": "Texto",
-      "link": "Enlace",
-      "linkHint": "Ruta interna como /shop o una URL completa con https://.",
-      "heroSection": "Hero",
-      "valueSection": "Cómo creamos valor",
-      "valueTitle": "Título de la sección",
-      "valueItem": "Elemento {index}",
-      "featuredSection": "Innovaciones destacadas",
-      "featuredTitle": "Título de la sección",
-      "featuredLearnMore": "Etiqueta del enlace",
-      "featuredItem": "Tarjeta {index}",
-      "commitmentSection": "Nuestro compromiso",
-      "commitmentTitle": "Título",
-      "commitmentBody": "Texto",
-      "commitmentCta": "Etiqueta del botón",
-      "save": "Guardar página Innovación",
-      "saved": "Página Innovación guardada",
-      "saveFailed": "Error al guardar la página Innovación",
-      "loadFailed": "No se pudo cargar la página Innovación"
     },
     "contactPage": {
       "title": "Página de contacto",
@@ -3426,6 +3574,12 @@
     "rfqVisible": "Visible",
     "rfqRequired": "Obligatorio",
     "rfqPrivacyNote": "El consentimiento de privacidad sigue siendo obligatorio con cotizaciones activas.",
+    "accountsSection": "Cotizaciones y cuentas",
+    "requireAccount": "Exigir una cuenta de cliente para solicitar cotización",
+    "requireAccountHint": "Si está desactivado, los visitantes aún pueden enviar cotizaciones de forma anónima, sin seguimiento en Mi cuenta.",
+    "quoteValidityDays": "Vigencia de la cotización (días)",
+    "quoteReminderDays": "Recordatorio antes del vencimiento (días)",
+    "quoteDaysHint": "Vigencia de 1 a 120 días. Recordatorio de 0 a 30 días; 0 desactiva el recordatorio.",
     "rfqIntro": "Texto de introducción (opcional)",
     "rfqIntroHint": "Sobre el formulario. Vacío usa el texto predeterminado de la tienda.",
     "rfqConfirmation": "Texto de confirmación (opcional)",
@@ -3437,27 +3591,13 @@
     "field_country": "País",
     "field_message": "Mensaje / notas",
     "field_marketingOptIn": "Opt-in de marketing",
-    "bannerImage": "Imagen del banner",
-    "bannerHref": "URL del enlace",
-    "bannerHrefPlaceholder": "https://… or /en/shop",
-    "bannerTitle": "Título",
-    "bannerSubtitle": "Subtítulo",
-    "marketSection": "Mercado por defecto",
-    "marketHint": "Se aplica en la primera visita cuando el visitante no tiene un país guardado válido ni URL. Sin predeterminado, la tienda abre en Todos los países.",
-    "defaultCountry": "País por defecto",
-    "defaultCountryAll": "Todos los países (sin predeterminado)",
-    "defaultCurrency": "Moneda por defecto",
-    "none": "Ninguno (preguntar al visitante)",
-    "useCountryDefault": "Predeterminada del país",
-    "sort_relevance": "Relevancia",
-    "sort_name_asc": "Nombre A–Z",
-    "sort_name_desc": "Nombre Z–A",
-    "sort_price_asc": "Precio: menor a mayor",
-    "sort_price_desc": "Precio: mayor a menor",
-    "sort_availability": "Disponibilidad",
-    "fieldColumn": "Campo",
     "homeSection": "Inicio de la tienda",
     "homeHint": "Diapositivas del hero, franja de confianza y beneficios predeterminados que se muestran en el inicio de la tienda y en las páginas de producto.",
+    "quickLinksSection": "Enlaces rápidos del encabezado",
+    "quickLinksHint": "Accesos directos opcionales en el encabezado de la tienda. Todos están desactivados por defecto.",
+    "quickLinkOffers": "Ofertas",
+    "quickLinkBestSellers": "Más vendidos",
+    "quickLinkQuote": "Solicitar cotización",
     "slidesTitle": "Diapositivas del hero",
     "slidesHint": "Se muestran como carrusel en el inicio de la tienda. Solo aparecen las diapositivas activas con imagen.",
     "noSlides": "Aún no hay diapositivas. La tienda usa el hero predeterminado.",
@@ -3479,7 +3619,26 @@
     "addTrust": "Añadir elemento",
     "removeTrust": "Eliminar elemento",
     "benefitBullets": "Puntos de beneficios (uno por línea)",
-    "benefitBulletsHint": "Se muestran en todas las páginas de producto; vacío usa el texto predeterminado."
+    "benefitBulletsHint": "Se muestran en todas las páginas de producto; vacío usa el texto predeterminado.",
+    "bannerImage": "Imagen del banner",
+    "bannerHref": "URL del enlace",
+    "bannerHrefPlaceholder": "https://… or /en/shop",
+    "bannerTitle": "Título",
+    "bannerSubtitle": "Subtítulo",
+    "marketSection": "Mercado por defecto",
+    "marketHint": "Se aplica en la primera visita cuando el visitante no tiene un país guardado válido ni URL. Sin predeterminado, la tienda abre en Todos los países.",
+    "defaultCountry": "País por defecto",
+    "defaultCountryAll": "Todos los países (sin predeterminado)",
+    "defaultCurrency": "Moneda por defecto",
+    "none": "Ninguno (preguntar al visitante)",
+    "useCountryDefault": "Predeterminada del país",
+    "sort_relevance": "Relevancia",
+    "sort_name_asc": "Nombre A–Z",
+    "sort_name_desc": "Nombre Z–A",
+    "sort_price_asc": "Precio: menor a mayor",
+    "sort_price_desc": "Precio: mayor a menor",
+    "sort_availability": "Disponibilidad",
+    "fieldColumn": "Campo"
   },
   "accessControl": {
     "title": "Control de acceso",
@@ -3567,6 +3726,7 @@
       "marketplace_product_edit": "Edición de producto",
       "marketplace_product_create": "Nuevo producto",
       "marketplace_product_delete": "Eliminación de producto",
+      "marketplace_countries": "Desactivación o eliminación de país",
       "website_homepage": "Página de inicio",
       "website_about": "Página Acerca de",
       "website_solutions": "Página Soluciones",
@@ -3576,21 +3736,20 @@
       "website_header": "Encabezado",
       "website_footer": "Pie de página",
       "website_terms": "Términos de Uso",
+      "website_privacy": "Política de Privacidad",
+      "website_innovation_page": "Página Innovación con Propósito",
+      "website_oboya_terra": "Página Oboya Terra",
       "website_seo": "SEO",
       "website_pages": "Páginas",
       "blog_upsert": "Artículo del blog",
       "blog_delete": "Eliminación de artículo",
+      "blog_page": "Página Blog",
+      "case_studies_page": "Página Casos de Estudio",
       "case_studies_upsert": "Caso de éxito",
       "case_studies_delete": "Eliminación de caso de éxito",
+      "careers_page": "Página Carreras",
       "careers_upsert": "Vacante",
       "careers_delete": "Eliminación de vacante",
-      "marketplace_countries": "Desactivación o eliminación de país",
-      "website_privacy": "Política de Privacidad",
-      "website_innovation_page": "Página Innovación con Propósito",
-      "website_oboya_terra": "Página Oboya Terra",
-      "case_studies_page": "Página Casos de Estudio",
-      "blog_page": "Página Blog",
-      "careers_page": "Página Carreras",
       "website_contact_page": "Página de contacto"
     },
     "status": {
@@ -3760,6 +3919,9 @@
       "saveNote": "Guardar nota",
       "reply": "Responder",
       "markReplied": "Marcar como respondido",
+      "linkedOrder": "Este lead está vinculado a un pedido de cliente. Su estado sigue al del pedido.",
+      "openOrder": "Abrir pedido",
+      "statusManagedByOrder": "El estado se gestiona desde el pedido",
       "reveal": "Mostrar",
       "hide": "Ocultar",
       "redacted": "Los datos personales se anonimizaron.",
@@ -3789,7 +3951,8 @@
       "unitPrice": "Precio unitario",
       "lineTotal": "Total de línea",
       "itemsCount": "{count, plural, one {# artículo} other {# artículos}}"
-    }
+    },
+    "updatedSkipped": "{count, plural, one {Actualizado. Se omitió 1 lead vinculado a un pedido.} other {Actualizado. Se omitieron # leads vinculados a un pedido.}}"
   },
   "casdoor": {
     "signIn": "Iniciar sesión con Casdoor",
@@ -3810,6 +3973,7 @@
       "casdoor_link_required": "Inicia sesión con tu contraseña y vincula Casdoor desde tu Perfil.",
       "casdoor_email_unverified": "El correo de tu cuenta de Casdoor no está verificado.",
       "casdoor_conflict": "Esta cuenta de Casdoor está vinculada a otro usuario del panel.",
+      "customer_account": "Este correo pertenece a una cuenta de cliente de la tienda y no puede usarse para el acceso del equipo.",
       "casdoor_already_linked": "Esta cuenta del panel ya está vinculada a otra cuenta de Casdoor.",
       "casdoor_domain_not_allowed": "El dominio de tu correo de Casdoor no está permitido.",
       "casdoor_account_type_not_allowed": "Este tipo de cuenta de Casdoor no puede acceder al panel.",
@@ -3873,6 +4037,479 @@
       "statusRejected": "Rechazada",
       "statusRevoked": "Revocada",
       "tags": "Etiquetas"
+    }
+  },
+  "orders": {
+    "title": "Pedidos y RFQs",
+    "description": "Solicitudes de cotización de cuentas de clientes: revisar, cotizar, responder y dar seguimiento.",
+    "search": "Buscar referencia o empresa",
+    "loadFailed": "No se pudieron cargar los pedidos",
+    "views": {
+      "all": "Todos",
+      "action": "Requieren acción",
+      "mine": "Asignados a mí",
+      "open": "Abiertos",
+      "quoted": "Esperando al cliente"
+    },
+    "filters": {
+      "status": "Estado",
+      "action": "Requiere acción",
+      "open": "Abiertos",
+      "assignee": "Responsable",
+      "me": "Yo",
+      "unassigned": "Sin asignar",
+      "country": "País",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "columns": {
+      "reference": "Referencia",
+      "company": "Cliente",
+      "status": "Estado",
+      "assignee": "Responsable",
+      "validity": "Vigencia de la cotización",
+      "updated": "Actualizado"
+    },
+    "items": "{count, plural, one {# artículo} other {# artículos}}",
+    "needsAction": "Requiere acción",
+    "empty": {
+      "title": "Aún no hay pedidos",
+      "description": "Las solicitudes de cotización de clientes con sesión iniciada aparecerán aquí.",
+      "filteredTitle": "Ningún pedido coincide",
+      "filteredDescription": "Prueba otros filtros o bórralos."
+    },
+    "pagination": {
+      "range": "{from}–{to} de {total}"
+    },
+    "actions": {
+      "start_review": "Iniciar revisión",
+      "cancel": "Cancelar",
+      "expire": "Marcar como vencido",
+      "start_production": "Iniciar producción",
+      "ship": "Marcar como enviado",
+      "deliver": "Marcar como entregado",
+      "close": "Cerrar",
+      "confirm": "¿{action}? Se notificará al cliente cuando corresponda.",
+      "done": "Pedido actualizado"
+    },
+    "crm": {
+      "pending": "pendiente",
+      "sent": "sincronizado",
+      "failed": "falló",
+      "skipped": "desactivado"
+    },
+    "versionStatus": {
+      "published": "Actual",
+      "superseded": "Reemplazada",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "expired": "Vencida",
+      "draft": "Borrador"
+    },
+    "actors": {
+      "customer": "Cliente",
+      "staff": "Equipo",
+      "system": "Sistema"
+    },
+    "events": {
+      "submitted": "Solicitud enviada",
+      "start_review": "Revisión iniciada",
+      "cancel": "Cancelado",
+      "expire": "Marcado como vencido",
+      "expired": "Cotización vencida",
+      "start_production": "Producción iniciada",
+      "ship": "Enviado",
+      "deliver": "Entregado",
+      "close": "Cerrado",
+      "quote_published": "Cotización publicada",
+      "accept": "Cotización aceptada",
+      "decline": "Cotización rechazada",
+      "request_revision": "Revisión solicitada"
+    },
+    "detail": {
+      "back": "Volver a pedidos",
+      "notFound": "Pedido no encontrado",
+      "created": "Creado el {date}",
+      "openLead": "Abrir lead",
+      "internalNotes": "Notas internas (cliente)",
+      "assignTo": "Asignar a",
+      "assigned": "Responsable actualizado",
+      "assignee": "Asignado a {name}",
+      "crm": "CRM: {status}",
+      "items": "Artículos solicitados",
+      "versions": "Versiones de la cotización",
+      "noVersions": "Aún no se ha publicado ninguna cotización.",
+      "version": "Versión {version}",
+      "validUntil": "válida hasta {date}",
+      "timeline": "Cronología"
+    },
+    "quote": {
+      "title": "Publicar cotización v{version}",
+      "hint": "Indica el precio de cada artículo y define el vencimiento. El cliente recibe una notificación por correo y puede aceptar, rechazar o pedir cambios.",
+      "unitPrice": "Precio unitario de {name}",
+      "onRequest": "Bajo consulta",
+      "currency": "Moneda",
+      "validUntil": "Válida hasta",
+      "total": "Total",
+      "note": "Nota para el cliente (opcional)",
+      "attachPdf": "Adjuntar PDF (opcional, máx. 4 MB)",
+      "fileInvalid": "El adjunto debe ser un PDF de máximo 4 MB.",
+      "confirm": "¿Publicar la versión {version} al cliente?",
+      "publish": "Publicar cotización",
+      "publishing": "Publicando…",
+      "published": "Cotización publicada",
+      "failed": "No se pudo publicar la cotización",
+      "downloadPdf": "Descargar PDF",
+      "downloadFailed": "No se pudo abrir el PDF"
+    },
+    "messages": {
+      "title": "Mensajes",
+      "empty": "Aún no hay mensajes.",
+      "placeholder": "Responder al cliente (firmado con tu nombre)",
+      "send": "Enviar",
+      "sent": "Mensaje enviado",
+      "sendFailed": "No se pudo enviar el mensaje",
+      "markRead": "Marcar como leído",
+      "marked": "Marcado como leído",
+      "staff": "Oboya",
+      "customer": "Cliente"
+    }
+  },
+  "customers": {
+    "title": "Clientes",
+    "description": "Cuentas de la tienda: empresas y personas naturales, sus equipos, documentos, pedidos y mensajes.",
+    "loadFailed": "No se pudieron cargar los clientes",
+    "search": "Buscar nombre, empresa, correo o documento fiscal…",
+    "searchHint": "Presiona / para buscar",
+    "views": {
+      "label": "Vistas",
+      "all": "Todos",
+      "incomplete": "Incompletos",
+      "blocked": "Bloqueados",
+      "openOrders": "RFQs abiertas",
+      "save": "Guardar vista",
+      "saveTitle": "Guardar vista actual",
+      "saveDescription": "Guarda los filtros, columnas y orden actuales para reabrirlos con un clic.",
+      "name": "Nombre de la vista",
+      "namePlaceholder": "p. ej.: México – incompletos",
+      "shared": "Compartir con el equipo",
+      "saved": "Vista guardada",
+      "deleted": "Vista eliminada",
+      "delete": "Eliminar vista",
+      "deleteConfirm": "¿Eliminar la vista \"{name}\"?",
+      "saveFailed": "No se pudo guardar la vista",
+      "loadFailed": "No se pudieron cargar las vistas guardadas",
+      "sharedBadge": "Compartida"
+    },
+    "filters": {
+      "country": "País",
+      "type": "Tipo",
+      "status": "Estado",
+      "completeness": "Registro",
+      "complete": "Completo",
+      "incomplete": "Incompleto",
+      "hasOrders": "Pedidos",
+      "hasOrdersOpen": "Con RFQs abiertas",
+      "hasOrdersAny": "Con pedidos",
+      "hasOrdersNone": "Sin pedidos",
+      "from": "Creado desde",
+      "to": "Creado hasta",
+      "open": "Filtros",
+      "apply": "Aplicar filtros",
+      "activeCount": "{count, plural, =0 {Sin filtros} one {# filtro} other {# filtros}}"
+    },
+    "columns": {
+      "label": "Columnas",
+      "customer": "Cliente",
+      "country": "País",
+      "taxId": "Documento fiscal",
+      "type": "Tipo",
+      "members": "Miembros",
+      "openOrders": "RFQs abiertas",
+      "lastActivity": "Última actividad",
+      "created": "Creado",
+      "status": "Estado",
+      "reset": "Restablecer columnas"
+    },
+    "type": {
+      "company": "Empresa",
+      "individual": "Persona natural"
+    },
+    "status": {
+      "active": "Activo",
+      "blocked": "Bloqueado",
+      "incomplete": "Incompleto"
+    },
+    "pagination": {
+      "range": "{from}–{to} de {total}",
+      "perPage": "Por página"
+    },
+    "empty": {
+      "title": "Aún no hay clientes",
+      "description": "Los clientes aparecen aquí en cuanto crean una cuenta en la tienda.",
+      "filteredTitle": "Ningún cliente coincide con estos filtros",
+      "filteredDescription": "Prueba una búsqueda más amplia o borra los filtros."
+    },
+    "actions": {
+      "open": "Abrir",
+      "preview": "Vista previa",
+      "message": "Mensaje",
+      "block": "Bloquear",
+      "unblock": "Desbloquear",
+      "blockConfirm": "¿Bloquear a {name}? Los miembros ya no podrán enviar RFQs.",
+      "blocked": "Cliente bloqueado",
+      "unblocked": "Cliente desbloqueado",
+      "exportCsv": "Exportar CSV",
+      "exported": "Exportación descargada (enmascarada)",
+      "exportFailed": "Falló la exportación",
+      "exportLimit": "Límite de exportación alcanzado — inténtalo mañana",
+      "openCrm": "Abrir CRM",
+      "shortcuts": "Atajos de teclado",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "reveal": "Mostrar",
+      "hide": "Ocultar",
+      "more": "Más acciones"
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "search": "Enfocar la búsqueda",
+      "move": "Moverse entre filas",
+      "open": "Abrir el cliente enfocado",
+      "preview": "Vista previa del cliente enfocado",
+      "close": "Cerrar panel o diálogo",
+      "help": "Mostrar esta ayuda"
+    },
+    "preview": {
+      "title": "Vista previa del cliente",
+      "openFull": "Abrir página completa",
+      "members": "Miembros",
+      "openOrders": "RFQs abiertas",
+      "orders": "Pedidos",
+      "lastActivity": "Última actividad",
+      "created": "Creado",
+      "owner": "Propietario"
+    },
+    "detail": {
+      "back": "Clientes",
+      "notFound": "Cliente no encontrado.",
+      "loadFailed": "No se pudo cargar este cliente",
+      "quickFacts": {
+        "members": "{count, plural, one {# miembro} other {# miembros}}",
+        "openOrders": "{count, plural, one {# RFQ abierta} other {# RFQs abiertas}}",
+        "lastOrder": "Último pedido el {date}",
+        "noOrders": "Aún no hay pedidos",
+        "complete": "Registro completo",
+        "incomplete": "Registro incompleto",
+        "owner": "Propietario: {name}",
+        "noOwner": "Sin propietario"
+      },
+      "tabs": {
+        "overview": "Resumen",
+        "company": "Empresa y documentos",
+        "team": "Contactos / equipo",
+        "addresses": "Direcciones",
+        "orders": "Pedidos y RFQs",
+        "history": "Historial de cotizaciones",
+        "messages": "Mensajes",
+        "activity": "Actividad",
+        "notes": "Notas"
+      },
+      "needsAction": {
+        "title": "Requiere acción",
+        "none": "Nada pendiente para este cliente.",
+        "blocked": "La cuenta está bloqueada",
+        "incomplete": "Registro incompleto — faltan documentos o dirección de facturación",
+        "staffAction": "{count, plural, one {# RFQ esperando respuesta} other {# RFQs esperando respuesta}}",
+        "unreadMessages": "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}"
+      },
+      "overview": {
+        "recentOrders": "Pedidos recientes",
+        "recentNotes": "Últimas notas",
+        "viewAll": "Ver todo"
+      },
+      "company": {
+        "title": "Datos de la empresa",
+        "legalName": "Razón social",
+        "tradeName": "Nombre comercial",
+        "country": "País",
+        "accountType": "Tipo de cuenta",
+        "website": "Sitio web",
+        "phone": "Teléfono",
+        "currency": "Moneda predeterminada",
+        "crmAccountId": "ID de cuenta en el CRM",
+        "documents": "Documentos",
+        "noDocuments": "No hay documentos registrados.",
+        "valid": "Válido",
+        "missing": "Faltante",
+        "frozenHint": "El país y el tipo de cuenta los define el cliente y determinan las reglas de documentos; no se pueden cambiar aquí.",
+        "edit": "Editar datos",
+        "saved": "Cliente actualizado",
+        "saveFailed": "No se pudo actualizar el cliente",
+        "revealFailed": "No se pudo mostrar el documento",
+        "revealHint": "Mostrar o copiar un documento queda registrado en el registro de auditoría."
+      },
+      "team": {
+        "title": "Miembros del equipo",
+        "member": "Miembro",
+        "role": "Rol",
+        "lastLogin": "Primer inicio de sesión",
+        "neverLoggedIn": "Nunca",
+        "joined": "Se unió el",
+        "removed": "Eliminado",
+        "disabled": "Desactivado",
+        "deleted": "Cuenta eliminada",
+        "changeRole": "Cambiar rol",
+        "remove": "Quitar",
+        "removeConfirm": "¿Quitar a este miembro de la empresa?",
+        "lastOwner": "El último propietario no puede ser eliminado ni degradado.",
+        "updated": "Equipo actualizado",
+        "updateFailed": "No se pudo actualizar el equipo",
+        "invites": "Invitaciones pendientes",
+        "noInvites": "No hay invitaciones pendientes.",
+        "expires": "Vence el {date}",
+        "expired": "Vencida",
+        "revoke": "Revocar",
+        "revoked": "Invitación revocada",
+        "invite": "Invitar contacto",
+        "inviteEmail": "Correo",
+        "inviteRole": "Rol",
+        "inviteSend": "Enviar invitación",
+        "invited": "Invitación enviada",
+        "inviteQueueFailed": "Invitación guardada, pero no se pudo poner el correo en cola. Prueba Reenviar.",
+        "inviteFailed": "No se pudo enviar la invitación",
+        "resend": "Reenviar",
+        "resent": "Invitación reenviada",
+        "empty": "Aún no hay miembros.",
+        "roles": {
+          "owner": "Propietario",
+          "admin": "Administrador",
+          "buyer": "Comprador",
+          "viewer": "Lector"
+        }
+      },
+      "addresses": {
+        "title": "Direcciones",
+        "add": "Agregar dirección",
+        "edit": "Editar dirección",
+        "empty": "Aún no hay direcciones.",
+        "kind": "Uso",
+        "kinds": {
+          "billing": "Facturación",
+          "shipping": "Envío",
+          "both": "Facturación y envío"
+        },
+        "defaultBilling": "Facturación predeterminada",
+        "defaultShipping": "Envío predeterminado",
+        "label": "Identificación",
+        "recipient": "Destinatario",
+        "line1": "Dirección (línea 1)",
+        "line2": "Dirección (línea 2)",
+        "district": "Colonia / barrio",
+        "city": "Ciudad",
+        "state": "Estado / región",
+        "postalCode": "Código postal",
+        "phone": "Teléfono",
+        "saved": "Dirección guardada",
+        "saveFailed": "No se pudo guardar la dirección",
+        "deleteConfirm": "¿Eliminar esta dirección?",
+        "deleted": "Dirección eliminada"
+      },
+      "orders": {
+        "title": "Pedidos y RFQs",
+        "empty": "Aún no hay pedidos.",
+        "reference": "Referencia",
+        "status": "Estado",
+        "assignee": "Responsable",
+        "unassigned": "Sin asignar",
+        "total": "Total",
+        "items": "{count, plural, one {# artículo} other {# artículos}}",
+        "validUntil": "Válida hasta {date}",
+        "version": "v{version}",
+        "needsAction": "Requiere respuesta",
+        "openOrder": "Abrir pedido",
+        "openLead": "Abrir lead",
+        "onRequest": "Bajo consulta",
+        "status_": {
+          "submitted": "Enviada",
+          "under_review": "En revisión",
+          "quoted": "Cotizada",
+          "revision_requested": "Revisión solicitada",
+          "accepted": "Aceptada",
+          "declined": "Rechazada",
+          "expired": "Vencida",
+          "cancelled": "Cancelada",
+          "in_production": "En producción",
+          "shipped": "Enviada",
+          "delivered": "Entregada",
+          "closed": "Cerrada"
+        }
+      },
+      "history": {
+        "title": "Historial de cotizaciones",
+        "description": "Versiones de cotización publicadas para este cliente y solicitudes de cotización heredadas vinculadas a sus miembros (solo lectura).",
+        "versions": "Versiones publicadas",
+        "noVersions": "Aún no se han publicado versiones de cotización.",
+        "legacy": "Solicitudes de cotización heredadas",
+        "noLegacy": "No hay solicitudes heredadas vinculadas.",
+        "publishedBy": "por {name}",
+        "result": "Resultado",
+        "versionStatus": {
+          "published": "Abierta",
+          "superseded": "Reemplazada",
+          "accepted": "Aceptada",
+          "declined": "Rechazada",
+          "expired": "Vencida",
+          "draft": "Borrador"
+        }
+      },
+      "messages": {
+        "title": "Mensajes",
+        "empty": "Aún no hay mensajes.",
+        "unread": "Sin leer",
+        "thread": "Conversación {reference}",
+        "allThreads": "Todas las conversaciones",
+        "reply": "Responder",
+        "placeholder": "Escribe una respuesta… se firmará con tu nombre.",
+        "send": "Enviar",
+        "sent": "Respuesta enviada",
+        "sendFailed": "No se pudo enviar la respuesta",
+        "markRead": "Marcar como leído",
+        "customer": "Cliente",
+        "staff": "Oboya"
+      },
+      "activity": {
+        "title": "Actividad",
+        "empty": "Aún no hay actividad.",
+        "source": {
+          "customer": "Cliente",
+          "staff": "Equipo",
+          "email": "Correo"
+        },
+        "system": "Sistema"
+      },
+      "notes": {
+        "title": "Notas internas",
+        "hint": "Las notas son internas y nunca se muestran al cliente.",
+        "placeholder": "Agrega una nota interna…",
+        "add": "Agregar nota",
+        "added": "Nota agregada",
+        "addFailed": "No se pudo agregar la nota",
+        "deleteConfirm": "¿Eliminar esta nota?",
+        "deleted": "Nota eliminada",
+        "empty": "Aún no hay notas."
+      }
+    },
+    "documents": {
+      "cnpj": "CNPJ",
+      "cpf": "CPF",
+      "ie": "Registro estatal (IE)",
+      "ein": "EIN",
+      "resale_certificate": "Certificado de reventa",
+      "uscc": "USCC",
+      "rfc": "RFC",
+      "vat": "Número de IVA (VAT)",
+      "tax_id": "Identificación fiscal"
     }
   }
 }

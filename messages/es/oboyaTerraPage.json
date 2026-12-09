@@ -2,6 +2,7 @@
   "metaTitle": "Oboya Terra™",
   "heroTitle": "Soluciones sostenibles. Rendimiento práctico.",
   "heroBody": "Las operaciones de cultivo enfrentan hoy una presión creciente para equilibrar la calidad de las plantas, la eficiencia operativa y los objetivos de sostenibilidad.\n\nOboya Terra™ reúne envases de cultivo innovadores y soluciones hortícolas diseñados para favorecer plantas más sanas, optimizar las operaciones y ayudar a las empresas a cumplir con las expectativas de sostenibilidad en evolución.\n\nBasados en la innovación de materiales y el rendimiento práctico, los productos Oboya Terra™ ayudan a productores, exportadores, distribuidores y minoristas a mejorar la calidad de las plantas, optimizar las operaciones y generar valor en toda la cadena hortícola.",
+  "challengesTitle": "Desafíos que Ayudamos a Resolver",
   "challenges": [
     "Salud de las raíces y rendimiento de las plantas",
     "Optimización del transporte y la logística",
@@ -11,7 +12,7 @@
   ],
   "explore": {
     "title": "Descubra las soluciones Oboya Terra™",
-    "cta": "Explorar productos"
+    "cta": "Explorar Productos"
   },
   "why": {
     "title": "¿Por qué Oboya Terra?",
@@ -41,6 +42,6 @@
   "cta": {
     "title": "¿Busca la solución adecuada para su operación de cultivo?",
     "body": "Ya sea que busque envases de cultivo sostenibles, materiales innovadores o soluciones que mejoren el rendimiento y la eficiencia, nuestros especialistas pueden ayudarle.",
-    "button": "Solicitar cotización"
+    "button": "Solicitar Cotización"
   }
 }

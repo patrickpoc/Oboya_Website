@@ -2,24 +2,10 @@ import type { LocalizedString } from "@/lib/cms/types";
 
 /** Constants mirror the CHECK constraints in supabase/migrations/20261020_cms_careers.sql. */
 export const WORK_MODELS = ["onsite", "hybrid", "remote"] as const;
-export const EMPLOYMENT_TYPES = [
-  "full_time",
-  "part_time",
-  "contract",
-  "temporary",
-  "internship",
-  "apprenticeship",
-] as const;
-export const SENIORITIES = [
-  "intern",
-  "junior",
-  "mid",
-  "senior",
-  "lead",
-  "manager",
-  "director",
-  "executive",
-] as const;
+/**
+ * Employment type, seniority ("experience level"), department and country values are admin-managed
+ * (see ./options.ts, Careers -> Filters & options) and validated server-side against those lists.
+ */
 export const SALARY_PERIODS = ["hour", "month", "year"] as const;
 export const OPENING_STATUSES = ["draft", "published", "closed", "archived"] as const;
 export const PIPELINE_STATUSES = [
@@ -61,8 +47,9 @@ export const ACTIVITY_KINDS = [
 ] as const;
 
 export type WorkModel = (typeof WORK_MODELS)[number];
-export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
-export type Seniority = (typeof SENIORITIES)[number];
+/** Managed option ids (see ./options.ts). */
+export type EmploymentType = string;
+export type Seniority = string;
 export type SalaryPeriod = (typeof SALARY_PERIODS)[number];
 export type OpeningStatus = (typeof OPENING_STATUSES)[number];
 export type PipelineStatus = (typeof PIPELINE_STATUSES)[number];

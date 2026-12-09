@@ -5,17 +5,20 @@ function Switch({
   onCheckedChange,
   className,
   id,
+  "aria-labelledby": labelledBy,
 }: {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   className?: string;
   id?: string;
+  "aria-labelledby"?: string;
 }) {
   return (
     <button
       type="button"
       role="switch"
       id={id}
+      aria-labelledby={labelledBy}
       aria-checked={checked}
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(

@@ -25,7 +25,7 @@ export const DEFAULT_SECTION_ORDER: AboutOrderableSectionId[] = [
 
 export function defaultLabels(): AboutPageSettings["labels"] {
   return {
-    cultureCtaLabel: loc("Learn more", "Saiba mais", "Saber más", "了解更多"),
+    cultureCtaLabel: loc("Learn More", "Saiba Mais", "Saber Más", "了解更多"),
     cultureCtaHref: "/solutions",
     impactPendingValue: "XX",
     impactPendingAria: loc(

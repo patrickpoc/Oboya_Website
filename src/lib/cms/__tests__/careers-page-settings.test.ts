@@ -32,7 +32,7 @@ describe("normalizeCareersPageSettings", () => {
       introTitle: { en: "Custom", es: "  " },
       whyP1: { en: "x".repeat(3000) },
       benefits: [{ id: "a", title: { en: "T" } }, { id: "a" }, null],
-      filtersEnabled: { city: false },
+      filtersEnabled: { department: false, city: false },
       photoUrl: "https://evil.example/x.jpg",
       optionLabels: { seniority: { mid: { en: "Middle" }, bogus: { en: "x" } } },
     });
@@ -41,7 +41,8 @@ describe("normalizeCareersPageSettings", () => {
     expect(s.whyP1.en).toHaveLength(2000);
     expect(s.benefits).toHaveLength(1);
     expect(s.benefits[0].title.en).toBe("T");
-    expect(s.filtersEnabled.city).toBe(false);
+    expect(s.filtersEnabled.department).toBe(false);
+    expect(s.filtersEnabled).not.toHaveProperty("city");
     expect(s.filtersEnabled.country).toBe(true);
     expect(s.photoUrl).toBe("/assets/work/team.jpg");
     expect(s.optionLabels.seniority.mid.en).toBe("Middle");

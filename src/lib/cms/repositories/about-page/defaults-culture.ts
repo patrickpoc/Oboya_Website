@@ -37,7 +37,7 @@ export function defaultCulture(): AboutPageSettings["culture"] {
           "带卡车的园艺配送中心航拍图"
         ),
         imageSide: "right",
-        ctaLabel: loc("Learn more", "Saiba mais", "Saber más", "了解更多"),
+        ctaLabel: loc("Learn More", "Saiba Mais", "Saber Más", "了解更多"),
         ctaHref: "/solutions",
       },
       {
@@ -64,9 +64,9 @@ export function defaultCulture(): AboutPageSettings["culture"] {
         ),
         imageSide: "left",
         ctaLabel: loc(
-          "See results",
-          "Ver resultados",
-          "Ver resultados",
+          "See Results",
+          "Ver Resultados",
+          "Ver Resultados",
           "查看成果"
         ),
         ctaHref: "/case-studies",
@@ -95,9 +95,9 @@ export function defaultCulture(): AboutPageSettings["culture"] {
         ),
         imageSide: "right",
         ctaLabel: loc(
-          "See our solutions",
-          "Ver nossas soluções",
-          "Ver nuestras soluciones",
+          "See our Solutions",
+          "Ver nossas Soluções",
+          "Ver nuestras Soluciones",
           "查看我们的方案"
         ),
         ctaHref: "/solutions",
@@ -126,8 +126,8 @@ export function defaultCulture(): AboutPageSettings["culture"] {
         ),
         imageSide: "left",
         ctaLabel: loc(
-          "Contact us",
-          "Fale conosco",
+          "Contact Us",
+          "Fale Conosco",
           "Contáctanos",
           "联系我们"
         ),

@@ -2,6 +2,7 @@
   "metaTitle": "我的报价",
   "metaDescription": "查看报价并发送给 Oboya 商务团队。网站不收取付款。",
   "title": "我的报价",
+  "lead": "核对您的产品，添加备注并发送请求。当地销售团队将确认价格、运输和付款方式。",
   "greeting": "您的市场是 {country}。",
   "greetingNoMarket": "请先在商店中选择市场以查看当地价格。",
   "freightTitle": "计算运费",
@@ -16,9 +17,12 @@
   "apply": "使用",
   "couponUnavailable": "优惠码暂未开放。",
   "summaryTitle": "报价摘要",
+  "detailsTitle": "请求信息",
   "subtotal": "小计（{count, plural, other {# 件}}）",
   "discounts": "折扣",
   "freight": "运费",
+  "payment": "付款",
+  "atQuotation": "报价时确定",
   "freightPrompt": "计算邮政编码",
   "estimatedTotal": "预估合计",
   "totalNote": "此金额为估算。最终价格由当地销售团队确认。",
@@ -47,5 +51,38 @@
   "partialTotal": "预估部分总计",
   "subtotalPriced": "小计({count, plural, other {# 件已定价商品}})",
   "unavailableInCurrency": "不支持 {currency}",
-  "unavailableBlock": "请移除不支持 {currency} 的商品后再提交请求。"
+  "unavailableBlock": "请移除不支持 {currency} 的商品后再提交请求。",
+  "accountUnavailable": "目前无法检查您的账户，请刷新页面。",
+  "signInHint": "发送请求时您将登录或创建账户。您的报价单会保留。",
+  "trackOrder": "跟踪此请求",
+  "complete": {
+    "title": "完善信息以发送请求",
+    "lead": "针对您所在的国家/地区，我们还需要：",
+    "fields": {
+      "country": "国家/地区",
+      "fullName": "全名",
+      "phone": "电话",
+      "accountType": "账户类型",
+      "legalName": "公司名称",
+      "billingAddress": "账单地址",
+      "document": "公司证件"
+    },
+    "fullName": "全名",
+    "buyingAs": "购买身份",
+    "company": "企业",
+    "individual": "个人",
+    "legalName": "公司名称",
+    "phone": "电话",
+    "save": "保存并继续",
+    "saving": "保存中…",
+    "goToCompany": "完善证件和地址",
+    "afterSave": "操作期间，您的报价清单会被保留。",
+    "errors": {
+      "fullName": "请输入您的全名。",
+      "legalName": "请输入公司名称。",
+      "phone": "请输入有效的电话号码，例如 {example}。",
+      "generic": "无法保存您的信息，请重试。"
+    }
+  },
+  "passwordLink": "创建密码，更快登录"
 }

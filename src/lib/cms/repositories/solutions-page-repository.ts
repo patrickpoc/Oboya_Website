@@ -20,6 +20,8 @@ export interface SolutionsPageCrop {
   challenges: LocalizedString[];
   /** Ordered case study ids featured under this filter (max MAX_FEATURED_CASE_STUDIES). */
   featuredCaseStudyIds: string[];
+  /** Ordered blog/news post ids shown first under this filter (max MAX_CATEGORY_RELATED); the rest auto-fill. */
+  featuredInsightIds: string[];
   shop: ShopFilterTarget;
 }
 
@@ -94,8 +96,69 @@ export interface SolutionsPageSettings {
     description: LocalizedString;
     buttonLabel: LocalizedString;
     href: string;
+    /** Background image of the CTA banner. */
+    image: string;
   };
+  /** Copy and related content for /solutions/[category] pages. */
+  categoryPage: SolutionsCategoryPageSettings;
   updatedAt: string;
+}
+
+export const CATEGORY_PAGE_TEXT_KEYS = [
+  "featuredTitle",
+  "caseStudyTag",
+  "blogTag",
+  "newsTag",
+  "readArticle",
+  "readCaseStudy",
+  "headingAll",
+  "challengesLabel",
+] as const;
+export type CategoryPageTextKey = (typeof CATEGORY_PAGE_TEXT_KEYS)[number];
+
+export const MAX_CATEGORY_RELATED = 3;
+
+export interface SolutionsCategoryPageSettings {
+  texts: Record<CategoryPageTextKey, LocalizedString>;
+}
+
+export const DEFAULT_SOLUTIONS_CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
+
+function defaultCategoryTexts(): Record<CategoryPageTextKey, LocalizedString> {
+  return {
+    featuredTitle: L("Featured Insights & Case Studies", "Insights e Estudos de Caso em Destaque", "Insights y Casos de Estudio Destacados", "精选洞察与案例研究"),
+    caseStudyTag: L("Case Study", "Estudo de caso", "Caso de estudio", "案例研究"),
+    blogTag: L("Blog", "Blog", "Blog", "博客"),
+    newsTag: L("News", "Notícias", "Noticias", "新闻"),
+    readArticle: L("Read Article", "Ler artigo", "Leer artículo", "阅读文章"),
+    readCaseStudy: L("Read Case Study", "Ler estudo de caso", "Leer caso de estudio", "阅读案例研究"),
+    headingAll: L("Solutions for Every Crop", "Soluções para todos os cultivos", "Soluciones para todos los cultivos", "适用于所有作物的解决方案"),
+    challengesLabel: L("Challenges We Help Address", "Desafios que ajudamos a resolver", "Desafíos que ayudamos a resolver", "我们帮助应对的挑战"),
+  };
+}
+
+function defaultCategoryPage(): SolutionsCategoryPageSettings {
+  return { texts: defaultCategoryTexts() };
+}
+
+function normalizeIdList(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item === "string" && item.trim()) seen.add(item.trim().slice(0, 200));
+  }
+  return [...seen].slice(0, max);
+}
+
+function normalizeCategoryPage(value: unknown): SolutionsCategoryPageSettings {
+  const defaults = defaultCategoryPage();
+  if (!isObject(value)) return defaults;
+  const texts = isObject(value.texts) ? value.texts : {};
+  const outTexts = {} as Record<CategoryPageTextKey, LocalizedString>;
+  for (const key of CATEGORY_PAGE_TEXT_KEYS) {
+    outTexts[key] = normalizeLocalized(texts[key], defaults.texts[key]);
+  }
+  return { texts: outTexts };
 }
 
 function defaultCrops(): SolutionsPageCrop[] {
@@ -103,40 +166,27 @@ function defaultCrops(): SolutionsPageCrop[] {
     {
       id: "all",
       label: L("All Crops", "Todas as culturas", "Todos los cultivos", "全部作物"),
-      description: L(
-        "Supporting flower growers, exporters, distributors, and retailers from propagation to point of sale.",
-        "Apoio a produtores de flores, exportadores, distribuidores e varejistas, da propagação ao ponto de venda.",
-        "Apoyo a productores de flores, exportadores, distribuidores y minoristas, desde la propagación hasta el punto de venta.",
-        "从育苗到零售终端，支持花卉种植者、出口商、分销商和零售商。"
-      ),
+      description: L("", "", "", ""),
       sectorTitle: L("every crop", "cada cultura", "cada cultivo", "每种作物"),
       featuredCaseStudyIds: [],
+      featuredInsightIds: [],
       challenges: defaultChallenges("all"),
       shop: {},
     },
     {
       id: "flowers",
       label: L("Flowers", "Flores", "Flores", "花卉"),
-      description: L(
-        "Supporting flower growers, exporters, distributors, and retailers from propagation to point of sale.",
-        "Apoio a produtores de flores, exportadores, distribuidores e varejistas, da propagação ao ponto de venda.",
-        "Apoyo a productores de flores, exportadores, distribuidores y minoristas, desde la propagación hasta el punto de venta.",
-        "从育苗到零售终端，支持花卉种植者、出口商、分销商和零售商。"
-      ),
+      description: L("", "", "", ""),
       sectorTitle: L("Floriculture", "Floricultura", "Floricultura", "花卉种植"),
       featuredCaseStudyIds: [],
+      featuredInsightIds: [],
       challenges: defaultChallenges("flowers"),
       shop: { cultures: ["flowers"] },
     },
     {
       id: "vegetables",
       label: L("Vegetables & Herbs", "Hortaliças e ervas", "Hortalizas y hierbas", "蔬菜与香草"),
-      description: L(
-        "Solutions that support efficient production, handling, packaging, and commercialization.",
-        "Soluções que apoiam a produção, o manuseio, a embalagem e a comercialização eficientes.",
-        "Soluciones que apoyan la producción, la manipulación, el empaque y la comercialización eficientes.",
-        "支持高效生产、搬运、包装与销售的解决方案。"
-      ),
+      description: L("", "", "", ""),
       sectorTitle: L(
         "Vegetables & Herbs",
         "Hortaliças e ervas",
@@ -144,20 +194,17 @@ function defaultCrops(): SolutionsPageCrop[] {
         "蔬菜与香草"
       ),
       featuredCaseStudyIds: [],
+      featuredInsightIds: [],
       challenges: defaultChallenges("vegetables"),
       shop: { cultures: ["vegetables"] },
     },
     {
       id: "fruits",
       label: L("Fruits", "Frutas", "Frutas", "水果"),
-      description: L(
-        "Protecting quality, improving movement, and supporting performance throughout the supply chain.",
-        "Protegendo a qualidade, melhorando a movimentação e apoiando o desempenho em toda a cadeia de suprimentos.",
-        "Protegiendo la calidad, mejorando el movimiento y apoyando el rendimiento en toda la cadena de suministro.",
-        "在整个供应链中保护品质、改善流转并提升绩效。"
-      ),
+      description: L("", "", "", ""),
       sectorTitle: L("Fruits", "Frutas", "Frutas", "水果"),
       featuredCaseStudyIds: [],
+      featuredInsightIds: [],
       challenges: defaultChallenges("fruits"),
       shop: { cultures: ["fruits"] },
     },
@@ -167,7 +214,11 @@ function defaultCrops(): SolutionsPageCrop[] {
 const BANNER_CROP_IDS: SolutionsBannerCropId[] = ["flowers", "vegetables", "fruits"];
 
 /** Previous defaults of the solutions hero body (English); stored copies get the current default. */
+// Previous default blurbs (stored copies) clear to the current empty default.
 const LEGACY_CROP_DESCRIPTIONS_EN = new Set([
+  "Supporting flower growers, exporters, distributors, and retailers from propagation to point of sale.",
+  "Solutions that support efficient production, handling, packaging, and commercialization.",
+  "Protecting quality, improving movement, and supporting performance throughout the supply chain.",
   "Supporting efficient production, handling, packaging, and commercialization for vegetable and herb operations.",
   "Optimizing cultivation, handling, packaging, and distribution across the fruit supply chain.",
 ]);
@@ -336,9 +387,11 @@ export function createDefaultSolutionsPageSettings(): SolutionsPageSettings {
         "En nuestra cultura de trabajo, la honestidad es una prioridad. Estamos aquí para ofrecerle la solución que realmente necesita. Haga clic en el botón de abajo para descubrir cuál es.",
         "在我们的工作文化中，诚信是首要原则。我们致力于为您提供真正需要的解决方案。点击下方按钮了解详情。"
       ),
-      buttonLabel: L("Contact Us", "Fale conosco", "Contáctenos", "联系我们"),
+      buttonLabel: L("Contact Us", "Fale Conosco", "Contáctenos", "联系我们"),
       href: "/contact",
+      image: DEFAULT_SOLUTIONS_CTA_IMAGE,
     },
+    categoryPage: defaultCategoryPage(),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -516,6 +569,7 @@ export function normalizeSolutionsPageSettings(
                 featuredCaseStudyIds: normalizeFeaturedCaseStudyIds(
                   crop.featuredCaseStudyIds
                 ),
+                featuredInsightIds: normalizeIdList(crop.featuredInsightIds, MAX_CATEGORY_RELATED),
                 shop: normalizeShop(crop.shop),
               };
             }
@@ -536,6 +590,7 @@ export function normalizeSolutionsPageSettings(
               featuredCaseStudyIds: normalizeFeaturedCaseStudyIds(
                 crop.featuredCaseStudyIds
               ),
+              featuredInsightIds: normalizeIdList(crop.featuredInsightIds, MAX_CATEGORY_RELATED),
               shop: normalizeShop(crop.shop),
             };
           })
@@ -637,7 +692,12 @@ const banners =
         cta.href.trim() !== LEGACY_CTA.href
           ? cta.href.trim()
           : defaults.cta.href,
+      image:
+        typeof cta.image === "string" && cta.image.trim()
+          ? cta.image.trim().slice(0, 2000)
+          : defaults.cta.image,
     },
+    categoryPage: normalizeCategoryPage(value.categoryPage),
     updatedAt:
       typeof value.updatedAt === "string"
         ? value.updatedAt

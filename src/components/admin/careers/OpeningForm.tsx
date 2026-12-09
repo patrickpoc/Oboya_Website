@@ -12,15 +12,14 @@ import { Switch } from "@/components/ui/switch";
 import { slugify } from "@/lib/cms/slugify";
 import type { CmsLocale, CmsUser } from "@/lib/cms/types";
 import {
-  EMPLOYMENT_TYPES,
   OPENING_STATUSES,
   SALARY_PERIODS,
-  SENIORITIES,
   WORK_MODELS,
   type JobOpening,
   type OpeningLocalizedField,
 } from "@/lib/cms/careers/types";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
+import { defaultCareersOptions, type CareersOptionListKey, type CareersOptions } from "@/lib/cms/careers/options";
 import { Field } from "./Field";
 import { OpeningStatusPill } from "./OpeningStatusPill";
 
@@ -109,22 +108,67 @@ export function OpeningForm({
     set({ [field]: { ...opening[field], [loc]: value } } as Partial<JobOpening>);
   const num = (v: string) => (v === "" ? undefined : Number(v));
   const f = (key: string) => t(`fields.${key}`);
+  // Managed lists (Careers -> Filters & options); defaults until loaded.
+  const [managed, setManaged] = useState<CareersOptions>(defaultCareersOptions);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/cms/careers/options", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { options?: CareersOptions } | null) => {
+        if (alive && data?.options) setManaged(data.options);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  /** Visible managed ids in admin order; the stored value stays selectable even when hidden/legacy. */
+  const managedSelect = (
+    key: Exclude<CareersOptionListKey, "country">,
+    value: string | undefined,
+    onPick: (v: string | undefined) => void
+  ) => {
+    const items = managed.lists[key];
+    const ids = items.filter((i) => !i.hidden).map((i) => i.id);
+    if (value && !ids.includes(value)) ids.push(value);
+    const label = (id: string) => items.find((i) => i.id === id)?.label.en || id;
+    return (
+      <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
+        <option value="">—</option>
+        {ids.map((id) => (
+          <option key={id} value={id}>
+            {label(id)}
+          </option>
+        ))}
+      </select>
+    );
+  };
 
   const enumSelect = (
     value: string | undefined,
     values: readonly string[],
-    ns: "workModel" | "employmentType" | "seniority" | "salaryPeriod",
+    ns: "workModel" | "employmentType" | "seniority" | "salaryPeriod" | "department",
     onPick: (v: string | undefined) => void
-  ) => (
-    <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
-      <option value="">—</option>
-      {values.map((v) => (
-        <option key={v} value={v}>
-          {tc(`${ns}.${v}`)}
-        </option>
-      ))}
-    </select>
-  );
+  ) => {
+    // Keep a legacy stored value visible (selected) even when it is no longer offered.
+    const options = value && !values.includes(value) ? [...values, value] : values;
+    return (
+      <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
+        <option value="">—</option>
+        {options.map((v) => (
+          <option key={v} value={v}>
+            {tc.has(`${ns}.${v}`) ? tc(`${ns}.${v}`) : v}
+          </option>
+        ))}
+      </select>
+    );
+  };
+  const countryIds = managed.lists.country.filter((i) => !i.hidden).map((i) => i.id);
+  if (opening.countryCode && !countryIds.includes(opening.countryCode)) countryIds.push(opening.countryCode);
+  const countryOptions = countryIds.map((code) => {
+    const item = managed.lists.country.find((i) => i.id === code);
+    return { code, name: item?.label.en || WORLD_COUNTRIES.find((c) => c.code === code)?.name || code };
+  });
 
   return (
     <div className="space-y-6">
@@ -183,15 +227,13 @@ export function OpeningForm({
             />
           </Field>
           <Field label={f("department")}>
-            <Input value={opening.department ?? ""} onChange={(e) => set({ department: e.target.value || undefined })} />
+            {managedSelect("department", opening.department, (v) => set({ department: v }))}
           </Field>
           <Field label={f("employmentType")}>
-            {enumSelect(opening.employmentType, EMPLOYMENT_TYPES, "employmentType", (v) =>
-              set({ employmentType: v as JobOpening["employmentType"] })
-            )}
+            {managedSelect("employmentType", opening.employmentType, (v) => set({ employmentType: v }))}
           </Field>
           <Field label={f("seniority")}>
-            {enumSelect(opening.seniority, SENIORITIES, "seniority", (v) => set({ seniority: v as JobOpening["seniority"] }))}
+            {managedSelect("seniority", opening.seniority, (v) => set({ seniority: v }))}
           </Field>
         </CardContent>
       </Card>
@@ -200,7 +242,7 @@ export function OpeningForm({
         <CardHeader>
           <CardTitle>{t("sections.location")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label={f("country")}>
             <select
               className={SELECT}
@@ -208,15 +250,12 @@ export function OpeningForm({
               onChange={(e) => set({ countryCode: e.target.value || undefined })}
             >
               <option value="">—</option>
-              {WORLD_COUNTRIES.map((c) => (
+              {countryOptions.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.name}
                 </option>
               ))}
             </select>
-          </Field>
-          <Field label={f("city")}>
-            <Input value={opening.city ?? ""} onChange={(e) => set({ city: e.target.value || undefined })} />
           </Field>
           <Field label={f("workModel")}>
             {enumSelect(opening.workModel, WORK_MODELS, "workModel", (v) => set({ workModel: v as JobOpening["workModel"] }))}

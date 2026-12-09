@@ -33,5 +33,13 @@
     "pagination": "Paginación",
     "pageNumber": "Página {page}",
     "exploreSolutions": "Explorar soluciones"
+  },
+  "countryPicker": {
+    "title": "Seleccionar país",
+    "placeholder": "Selecciona un país",
+    "search": "Buscar país o código",
+    "callingCode": "Código telefónico del país",
+    "empty": "No se encontró ningún país",
+    "close": "Cerrar"
   }
 }

@@ -7,6 +7,9 @@ import type {
 export const SHOP_CONFIG_PAGE_SIZES = [12, 24, 48] as const;
 export type ShopConfigPageSize = (typeof SHOP_CONFIG_PAGE_SIZES)[number];
 
+export const SHOP_CONFIG_QUOTE_VALIDITY_RANGE = { min: 1, max: 120 } as const;
+export const SHOP_CONFIG_QUOTE_REMINDER_RANGE = { min: 0, max: 30 } as const;
+
 export const SHOP_CONFIG_RFQ_FIELD_KEYS = [
   "company",
   "contactName",
@@ -57,6 +60,10 @@ export const SHOP_HOME_MAX_BANNERS = 6;
 export const SHOP_HOME_MAX_TRUST_ITEMS = 4;
 
 export type ShopConfig = {
+  header: {
+    /** Optional shop header shortcut links; all off by default. */
+    quickLinks: { offers: boolean; bestSellers: boolean; quote: boolean };
+  };
   catalog: {
     defaultViewMode: ViewMode;
     defaultSort: SortOption;
@@ -64,6 +71,12 @@ export type ShopConfig = {
   };
   rfq: {
     enabled: boolean;
+    /** Checkout needs a signed-in customer account; false keeps the anonymous RFQ flow. */
+    requireAccount: boolean;
+    /** Days a published quote stays valid (1–120). */
+    quoteValidityDays: number;
+    /** Days before expiry to remind the customer (0–30; 0 = no reminder). */
+    quoteReminderDays: number;
     fields: Record<ShopConfigRfqFieldKey, ShopConfigRfqField>;
     introI18n: ShopLocalizedText;
     confirmationI18n: ShopLocalizedText;

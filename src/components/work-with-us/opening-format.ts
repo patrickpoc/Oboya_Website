@@ -17,9 +17,9 @@ export function languageName(code: string, locale: string): string {
   }
 }
 
-/** "City, Country" with either part optional. */
-export function locationLabel(o: Pick<PublicJobOpening, "city" | "countryCode">, locale: string): string {
-  return [o.city, countryName(o.countryCode, locale)].filter(Boolean).join(", ");
+/** Country name (cities are no longer shown on openings). */
+export function locationLabel(o: Pick<PublicJobOpening, "countryCode">, locale: string): string {
+  return countryName(o.countryCode, locale);
 }
 
 export function formatMoney(value: number, currency: string, locale: string): string {

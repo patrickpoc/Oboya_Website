@@ -3,6 +3,8 @@ import { diffJson, summarizeDiff } from "@/lib/cms/approvals/diff";
 import type { OpeningAction } from "@/lib/cms/careers/lifecycle";
 import type { OpeningFilters, JobOpening } from "@/lib/cms/careers/types";
 import { normalizeOpening, validateOpening } from "@/lib/cms/careers/validation";
+import { invalidOpeningOptions } from "@/lib/cms/careers/options";
+import { readCareersOptionsStrict } from "@/lib/cms/server/careers-options.server";
 import { pendingApprovalResponse, stripApprovalMeta, submitOrApply } from "@/lib/cms/server/approvals.server";
 import {
   buildOpeningForAction,
@@ -84,6 +86,9 @@ export async function POST(request: Request) {
       user = auth.user;
       const valid = validateOpening(proposed);
       if (!valid.ok) throw new CareersError(400, valid.errors[0]);
+      // Managed lists (Careers -> Filters & options); a value already stored on this opening stays valid.
+      const badOptions = invalidOpeningOptions(await readCareersOptionsStrict(), proposed, current);
+      if (badOptions.length > 0) throw new CareersError(400, `invalidOption_${badOptions[0]}`);
     } else {
       const id = String(body?.id ?? "");
       if (!UUID_RE.test(id)) throw new CareersError(400, "invalidId");

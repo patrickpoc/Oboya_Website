@@ -84,7 +84,7 @@
     "title": "在招职位",
     "resultCount": "{count, plural, =0 {未找到职位} other {找到 # 个职位}}",
     "searchLabel": "搜索职位",
-    "searchPlaceholder": "职位名称、关键词或城市",
+    "searchPlaceholder": "职位名称或关键词",
     "searchSubmit": "搜索",
     "clearFilters": "清除所有筛选",
     "activeFilters": "已选筛选条件",
@@ -101,7 +101,7 @@
       "any": "不限",
       "city": "城市",
       "allCities": "所有城市",
-      "seniority": "资历级别",
+      "seniority": "经验级别",
       "salaryRange": "薪资范围"
     },
     "empty": {
@@ -129,8 +129,15 @@
       "hybrid": "混合办公",
       "remote": "远程办公"
     },
+    "department": {
+      "finance": "财务",
+      "sales_business_development": "销售与业务拓展",
+      "logistics_operations": "物流与运营",
+      "pr_marketing": "公关与市场营销"
+    },
     "employmentType": {
       "full_time": "全职",
+      "freelance": "自由职业",
       "part_time": "兼职",
       "contract": "合同制",
       "temporary": "临时",
@@ -140,6 +147,7 @@
     "seniority": {
       "intern": "实习生",
       "junior": "初级",
+      "specialist": "专员",
       "mid": "中级",
       "senior": "高级",
       "lead": "负责人",

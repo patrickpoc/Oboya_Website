@@ -15,6 +15,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   History,
+  UsersRound,
 } from "lucide-react";
 import type { CmsModule } from "@/lib/cms/types";
 
@@ -154,6 +155,7 @@ export const adminNavigation: AdminNavItem[] = [
     children: [
       { labelKey: "jobOpenings", label: "Job Openings", href: "/admin/careers/openings" },
       { labelKey: "applications", label: "Applications", href: "/admin/careers/applications" },
+      { labelKey: "careersOptions", label: "Filters & options", href: "/admin/careers/options" },
       { labelKey: "pageSettings", label: "Page settings", href: "/admin/careers/page-settings" },
     ],
   },
@@ -174,6 +176,16 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "contact", label: "Contact", href: "/admin/forms/contact", badge: "leadsUnread" },
       { labelKey: "quoteRequests", label: "Quote Requests", href: "/admin/forms/quotes" },
       { labelKey: "newsletter", label: "Newsletter", href: "/admin/forms/newsletter" },
+    ],
+  },
+  {
+    labelKey: "customers",
+    label: "Customers",
+    icon: UsersRound,
+    module: "customers",
+    children: [
+      { labelKey: "customersList", label: "Customers", href: "/admin/customers" },
+      { labelKey: "orders", label: "Orders", href: "/admin/orders" },
     ],
   },
   {
@@ -219,8 +231,10 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "localization", label: "Localization", href: "/admin/settings/localization" },
       { labelKey: "languages", label: "Languages", href: "/admin/settings/languages" },
       { labelKey: "socialNetworks", label: "Social Networks", href: "/admin/settings/social" },
+      { labelKey: "privacySettings", label: "Privacy", href: "/admin/settings/privacy" },
       { labelKey: "integrations", label: "Integrations", href: "/admin/settings/integrations" },
       { labelKey: "emailTemplates", label: "Email Templates", href: "/admin/settings/email-templates" },
+      { labelKey: "emailOutbox", label: "Email outbox", href: "/admin/settings/email-outbox" },
       { labelKey: "analytics", label: "Analytics", href: "/admin/settings/analytics" },
       { labelKey: "backups", label: "Backups", href: "/admin/settings/backups" },
     ],

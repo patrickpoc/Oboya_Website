@@ -9,6 +9,7 @@ import { CountryFlag } from "@/components/ui/country-flag";
 import { useShop } from "@/contexts/ShopContext";
 import { useFavorites } from "@/lib/shop/favorites";
 import { isGlobalMarket } from "@/lib/shop/global-market";
+import { AccountMenu } from "@/components/shop/header/AccountMenu";
 import { CategoriesDrawer, CategoriesPopover } from "@/components/shop/header/CategoriesMenu";
 import { MarketSheet } from "@/components/shop/header/MarketSheet";
 import { ShopSearch } from "@/components/shop/header/ShopSearch";
@@ -112,6 +113,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
   const isMd = useIsMd();
   const { itemCount, setCartOpen, activeFilterCount, setFilterDrawerOpen, shopConfig } = useShop();
   const rfqEnabled = shopConfig.rfq.enabled;
+  const ql = shopConfig.header.quickLinks;
   const { count: favoriteCount } = useFavorites();
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
@@ -123,15 +125,21 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
 
   const quickLinks = (
     <>
-      <Link href="/shop?offer=1" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
+      {ql.offers ? (
+        <Link href="/shop?offer=1" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
         {t("header.offers")}
       </Link>
-      <Link href="/shop#best-sellers" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
+      ) : null}
+      {ql.bestSellers ? (
+        <Link href="/shop#best-sellers" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
         {t("header.bestSellers")}
       </Link>
-      <Link href="/shop?available=quote" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
+      ) : null}
+      {ql.quote ? (
+        <Link href="/shop?available=quote" className={cn(isLg ? linkClass : chipClass, FOCUS_RING)}>
         {t("header.askForQuotation")}
       </Link>
+      ) : null}
     </>
   );
 
@@ -144,7 +152,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
       )}
     >
       <House className="size-4" aria-hidden />
-      {t("header.backToHome")}
+      {t("header.backToShop")}
     </Link>
   );
 
@@ -160,6 +168,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
           <Badge count={itemCount} />
         </IconButton>
       ) : null}
+      <AccountMenu desktop={isLg} />
     </>
   );
 
@@ -170,8 +179,8 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
           {isLg ? (
             <>
               <div className="flex items-center gap-4 pt-3 pb-2">
-                {wordmark}
-                <ShopSearch className="max-w-3xl flex-1" />
+                {showHome ? wordmark : null}
+                <ShopSearch className={showHome ? "max-w-3xl flex-1" : "flex-1"} />
                 <div className="ml-auto flex items-center gap-1">{icons}</div>
               </div>
               <div className="flex items-center gap-2 pb-3">
@@ -221,7 +230,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
                 {showHome ? (
                   <Link href="/shop" className={cn(chipClass, FOCUS_RING)}>
                     <House className="size-4" aria-hidden />
-                    {t("header.backToHome")}
+                    {t("header.backToShop")}
                   </Link>
                 ) : null}
                 {quickLinks}

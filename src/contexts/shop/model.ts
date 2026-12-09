@@ -202,5 +202,6 @@ export const defaultState: ShopState = {
   status: "idle",
   rfqStatus: "idle",
   rfqReferenceId: null,
+  rfqOrderId: null,
   visibleCount: PRODUCTS_PAGE_SIZE,
 };

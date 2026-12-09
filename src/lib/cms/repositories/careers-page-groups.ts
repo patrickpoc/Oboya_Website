@@ -41,7 +41,8 @@ export const CAREERS_PAGE_GROUP_KEYS: Record<CareersPageGroupId, string[]> = Obj
 export const CAREERS_PAGE_GROUP_OPTIONS: Partial<
   Record<CareersPageGroupId, Array<keyof typeof CAREERS_PAGE_DEFAULT_OPTION_LABELS>>
 > = {
-  filters: ["employmentType", "seniority", "salary"],
+  // Department / employment type / seniority labels live in the managed lists (Careers -> Filters & options).
+  filters: ["salary"],
   detail: ["workModel"],
   apply: ["heardFrom", "workAuthorization", "languageLevel"],
 };

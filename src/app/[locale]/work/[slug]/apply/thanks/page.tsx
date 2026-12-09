@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
-import { readCareersPageSettings } from "@/lib/cms/readers";
+import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
 import { ThanksContent } from "@/components/work-with-us/ThanksContent";
 import { getPublicOpeningBySlug } from "@/lib/cms/server/careers-public.server";
 
@@ -20,7 +20,7 @@ export default async function ApplyThanksPage({ params }: Props) {
   const opening = await getPublicOpeningBySlug(slug, locale);
   return (
     <SiteLayout navbarSolidTone="dark">
-      <ThanksContent openingTitle={opening?.title ?? null} c={resolveCareersView(await readCareersPageSettings(), locale)} />
+      <ThanksContent openingTitle={opening?.title ?? null} c={resolveCareersView(await readCareersPageSettings(), locale, await readCareersOptions())} />
     </SiteLayout>
   );
 }

@@ -113,7 +113,7 @@ export function SolutionCategoryBlock({
           <Link
             href={primaryCta.href}
             className={cn(
-              "group mt-6 inline-flex items-center gap-2.5 self-start pt-1.5 text-sm font-semibold tracking-[0.08em] text-oboya-blue-dark uppercase transition-colors hover:text-oboya-blue md:mt-7",
+              "group mt-6 inline-flex items-center gap-2.5 self-start pt-1.5 text-sm font-semibold text-oboya-blue-dark transition-colors hover:text-oboya-blue md:mt-7",
               linkFocusClass
             )}
           >

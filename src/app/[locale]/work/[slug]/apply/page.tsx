@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { fill } from "@/components/work-with-us/careers-view";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
-import { readCareersPageSettings } from "@/lib/cms/readers";
+import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
 import { ApplyShell } from "@/components/work-with-us/ApplyShell";
 import { getPublicOpeningBySlug } from "@/lib/cms/server/careers-public.server";
 
@@ -32,7 +32,7 @@ export default async function ApplyPage({ params }: Props) {
     <SiteLayout navbarSolidTone="dark">
       <ApplyShell
         opening={{ slug: opening.slug, title: opening.title }}
-        c={resolveCareersView(await readCareersPageSettings(), locale)}
+        c={resolveCareersView(await readCareersPageSettings(), locale, await readCareersOptions())}
       />
     </SiteLayout>
   );

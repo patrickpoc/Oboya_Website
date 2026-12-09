@@ -1,7 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { supabaseCookieOptions } from "@/lib/supabase/cookie-options";
 import { safeAdminNext } from "@/lib/security/admin-next";
+import { defaultLocale, locales } from "@/i18n/routing";
+
+export function isCustomerUser(user: { app_metadata?: Record<string, unknown> }) {
+  return user.app_metadata?.account_type === "customer";
+}
 
 function mustChangePassword(user: {
   user_metadata?: Record<string, unknown>;
@@ -24,6 +30,7 @@ export async function updateSession(
   const { url, anonKey } = getSupabaseEnv();
 
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions: supabaseCookieOptions(),
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -59,7 +66,18 @@ export async function updateSession(
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (user) {
+  if (user && isCustomerUser(user) && !isLoginPage && !isAuthCallback) {
+    // Shop customers never see the admin: send them to their account (login pages stay reachable
+    // so a customer can sign in with a staff identity without clearing cookies first).
+    const raw = request.cookies.get("NEXT_LOCALE")?.value;
+    const locale = (locales as readonly string[]).includes(raw ?? "") ? raw : defaultLocale;
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = `/${locale}/account`;
+    redirectUrl.search = "";
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  if (user && !(isCustomerUser(user) && isLoginPage)) {
     const needsPasswordChange = mustChangePassword(user);
 
     if (needsPasswordChange && !isChangePasswordPage && !isAuthCallback) {

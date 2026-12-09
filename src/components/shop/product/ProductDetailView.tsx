@@ -249,7 +249,7 @@ export function ProductDetailView({
         </button>
       ) : null}
       <Link
-        href="/contact"
+        href="/contact#contact-form"
         className={buttonVariants({
           variant: "outline",
           className: "min-h-11 h-11 w-full rounded-full",

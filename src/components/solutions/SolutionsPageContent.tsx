@@ -3,35 +3,52 @@ import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { SolutionsExplorer } from "@/components/solutions/SolutionsExplorer";
 import { SolutionsCta } from "@/components/solutions/SolutionsCta";
 import { pickLocalized } from "@/lib/cms/utils";
-import { readSolutionsPageSettings } from "@/lib/cms/readers";
-import { readSolutionsFeaturedCaseStudies } from "@/lib/cms/readers";
-import { splitCaseStudyExcerpt } from "@/lib/case-studies/excerpt";
+import {
+  readBlogCategories,
+  readBlogPosts,
+  readCaseStudies,
+  readSolutionsFeaturedCaseStudies,
+  readSolutionsPageSettings,
+} from "@/lib/cms/readers";
+import type { CategoryPageTextKey } from "@/lib/cms/repositories/solutions-page-repository";
+import { resolveCropRelated } from "@/lib/solutions/related-content";
+import { toRelatedItems } from "@/lib/solutions/related-items";
 import { getLocale, getTranslations } from "next-intl/server";
 
-const FALLBACK_COVER = "/assets/homepage/greenhouse-technology.webp";
+const DEFAULT_CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
 
 export async function SolutionsPageContent() {
   const locale = await getLocale();
-  const settings = await readSolutionsPageSettings();
-  const t = await getTranslations("solutionsPage.featured");
-  const dateFmt = new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
-  const byFilter = await readSolutionsFeaturedCaseStudies();
-  const featuredByFilter = Object.fromEntries(
-    Object.entries(byFilter).map(([filterId, list]) => [
-      filterId,
-      list.slice(0, 4).map((s) => ({
-        id: s.id,
-        href: `/case-studies/${s.slug}`,
-        title: pickLocalized(s.title, locale),
-        date: dateFmt.format(new Date(s.createdAt)),
-        excerpt: splitCaseStudyExcerpt(pickLocalized(s.excerpt, locale))[0] ?? "",
-        category: s.industry,
-        imageSrc: s.coverImage || FALLBACK_COVER,
-      })),
-    ])
+  const t = await getTranslations("solutionsPage");
+  const [settings, byFilter, studies, posts, categories] = await Promise.all([
+    readSolutionsPageSettings(),
+    readSolutionsFeaturedCaseStudies(),
+    readCaseStudies(),
+    readBlogPosts(),
+    readBlogCategories(),
+  ]);
+  /** CMS copy for this locale, else the messages fallback. */
+  const text = (key: CategoryPageTextKey, fallbackKey: string) =>
+    pickLocalized(settings.categoryPage.texts[key], locale).trim() || t(fallbackKey);
+  const labels = {
+    caseStudy: text("caseStudyTag", "featured.caseStudyTag"),
+    blog: text("blogTag", "featured.blogTag"),
+    news: text("newsTag", "featured.newsTag"),
+    readArticle: text("readArticle", "featured.readArticle"),
+    readCaseStudy: text("readCaseStudy", "featured.readCaseStudy"),
+  };
+  const relatedByFilter = Object.fromEntries(
+    settings.crops.map((crop) => {
+      const { caseStudies, insights } = resolveCropRelated({
+        cropId: crop.id,
+        // Editor picks, or the previous fallback (2 newest) when none are picked.
+        caseStudyIds: (byFilter[crop.id] ?? []).map((s) => s.id),
+        insightIds: crop.featuredInsightIds,
+        studies,
+        posts,
+      });
+      return [crop.id, toRelatedItems({ caseStudies, insights, categories, locale, labels })];
+    })
   );
 
   return (
@@ -43,11 +60,11 @@ export async function SolutionsPageContent() {
       <Suspense fallback={null}>
         <SolutionsExplorer
           settings={settings}
-          featuredByFilter={featuredByFilter}
-          featuredLabels={{
-            title: t("title"),
-            tagLabel: t("caseStudyTag"),
-            readLabel: t("readArticle"),
+          relatedByFilter={relatedByFilter}
+          labels={{
+            relatedTitle: text("featuredTitle", "featured.title"),
+            headingAll: text("headingAll", "explorer.headingAll"),
+            challengesTitle: text("challengesLabel", "explorer.challengesTitle"),
           }}
         />
       </Suspense>
@@ -56,7 +73,7 @@ export async function SolutionsPageContent() {
         description={pickLocalized(settings.cta.description, locale)}
         buttonLabel={pickLocalized(settings.cta.buttonLabel, locale)}
         href={settings.cta.href}
-        imageSrc="/assets/homepage/cta-flowers-field.jpg"
+        imageSrc={settings.cta.image || DEFAULT_CTA_IMAGE}
       />
     </>
   );

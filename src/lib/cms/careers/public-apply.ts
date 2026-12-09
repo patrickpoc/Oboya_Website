@@ -1,4 +1,4 @@
-import { LANGUAGE_LEVELS, WORK_AUTHORIZATIONS, WORK_MODELS, type JobApplication } from "./types";
+import { LANGUAGE_LEVELS, WORK_AUTHORIZATIONS, type JobApplication } from "./types";
 import { normalizeApplication, validateApplication, validateCvFile } from "./validation";
 
 /** Client-safe: pure parsing of the anonymous application payload. */
@@ -65,7 +65,6 @@ export function parsePublicApplication(input: unknown): PublicApplicationResult 
     email: raw.email,
     phone: raw.phone,
     countryCode: raw.countryCode,
-    city: raw.city,
     linkedinUrl: raw.linkedinUrl,
     portfolioUrl: raw.portfolioUrl,
     currentCompany: raw.currentCompany,
@@ -78,7 +77,6 @@ export function parsePublicApplication(input: unknown): PublicApplicationResult 
     noticePeriodDays: raw.noticePeriodDays,
     workAuthorization: WORK_AUTHORIZATIONS.find((v) => v === raw.workAuthorization),
     willingToRelocate: raw.willingToRelocate,
-    remotePreference: WORK_MODELS.find((v) => v === raw.remotePreference),
     languages: Array.isArray(raw.languages)
       ? raw.languages.filter((l) => LANGUAGE_LEVELS.includes(asRaw(l).level as never))
       : [],

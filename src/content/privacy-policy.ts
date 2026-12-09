@@ -6,7 +6,7 @@ import {
   PRIVACY_UPDATED_PT,
 } from "@/content/privacy-policy.pt-BR";
 
-export const PRIVACY_UPDATED = "October 20, 2026";
+export const PRIVACY_UPDATED = "December 9, 2026";
 export const PRIVACY_HERO_TITLE = "Privacy Policy";
 export const PRIVACY_HERO_BODY =
   "Oboya Horticulture respects your privacy and is committed to protecting the personal data and information you provide when using our websites, online services, communication channels, and digital platforms.";
@@ -232,7 +232,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "We use first-party Vercel Analytics after you accept the cookie banner. Analytics records page views, referrer, and approximate country derived from IP address. It does not use advertising cookies or cross-site tracking identifiers.",
+        text: "We use first-party analytics after you accept the cookie banner. Analytics records page views, referrer, and approximate country derived from IP address. It does not use advertising cookies or cross-site tracking identifiers.",
       },
       {
         type: "p",
@@ -366,11 +366,30 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Named processors currently include Vercel, Inc. (website hosting, edge delivery, and optional first-party analytics) and Supabase, Inc. (database, authentication, and file storage). Both providers may process data in the United States.",
+        text: "Our processors currently include cloud hosting and database providers located in the United States, a transactional e-mail provider located in the European Union, a bot-protection service, and our sales CRM. A list of processors is available on request through our DPO (info@oboya-horticulture.com).",
+      },
+      { type: "h3", text: "6.1 Customer accounts and transfer to the United States" },
+      {
+        type: "p",
+        text: "If you create a customer account or request a quotation, your account data (email address, name, company and tax details, addresses, quotation and order history, messages and uploaded documents) is stored in a database hosted by a cloud provider located in the United States. This is an international transfer of Personal Data.",
       },
       {
         type: "p",
-        text: "International transfers, including to the United States, are supported where required by LGPD Art. 33 through the providers’ standard contractual clauses and equivalent contractual safeguards.",
+        text: "The transfer is carried out under LGPD Art. 33, II (standard contractual clauses and equivalent contractual safeguards) and Chapter V of the GDPR, through standard contractual clauses included in our agreements with our processors. These providers act as our processors (operadores). A list of processors is available on request through our DPO (info@oboya-horticulture.com).",
+      },
+      { type: "h3", text: "6.2 Processors for customer accounts" },
+      {
+        type: "ul",
+        items: [
+          "Cloud hosting and database provider – database, authentication, file storage, hosting and delivery (United States);",
+          "Transactional e-mail provider – delivery of emails such as sign-in codes and quotation notices (European Union);",
+          "Bot-protection service – protection of forms and sign-in against automated abuse;",
+          "Sales CRM – management of quotation requests and customer relationships.",
+        ],
+      },
+      {
+        type: "p",
+        text: "We do not send marketing emails through this infrastructure. Marketing communications are sent only with your separate, recorded consent, which you can withdraw at any time in your account.",
       },
     ],
   },
@@ -418,7 +437,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Optional first-party Vercel Analytics is loaded only after you accept analytics cookies in the cookie notice. Analytics may process page path, referrer, and country inferred from IP address. Google Analytics and Google Tag Manager are not enabled.",
+        text: "Optional first-party analytics is loaded only after you accept analytics cookies in the cookie notice. Analytics may process page path, referrer, and country inferred from IP address. Google Analytics and Google Tag Manager are not enabled.",
       },
       {
         type: "p",
@@ -494,6 +513,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
+        text: "Customer account data is kept while your account is active. Orders, quotation versions and acceptance records are retained for 5 years after the transaction to meet legal, tax and accounting obligations, even if you delete your account; in that case your profile is anonymized and your sign-in is removed.",
+      },
+      {
+        type: "p",
         text: "When Personal Data is no longer required, we will delete, anonymize, or otherwise securely dispose of it where appropriate and permitted by applicable law.",
       },
     ],
@@ -530,7 +553,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     blocks: [
       {
         type: "p",
-        text: "To exercise applicable privacy rights or ask questions about our processing of Personal Data, contact:",
+        text: "If you have a customer account, you can download a copy of your data (JSON) or delete your account yourself at /account/privacy. For any other request or question about our processing of Personal Data, contact our Data Protection Officer (encarregado) at info@oboya-horticulture.com or:",
       },
       { type: "contact" },
       {

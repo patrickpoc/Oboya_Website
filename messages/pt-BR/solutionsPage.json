@@ -8,9 +8,12 @@
   "heroTitle": "Culturas diferentes, mercados diferentes, realidades operacionais diferentes. Cada negócio enfrenta desafios únicos, mas o objetivo permanece o mesmo: melhorar o desempenho, proteger a qualidade e apoiar o crescimento sustentável. Explore soluções sob medida para o seu setor e pensadas para apoiar cada etapa da sua operação hortícola.",
   "backToSolutions": "Todas as Soluções",
   "featured": {
-    "title": "Destaques",
+    "title": "Insights e Estudos de Caso em Destaque",
     "caseStudyTag": "Estudo de caso",
-    "readArticle": "Ler artigo"
+    "readArticle": "Ler artigo",
+    "blogTag": "Blog",
+    "newsTag": "Notícias",
+    "readCaseStudy": "Ler estudo de caso"
   },
   "filters": {
     "all": "Todas as culturas",
@@ -178,31 +181,31 @@
         "short": "Flores",
         "title": "Floricultura",
         "description": "Apoiando produtores, exportadores, distribuidores e varejistas de flores da propagação ao ponto de venda.",
-        "cta": "Explorar soluções para flores"
+        "cta": "Explorar Soluções para Flores"
       },
       "fruits": {
         "short": "Frutas",
         "title": "Frutas",
         "description": "Otimizando cultivo, manuseio, embalagem e distribuição ao longo da cadeia de frutas.",
-        "cta": "Explorar soluções para frutas"
+        "cta": "Explorar Soluções para Frutas"
       },
       "vegetables": {
         "short": "Hortaliças e Ervas",
         "title": "Hortaliças e Ervas",
         "description": "Apoiando produção eficiente, manuseio, embalagem e comercialização de hortaliças e ervas.",
-        "cta": "Explorar soluções para hortaliças"
+        "cta": "Explorar Soluções para Hortaliças"
       },
       "logisticsDisplay": {
         "short": "Logística e Exposição",
         "title": "Logística e Exposição",
         "description": "Sistemas que melhoram a movimentação, o merchandising e a apresentação no ponto de venda.",
-        "cta": "Explorar soluções de logística"
+        "cta": "Explorar Soluções de Logística"
       },
       "machineryAutomation": {
         "short": "Maquinário e Automação",
         "title": "Maquinário e Automação",
         "description": "Tecnologia que aumenta eficiência, consistência e escalabilidade à medida que a operação cresce.",
-        "cta": "Explorar soluções de automação"
+        "cta": "Explorar Soluções de Automação"
       }
     },
     "items": {

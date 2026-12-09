@@ -1,5 +1,6 @@
 import type { LocalizedString } from "@/lib/cms/types";
 import { pickLocalized } from "@/lib/cms/utils";
+import { jsonLdEmploymentType } from "./options";
 import type {
   EmploymentType,
   JobOpening,
@@ -20,7 +21,6 @@ export interface PublicJobOpening {
   benefitsHtml: string;
   department?: string;
   countryCode?: string;
-  city?: string;
   workModel?: WorkModel;
   employmentType?: EmploymentType;
   seniority?: Seniority;
@@ -37,7 +37,6 @@ export interface PublicOpeningFilters {
   department?: string;
   workModel?: string;
   type?: string;
-  city?: string;
   employmentType?: string;
   seniority?: Seniority;
   salaryRange?: SalaryRangeId;
@@ -105,7 +104,6 @@ export function toPublicOpening(
     benefitsHtml: html(o.benefits),
     department: o.department,
     countryCode: o.countryCode,
-    city: o.city,
     workModel: o.workModel,
     employmentType: o.employmentType,
     seniority: o.seniority,
@@ -136,18 +134,16 @@ export function filterPublicOpenings(
 ): PublicJobOpening[] {
   const q = f.q ? fold(f.q) : "";
   const country = f.country?.toUpperCase();
-  const city = f.city ? fold(f.city) : "";
   return list.filter((o) => {
     if (country && o.countryCode !== country) return false;
     if (f.department && o.department !== f.department) return false;
     if (f.workModel && o.workModel !== f.workModel) return false;
     if (f.type && o.employmentType !== f.type) return false;
     if (f.employmentType && o.employmentType !== f.employmentType) return false;
-    if (city && (!o.city || fold(o.city) !== city)) return false;
     if (f.seniority && o.seniority !== f.seniority) return false;
     if (f.salaryRange && salaryRangeOf(o) !== f.salaryRange) return false;
     if (q) {
-      const haystack = fold([o.title, o.summary, o.department, o.city].filter(Boolean).join(" "));
+      const haystack = fold([o.title, o.summary, o.department].filter(Boolean).join(" "));
       if (!haystack.includes(q)) return false;
     }
     return true;
@@ -165,20 +161,6 @@ export function departmentFacets(list: PublicJobOpening[]): { name: string; coun
   const counts = new Map<string, number>();
   for (const o of list) if (o.department) counts.set(o.department, (counts.get(o.department) ?? 0) + 1);
   return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** Sorted; when `countryCode` is given only cities within that country. */
-export function cityFacets(list: PublicJobOpening[], countryCode?: string): { name: string; count: number }[] {
-  const cc = countryCode?.toUpperCase();
-  const counts = new Map<string, { name: string; count: number }>();
-  for (const o of list) {
-    if (!o.city || (cc && o.countryCode !== cc)) continue;
-    const key = fold(o.city);
-    const e = counts.get(key);
-    if (e) e.count += 1;
-    else counts.set(key, { name: o.city, count: 1 });
-  }
-  return [...counts.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function seniorityFacets(list: PublicJobOpening[]): { value: Seniority; count: number }[] {
@@ -203,14 +185,6 @@ export function salaryRangeFacets(list: PublicJobOpening[]): { id: SalaryRangeId
   return SALARY_RANGE_IDS.filter((id) => counts.has(id)).map((id) => ({ id, count: counts.get(id) as number }));
 }
 
-const JSON_LD_EMPLOYMENT: Record<EmploymentType, string> = {
-  full_time: "FULL_TIME",
-  part_time: "PART_TIME",
-  contract: "CONTRACTOR",
-  temporary: "TEMPORARY",
-  internship: "INTERN",
-  apprenticeship: "OTHER",
-};
 const JSON_LD_PERIOD: Record<SalaryPeriod, string> = { hour: "HOUR", month: "MONTH", year: "YEAR" };
 
 export interface JobPostingOrg {
@@ -247,13 +221,12 @@ export function buildJobPostingJsonLd(
     },
   };
   if (dto.closeAt) ld.validThrough = dto.closeAt;
-  if (dto.employmentType) ld.employmentType = JSON_LD_EMPLOYMENT[dto.employmentType];
+  if (dto.employmentType) ld.employmentType = jsonLdEmploymentType(dto.employmentType);
   if (dto.countryCode) {
     ld.jobLocation = {
       "@type": "Place",
       address: {
         "@type": "PostalAddress",
-        ...(dto.city ? { addressLocality: dto.city } : {}),
         addressCountry: dto.countryCode,
       },
     };
