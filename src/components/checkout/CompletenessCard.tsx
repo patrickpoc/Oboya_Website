@@ -14,17 +14,22 @@ import { buildSaveRequest, LIGHT_FIELDS } from "./completeness-save";
 
 const FIELD = "h-11 rounded-lg bg-white px-3 text-base";
 
-/** Blocking card: the light fields are saved inline; documents/address go to the company page (cart is kept). */
+/**
+ * Blocking card: the light fields are saved inline; documents/address go to the company page (cart is kept).
+ * `embedded` drops the card chrome (used inside the checkout dialog).
+ */
 export function CompletenessCard({
   missing,
   countryCode,
   hasCompany,
   onSaved,
+  embedded = false,
 }: {
   missing: FieldRef[];
   countryCode: string;
   hasCompany: boolean;
   onSaved: () => void;
+  embedded?: boolean;
 }) {
   const t = useTranslations("checkout");
   const rule = getCountryRule(countryCode);
@@ -78,7 +83,10 @@ export function CompletenessCard({
   }
 
   return (
-    <section className="mt-4 rounded-2xl border border-oboya-orange/40 bg-white p-4 sm:p-5" aria-labelledby="checkout-complete-title">
+    <section
+      className={embedded ? undefined : "mt-4 rounded-2xl border border-oboya-orange/40 bg-white p-4 shadow-[var(--shadow-card)] sm:p-5"}
+      aria-labelledby="checkout-complete-title"
+    >
       <h2 id="checkout-complete-title" className="font-semibold text-oboya-blue-dark">{t("complete.title")}</h2>
       <p className="mt-1 text-sm text-oboya-blue-dark/70">{t("complete.lead")}</p>
       <ul className="mt-3 list-disc pl-5 text-sm text-oboya-blue-dark/80">

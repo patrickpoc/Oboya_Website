@@ -9,27 +9,33 @@ async function noPageOverflow(page: Page) {
 
 /**
  * The offline harness has no Supabase, so /account/login (server resolves the session) cannot render
- * outside the staff_account branch. The same LoginFlow is mounted by the checkout gate, which only needs
- * a mocked /api/account/me, so the flow is exercised there.
+ * outside the staff_account branch. The same LoginFlow is mounted by the checkout LoginDialog, which
+ * opens on the final submit when signed out (mocked /api/account/me), so the flow is exercised there.
  */
-async function openGate(page: Page, locale = "en") {
+async function openGate(page: Page, locale = "en", flags = { password: false, google: false, microsoft: false }) {
   await page.addInitScript((c) => localStorage.setItem("oboya-shop-quote", JSON.stringify(c)), cart);
   await page.route("**/api/account/me", (route) =>
-    route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: { password: false, google: false, microsoft: false } } })
+    route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: flags } })
   );
+  await page.route("**/api/account/auth/flags", (route) => route.fulfill({ json: flags }));
   await page.goto(`/${locale}/checkout`, { waitUntil: "domcontentloaded" });
-  const email = page.locator("form input[autocomplete='email'], form input[type='email']").first();
+  await page.getByRole("checkbox").first().check();
+  await page.getByRole("button", { name: /Request Quotation|Solicitar Cotação|Solicitar Cotización|申请报价/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const email = page.locator("[role='dialog'] input[autocomplete='email'], [role='dialog'] input[type='email']").first();
   await expect(email).toBeVisible();
   return email;
 }
+
+const countryTrigger = (page: Page) => page.getByRole("dialog").locator("button[aria-haspopup='listbox']").first();
 
 test.describe("account login (offline harness: Supabase unconfigured)", () => {
   for (const locale of locales) {
     test(`${locale} gate renders country and e-mail step without overflow at 390px`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openGate(page, locale);
-      await expect(page.locator("#checkout-gate-title")).toBeVisible();
-      await expect(page.locator("select, [role='combobox']").first()).toBeVisible();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(countryTrigger(page)).toBeVisible();
       await expect(page.locator('input[type="password"]')).toHaveCount(0);
       await noPageOverflow(page);
     });
@@ -69,17 +75,18 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
   });
 
   test("password-first sign-in view, then create-account steps", async ({ page }) => {
-    await page.addInitScript((c) => localStorage.setItem("oboya-shop-quote", JSON.stringify(c)), cart);
-    await page.route("**/api/account/me", (route) =>
-      route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: { password: true, google: false, microsoft: false } } })
-    );
-    await page.goto("/en/checkout", { waitUntil: "domcontentloaded" });
+    await openGate(page, "en", { password: true, google: false, microsoft: false });
     await expect(page.locator('input[type="password"]')).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign In", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Forgot password?" })).toBeVisible();
     await expect(page.getByText("No password needed")).toHaveCount(0);
     await page.getByRole("button", { name: "Create Account" }).click();
-    await expect(page.locator("select").first()).toBeVisible();
+    const trigger = countryTrigger(page);
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await page.getByRole("combobox", { name: /search/i }).fill("Brazil");
+    await page.getByRole("option", { name: /Brazil/ }).first().click();
+    await expect(trigger).toContainText("Brazil");
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });
 });

@@ -13,7 +13,7 @@ export type CheckoutAccount =
 
 const NO_FLAGS: LoginFlags = { password: false, google: false, microsoft: false };
 
-/** Session + completeness for the checkout gate. Only fetches when `enabled` (requireAccount on). */
+/** Session + completeness for the checkout submit step. Only fetches when `enabled` (requireAccount on). `refresh` resolves with the fresh state. */
 export function useCheckoutAccount(enabled: boolean) {
   const [state, setState] = useState<CheckoutAccount>({ status: "loading" });
   const load = useCallback(async (): Promise<CheckoutAccount> => {
@@ -37,9 +37,11 @@ export function useCheckoutAccount(enabled: boolean) {
       return { status: "unavailable" };
     }
   }, []);
-  const refresh = useCallback(() => {
+  const refresh = useCallback(async () => {
     void refreshAccountSummary();
-    return load().then(setState);
+    const next = await load();
+    setState(next);
+    return next;
   }, [load]);
   useEffect(() => {
     if (enabled) void load().then(setState);
