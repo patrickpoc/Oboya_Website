@@ -38,14 +38,14 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
   test("invalid e-mail shows a validation error", async ({ page }) => {
     const email = await openGate(page);
     await email.fill("not-an-email");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Send Code" }).click();
     await expect(page.getByText("Enter a valid e-mail address.")).toBeVisible();
   });
 
   test("valid e-mail with Supabase unavailable shows the send error and stays on the first step", async ({ page }) => {
     const email = await openGate(page);
     await email.fill("buyer@example.com");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Send Code" }).click();
     await expect(page.getByText("We could not send the code. Please try again in a moment.")).toBeVisible();
     await expect(page.getByLabel("E-mail code")).toHaveCount(0);
   });
@@ -59,7 +59,7 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
   test("?error=staff_account shows the team account notice with an admin link", async ({ page }) => {
     await page.goto("/en/account/login?error=staff_account", { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Team account detected")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to admin login" })).toHaveAttribute("href", /\/admin\/login/);
+    await expect(page.getByRole("link", { name: "Go to Admin Login" })).toHaveAttribute("href", /\/admin\/login/);
   });
 
   test("code-only fallback (password flag off): no password UI, OAuth hidden, password routes answer 404 or unavailable", async ({ page }) => {
@@ -75,10 +75,10 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
     );
     await page.goto("/en/checkout", { waitUntil: "domcontentloaded" });
     await expect(page.locator('input[type="password"]')).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign In", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Forgot password?" })).toBeVisible();
     await expect(page.getByText("No password needed")).toHaveCount(0);
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByRole("button", { name: "Create Account" }).click();
     await expect(page.locator("select").first()).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });

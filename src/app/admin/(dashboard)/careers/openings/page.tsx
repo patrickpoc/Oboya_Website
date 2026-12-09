@@ -134,7 +134,7 @@ export default function Page() {
             label={t("filters.department")}
             value={filters.department}
             onChange={(v) => setFilters({ department: v })}
-            options={departments.map((d) => ({ value: d, label: d }))}
+            options={departments.map((d) => ({ value: d, label: tCommon.has(`department.${d}`) ? tCommon(`department.${d}`) : d }))}
           />
           <FilterSelect
             label={t("filters.country")}

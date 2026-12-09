@@ -5,7 +5,7 @@ import { OpeningMetaChips } from "./OpeningMetaChips";
 import { ShareButtons } from "./ShareButtons";
 
 const ctaClass =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-full bg-oboya-green px-6 text-sm font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oboya-green/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green";
+  "inline-flex min-h-11 w-full items-center justify-center rounded-full bg-oboya-green px-6 text-sm font-semibold text-white transition-colors hover:bg-oboya-green/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green";
 
 export function ApplyCard({
   opening,

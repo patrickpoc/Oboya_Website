@@ -33,7 +33,9 @@ export function LoginDialog({ open, onClose, next }: { open: boolean; onClose: (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="top-[max(0.5rem,env(safe-area-inset-top))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] block w-[calc(100%-1rem)] max-w-none translate-y-0 overflow-y-auto overscroll-contain p-4 pt-14 sm:top-1/2 sm:bottom-auto sm:max-h-[min(90dvh,48rem)] sm:w-full sm:max-w-[440px] sm:-translate-y-1/2 sm:p-6 sm:pt-14"
+        overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm"
+        // Centered popup on every width: height follows the content, equal space above and below.
+        className="z-[121] top-1/2 bottom-auto block max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[calc(100%-2rem)] max-w-[440px] -translate-y-1/2 overflow-y-auto overscroll-contain px-6 py-10 sm:max-h-[min(90dvh,48rem)] sm:w-full sm:px-8 sm:py-10"
       >
         <DialogTitle className="sr-only">{t("login.title")}</DialogTitle>
         <DialogClose
@@ -48,6 +50,7 @@ export function LoginDialog({ open, onClose, next }: { open: boolean; onClose: (
             initialStaffError={false}
             flags={flags}
             headingAs="h2"
+            bare
             onDone={() => {
               onClose();
               void refreshAccountSummary();

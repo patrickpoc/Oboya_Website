@@ -55,7 +55,10 @@ export function OboyaTerraPageContent({
 
       <section className="mx-auto max-w-[var(--container-max)] px-6 pt-[clamp(2.5rem,5vw,3.5rem)] md:px-10">
         <div className="h-px w-full bg-oboya-green/50" aria-hidden />
-        <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="mt-6 font-display text-base font-semibold tracking-[-0.01em] text-oboya-blue-dark md:text-[1.0625rem]">
+          {t("challengesTitle")}
+        </h2>
+        <ul className="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {challenges.map((text) => (
             <li key={text} className="flex items-start gap-2.5">
               <CircleCheck
@@ -193,7 +196,7 @@ export function OboyaTerraPageContent({
           </p>
           <Link
             href={content.cta.href}
-            className="mt-8 inline-flex items-center rounded-full border border-white px-7 py-2.5 font-body text-xs font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="mt-8 inline-flex items-center rounded-full border border-white px-7 py-2.5 font-body text-xs font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             {content.cta.button}
           </Link>

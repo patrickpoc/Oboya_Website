@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CountryPicker, Flag, useCountryList } from "@/components/ui/country-combobox";
 import { buildE164, splitE164 } from "@/lib/account/countries/phone";
 import { getWorldCountryByCode } from "@/lib/contact/world-countries";
@@ -20,6 +20,8 @@ export function PhoneInput({
 }) {
   const t = useTranslations("common.countryPicker");
   const [open, setOpen] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const countries = useCountryList();
   const parsed = value ? splitE164(value, picked ?? defaultCountry) : null;
@@ -40,10 +42,11 @@ export function PhoneInput({
   };
 
   return (
-    <div className={cn("flex gap-2", className)}>
+    <div ref={rowRef} className={cn("flex gap-2", className)}>
       <button
+        ref={btnRef}
         type="button"
-        aria-haspopup="dialog"
+        aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${t("callingCode")}: ${dial}`}
         disabled={disabled}
@@ -71,6 +74,8 @@ export function PhoneInput({
       <CountryPicker
         open={open}
         onOpenChange={setOpen}
+        anchorRef={rowRef}
+        returnFocusRef={btnRef}
         countries={countries}
         value={country}
         showDial

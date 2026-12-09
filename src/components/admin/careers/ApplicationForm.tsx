@@ -14,7 +14,6 @@ import {
   LANGUAGE_LEVELS,
   SALARY_PERIODS,
   WORK_AUTHORIZATIONS,
-  WORK_MODELS,
   type JobApplication,
   type JobOpening,
 } from "@/lib/cms/careers/types";
@@ -235,9 +234,12 @@ export function ApplicationForm({
           <Field label={f("workAuthorization")}>
             {enumSelect("workAuthorization", WORK_AUTHORIZATIONS, (v) => tc(`workAuthorization.${v}`))}
           </Field>
-          <Field label={f("remotePreference")}>
-            {enumSelect("remotePreference", WORK_MODELS, (v) => tc(`workModel.${v}`))}
-          </Field>
+          {/* Legacy: no longer collected; shown read-only only when stored on older applications. */}
+          {application.remotePreference ? (
+            <Field label={f("remotePreference")}>
+              <p className="text-sm">{tc(`workModel.${application.remotePreference}`)}</p>
+            </Field>
+          ) : null}
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <Switch
               checked={application.willingToRelocate === true}

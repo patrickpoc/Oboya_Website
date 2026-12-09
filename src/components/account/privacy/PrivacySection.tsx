@@ -6,9 +6,7 @@ import { PrivacyDetails } from "@/components/account/privacy/PrivacyDetails";
 import { CARD_CLASS } from "@/components/account/company/api";
 import { Link } from "@/i18n/navigation";
 import { loadConsentState } from "@/lib/account/privacy.server";
-import { PRIVACY_PROCESSORS, SUPABASE_DPA_URL } from "@/lib/account/privacy.shared";
 import { readDpoEmail } from "@/lib/cms/server/settings.server";
-import { PRIVACY_NOTICE_VERSION } from "@/lib/security/privacy-notice";
 import { createClient } from "@/lib/supabase/server";
 
 /** Collapsed "Privacy & data" block at the bottom of the profile page (LGPD/GDPR functions). */
@@ -24,20 +22,9 @@ export async function PrivacySection({ locale, userId, email }: { locale: string
   return (
     <PrivacyDetails summary={t("summary")} hint={t("lead")}>
 
-      <section className={`${CARD_CLASS} space-y-3`} aria-labelledby="priv-hosting">
-        <h2 id="priv-hosting" className={h2}>{t("hosting.title")}</h2>
-        <p className={p}>{t("hosting.body")}</p>
-        <p className="flex flex-col gap-1 text-sm sm:flex-row sm:gap-6">
-          <a href={SUPABASE_DPA_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-oboya-blue underline underline-offset-4">{t("hosting.dpa")}</a>
-          <Link href="/privacy" className="inline-flex min-h-11 items-center font-medium text-oboya-blue underline underline-offset-4">{t("policyLink")}</Link>
-        </p>
-        <h3 className="pt-1 text-sm font-semibold text-oboya-blue-dark">{t("processors.title")}</h3>
-        <ul className="space-y-1 text-sm text-oboya-blue-dark/80">
-          {PRIVACY_PROCESSORS.map((x) => (
-            <li key={x.id}><span className="font-medium text-oboya-blue-dark">{x.name}</span>: {t(`processors.${x.id}`)}</li>
-          ))}
-        </ul>
-        <p className="text-xs text-oboya-blue-dark/60">{t("version", { version: PRIVACY_NOTICE_VERSION })}</p>
+      <section className={`${CARD_CLASS} space-y-2`}>
+        <p className={p}>{t("overview")}</p>
+        <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm font-medium text-oboya-blue underline underline-offset-4">{t("policyLink")}</Link>
       </section>
 
       <MarketingConsent

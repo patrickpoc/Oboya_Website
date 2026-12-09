@@ -11,7 +11,7 @@ import { fill, type CareersView } from "./careers-view";
 const ICONS = [Search, Clock, Mail];
 
 const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold tracking-wider uppercase transition-colors";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-semibold transition-colors";
 
 export function ThanksContent({ openingTitle, talentPool = false, c }: { openingTitle?: string | null; talentPool?: boolean; c: CareersView }) {
   const t = c.text;

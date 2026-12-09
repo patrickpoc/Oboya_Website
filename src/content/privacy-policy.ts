@@ -232,7 +232,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "We use first-party Vercel Analytics after you accept the cookie banner. Analytics records page views, referrer, and approximate country derived from IP address. It does not use advertising cookies or cross-site tracking identifiers.",
+        text: "We use first-party analytics after you accept the cookie banner. Analytics records page views, referrer, and approximate country derived from IP address. It does not use advertising cookies or cross-site tracking identifiers.",
       },
       {
         type: "p",
@@ -366,25 +366,25 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Our processors currently include Supabase, Inc. (database, authentication, and file storage), Vercel, Inc. (website hosting, edge delivery, and optional first-party analytics), Simply.com A/S (transactional email delivery, European Union) and Cloudflare, Inc. (Turnstile bot protection on forms and sign-in). Supabase and Vercel may process data in the United States.",
+        text: "Our processors currently include cloud hosting and database providers located in the United States, a transactional e-mail provider located in the European Union, a bot-protection service, and our sales CRM. A list of processors is available on request through our DPO (info@oboya-horticulture.com).",
       },
       { type: "h3", text: "6.1 Customer accounts and transfer to the United States" },
       {
         type: "p",
-        text: "If you create a customer account or request a quotation, your account data (email address, name, company and tax details, addresses, quotation and order history, messages and uploaded documents) is stored in a Supabase database hosted in the United States (AWS us-west-2, Oregon). This is an international transfer of Personal Data.",
+        text: "If you create a customer account or request a quotation, your account data (email address, name, company and tax details, addresses, quotation and order history, messages and uploaded documents) is stored in a database hosted by a cloud provider located in the United States. This is an international transfer of Personal Data.",
       },
       {
         type: "p",
-        text: "The transfer is carried out under LGPD Art. 33, II (standard contractual clauses and equivalent contractual safeguards) and Chapter V of the GDPR, through the Standard Contractual Clauses included in Supabase’s Data Processing Addendum (https://supabase.com/legal/customer-resources/data-processing-addendum), which applies to our use of the service. Supabase acts as our processor (operador).",
+        text: "The transfer is carried out under LGPD Art. 33, II (standard contractual clauses and equivalent contractual safeguards) and Chapter V of the GDPR, through standard contractual clauses included in our agreements with our processors. These providers act as our processors (operadores). A list of processors is available on request through our DPO (info@oboya-horticulture.com).",
       },
       { type: "h3", text: "6.2 Processors for customer accounts" },
       {
         type: "ul",
         items: [
-          "Supabase, Inc. – database, authentication and file storage (United States);",
-          "Simply.com A/S – delivery of transactional emails such as sign-in codes and quotation notices (European Union);",
-          "Vercel, Inc. – hosting and edge delivery (United States and global edge network);",
-          "Cloudflare, Inc. – Turnstile bot protection on forms and sign-in.",
+          "Cloud hosting and database provider – database, authentication, file storage, hosting and delivery (United States);",
+          "Transactional e-mail provider – delivery of emails such as sign-in codes and quotation notices (European Union);",
+          "Bot-protection service – protection of forms and sign-in against automated abuse;",
+          "Sales CRM – management of quotation requests and customer relationships.",
         ],
       },
       {
@@ -437,7 +437,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Optional first-party Vercel Analytics is loaded only after you accept analytics cookies in the cookie notice. Analytics may process page path, referrer, and country inferred from IP address. Google Analytics and Google Tag Manager are not enabled.",
+        text: "Optional first-party analytics is loaded only after you accept analytics cookies in the cookie notice. Analytics may process page path, referrer, and country inferred from IP address. Google Analytics and Google Tag Manager are not enabled.",
       },
       {
         type: "p",

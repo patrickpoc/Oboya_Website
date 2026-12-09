@@ -20,7 +20,7 @@ describe("about extended model", () => {
       es: messagesEs.purpose.eyebrow,
       "zh-CN": messagesZh.purpose.eyebrow,
     });
-    expect(d.labels.cultureCtaLabel.en).toBe("Learn more");
+    expect(d.labels.cultureCtaLabel.en).toBe("Learn More");
     expect(d.labels.cultureCtaHref).toBe("/solutions");
     expect(d.labels.impactPendingValue).toBe("XX");
     expect(d.culture.fallbackImage.src).toBe("/assets/about/institutional.png");

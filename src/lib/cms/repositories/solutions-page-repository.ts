@@ -336,7 +336,7 @@ export function createDefaultSolutionsPageSettings(): SolutionsPageSettings {
         "En nuestra cultura de trabajo, la honestidad es una prioridad. Estamos aquí para ofrecerle la solución que realmente necesita. Haga clic en el botón de abajo para descubrir cuál es.",
         "在我们的工作文化中，诚信是首要原则。我们致力于为您提供真正需要的解决方案。点击下方按钮了解详情。"
       ),
-      buttonLabel: L("Contact Us", "Fale conosco", "Contáctenos", "联系我们"),
+      buttonLabel: L("Contact Us", "Fale Conosco", "Contáctenos", "联系我们"),
       href: "/contact",
     },
     updatedAt: new Date().toISOString(),

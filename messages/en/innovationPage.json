@@ -24,7 +24,7 @@
   },
   "featured": {
     "title": "Featured Innovations",
-    "learnMore": "Learn more",
+    "learnMore": "Learn More",
     "items": [
       {
         "title": "Oboya Terra",
@@ -46,6 +46,6 @@
   "commitment": {
     "title": "Our Commitment",
     "body": "We firmly believe progress is achieved through continuous improvement. That means investing in innovation, exploring new materials, improving operational efficiency, and developing solutions that help horticultural businesses perform better today while preparing for the opportunities of tomorrow.",
-    "cta": "Explore innovations"
+    "cta": "Explore Innovations"
   }
 }

@@ -17,7 +17,6 @@ import {
   LANGUAGE_LEVELS,
   SALARY_PERIODS,
   WORK_AUTHORIZATIONS,
-  WORK_MODELS,
   type LanguageLevel,
 } from "@/lib/cms/careers/types";
 import { CV_MAX_BYTES, CV_MIME_TYPES, isValidHttpUrl, validateCvFile } from "@/lib/cms/careers/validation";
@@ -40,9 +39,9 @@ type Lang = { code: string; level: LanguageLevel };
 type Errors = Record<string, string>;
 
 const initial = {
-  fullName: "", email: "", phoneLocal: "", city: "", linkedinUrl: "", portfolioUrl: "", currentCompany: "",
+  fullName: "", email: "", phoneLocal: "", linkedinUrl: "", portfolioUrl: "", currentCompany: "",
   currentTitle: "", yearsExperience: "", salaryExpectation: "", salaryCurrency: "USD", salaryPeriod: "month",
-  availabilityDate: "", noticePeriodDays: "", workAuthorization: "", willingToRelocate: "", remotePreference: "",
+  availabilityDate: "", noticePeriodDays: "", workAuthorization: "", willingToRelocate: "",
   coverLetter: "", heardFrom: "", referrerName: "",
 };
 type Values = typeof initial;
@@ -229,7 +228,6 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
       email: v.email.trim(),
       phone: `${dial} ${v.phoneLocal.trim().replace(/^0+/, "")}`,
       countryCode,
-      city: v.city.trim() || undefined,
       linkedinUrl: v.linkedinUrl.trim() || undefined,
       portfolioUrl: v.portfolioUrl.trim() || undefined,
       currentCompany: v.currentCompany.trim() || undefined,
@@ -242,7 +240,6 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
       noticePeriodDays: num(v.noticePeriodDays),
       workAuthorization: v.workAuthorization || undefined,
       willingToRelocate: v.willingToRelocate === "" ? undefined : v.willingToRelocate === "yes",
-      remotePreference: v.remotePreference || undefined,
       languages,
       coverLetter: v.coverLetter.trim() || undefined,
       heardFrom: v.heardFrom || undefined,
@@ -297,7 +294,7 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
         {!opening || consentTalentPool ? <p className="mt-2 text-sm text-oboya-blue-dark">{x.successTalentPoolNote}</p> : null}
         <Link
           href="/work"
-          className="mt-6 inline-flex min-h-11 items-center rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold text-oboya-blue-dark hover:bg-oboya-blue-dark hover:text-white"
         >
           {x.successBackToOpenings}
         </Link>
@@ -386,10 +383,6 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
             </div>
             <div className={row}>
               <div className={col}>
-                {label("city", "city")}
-                <input {...field("city")} type="text" autoComplete="address-level2" maxLength={120} />
-              </div>
-              <div className={col}>
                 {label("linkedinUrl", "linkedinUrl")}
                 <input {...field("linkedinUrl")} type="url" inputMode="url" placeholder="https://" maxLength={500} />
                 {errorText("linkedinUrl")}
@@ -468,17 +461,6 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
                   {WORK_AUTHORIZATIONS.map((w) => (
                     <option key={w} value={w}>
                       {optLabel(c, "workAuthorization", w)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className={col}>
-                {label("remotePreference", "remotePreference")}
-                <select {...field("remotePreference")}>
-                  <option value="" />
-                  {WORK_MODELS.map((w) => (
-                    <option key={w} value={w}>
-                      {optLabel(c, "workModel", w)}
                     </option>
                   ))}
                 </select>
@@ -664,7 +646,7 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
           <button
             type="submit"
             disabled={busy}
-            className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase transition-colors hover:bg-oboya-blue-dark hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue disabled:opacity-60 sm:w-auto"
+            className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold text-oboya-blue-dark transition-colors hover:bg-oboya-blue-dark hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue disabled:opacity-60 sm:w-auto"
           >
             {busy ? statusText(phase) : pending ? x.statusRetryUpload : x.applySubmit}
           </button>

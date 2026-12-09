@@ -10,12 +10,12 @@
   "rfqReceived": {
     "subject": "We received your request {reference}",
     "intro": "We received your quote request {reference}. Our team will review it and get back to you.",
-    "cta": "View request"
+    "cta": "View Request"
   },
   "completeProfile": {
     "subject": "Complete your Oboya account",
     "intro": "Your account is almost ready. To request quotes we still need: {missing}.",
-    "cta": "Complete your profile",
+    "cta": "Complete Your Profile",
     "fields": {
       "country": "country",
       "fullName": "full name",
@@ -29,56 +29,56 @@
   "quoted": {
     "subject": "Your quote {reference} is ready",
     "intro": "A quote for request {reference} is available{validUntil, select, none {.} other { until {validUntil}.}}",
-    "cta": "Review quote"
+    "cta": "Review Quote"
   },
   "expiring": {
     "subject": "Quote {reference} expires soon",
     "intro": "The quote for request {reference} expires on {validUntil}.",
-    "cta": "Review quote"
+    "cta": "Review Quote"
   },
   "message": {
     "subject": "New message on {reference}",
     "intro": "{salesName, select, none {You have} other {{salesName} sent you}} a new message on request {reference}.",
-    "cta": "Read message"
+    "cta": "Read Message"
   },
   "digest": {
     "subject": "{count, plural, one {# update} other {# updates}} on {reference}",
     "intro": "There are {count, plural, one {# new update} other {# new updates}} on request {reference}.",
-    "cta": "View request"
+    "cta": "View Request"
   },
   "accepted": {
     "subject": "Quote {reference} accepted",
     "intro": "The decision on request {reference} was recorded. You can follow the next steps in your account.",
-    "cta": "View request"
+    "cta": "View Request"
   },
   "invite": {
     "subject": "You were invited to join a company on Oboya",
     "intro": "You were invited to join a company account on Oboya. The invitation is valid for 7 days.",
-    "cta": "Accept invitation"
+    "cta": "Accept Invitation"
   },
   "deleted": {
     "subject": "Your Oboya account was deleted",
     "intro": "Your account deletion was completed. Records we must keep by law are retained for the legal period only.",
-    "cta": "Visit our website"
+    "cta": "Visit our Website"
   },
   "exported": {
     "subject": "Your data export is ready",
     "intro": "Your personal data export was requested and is available in your account.",
-    "cta": "Open privacy settings"
+    "cta": "Open Privacy Settings"
   },
   "staff_rfq_received": {
     "subject": "New quote request {reference}",
     "intro": "A customer submitted quote request {reference}.",
-    "cta": "Open in admin"
+    "cta": "Open in Admin"
   },
   "staff_customer_action": {
     "subject": "{action, select, cancel {Customer cancelled} request_revision {Customer requested a revision on} accept {Customer accepted} decline {Customer declined} other {Customer action on}} {reference}",
     "intro": "{action, select, cancel {The customer cancelled} request_revision {The customer requested a revision of the quote for} accept {The customer accepted the quote for} decline {The customer declined the quote for} other {The customer acted on}} request {reference}.",
-    "cta": "Open in admin"
+    "cta": "Open in Admin"
   },
   "staff_message": {
     "subject": "New customer message on {reference}",
     "intro": "A customer sent a new message on request {reference}.",
-    "cta": "Open in admin"
+    "cta": "Open in Admin"
   }
 }

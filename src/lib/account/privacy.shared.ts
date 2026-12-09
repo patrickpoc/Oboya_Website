@@ -1,16 +1,4 @@
-/** Static privacy facts shown in /account/privacy and /api/account/privacy/info (copy lives in messages `account.privacy`). */
-
-export const DATA_HOSTING = { provider: "Supabase", region: "us-west-2", location: "US" } as const;
-export const SUPABASE_DPA_URL = "https://supabase.com/legal/customer-resources/data-processing-addendum";
-
-/** Processors (operators). Descriptions are i18n keys `account.privacy.processors.<id>`. */
-export const PRIVACY_PROCESSORS = [
-  { id: "supabase", name: "Supabase (US)" },
-  { id: "simply", name: "Simply.com (DK)" },
-  { id: "cloudflare", name: "Cloudflare Turnstile" },
-  { id: "vercel", name: "Vercel" },
-  { id: "crm", name: "CRM" },
-] as const;
+/** Shared privacy helpers and limits. */
 
 /** Versions are ISO dates (YYYY-MM-DD[...]), so a plain string compare orders them. */
 export const isPrivacyOutdated = (stored: string | null | undefined, current: string) => !stored || stored < current;

@@ -60,6 +60,10 @@ export const SHOP_HOME_MAX_BANNERS = 6;
 export const SHOP_HOME_MAX_TRUST_ITEMS = 4;
 
 export type ShopConfig = {
+  header: {
+    /** Optional shop header shortcut links; all off by default. */
+    quickLinks: { offers: boolean; bestSellers: boolean; quote: boolean };
+  };
   catalog: {
     defaultViewMode: ViewMode;
     defaultSort: SortOption;

@@ -20,6 +20,7 @@ export function OpeningsTable({
   const date = (iso?: string) => iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "—";
   const t = useTranslations("admin.careers.openings");
   const tWork = useTranslations("admin.careers.common.workModel");
+  const tDept = useTranslations("admin.careers.common.department");
   return (
     <div className="overflow-x-auto rounded-xl border border-border/60 bg-white">
       <Table className="min-w-[960px]">
@@ -44,10 +45,10 @@ export function OpeningsTable({
                 >
                   {o.title.en || o.slug}
                 </Link>
-                <p className="text-xs text-muted-foreground">{o.department || "—"}</p>
+                <p className="text-xs text-muted-foreground">{o.department ? (tDept.has(o.department) ? tDept(o.department) : o.department) : "—"}</p>
               </TableCell>
               <TableCell>
-                <p>{[o.city, o.countryCode].filter(Boolean).join(", ") || "—"}</p>
+                <p>{o.countryCode || "—"}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{o.workModel ? tWork(o.workModel) : "—"}</p>
               </TableCell>
               <TableCell>

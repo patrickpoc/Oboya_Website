@@ -22,8 +22,8 @@
   "freightPrompt": "Calculate postal code",
   "estimatedTotal": "Estimated total",
   "totalNote": "This amount is an estimate. Your local sales team confirms the final price.",
-  "requestQuotation": "Request quotation",
-  "continueShopping": "Continue shopping",
+  "requestQuotation": "Request Quotation",
+  "continueShopping": "Continue Shopping",
   "trust": "Your data is secure and will be used only for this quotation.",
   "itemsTitle": "Quotation products",
   "itemCount": "{count, plural, one {# item} other {# items}}",
@@ -33,12 +33,12 @@
   "moq": "MOQ: {count, plural, one {# unit} other {# units}}",
   "upsellTitle": "See more products",
   "upsellHint": "Other products that may interest your crop.",
-  "seeAll": "See all",
+  "seeAll": "See All",
   "upsellPrev": "Previous products",
   "upsellNext": "Next products",
   "emptyTitle": "Your quotation is empty",
   "emptyBody": "Add products from the shop to request a quotation.",
-  "backToShop": "Back to shop",
+  "backToShop": "Back to Shop",
   "goToQuotation": "Go to quotation",
   "submitting": "Sending…",
   "remove": "Remove",
@@ -71,7 +71,7 @@
     "individual": "Individual",
     "legalName": "Company name",
     "phone": "Phone",
-    "save": "Save and continue",
+    "save": "Save and Continue",
     "saving": "Saving…",
     "goToCompany": "Complete documents and address",
     "afterSave": "Your quotation is kept while you do this.",
@@ -82,5 +82,5 @@
       "generic": "We could not save your details. Please try again."
     }
   },
-  "passwordLink": "Create a password for faster sign-in"
+  "passwordLink": "Create a Password for Faster Sign-in"
 }

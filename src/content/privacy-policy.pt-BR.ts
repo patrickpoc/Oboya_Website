@@ -55,7 +55,7 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Utilizamos o Vercel Analytics de primeira parte somente depois que você aceita o banner de cookies. O Analytics registra visualizações de página, referenciador e país aproximado derivado do endereço IP. Não usamos cookies de publicidade nem identificadores de rastreamento entre sites.",
+        text: "Utilizamos o analytics de primeira parte somente depois que você aceita o banner de cookies. O Analytics registra visualizações de página, referenciador e país aproximado derivado do endereço IP. Não usamos cookies de publicidade nem identificadores de rastreamento entre sites.",
       },
       {
         type: "p",
@@ -101,25 +101,25 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Nossos operadores incluem a Supabase, Inc. (banco de dados, autenticação e armazenamento de arquivos), a Vercel, Inc. (hospedagem, entrega e analytics opcional de primeira parte), a Simply.com A/S (envio de e-mails transacionais, União Europeia) e a Cloudflare, Inc. (proteção antirrobô Turnstile em formulários e login). Supabase e Vercel podem tratar dados nos Estados Unidos.",
+        text: "Nossos operadores incluem provedores de hospedagem em nuvem e de banco de dados localizados nos Estados Unidos, um provedor de e-mails transacionais localizado na União Europeia, um serviço de proteção antirrobô e o nosso CRM de vendas. A lista de operadores está disponível mediante solicitação ao nosso encarregado (DPO) pelo e-mail info@oboya-horticulture.com.",
       },
       { type: "h3", text: "6.1 Contas de clientes e transferência para os Estados Unidos" },
       {
         type: "p",
-        text: "Se você criar uma conta de cliente ou solicitar uma cotação, os dados da conta (e-mail, nome, dados da empresa e fiscais, endereços, histórico de cotações e pedidos, mensagens e documentos enviados) são armazenados em banco de dados Supabase hospedado nos Estados Unidos (AWS us-west-2, Oregon). Trata-se de transferência internacional de dados pessoais.",
+        text: "Se você criar uma conta de cliente ou solicitar uma cotação, os dados da conta (e-mail, nome, dados da empresa e fiscais, endereços, histórico de cotações e pedidos, mensagens e documentos enviados) são armazenados em banco de dados hospedado por provedor de nuvem localizado nos Estados Unidos. Trata-se de transferência internacional de dados pessoais.",
       },
       {
         type: "p",
-        text: "A transferência se ampara no art. 33, II, da LGPD (cláusulas contratuais padrão e salvaguardas equivalentes) e no Capítulo V do GDPR, por meio das Cláusulas Contratuais Padrão do Adendo de Tratamento de Dados (DPA) da Supabase (https://supabase.com/legal/customer-resources/data-processing-addendum), aplicável ao nosso uso do serviço. A Supabase atua como nossa operadora.",
+        text: "A transferência se ampara no art. 33, II, da LGPD (cláusulas contratuais padrão e salvaguardas equivalentes) e no Capítulo V do GDPR, por meio de cláusulas contratuais padrão incluídas nos contratos com nossos operadores. Esses provedores atuam como nossos operadores. A lista de operadores está disponível mediante solicitação ao nosso encarregado (DPO) pelo e-mail info@oboya-horticulture.com.",
       },
       { type: "h3", text: "6.2 Operadores das contas de clientes" },
       {
         type: "ul",
         items: [
-          "Supabase, Inc. – banco de dados, autenticação e armazenamento de arquivos (Estados Unidos);",
-          "Simply.com A/S – envio de e-mails transacionais, como códigos de acesso e avisos de cotação (União Europeia);",
-          "Vercel, Inc. – hospedagem e entrega (Estados Unidos e rede global de borda);",
-          "Cloudflare, Inc. – proteção antirrobô Turnstile em formulários e login.",
+          "Provedor de hospedagem em nuvem e banco de dados – banco de dados, autenticação, armazenamento de arquivos, hospedagem e entrega (Estados Unidos);",
+          "Provedor de e-mails transacionais – envio de e-mails, como códigos de acesso e avisos de cotação (União Europeia);",
+          "Serviço de proteção antirrobô – proteção de formulários e login contra abuso automatizado;",
+          "CRM de vendas – gestão de pedidos de cotação e do relacionamento com clientes.",
         ],
       },
       {
@@ -146,7 +146,7 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
       },
       {
         type: "p",
-        text: "O Vercel Analytics de primeira parte é carregado somente após o aceite da categoria Analytics no aviso de cookies. Pode processar caminho da página, referenciador e país inferido do IP. Google Analytics e Google Tag Manager não estão ativados.",
+        text: "O analytics de primeira parte é carregado somente após o aceite da categoria Analytics no aviso de cookies. Pode processar caminho da página, referenciador e país inferido do IP. Google Analytics e Google Tag Manager não estão ativados.",
       },
       {
         type: "p",

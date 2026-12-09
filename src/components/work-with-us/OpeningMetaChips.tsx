@@ -36,7 +36,7 @@ export function OpeningMetaChips({ opening, tone = "light", className, c }: Prop
       {opening.department ? (
         <li className={chip}>
           <Building2 className="size-3.5" aria-hidden />
-          {opening.department}
+          {optLabel(c, "department", opening.department)}
         </li>
       ) : null}
       {opening.workModel ? (

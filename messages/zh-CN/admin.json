@@ -1967,7 +1967,7 @@
           "city": "城市",
           "workModel": "工作模式",
           "employmentType": "雇佣类型",
-          "seniority": "职级",
+          "seniority": "经验级别",
           "positions": "招聘人数",
           "summary": "摘要",
           "description": "职位描述",
@@ -2155,8 +2155,15 @@
         "hybrid": "混合办公",
         "remote": "远程"
       },
+      "department": {
+        "finance": "财务",
+        "sales_business_development": "销售与业务拓展",
+        "logistics_operations": "物流与运营",
+        "pr_marketing": "公关与市场营销"
+      },
       "employmentType": {
         "full_time": "全职",
+        "freelance": "自由职业",
         "part_time": "兼职",
         "contract": "合同工",
         "temporary": "临时工",
@@ -2166,6 +2173,7 @@
       "seniority": {
         "intern": "实习生",
         "junior": "初级",
+        "specialist": "专员",
         "mid": "中级",
         "senior": "高级",
         "lead": "主管",
@@ -2381,18 +2389,19 @@
         "city": "城市筛选",
         "department": "部门筛选",
         "employmentType": "雇佣类型筛选",
-        "seniority": "职级筛选",
+        "seniority": "经验级别筛选",
         "salary": "薪资范围筛选"
       },
-      "filtersHint": "国家、城市和部门选项来自已发布的职位。雇佣类型、职级和工作模式的值是固定的，只能修改其标签。",
+      "filtersHint": "国家和部门选项来自已发布的职位。雇佣类型、经验级别、部门和工作模式的取值是固定的，只能修改其标签。",
       "optionGroups": {
         "employmentType": "雇佣类型标签",
-        "seniority": "职级标签",
+        "seniority": "经验级别标签",
         "salary": "薪资范围标签",
         "workModel": "工作模式标签",
         "heardFrom": "“从何处得知我们”选项",
         "workAuthorization": "工作许可选项",
-        "languageLevel": "语言水平选项"
+        "languageLevel": "语言水平选项",
+        "department": "部门标签"
       },
       "save": "保存页面设置",
       "saved": "招聘页面设置已保存",
@@ -3516,6 +3525,11 @@
     "field_marketingOptIn": "营销订阅",
     "homeSection": "店铺首页",
     "homeHint": "在店铺首页和产品页显示的主视觉轮播、信任栏和默认优势要点。",
+    "quickLinksSection": "页眉快捷链接",
+    "quickLinksHint": "店铺页眉中的可选快捷链接，默认全部关闭。",
+    "quickLinkOffers": "优惠",
+    "quickLinkBestSellers": "畅销产品",
+    "quickLinkQuote": "询价",
     "slidesTitle": "主视觉轮播",
     "slidesHint": "在店铺首页以轮播形式显示。仅显示已启用且带图片的幻灯片。",
     "noSlides": "暂无幻灯片。店铺使用默认主视觉。",

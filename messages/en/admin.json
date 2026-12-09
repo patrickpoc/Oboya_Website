@@ -1967,7 +1967,7 @@
           "city": "City",
           "workModel": "Work model",
           "employmentType": "Employment type",
-          "seniority": "Seniority",
+          "seniority": "Experience level",
           "positions": "Open positions",
           "summary": "Summary",
           "description": "Description",
@@ -2155,8 +2155,15 @@
         "hybrid": "Hybrid",
         "remote": "Remote"
       },
+      "department": {
+        "finance": "Finance",
+        "sales_business_development": "Sales & Business Development",
+        "logistics_operations": "Logistics & Operations",
+        "pr_marketing": "PR & Marketing"
+      },
       "employmentType": {
         "full_time": "Full-time",
+        "freelance": "Freelance",
         "part_time": "Part-time",
         "contract": "Contract",
         "temporary": "Temporary",
@@ -2166,6 +2173,7 @@
       "seniority": {
         "intern": "Intern",
         "junior": "Junior",
+        "specialist": "Specialist",
         "mid": "Mid-level",
         "senior": "Senior",
         "lead": "Lead",
@@ -2381,18 +2389,19 @@
         "city": "City filter",
         "department": "Department filter",
         "employmentType": "Employment type filter",
-        "seniority": "Seniority filter",
+        "seniority": "Experience level filter",
         "salary": "Salary range filter"
       },
-      "filtersHint": "Country, city and department options come from the published openings. Employment type, seniority and work model values are fixed; only their labels can change.",
+      "filtersHint": "Country and department options come from the published openings. Employment type, experience level, department and work model values are fixed; only their labels can change.",
       "optionGroups": {
         "employmentType": "Employment type labels",
-        "seniority": "Seniority labels",
+        "seniority": "Experience level labels",
         "salary": "Salary range labels",
         "workModel": "Work model labels",
         "heardFrom": "How did you hear about us options",
         "workAuthorization": "Work authorization options",
-        "languageLevel": "Language level options"
+        "languageLevel": "Language level options",
+        "department": "Department labels"
       },
       "save": "Save page settings",
       "saved": "Careers page settings saved",
@@ -2640,7 +2649,11 @@
       "mapHint": "Click a marker to select a country. Drag a marker to move it, or focus it and use the arrow keys (Shift for bigger steps).",
       "onMapCount": "{count} on map",
       "flagSizeLabel": "Flag size",
-      "flagSize": { "sm": "Small", "md": "Medium", "lg": "Large" },
+      "flagSize": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
       "showPinDotsLabel": "Show green dot under flags",
       "showPinDotsHint": "Off: flags only. On: a green dot is shown under each flag on the public map.",
       "countryName": "Country name",
@@ -3512,6 +3525,11 @@
     "field_marketingOptIn": "Marketing opt-in",
     "homeSection": "Shop home",
     "homeHint": "Hero slides, trust strip and default benefit bullets shown on the shop home and product pages.",
+    "quickLinksSection": "Header quick links",
+    "quickLinksHint": "Optional shortcut links in the shop header. All are off by default.",
+    "quickLinkOffers": "Offers",
+    "quickLinkBestSellers": "Best sellers",
+    "quickLinkQuote": "Ask for quotation",
     "slidesTitle": "Hero slides",
     "slidesHint": "Shown as a carousel on the shop home. Only enabled slides with an image appear.",
     "noSlides": "No slides yet. The shop uses its default hero.",

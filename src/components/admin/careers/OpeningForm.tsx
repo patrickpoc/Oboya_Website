@@ -12,10 +12,12 @@ import { Switch } from "@/components/ui/switch";
 import { slugify } from "@/lib/cms/slugify";
 import type { CmsLocale, CmsUser } from "@/lib/cms/types";
 import {
-  EMPLOYMENT_TYPES,
+  CAREER_COUNTRIES,
+  CAREER_DEPARTMENTS,
+  SELECTABLE_EMPLOYMENT_TYPES,
+  SELECTABLE_SENIORITIES,
   OPENING_STATUSES,
   SALARY_PERIODS,
-  SENIORITIES,
   WORK_MODELS,
   type JobOpening,
   type OpeningLocalizedField,
@@ -113,17 +115,24 @@ export function OpeningForm({
   const enumSelect = (
     value: string | undefined,
     values: readonly string[],
-    ns: "workModel" | "employmentType" | "seniority" | "salaryPeriod",
+    ns: "workModel" | "employmentType" | "seniority" | "salaryPeriod" | "department",
     onPick: (v: string | undefined) => void
-  ) => (
-    <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
-      <option value="">—</option>
-      {values.map((v) => (
-        <option key={v} value={v}>
-          {tc(`${ns}.${v}`)}
-        </option>
-      ))}
-    </select>
+  ) => {
+    // Keep a legacy stored value visible (selected) even when it is no longer offered.
+    const options = value && !values.includes(value) ? [...values, value] : values;
+    return (
+      <select className={SELECT} value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
+        <option value="">—</option>
+        {options.map((v) => (
+          <option key={v} value={v}>
+            {tc.has(`${ns}.${v}`) ? tc(`${ns}.${v}`) : v}
+          </option>
+        ))}
+      </select>
+    );
+  };
+  const countryOptions = WORLD_COUNTRIES.filter(
+    (c) => (CAREER_COUNTRIES as readonly string[]).includes(c.code) || c.code === opening.countryCode
   );
 
   return (
@@ -183,15 +192,15 @@ export function OpeningForm({
             />
           </Field>
           <Field label={f("department")}>
-            <Input value={opening.department ?? ""} onChange={(e) => set({ department: e.target.value || undefined })} />
+            {enumSelect(opening.department, CAREER_DEPARTMENTS, "department", (v) => set({ department: v }))}
           </Field>
           <Field label={f("employmentType")}>
-            {enumSelect(opening.employmentType, EMPLOYMENT_TYPES, "employmentType", (v) =>
+            {enumSelect(opening.employmentType, SELECTABLE_EMPLOYMENT_TYPES, "employmentType", (v) =>
               set({ employmentType: v as JobOpening["employmentType"] })
             )}
           </Field>
           <Field label={f("seniority")}>
-            {enumSelect(opening.seniority, SENIORITIES, "seniority", (v) => set({ seniority: v as JobOpening["seniority"] }))}
+            {enumSelect(opening.seniority, SELECTABLE_SENIORITIES, "seniority", (v) => set({ seniority: v as JobOpening["seniority"] }))}
           </Field>
         </CardContent>
       </Card>
@@ -200,7 +209,7 @@ export function OpeningForm({
         <CardHeader>
           <CardTitle>{t("sections.location")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label={f("country")}>
             <select
               className={SELECT}
@@ -208,15 +217,12 @@ export function OpeningForm({
               onChange={(e) => set({ countryCode: e.target.value || undefined })}
             >
               <option value="">—</option>
-              {WORLD_COUNTRIES.map((c) => (
+              {countryOptions.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.name}
                 </option>
               ))}
             </select>
-          </Field>
-          <Field label={f("city")}>
-            <Input value={opening.city ?? ""} onChange={(e) => set({ city: e.target.value || undefined })} />
           </Field>
           <Field label={f("workModel")}>
             {enumSelect(opening.workModel, WORK_MODELS, "workModel", (v) => set({ workModel: v as JobOpening["workModel"] }))}

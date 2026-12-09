@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Popover } from "@base-ui/react/popover";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CountryFlag } from "@/components/ui/country-flag";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { searchCountries, type PickerCountry } from "@/lib/account/countries/search";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 import { cn } from "@/lib/utils";
@@ -34,12 +34,12 @@ export const Flag = ({ code }: { code: string }) => (
   </span>
 );
 
-/** Searchable country list: full-screen sheet on mobile, centered panel on desktop. ARIA combobox + listbox, keyboard driven. */
+/** Searchable country list: popover anchored under `anchorRef` (portaled above dialogs, flips up when short on room). ARIA combobox + listbox, keyboard driven. */
 export function CountryPicker({
-  open, onOpenChange, countries, value, onSelect, title, showDial,
+  open, onOpenChange, anchorRef, returnFocusRef, countries, value, onSelect, title, showDial,
 }: {
-  open: boolean; onOpenChange: (open: boolean) => void; countries: PickerCountry[]; value: string;
-  onSelect: (code: string) => void; title: string; showDial?: boolean;
+  open: boolean; onOpenChange: (open: boolean) => void; anchorRef: React.RefObject<HTMLElement | null>; returnFocusRef?: React.RefObject<HTMLElement | null>; countries: PickerCountry[];
+  value: string; onSelect: (code: string) => void; title: string; showDial?: boolean;
 }) {
   const t = useTranslations("common.countryPicker");
   const uid = useId();
@@ -63,59 +63,69 @@ export function CountryPicker({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (v) { setQuery(""); setActive(0); } onOpenChange(v); }}>
-      <DialogContent
-        showCloseButton={false}
-        className="z-[200] inset-0 flex h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[min(34rem,80dvh)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
-      >
-        <DialogTitle className="px-4 pt-4 pb-2 text-base font-semibold text-oboya-blue-dark">{title}</DialogTitle>
-        <div className="flex items-center gap-2 border-b border-border/60 px-4 pb-3">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-oboya-blue-dark/50" aria-hidden />
-            <input
-              autoFocus
-              role="combobox"
-              aria-expanded
-              aria-controls={`${uid}-list`}
-              aria-activedescendant={results.length ? `${uid}-${idx}` : undefined}
-              aria-autocomplete="list"
-              aria-label={t("search")}
-              placeholder={t("search")}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setActive(0); }}
-              onKeyDown={onKeyDown}
-              className="h-11 w-full rounded-lg border border-input bg-white pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            />
-          </div>
-          <button type="button" aria-label={t("close")} onClick={() => onOpenChange(false)} className="flex size-11 shrink-0 items-center justify-center rounded-full text-oboya-blue-dark/70 hover:bg-oboya-soft-white sm:hidden">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
-        <ul ref={listRef} id={`${uid}-list`} role="listbox" aria-label={title} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
-          {results.map((c, i) => (
-            <li
-              key={c.code}
-              id={`${uid}-${i}`}
-              role="option"
-              aria-selected={c.code === value}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(c.code)}
-              onMouseMove={() => i !== idx && setActive(i)}
-              className={cn("flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm text-oboya-blue-dark", i === idx && "bg-oboya-soft-white", c.code === value && "font-semibold")}
-            >
-              <Flag code={c.code} />
-              <span className="min-w-0 flex-1 truncate">{c.name}</span>
-              {showDial && <span className="shrink-0 tabular-nums text-oboya-blue-dark/60">{c.dial}</span>}
-              {c.code === value && <Check className="size-4 shrink-0 text-oboya-green" aria-hidden />}
-            </li>
-          ))}
-          {!results.length && <li role="presentation" className="px-4 py-6 text-center text-sm text-oboya-blue-dark/60">{t("empty")}</li>}
-        </ul>
-      </DialogContent>
-    </Dialog>
+    <Popover.Root open={open} onOpenChange={(v) => { if (v) { setQuery(""); setActive(0); } onOpenChange(v); }}>
+      <Popover.Portal>
+        <Popover.Positioner
+          anchor={anchorRef}
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          collisionPadding={8}
+          positionMethod="fixed"
+          className="z-[200]"
+        >
+          <Popover.Popup
+            aria-label={title}
+            initialFocus={() => document.getElementById(`${uid}-input`)}
+            finalFocus={returnFocusRef ?? anchorRef}
+            style={{ width: "max(var(--anchor-width), 18rem)", maxWidth: "calc(100vw - 1rem)", maxHeight: "min(18rem, var(--available-height))" }}
+            className="flex flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none"
+          >
+            <div className="relative shrink-0 border-b border-border/60 p-2">
+              <Search className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-oboya-blue-dark/50" aria-hidden />
+              <input
+                id={`${uid}-input`}
+                role="combobox"
+                aria-expanded
+                aria-controls={`${uid}-list`}
+                aria-activedescendant={results.length ? `${uid}-${idx}` : undefined}
+                aria-autocomplete="list"
+                aria-label={t("search")}
+                placeholder={t("search")}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+                onKeyDown={onKeyDown}
+                onFocus={(e) => e.currentTarget.scrollIntoView({ block: "nearest" })}
+                className="h-10 w-full rounded-lg border border-input bg-white pr-3 pl-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+            </div>
+            <ul ref={listRef} id={`${uid}-list`} role="listbox" aria-label={title} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
+              {results.map((c, i) => (
+                <li
+                  key={c.code}
+                  id={`${uid}-${i}`}
+                  role="option"
+                  aria-selected={c.code === value}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(c.code)}
+                  onMouseMove={() => i !== idx && setActive(i)}
+                  className={cn("flex min-h-10 cursor-pointer items-center gap-3 px-3 text-sm text-oboya-blue-dark", i === idx && "bg-oboya-soft-white", c.code === value && "font-semibold")}
+                >
+                  <Flag code={c.code} />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  {showDial && <span className="shrink-0 tabular-nums text-oboya-blue-dark/60">{c.dial}</span>}
+                  {c.code === value && <Check className="size-4 shrink-0 text-oboya-green" aria-hidden />}
+                </li>
+              ))}
+              {!results.length && <li role="presentation" className="px-4 py-6 text-center text-sm text-oboya-blue-dark/60">{t("empty")}</li>}
+            </ul>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 
@@ -128,14 +138,16 @@ export function CountryCombobox({
 }) {
   const t = useTranslations("common.countryPicker");
   const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const countries = useCountryList(only);
   const current = countries.find((c) => c.code === value);
   return (
     <>
       <button
+        ref={btnRef}
         id={id}
         type="button"
-        aria-haspopup="dialog"
+        aria-haspopup="listbox"
         aria-expanded={open}
         data-invalid={invalid || undefined}
         aria-describedby={describedBy}
@@ -147,7 +159,7 @@ export function CountryCombobox({
         <span className={cn("min-w-0 flex-1 truncate", !current && "text-muted-foreground")}>{current?.name ?? t("placeholder")}</span>
         <ChevronDown className="size-4 shrink-0 text-oboya-blue-dark/60" aria-hidden />
       </button>
-      <CountryPicker open={open} onOpenChange={setOpen} countries={countries} value={value} onSelect={onChange} title={label ?? t("title")} />
+      <CountryPicker open={open} onOpenChange={setOpen} anchorRef={btnRef} countries={countries} value={value} onSelect={onChange} title={label ?? t("title")} />
     </>
   );
 }

@@ -2,14 +2,14 @@
   "metaTitle": "Iniciar sesión o crear cuenta",
   "metaDescription": "Inicia sesión en tu cuenta Oboya con un código de un solo uso. Sin contraseña.",
   "login": {
-    "back": "Volver a la tienda",
+    "back": "Volver a la Tienda",
     "title": "Iniciar sesión o crear cuenta",
     "lead": "Introduce tu correo electrónico y te enviaremos un código por correo.",
     "country": "País",
     "countryHint": "Lo usamos para mostrar los documentos y formatos correctos para tu mercado.",
-    "email": "Correo corporativo",
+    "email": "Correo electrónico",
     "emailPlaceholder": "tu@empresa.com",
-    "sendCode": "Enviar código",
+    "sendCode": "Enviar Código",
     "sending": "Enviando...",
     "privacy": "Al continuar, aceptas el aviso de privacidad.",
     "privacyLink": "Leer aviso",
@@ -19,8 +19,8 @@
     "verify": "Verificar y continuar",
     "verifying": "Verificando...",
     "edit": "Cambiar correo",
-    "resend": "Reenviar código",
-    "resendIn": "Reenviar código en {seconds} s",
+    "resend": "Reenviar Código",
+    "resendIn": "Reenviar Código en {seconds} s",
     "resent": "Se solicitó un nuevo código.",
     "captchaRequired": "Completa la verificación de seguridad.",
     "errors": {
@@ -43,16 +43,16 @@
       "error": "No pudimos iniciar el acceso. Inténtalo de nuevo."
     },
     "signInTitle": "Iniciar sesión",
-    "signInLead": "Te damos la bienvenida de nuevo. Introduce tu correo y tu contraseña.",
+    "signInLead": "Accede a tus pedidos, cotizaciones y datos de la empresa.",
     "password": "Contraseña",
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "forgot": "¿Olvidaste tu contraseña?",
-    "signIn": "Iniciar sesión",
+    "signIn": "Iniciar Sesión",
     "signingIn": "Iniciando sesión...",
-    "createAccount": "Crear cuenta",
+    "createAccount": "Crear Cuenta",
     "useCode": "Iniciar sesión con un código por correo",
-    "backToSignIn": "Volver a iniciar sesión",
+    "backToSignIn": "Volver a Iniciar Sesión",
     "start": {
       "create": {
         "title": "Crea tu cuenta",
@@ -75,14 +75,14 @@
         "ok": "Bien. Cuanto más larga, más segura.",
         "strong": "Segura."
       },
-      "save": "Guardar contraseña y continuar",
+      "save": "Guardar Contraseña y Continuar",
       "saving": "Guardando..."
     }
   },
   "staffAccount": {
     "title": "Cuenta de equipo detectada",
     "body": "Este correo pertenece a una cuenta del equipo Oboya. Usa el acceso del panel administrativo.",
-    "cta": "Ir al acceso administrativo"
+    "cta": "Ir al Acceso Administrativo"
   },
   "password": {
     "securityMetaTitle": "Seguridad",
@@ -101,10 +101,10 @@
     "lead": "Administra cómo inicias sesión.",
     "passwordTitle": "Contraseña",
     "passwordLead": "Define o cambia tu contraseña. Aún podrás iniciar sesión con un código por correo.",
-    "save": "Guardar contraseña",
+    "save": "Guardar Contraseña",
     "saving": "Guardando...",
     "saved": "Contraseña actualizada.",
-    "back": "Volver a la cuenta"
+    "back": "Volver a la Cuenta"
   },
   "nav": {
     "label": "Navegación de la cuenta",
@@ -124,7 +124,7 @@
     "title": "Completa tu registro",
     "titleCount": "Completa tu registro (faltan {count})",
     "body": "Para enviar solicitudes de cotización en {country} aún necesitamos: {fields}.",
-    "cta": "Completar ahora",
+    "cta": "Completar Ahora",
     "done": "Tu registro está completo.",
     "fields": {
       "country": "país",
@@ -135,7 +135,7 @@
       "billingAddress": "dirección de facturación",
       "document": "documento de la empresa"
     },
-    "backToCheckout": "Volver al checkout"
+    "backToCheckout": "Volver al Checkout"
   },
   "dashboard": {
     "metaTitle": "Mi cuenta",
@@ -149,17 +149,17 @@
     "read": "Leer",
     "allClear": "Todo al día. Nada requiere tu atención por ahora.",
     "recentTitle": "Solicitudes recientes",
-    "seeAll": "Ver todas",
+    "seeAll": "Ver Todas",
     "quickTitle": "Accesos rápidos",
     "quick": {
-      "shop": "Explorar la tienda",
+      "shop": "Explorar la Tienda",
       "orders": "Mis solicitudes",
       "company": "Empresa y documentos",
       "profile": "Perfil y notificaciones"
     },
     "noOrdersTitle": "Aún no hay solicitudes",
     "noOrdersBody": "Agrega productos a tu lista de cotización y envía tu primera solicitud.",
-    "goShop": "Ir a la tienda"
+    "goShop": "Ir a la Tienda"
   },
   "orders": {
     "metaTitle": "Mis solicitudes",
@@ -189,12 +189,12 @@
     "validUntil": "Válida hasta {date}",
     "quoteVersion": "Cotización v{version}",
     "unread": "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
-    "view": "Ver solicitud",
+    "view": "Ver Solicitud",
     "empty": {
       "title": "Aún no hay solicitudes",
       "body": "Los productos que agregues a tu lista de cotización y envíes aparecen aquí.",
       "filtered": "Ninguna solicitud coincide con este filtro.",
-      "cta": "Ir a la tienda",
+      "cta": "Ir a la Tienda",
       "clearFilters": "Borrar filtros"
     },
     "loadError": "No pudimos cargar tus solicitudes. Inténtalo de nuevo."
@@ -204,10 +204,10 @@
     "lead": "Solicitudes de cotización enviadas con este correo antes de que tuvieras una cuenta. Solo lectura.",
     "legacyHint": "Enviada antes de que tuvieras una cuenta",
     "empty": "No se encontraron solicitudes anteriores para este correo.",
-    "relink": "Buscar solicitudes anteriores",
+    "relink": "Buscar Solicitudes Anteriores",
     "relinking": "Buscando...",
     "relinked": "{count, plural, =0 {No se encontraron solicitudes nuevas.} one {# solicitud vinculada.} other {# solicitudes vinculadas.}}",
-    "view": "Ver detalles",
+    "view": "Ver Detalles",
     "detailTitle": "Solicitud {reference}",
     "yourMessage": "Tu mensaje",
     "itemsTitle": "Artículos",
@@ -238,7 +238,7 @@
   },
   "order": {
     "metaTitle": "Solicitud {reference}",
-    "back": "Todas las solicitudes",
+    "back": "Todas las Solicitudes",
     "reference": "Referencia",
     "sentOn": "Enviada el {date}",
     "contact": "Tu contacto: {name}",
@@ -264,9 +264,9 @@
       "closedBody": "Esta solicitud está cerrada. Puedes solicitar los mismos artículos de nuevo.",
       "accept": "Aceptar cotización",
       "decline": "Rechazar",
-      "requestRevision": "Pedir cambios",
+      "requestRevision": "Pedir Cambios",
       "cancel": "Cancelar solicitud",
-      "requestAgain": "Solicitar de nuevo"
+      "requestAgain": "Solicitar de Nuevo"
     },
     "accept": {
       "title": "Aceptar cotización v{version}",
@@ -384,7 +384,7 @@
   "errorPage": {
     "title": "Algo salió mal",
     "body": "No pudimos cargar esta página. Inténtalo de nuevo.",
-    "retry": "Intentar de nuevo",
+    "retry": "Intentar de Nuevo",
     "home": "Volver a mi cuenta"
   },
   "loading": "Cargando tu cuenta...",
@@ -431,7 +431,7 @@
     "taxIdLabel": "Nombre del documento (p. ej.: VAT, TIN)",
     "valid": "Formato válido",
     "invalid": "Este documento parece incorrecto. Revisa los dígitos.",
-    "save": "Guardar cambios",
+    "save": "Guardar Cambios",
     "saving": "Guardando...",
     "saved": "Cambios guardados.",
     "savedComplete": "Cambios guardados. Tu registro está completo y ya puedes enviar solicitudes de cotización.",
@@ -441,7 +441,7 @@
       "title": "Configura tu cuenta",
       "lead": "Cuéntanos quién compra. Luego podrás agregar documentos y direcciones.",
       "fullName": "Tu nombre completo",
-      "submit": "Crear cuenta"
+      "submit": "Crear Cuenta"
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
@@ -499,7 +499,7 @@
       "isDefaultShipping": "Usar como dirección de envío predeterminada",
       "state": "Estado"
     },
-    "save": "Guardar dirección",
+    "save": "Guardar Dirección",
     "saving": "Guardando...",
     "saved": "Dirección guardada.",
     "deleted": "Dirección eliminada.",
@@ -557,7 +557,7 @@
     "inviteTitle": "Invitar a alguien",
     "email": "Correo corporativo",
     "role": "Rol",
-    "send": "Enviar invitación",
+    "send": "Enviar Invitación",
     "sending": "Enviando...",
     "sent": "Invitación enviada. Es válida por 7 días.",
     "emailInvalid": "Ingresa un correo válido.",
@@ -654,7 +654,7 @@
       "current": "Correo actual: {email}",
       "lead": "Enviamos un enlace de confirmación a tu dirección actual y a la nueva. El cambio se aplica cuando ambas se confirman, y luego se cerrará la sesión en tus otros dispositivos.",
       "new": "Nuevo correo",
-      "submit": "Cambiar correo",
+      "submit": "Cambiar Correo",
       "sending": "Enviando...",
       "sent": "Revisa ambas bandejas de entrada y confirma el cambio. Hasta entonces seguirás iniciando sesión con tu correo actual."
     },
@@ -682,9 +682,8 @@
     }
   },
   "privacy": {
-    "lead": "Consulta dónde están tus datos, administra consentimientos, descarga una copia o elimina tu cuenta.",
-    "version": "Aviso de privacidad, versión {version}",
-    "policyLink": "Leer la política de privacidad",
+    "lead": "Administra consentimientos, descarga una copia o elimina tu cuenta.",
+    "policyLink": "Leer la Política de Privacidad",
     "consent": {
       "title": "Consentimientos",
       "lead": "El procesamiento de la cuenta y de las cotizaciones se basa en el contrato contigo y no requiere consentimiento adicional.",
@@ -692,23 +691,10 @@
       "marketingHint": "Opcional y desactivado por defecto. Nunca se envía junto con los correos de pedidos y puedes retirarlo en cualquier momento.",
       "since": "Otorgado el {date} (aviso {version})",
       "off": "No otorgado",
-      "save": "Guardar preferencia",
+      "save": "Guardar Preferencia",
       "saving": "Guardando...",
       "saved": "Preferencia guardada.",
       "error": "No pudimos guardar tu preferencia."
-    },
-    "hosting": {
-      "title": "Dónde están tus datos",
-      "body": "Tus datos se almacenan en Supabase, en Estados Unidos (AWS us-west-2, Oregón). Esta transferencia internacional se basa en el art. 33, II de la LGPD y el capítulo V del GDPR (cláusulas contractuales tipo del anexo de procesamiento de datos de Supabase).",
-      "dpa": "Anexo de procesamiento de datos"
-    },
-    "processors": {
-      "title": "Quién los procesa por nosotros",
-      "supabase": "Base de datos, inicio de sesión y almacenamiento de archivos (Estados Unidos).",
-      "simply": "Correo transaccional y códigos de inicio de sesión (Dinamarca, UE).",
-      "cloudflare": "Protección contra bots en el inicio de sesión y los formularios de cotización.",
-      "vercel": "Alojamiento del sitio web.",
-      "crm": "Nuestro CRM comercial, que recibe las solicitudes de cotización."
     },
     "dpo": {
       "title": "Delegado de protección de datos",
@@ -728,7 +714,7 @@
       "lead": "Esto elimina tu perfil personal y tu acceso. No se puede deshacer.",
       "retention": "Los pedidos, cotizaciones y aceptaciones se conservan durante 5 años según lo exige la ley, sin tu perfil personal. Los equipos de los que eres propietario y que no tienen pedidos se eliminan. Los correos en cola dirigidos a ti se cancelan.",
       "confirmLabel": "Escribe tu correo ({email}) para confirmar",
-      "button": "Eliminar mi cuenta",
+      "button": "Eliminar Mi Cuenta",
       "deleting": "Eliminando...",
       "confirm": "Eliminar definitivamente",
       "cancel": "Cancelar",
@@ -742,12 +728,13 @@
       },
       "reauth": "Iniciar sesión de nuevo"
     },
-    "summary": "Privacidad y datos"
+    "summary": "Privacidad y datos",
+    "overview": "Tratamos tus datos para gestionar tu cuenta y tus cotizaciones, como se describe en nuestra política de privacidad."
   },
   "reconsent": {
     "title": "Actualizamos nuestro aviso de privacidad",
     "body": "La versión {version} explica las transferencias internacionales y a nuestros encargados del tratamiento. Revísala y acéptala para confirmar que estás al tanto.",
-    "review": "Revisar aviso",
+    "review": "Revisar Aviso",
     "accept": "Acepto",
     "accepting": "Guardando...",
     "error": "No pudimos guardar. Inténtalo de nuevo."
@@ -765,10 +752,10 @@
       "company": "Empresa o persona física y documentos"
     },
     "passwordLabel": "Nueva contraseña",
-    "savePassword": "Guardar contraseña",
+    "savePassword": "Guardar Contraseña",
     "success": "Contraseña guardada. Podrás iniciar sesión con ella la próxima vez.",
-    "companyCta": "Ir a los datos de la empresa",
-    "continueShopping": "Seguir comprando",
-    "back": "Volver a donde estabas"
+    "companyCta": "Ir a los Datos de la Empresa",
+    "continueShopping": "Seguir Comprando",
+    "back": "Volver a Donde Estabas"
   }
 }

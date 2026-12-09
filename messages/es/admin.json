@@ -2155,8 +2155,15 @@
         "hybrid": "Híbrido",
         "remote": "Remoto"
       },
+      "department": {
+        "finance": "Finanzas",
+        "sales_business_development": "Ventas y Desarrollo de Negocios",
+        "logistics_operations": "Logística y Operaciones",
+        "pr_marketing": "Relaciones Públicas y Marketing"
+      },
       "employmentType": {
         "full_time": "Jornada completa",
+        "freelance": "Freelance",
         "part_time": "Media jornada",
         "contract": "Contrato",
         "temporary": "Temporal",
@@ -2166,6 +2173,7 @@
       "seniority": {
         "intern": "Becario",
         "junior": "Júnior",
+        "specialist": "Especialista",
         "mid": "Semisénior",
         "senior": "Sénior",
         "lead": "Líder",
@@ -2381,18 +2389,19 @@
         "city": "Filtro de ciudad",
         "department": "Filtro de departamento",
         "employmentType": "Filtro de tipo de contrato",
-        "seniority": "Filtro de nivel",
+        "seniority": "Filtro de nivel de experiencia",
         "salary": "Filtro de rango salarial"
       },
-      "filtersHint": "Las opciones de país, ciudad y departamento proceden de las vacantes publicadas. Los valores de tipo de contrato, nivel y modelo de trabajo son fijos; solo se pueden cambiar sus etiquetas.",
+      "filtersHint": "Las opciones de país y área provienen de las vacantes publicadas. Los valores de tipo de contrato, nivel de experiencia, área y modalidad de trabajo son fijos; solo se pueden cambiar sus etiquetas.",
       "optionGroups": {
         "employmentType": "Etiquetas de tipo de contrato",
-        "seniority": "Etiquetas de nivel",
+        "seniority": "Etiquetas de nivel de experiencia",
         "salary": "Etiquetas de rango salarial",
         "workModel": "Etiquetas de modelo de trabajo",
         "heardFrom": "Opciones de \"Cómo nos conociste\"",
         "workAuthorization": "Opciones de autorización de trabajo",
-        "languageLevel": "Opciones de nivel de idioma"
+        "languageLevel": "Opciones de nivel de idioma",
+        "department": "Etiquetas de área"
       },
       "save": "Guardar ajustes de la página",
       "saved": "Ajustes de la página Carreras guardados",
@@ -3516,6 +3525,11 @@
     "field_marketingOptIn": "Opt-in de marketing",
     "homeSection": "Inicio de la tienda",
     "homeHint": "Diapositivas del hero, franja de confianza y beneficios predeterminados que se muestran en el inicio de la tienda y en las páginas de producto.",
+    "quickLinksSection": "Enlaces rápidos del encabezado",
+    "quickLinksHint": "Accesos directos opcionales en el encabezado de la tienda. Todos están desactivados por defecto.",
+    "quickLinkOffers": "Ofertas",
+    "quickLinkBestSellers": "Más vendidos",
+    "quickLinkQuote": "Solicitar cotización",
     "slidesTitle": "Diapositivas del hero",
     "slidesHint": "Se muestran como carrusel en el inicio de la tienda. Solo aparecen las diapositivas activas con imagen.",
     "noSlides": "Aún no hay diapositivas. La tienda usa el hero predeterminado.",

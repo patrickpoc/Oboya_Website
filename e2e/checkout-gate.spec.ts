@@ -22,7 +22,7 @@ test.describe("checkout account gate (mocked /api/account/me)", () => {
     );
     await page.goto("/en/checkout", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Sign in to send your request" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send Code" })).toBeVisible();
     await expect(page.getByText("Demo pot").first()).toBeVisible();
     const stored = await page.evaluate(() => localStorage.getItem("oboya-shop-quote"));
     expect(stored).toContain("SKU-001");

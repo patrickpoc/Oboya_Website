@@ -101,3 +101,15 @@ describe("normalizeShopConfig home", () => {
     expect(validateShopConfigForSave(normalizeShopConfig({ home: { banners: [null, 4, { enabled: true }] } }))).toBeNull();
   });
 });
+
+describe("normalizeShopConfig header quick links", () => {
+  it("defaults all off, incl. old configs", async () => {
+    const { normalizeShopConfig } = await import("../defaults");
+    const off = { offers: false, bestSellers: false, quote: false };
+    expect(normalizeShopConfig({}).header.quickLinks).toEqual(off);
+    expect(normalizeShopConfig({ header: { quickLinks: { offers: "yes" } } }).header.quickLinks).toEqual(off);
+    expect(
+      normalizeShopConfig({ header: { quickLinks: { offers: true, quote: true } } }).header.quickLinks
+    ).toEqual({ offers: true, bestSellers: false, quote: true });
+  });
+});

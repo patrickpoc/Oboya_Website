@@ -9,7 +9,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
+import { LEAD_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { createClient } from "@/lib/supabase/client";
 import { isValidEmail } from "@/lib/security/email";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
@@ -39,8 +39,8 @@ export type LoginFlags = { password: boolean; google: boolean; microsoft: boolea
 const CHECKOUT_NEXT = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?checkout(?:[/?#]|$)/;
 
 export function LoginFlow({
-  next, initialStaffError, flags, onDone, headingAs: H = "h1",
-}: { next: string; initialStaffError: boolean; flags: LoginFlags; onDone?: () => void; headingAs?: "h1" | "h2" }) {
+  next, initialStaffError, flags, onDone, headingAs: H = "h1", bare = false,
+}: { next: string; initialStaffError: boolean; flags: LoginFlags; onDone?: () => void; headingAs?: "h1" | "h2"; /** No card chrome (inside a dialog). */ bare?: boolean }) {
   const t = useTranslations("account");
   const locale = useLocale();
   const router = useRouter();
@@ -213,7 +213,9 @@ export function LoginFlow({
     setNotice(t("login.resent"));
   }
 
-  const card = "mx-auto w-full max-w-md rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)] sm:p-8";
+  const card = bare
+    ? "w-full"
+    : "mx-auto w-full max-w-md rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)] sm:p-8";
   const err = error && (
     <p role="alert" className="text-sm font-medium text-oboya-orange">{error}</p>
   );
@@ -246,8 +248,8 @@ export function LoginFlow({
 
       {step === "staff" && (
         <div className="space-y-4">
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("staffAccount.title")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("staffAccount.body")}</p>
+          <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t("staffAccount.title")}</H>
+          <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t("staffAccount.body")}</p>
           <NextLink href="/admin/login" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-oboya-blue px-4 text-sm font-medium text-white hover:bg-oboya-blue/90">
             {t("staffAccount.cta")}
           </NextLink>
@@ -257,8 +259,8 @@ export function LoginFlow({
       {step === "signin" && (
         <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void signIn(); }}>
           {back}
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.signInTitle")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.signInLead")}</p>
+          <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t("login.signInTitle")}</H>
+          <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t("login.signInLead")}</p>
           {emailField}
           <PasswordField id="acc-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="current-password" />
           <button type="button" className={LINK} onClick={() => goto("start", "reset")}>{t("login.forgot")}</button>
@@ -284,8 +286,8 @@ export function LoginFlow({
               <ArrowLeft className="size-4" aria-hidden /> {t("login.backToSignIn")}
             </button>
           ) : back}
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t(flags.password ? `login.start.${mode}.title` : "login.title")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t(flags.password ? `login.start.${mode}.lead` : "login.lead")}</p>
+          <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t(flags.password ? `login.start.${mode}.title` : "login.title")}</H>
+          <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t(flags.password ? `login.start.${mode}.lead` : "login.lead")}</p>
           {(mode === "create" || !flags.password) && (
             <div className="space-y-1.5">
               <Label htmlFor="acc-country">{t("login.country")}</Label>
@@ -309,8 +311,8 @@ export function LoginFlow({
 
       {step === "code" && (
         <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void verify(); }}>
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.codeTitle")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.codeLead", { email })}</p>
+          <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t("login.codeTitle")}</H>
+          <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t("login.codeLead", { email })}</p>
           <div className="space-y-1.5">
             <Label htmlFor="acc-code">{t("login.codeLabel")}</Label>
             <Input
@@ -335,8 +337,8 @@ export function LoginFlow({
 
       {step === "password" && (
         <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void savePassword(); }}>
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.newPassword.resetTitle")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.newPassword.lead")}</p>
+          <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t("login.newPassword.resetTitle")}</H>
+          <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t("login.newPassword.lead")}</p>
           <PasswordField id="acc-new-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="new-password" autoFocus>
             <p className="text-xs text-oboya-blue-dark/60">{t("password.hint", { min: PASSWORD_MIN_LENGTH })}</p>
             {password && (

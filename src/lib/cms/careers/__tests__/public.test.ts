@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildJobPostingJsonLd,
   annualizeSalary,
-  cityFacets,
   countryFacets,
   departmentFacets,
   employmentTypeFacets,
@@ -97,7 +96,7 @@ describe("filters and facets", () => {
 
   it("matches q case- and accent-insensitively", () => {
     expect(filterPublicOpenings(list, { q: "AGUA" })).toEqual([b]);
-    expect(filterPublicOpenings(list, { q: "sao paulo" })).toEqual([a]);
+    expect(filterPublicOpenings(list, { q: "sao paulo" })).toEqual([]); // cities are no longer public
     expect(filterPublicOpenings(list, { q: "zzz" })).toEqual([]);
   });
 
@@ -107,7 +106,7 @@ describe("filters and facets", () => {
   });
 });
 
-describe("city, seniority, employment type and salary range", () => {
+describe("seniority, employment type and salary range", () => {
   const mk = (over: Record<string, unknown>) => toPublicOpening(opening({ showSalary: true, ...over }), "en", (h) => h);
   const a = mk({ slug: "a", city: "São Paulo", seniority: "senior", salaryMin: 5000, salaryMax: 8000, salaryPeriod: "month" });
   const b = mk({ slug: "b", city: "Malmö", countryCode: "SE", seniority: "junior", employmentType: "contract", salaryMin: 20, salaryMax: undefined, salaryPeriod: "hour", salaryCurrency: "SEK" });
@@ -124,15 +123,13 @@ describe("city, seniority, employment type and salary range", () => {
   });
 
   it("filters", () => {
-    expect(filterPublicOpenings(list, { city: "sao paulo" }).map((o) => o.slug)).toEqual(["a", "h"]);
     expect(filterPublicOpenings(list, { seniority: "senior" }).map((o) => o.slug)).toEqual(["a", "c"]);
     expect(filterPublicOpenings(list, { employmentType: "contract" }).map((o) => o.slug)).toEqual(["b"]);
     expect(filterPublicOpenings(list, { salaryRange: "100kPlus" }).map((o) => o.slug)).toEqual(["c"]);
   });
 
   it("builds facets", () => {
-    expect(cityFacets(list).map((x) => x.name)).toEqual(["Malmö", "Rio", "São Paulo"]);
-    expect(cityFacets(list, "se")).toEqual([{ name: "Malmö", count: 1 }]);
+    expect(a).not.toHaveProperty("city");
     expect(seniorityFacets(list)).toEqual([{ value: "junior", count: 1 }, { value: "senior", count: 2 }]);
     expect(employmentTypeFacets(list)).toEqual([{ value: "contract", count: 1 }, { value: "full_time", count: 3 }]);
     expect(salaryRangeFacets(list)).toEqual([

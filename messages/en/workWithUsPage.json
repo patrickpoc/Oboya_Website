@@ -12,7 +12,7 @@
     "description": "Find a role where your work reaches growers, plants and communities in many countries.",
     "openingsCount": "{count, plural, =0 {No open roles} one {# open role} other {# open roles}}",
     "countriesCount": "{count, plural, one {# country} other {# countries}}",
-    "ctaTalentPool": "Join the talent pool"
+    "ctaTalentPool": "Join the Talent Pool"
   },
   "about": {
     "title": "Why Oboya",
@@ -84,7 +84,7 @@
     "title": "Open positions",
     "resultCount": "{count, plural, =0 {No roles found} one {# role found} other {# roles found}}",
     "searchLabel": "Search roles",
-    "searchPlaceholder": "Job title, keyword or city",
+    "searchPlaceholder": "Job title or keyword",
     "searchSubmit": "Search",
     "clearFilters": "Clear all filters",
     "activeFilters": "Active filters",
@@ -101,7 +101,7 @@
       "any": "Any",
       "city": "City",
       "allCities": "All cities",
-      "seniority": "Seniority",
+      "seniority": "Experience level",
       "salaryRange": "Salary range"
     },
     "empty": {
@@ -109,7 +109,7 @@
       "description": "Try different keywords or remove some filters.",
       "countryTitle": "No open roles in {country} right now",
       "clearFilters": "Clear filters",
-      "talentPoolCta": "Join the talent pool"
+      "talentPoolCta": "Join the Talent Pool"
     },
     "salary": {
       "upTo30k": "Up to 30k",
@@ -119,7 +119,7 @@
     }
   },
   "card": {
-    "viewOpening": "View role",
+    "viewOpening": "View Role",
     "posted": "Posted {date}",
     "positions": "{count, plural, one {# position} other {# positions}}"
   },
@@ -129,8 +129,15 @@
       "hybrid": "Hybrid",
       "remote": "Remote"
     },
+    "department": {
+      "finance": "Finance",
+      "sales_business_development": "Sales & Business Development",
+      "logistics_operations": "Logistics & Operations",
+      "pr_marketing": "PR & Marketing"
+    },
     "employmentType": {
       "full_time": "Full-time",
+      "freelance": "Freelance",
       "part_time": "Part-time",
       "contract": "Contract",
       "temporary": "Temporary",
@@ -140,6 +147,7 @@
     "seniority": {
       "intern": "Intern",
       "junior": "Junior",
+      "specialist": "Specialist",
       "mid": "Mid-level",
       "senior": "Senior",
       "lead": "Lead",
@@ -173,7 +181,7 @@
     "breadcrumbLabel": "Breadcrumb",
     "breadcrumbHome": "Home",
     "breadcrumbWork": "Careers",
-    "backToOpenings": "Back to all roles",
+    "backToOpenings": "Back to All Roles",
     "posted": "Posted {date}",
     "closes": "Applications close {date}",
     "positions": "{count, plural, one {# position} other {# positions}}",
@@ -192,23 +200,23 @@
     "apply": {
       "title": "Interested in this role?",
       "description": "Apply in a few minutes. A CV is required.",
-      "cta": "Apply now",
+      "cta": "Apply Now",
       "mobileCta": "Apply"
     },
     "share": {
       "title": "Share this role",
-      "copyLink": "Copy link",
+      "copyLink": "Copy Link",
       "copied": "Link copied",
       "linkedin": "Share on LinkedIn"
     },
     "other": {
       "title": "Other open roles",
-      "viewAll": "View all roles"
+      "viewAll": "View All Roles"
     },
     "notFound": {
       "title": "This role is no longer available",
       "description": "The position may have been filled or closed. Have a look at our other open roles.",
-      "cta": "See open roles"
+      "cta": "See Open Roles"
     }
   },
   "apply": {
@@ -216,10 +224,10 @@
     "subtitle": "Tell us about yourself. Fields marked with * are required.",
     "talentPoolTitle": "Join our talent pool",
     "talentPoolSubtitle": "No role fits today? Share your profile and we will contact you when a match opens.",
-    "backToOpening": "Back to the role",
+    "backToOpening": "Back to the Role",
     "applyingFor": "Applying for: {title}",
     "nextStepsTitle": "What happens next",
-    "submit": "Submit application",
+    "submit": "Submit Application",
     "sections": {
       "personal": "Personal details",
       "professional": "Professional background",
@@ -263,7 +271,7 @@
       "consentPrivacy": "I have read the privacy notice and agree to the processing of my data for this recruitment process.",
       "consentTalentPool": "Keep my profile for future opportunities for up to 24 months.",
       "privacyNotice": "Your data is used only for recruitment, kept for 12 months, and 24 months if you join the talent pool.",
-      "privacyLink": "Read the recruitment privacy notice",
+      "privacyLink": "Read the Recruitment Privacy Notice",
       "optional": "Optional",
       "yes": "Yes",
       "no": "No"
@@ -295,7 +303,7 @@
       "submitting": "Sending your application...",
       "uploading": "Uploading your CV...",
       "confirming": "Finishing up...",
-      "retryUpload": "Retry upload"
+      "retryUpload": "Retry Upload"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -308,7 +316,7 @@
       "title": "Application received",
       "description": "Thank you. Our recruiting team will review your profile and get back to you.",
       "talentPoolNote": "We will keep your profile on file and contact you when a matching role opens.",
-      "backToOpenings": "Back to open roles"
+      "backToOpenings": "Back to Open Roles"
     }
   },
   "thanks": {
@@ -334,9 +342,9 @@
       }
     },
     "privacy": "Your data is handled according to our recruitment privacy notice.",
-    "privacyLink": "Read the recruitment privacy notice",
+    "privacyLink": "Read the Recruitment Privacy Notice",
     "seeOpenings": "See other openings",
-    "backHome": "Back to home"
+    "backHome": "Back to Home"
   },
   "intro": {
     "eyebrow": "Grow With Us",

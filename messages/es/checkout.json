@@ -22,8 +22,8 @@
   "freightPrompt": "Calcular código postal",
   "estimatedTotal": "Total estimado",
   "totalNote": "Este importe es una estimación. El equipo comercial confirma el precio final.",
-  "requestQuotation": "Solicitar cotización",
-  "continueShopping": "Seguir comprando",
+  "requestQuotation": "Solicitar Cotización",
+  "continueShopping": "Seguir Comprando",
   "trust": "Sus datos están seguros y se usarán solo para esta cotización.",
   "itemsTitle": "Productos de la cotización",
   "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
@@ -33,12 +33,12 @@
   "moq": "MOQ: {count, plural, one {# unidad} other {# unidades}}",
   "upsellTitle": "Ver más productos",
   "upsellHint": "Otros productos que pueden interesar a su cultivo.",
-  "seeAll": "Ver todos",
+  "seeAll": "Ver Todos",
   "upsellPrev": "Productos anteriores",
   "upsellNext": "Productos siguientes",
   "emptyTitle": "Su cotización está vacía",
   "emptyBody": "Agregue productos en la tienda para solicitar una cotización.",
-  "backToShop": "Volver a la tienda",
+  "backToShop": "Volver a la Tienda",
   "goToQuotation": "Ver cotización",
   "submitting": "Enviando…",
   "remove": "Quitar",
@@ -71,7 +71,7 @@
     "individual": "Persona natural",
     "legalName": "Razón social",
     "phone": "Teléfono",
-    "save": "Guardar y continuar",
+    "save": "Guardar y Continuar",
     "saving": "Guardando…",
     "goToCompany": "Completar documentos y dirección",
     "afterSave": "Tu cotización se conserva mientras haces esto.",
@@ -82,5 +82,5 @@
       "generic": "No pudimos guardar tus datos. Inténtalo de nuevo."
     }
   },
-  "passwordLink": "Crea una contraseña para iniciar sesión más rápido"
+  "passwordLink": "Crea una Contraseña para Iniciar Sesión Más Rápido"
 }

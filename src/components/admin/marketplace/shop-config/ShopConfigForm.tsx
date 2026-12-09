@@ -378,6 +378,36 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base text-oboya-blue-dark">
+            {t("quickLinksSection")}
+          </CardTitle>
+          <CardDescription>{t("quickLinksHint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {(
+            [
+              ["offers", "quickLinkOffers"],
+              ["bestSellers", "quickLinkBestSellers"],
+              ["quote", "quickLinkQuote"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={value.header.quickLinks[key]}
+                onCheckedChange={(checked) =>
+                  patch({
+                    header: { quickLinks: { ...value.header.quickLinks, [key]: checked === true } },
+                  })
+                }
+              />
+              {t(label)}
+            </label>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base text-oboya-blue-dark">
             {t("homeSection")}
           </CardTitle>
           <CardDescription>{t("homeHint")}</CardDescription>

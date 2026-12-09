@@ -7,7 +7,7 @@
     "lead": "输入您的电子邮箱,我们将向您发送邮件验证码。",
     "country": "国家/地区",
     "countryHint": "我们据此为您的市场显示正确的文件和格式。",
-    "email": "工作邮箱",
+    "email": "邮箱",
     "emailPlaceholder": "you@company.com",
     "sendCode": "发送验证码",
     "sending": "发送中...",
@@ -43,7 +43,7 @@
       "error": "无法启动登录，请重试。"
     },
     "signInTitle": "登录",
-    "signInLead": "欢迎回来。请输入您的邮箱和密码。",
+    "signInLead": "查看您的订单、报价和公司信息。",
     "password": "密码",
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
@@ -682,8 +682,7 @@
     }
   },
   "privacy": {
-    "lead": "查看数据存放位置、管理同意、下载副本或删除账户。",
-    "version": "隐私声明版本 {version}",
+    "lead": "管理同意、下载副本或删除账户。",
     "policyLink": "阅读隐私政策",
     "consent": {
       "title": "同意管理",
@@ -696,19 +695,6 @@
       "saving": "保存中...",
       "saved": "偏好已保存。",
       "error": "无法保存您的偏好。"
-    },
-    "hosting": {
-      "title": "您的数据存放位置",
-      "body": "您的数据存储在美国的 Supabase（AWS us-west-2，俄勒冈）。此次跨境传输依据 LGPD 第 33 条第 II 款和 GDPR 第五章（Supabase 数据处理附录中的标准合同条款）。",
-      "dpa": "数据处理附录"
-    },
-    "processors": {
-      "title": "代我们处理数据的方",
-      "supabase": "数据库、登录和文件存储（美国）。",
-      "simply": "事务性邮件和登录验证码（丹麦，欧盟）。",
-      "cloudflare": "登录和报价表单的机器人防护。",
-      "vercel": "网站托管。",
-      "crm": "我们的销售 CRM，接收报价请求。"
     },
     "dpo": {
       "title": "数据保护官",
@@ -742,7 +728,8 @@
       },
       "reauth": "重新登录"
     },
-    "summary": "隐私与数据"
+    "summary": "隐私与数据",
+    "overview": "我们处理您的数据是为了管理您的账户和报价，详见我们的隐私政策。"
   },
   "reconsent": {
     "title": "我们更新了隐私声明",

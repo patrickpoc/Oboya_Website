@@ -2,14 +2,14 @@
   "metaTitle": "Sign in or create account",
   "metaDescription": "Sign in to your Oboya account with a one-time code. No password needed.",
   "login": {
-    "back": "Back to shop",
+    "back": "Back to Shop",
     "title": "Sign in or create account",
     "lead": "Enter your e-mail and we will send you an e-mail code.",
     "country": "Country",
     "countryHint": "We use it to show the right documents and formats for your market.",
-    "email": "Work e-mail",
+    "email": "E-mail",
     "emailPlaceholder": "you@company.com",
-    "sendCode": "Send code",
+    "sendCode": "Send Code",
     "sending": "Sending...",
     "privacy": "By continuing you accept the privacy notice.",
     "privacyLink": "Read it",
@@ -19,8 +19,8 @@
     "verify": "Verify and continue",
     "verifying": "Verifying...",
     "edit": "Change e-mail",
-    "resend": "Resend code",
-    "resendIn": "Resend code in {seconds} s",
+    "resend": "Resend Code",
+    "resendIn": "Resend Code in {seconds} s",
     "resent": "A new code was requested.",
     "captchaRequired": "Please complete the security check.",
     "errors": {
@@ -43,16 +43,16 @@
       "error": "We could not start the sign-in. Please try again."
     },
     "signInTitle": "Sign in",
-    "signInLead": "Welcome back. Enter your e-mail and password.",
+    "signInLead": "Access your orders, quotes and company details.",
     "password": "Password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "forgot": "Forgot password?",
-    "signIn": "Sign in",
+    "signIn": "Sign In",
     "signingIn": "Signing in...",
-    "createAccount": "Create account",
+    "createAccount": "Create Account",
     "useCode": "Sign in with an e-mail code instead",
-    "backToSignIn": "Back to sign in",
+    "backToSignIn": "Back to Sign In",
     "start": {
       "create": {
         "title": "Create your account",
@@ -75,14 +75,14 @@
         "ok": "Good. Longer is stronger.",
         "strong": "Strong."
       },
-      "save": "Save password and continue",
+      "save": "Save Password and Continue",
       "saving": "Saving..."
     }
   },
   "staffAccount": {
     "title": "Team account detected",
     "body": "This e-mail belongs to an Oboya team account. Use the admin login instead.",
-    "cta": "Go to admin login"
+    "cta": "Go to Admin Login"
   },
   "password": {
     "securityMetaTitle": "Security",
@@ -101,10 +101,10 @@
     "lead": "Manage how you sign in.",
     "passwordTitle": "Password",
     "passwordLead": "Set or change your password. You can still sign in with an e-mail code.",
-    "save": "Save password",
+    "save": "Save Password",
     "saving": "Saving...",
     "saved": "Password updated.",
-    "back": "Back to account"
+    "back": "Back to Account"
   },
   "nav": {
     "label": "Account navigation",
@@ -124,7 +124,7 @@
     "title": "Complete your registration",
     "titleCount": "Complete your registration ({count} missing)",
     "body": "To send quote requests in {country} we still need: {fields}.",
-    "cta": "Complete now",
+    "cta": "Complete Now",
     "done": "Your registration is complete.",
     "fields": {
       "country": "country",
@@ -135,7 +135,7 @@
       "billingAddress": "billing address",
       "document": "company document"
     },
-    "backToCheckout": "Back to checkout"
+    "backToCheckout": "Back to Checkout"
   },
   "dashboard": {
     "metaTitle": "My account",
@@ -149,17 +149,17 @@
     "read": "Read",
     "allClear": "All clear. Nothing needs your attention right now.",
     "recentTitle": "Recent requests",
-    "seeAll": "See all",
+    "seeAll": "See All",
     "quickTitle": "Quick links",
     "quick": {
-      "shop": "Browse the shop",
+      "shop": "Browse the Shop",
       "orders": "My requests",
       "company": "Company & documents",
       "profile": "Profile & notifications"
     },
     "noOrdersTitle": "No requests yet",
     "noOrdersBody": "Add products to your quote list and send your first request.",
-    "goShop": "Go to the shop"
+    "goShop": "Go to the Shop"
   },
   "orders": {
     "metaTitle": "My requests",
@@ -189,12 +189,12 @@
     "validUntil": "Valid until {date}",
     "quoteVersion": "Quote v{version}",
     "unread": "{count, plural, one {# unread message} other {# unread messages}}",
-    "view": "View request",
+    "view": "View Request",
     "empty": {
       "title": "No requests yet",
       "body": "Products you add to your quote list and send appear here.",
       "filtered": "No requests match this filter.",
-      "cta": "Go to the shop",
+      "cta": "Go to the Shop",
       "clearFilters": "Clear filters"
     },
     "loadError": "We could not load your requests. Please try again."
@@ -204,10 +204,10 @@
     "lead": "Quote requests sent with this e-mail before you had an account. Read-only.",
     "legacyHint": "Sent before you had an account",
     "empty": "No earlier requests were found for this e-mail.",
-    "relink": "Look for earlier requests",
+    "relink": "Look for Earlier Requests",
     "relinking": "Looking...",
     "relinked": "{count, plural, =0 {No new requests found.} one {# request linked.} other {# requests linked.}}",
-    "view": "View details",
+    "view": "View Details",
     "detailTitle": "Request {reference}",
     "yourMessage": "Your message",
     "itemsTitle": "Items",
@@ -238,7 +238,7 @@
   },
   "order": {
     "metaTitle": "Request {reference}",
-    "back": "All requests",
+    "back": "All Requests",
     "reference": "Reference",
     "sentOn": "Sent on {date}",
     "contact": "Your contact: {name}",
@@ -264,9 +264,9 @@
       "closedBody": "This request is closed. You can request the same items again.",
       "accept": "Accept quote",
       "decline": "Decline",
-      "requestRevision": "Request changes",
+      "requestRevision": "Request Changes",
       "cancel": "Cancel request",
-      "requestAgain": "Request again"
+      "requestAgain": "Request Again"
     },
     "accept": {
       "title": "Accept quote v{version}",
@@ -384,7 +384,7 @@
   "errorPage": {
     "title": "Something went wrong",
     "body": "We could not load this page. Please try again.",
-    "retry": "Try again",
+    "retry": "Try Again",
     "home": "Back to my account"
   },
   "loading": "Loading your account...",
@@ -431,7 +431,7 @@
     "taxIdLabel": "Document name (e.g. VAT, TIN)",
     "valid": "Valid format",
     "invalid": "This document does not look right. Check the digits.",
-    "save": "Save changes",
+    "save": "Save Changes",
     "saving": "Saving...",
     "saved": "Changes saved.",
     "savedComplete": "Changes saved. Your registration is complete and you can send quote requests.",
@@ -441,7 +441,7 @@
       "title": "Set up your account",
       "lead": "Tell us who is buying. You can add documents and addresses next.",
       "fullName": "Your full name",
-      "submit": "Create account"
+      "submit": "Create Account"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -499,7 +499,7 @@
       "isDefaultShipping": "Use as default shipping address",
       "state": "State"
     },
-    "save": "Save address",
+    "save": "Save Address",
     "saving": "Saving...",
     "saved": "Address saved.",
     "deleted": "Address deleted.",
@@ -557,7 +557,7 @@
     "inviteTitle": "Invite someone",
     "email": "Work e-mail",
     "role": "Role",
-    "send": "Send invitation",
+    "send": "Send Invitation",
     "sending": "Sending...",
     "sent": "Invitation sent. It is valid for 7 days.",
     "emailInvalid": "Enter a valid e-mail address.",
@@ -654,7 +654,7 @@
       "current": "Current e-mail: {email}",
       "lead": "We send a confirmation link to both your current and your new address. The change applies once both are confirmed, and your other devices are signed out afterwards.",
       "new": "New e-mail",
-      "submit": "Change e-mail",
+      "submit": "Change E-mail",
       "sending": "Sending...",
       "sent": "Check both inboxes and confirm the change. Until then you keep signing in with your current e-mail."
     },
@@ -683,9 +683,8 @@
   },
   "privacy": {
     "summary": "Privacy & data",
-    "lead": "See where your data lives, manage consents, download a copy or delete your account.",
-    "version": "Privacy notice version {version}",
-    "policyLink": "Read the privacy policy",
+    "lead": "Manage consents, download a copy or delete your account.",
+    "policyLink": "Read the Privacy Policy",
     "consent": {
       "title": "Consents",
       "lead": "Account and quote processing is based on the contract with you and needs no extra consent.",
@@ -693,23 +692,10 @@
       "marketingHint": "Optional and off by default. This is never sent with order e-mails and you can withdraw it at any time.",
       "since": "Given on {date} (notice {version})",
       "off": "Not given",
-      "save": "Save preference",
+      "save": "Save Preference",
       "saving": "Saving...",
       "saved": "Preference saved.",
       "error": "We could not save your preference."
-    },
-    "hosting": {
-      "title": "Where your data lives",
-      "body": "Your data is stored with Supabase in the United States (AWS us-west-2, Oregon). This international transfer relies on LGPD art. 33, II and GDPR chapter V (standard contractual clauses in Supabase's data processing addendum).",
-      "dpa": "Data processing addendum"
-    },
-    "processors": {
-      "title": "Who processes it for us",
-      "supabase": "Database, sign-in and file storage (United States).",
-      "simply": "Transactional e-mail and sign-in codes (Denmark, EU).",
-      "cloudflare": "Bot protection on sign-in and quote forms.",
-      "vercel": "Website hosting.",
-      "crm": "Our sales CRM, receives quote requests."
     },
     "dpo": {
       "title": "Data protection officer",
@@ -729,7 +715,7 @@
       "lead": "This removes your personal profile and sign-in. It cannot be undone.",
       "retention": "Orders, quotes and acceptances are kept for 5 years as required by law, without your personal profile. Teams you own with no orders are deleted. Queued e-mails to you are cancelled.",
       "confirmLabel": "Type your e-mail ({email}) to confirm",
-      "button": "Delete my account",
+      "button": "Delete My Account",
       "deleting": "Deleting...",
       "confirm": "Delete permanently",
       "cancel": "Cancel",
@@ -742,12 +728,13 @@
         "generic": "We could not delete the account. Please try again or contact the data protection officer."
       },
       "reauth": "Sign in again"
-    }
+    },
+    "overview": "We process your data to manage your account and quotes, as described in our privacy policy."
   },
   "reconsent": {
     "title": "We updated our privacy notice",
     "body": "Version {version} explains international transfers and our processors. Please review it and accept to confirm you are aware.",
-    "review": "Review notice",
+    "review": "Review Notice",
     "accept": "I accept",
     "accepting": "Saving...",
     "error": "We could not save this. Please try again."
@@ -765,10 +752,10 @@
       "company": "Company or individual and documents"
     },
     "passwordLabel": "New password",
-    "savePassword": "Save password",
+    "savePassword": "Save Password",
     "success": "Password saved. You can sign in with it next time.",
-    "companyCta": "Go to company details",
-    "continueShopping": "Continue shopping",
-    "back": "Back to where you were"
+    "companyCta": "Go to Company Details",
+    "continueShopping": "Continue Shopping",
+    "back": "Back to Where You Were"
   }
 }

@@ -78,6 +78,7 @@ export function defaultTrustItems(): ShopConfigTrustItem[] {
 }
 
 export const DEFAULT_SHOP_CONFIG: ShopConfig = {
+  header: { quickLinks: { offers: false, bestSellers: false, quote: false } },
   catalog: {
     defaultViewMode: "grid",
     defaultSort: "relevance",
@@ -257,6 +258,7 @@ export function normalizeShopConfig(
   const catalogRaw = asRecord(root.catalog);
   const rfqRaw = asRecord(root.rfq);
   const homeRaw = asRecord(root.home);
+  const quickRaw = asRecord(asRecord(root.header).quickLinks);
   const marketRaw = asRecord(root.market);
   const fieldsRaw = asRecord(rfqRaw.fields);
 
@@ -317,6 +319,13 @@ export function normalizeShopConfig(
     : { ...emptyBanner(), enabled: false };
 
   return {
+    header: {
+      quickLinks: {
+        offers: quickRaw.offers === true,
+        bestSellers: quickRaw.bestSellers === true,
+        quote: quickRaw.quote === true,
+      },
+    },
     catalog: {
       defaultViewMode: VIEW_MODES.includes(viewMode as ViewMode)
         ? (viewMode as ViewMode)

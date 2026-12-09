@@ -24,7 +24,7 @@
   },
   "featured": {
     "title": "Innovaciones Destacadas",
-    "learnMore": "Más información",
+    "learnMore": "Más Información",
     "items": [
       {
         "title": "Oboya Terra",
@@ -46,6 +46,6 @@
   "commitment": {
     "title": "Nuestro Compromiso",
     "body": "Creemos firmemente que el progreso se logra con mejora continua. Eso significa invertir en innovación, explorar nuevos materiales, mejorar la eficiencia operativa y desarrollar soluciones que ayuden a las empresas hortícolas a rendir mejor hoy, preparándose para las oportunidades del mañana.",
-    "cta": "Explorar innovaciones"
+    "cta": "Explorar Innovaciones"
   }
 }

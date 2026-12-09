@@ -22,8 +22,8 @@
   "freightPrompt": "Calcular CEP",
   "estimatedTotal": "Total estimado",
   "totalNote": "Este valor é uma estimativa. A equipe comercial confirma o preço final.",
-  "requestQuotation": "Solicitar cotação",
-  "continueShopping": "Continuar comprando",
+  "requestQuotation": "Solicitar Cotação",
+  "continueShopping": "Continuar Comprando",
   "trust": "Seus dados estão seguros e serão utilizados apenas para esta cotação.",
   "itemsTitle": "Produtos da cotação",
   "itemCount": "{count, plural, one {# item} other {# itens}}",
@@ -33,12 +33,12 @@
   "moq": "MOQ: {count, plural, one {# unidade} other {# unidades}}",
   "upsellTitle": "Veja mais produtos",
   "upsellHint": "Conheça outros produtos que podem interessar para o seu cultivo.",
-  "seeAll": "Ver todos",
+  "seeAll": "Ver Todos",
   "upsellPrev": "Produtos anteriores",
   "upsellNext": "Próximos produtos",
   "emptyTitle": "Sua cotação está vazia",
   "emptyBody": "Adicione produtos na loja para solicitar uma cotação.",
-  "backToShop": "Voltar à loja",
+  "backToShop": "Voltar à Loja",
   "goToQuotation": "Ver cotação",
   "submitting": "Enviando…",
   "remove": "Remover",
@@ -71,7 +71,7 @@
     "individual": "Pessoa física",
     "legalName": "Razão social",
     "phone": "Telefone",
-    "save": "Salvar e continuar",
+    "save": "Salvar e Continuar",
     "saving": "Salvando…",
     "goToCompany": "Completar documentos e endereço",
     "afterSave": "Sua cotação fica guardada enquanto você faz isso.",
@@ -82,5 +82,5 @@
       "generic": "Não foi possível salvar seus dados. Tente novamente."
     }
   },
-  "passwordLink": "Crie uma senha para entrar mais rápido"
+  "passwordLink": "Crie uma Senha para Entrar Mais Rápido"
 }

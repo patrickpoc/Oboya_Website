@@ -18,7 +18,6 @@ export type CareersPageListItem = { id: string; title: LocalizedString; descript
 /** Filters shown above the openings list. Options stay derived from the openings (or fixed DB enums). */
 export const CAREERS_FILTER_KEYS = [
   "country",
-  "city",
   "department",
   "employmentType",
   "seniority",

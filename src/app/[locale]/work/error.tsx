@@ -18,7 +18,7 @@ export default function WorkError({ reset }: { error: Error & { digest?: string 
         <button
           type="button"
           onClick={() => reset()}
-          className="min-h-11 rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
+          className="min-h-11 rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold text-oboya-blue-dark hover:bg-oboya-blue-dark hover:text-white"
         >
           {t("common.tryAgain")}
         </button>

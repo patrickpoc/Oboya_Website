@@ -96,7 +96,7 @@ export function Hero({
               className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:mt-10 sm:w-auto sm:flex-row"
             >
               <Link
-                href={data.ctaPrimary.href || "/contact"}
+                href={data.ctaPrimary.href || "/contact#contact-form"}
                 className={cn(
                   buttonVariants({ size: "cta-lg" }),
                   "rounded-full bg-oboya-green font-semibold normal-case tracking-normal text-white hover:bg-oboya-green/90 sm:tracking-normal"

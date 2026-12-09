@@ -207,10 +207,10 @@ export const CAREERS_PAGE_DEFAULT_TEXT = {
     "zh-CN": "搜索职位"
   },
   "searchPlaceholder": {
-    "en": "Job title, keyword or city",
-    "pt-BR": "Cargo, palavra-chave ou cidade",
-    "es": "Cargo, palabra clave o ciudad",
-    "zh-CN": "职位名称、关键词或城市"
+    "en": "Job title or keyword",
+    "pt-BR": "Cargo ou palavra-chave",
+    "es": "Cargo o palabra clave",
+    "zh-CN": "职位名称或关键词"
   },
   "searchSubmit": {
     "en": "Search",
@@ -279,10 +279,10 @@ export const CAREERS_PAGE_DEFAULT_TEXT = {
     "zh-CN": "雇佣类型"
   },
   "filterSeniority": {
-    "en": "Seniority",
-    "pt-BR": "Senioridade",
+    "en": "Experience level",
+    "pt-BR": "Nível de experiência",
     "es": "Nivel de experiencia",
-    "zh-CN": "资历级别"
+    "zh-CN": "经验级别"
   },
   "filterSalaryRange": {
     "en": "Salary range",
@@ -1063,12 +1063,44 @@ export const CAREERS_PAGE_DEFAULT_OPTION_LABELS = {
       "zh-CN": "远程办公"
     }
   },
+  "department": {
+    "finance": {
+      "en": "Finance",
+      "pt-BR": "Finanças",
+      "es": "Finanzas",
+      "zh-CN": "财务"
+    },
+    "sales_business_development": {
+      "en": "Sales & Business Development",
+      "pt-BR": "Vendas e Desenvolvimento de Negócios",
+      "es": "Ventas y Desarrollo de Negocios",
+      "zh-CN": "销售与业务拓展"
+    },
+    "logistics_operations": {
+      "en": "Logistics & Operations",
+      "pt-BR": "Logística e Operações",
+      "es": "Logística y Operaciones",
+      "zh-CN": "物流与运营"
+    },
+    "pr_marketing": {
+      "en": "PR & Marketing",
+      "pt-BR": "Relações Públicas e Marketing",
+      "es": "Relaciones Públicas y Marketing",
+      "zh-CN": "公关与市场营销"
+    }
+  },
   "employmentType": {
     "full_time": {
       "en": "Full-time",
       "pt-BR": "Tempo integral",
       "es": "Tiempo completo",
       "zh-CN": "全职"
+    },
+    "freelance": {
+      "en": "Freelance",
+      "pt-BR": "Freelancer",
+      "es": "Freelance",
+      "zh-CN": "自由职业"
     },
     "part_time": {
       "en": "Part-time",
@@ -1119,6 +1151,12 @@ export const CAREERS_PAGE_DEFAULT_OPTION_LABELS = {
       "pt-BR": "Pleno",
       "es": "Semi senior",
       "zh-CN": "中级"
+    },
+    "specialist": {
+      "en": "Specialist",
+      "pt-BR": "Especialista",
+      "es": "Especialista",
+      "zh-CN": "专员"
     },
     "senior": {
       "en": "Senior",

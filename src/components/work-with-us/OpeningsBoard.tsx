@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
-  cityFacets,
   countryFacets,
   departmentFacets,
   employmentTypeFacets,
@@ -24,7 +23,7 @@ import { fill, optLabel, type CareersView } from "./careers-view";
 import { OpeningCard } from "./OpeningCard";
 import { countryName } from "./opening-format";
 
-type Key = "country" | "q" | "city" | "department" | "employmentType" | "seniority" | "salary";
+type Key = "country" | "q" | "department" | "employmentType" | "seniority" | "salary";
 
 const GRID_COLS: Record<number, string> = {
   1: "lg:grid-cols-1",
@@ -64,7 +63,6 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
   const raw: Record<Key, string> = {
     country: getWorldCountryByCode(rawCountry) ? rawCountry : "",
     q: params.get("q") ?? "",
-    city: params.get("city") ?? "",
     department: params.get("department") ?? "",
     employmentType: (EMPLOYMENT_TYPES as readonly string[]).includes(rawType) ? rawType : "",
     seniority: (SENIORITIES as readonly string[]).includes(rawSeniority) ? rawSeniority : "",
@@ -84,7 +82,6 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
     [openings, locale]
   );
   const departments = useMemo(() => departmentFacets(openings), [openings]);
-  const cities = useMemo(() => cityFacets(openings, current.country || undefined), [openings, current.country]);
   const types = useMemo(() => employmentTypeFacets(openings), [openings]);
   const seniorities = useMemo(() => seniorityFacets(openings), [openings]);
   const salaries = useMemo(() => salaryRangeFacets(openings), [openings]);
@@ -98,7 +95,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
     const next = new URLSearchParams(params.toString());
     next.delete("type");
     next.delete("workModel");
-    if (patch.country !== undefined) next.delete("city");
+    next.delete("city");
     for (const [k, v] of Object.entries(patch)) {
       if (v) next.set(k, v);
       else next.delete(k);
@@ -110,8 +107,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
   const chips: { key: Key; label: string }[] = [];
   if (current.q) chips.push({ key: "q", label: `"${current.q}"` });
   if (current.country) chips.push({ key: "country", label: countryName(current.country, locale) });
-  if (current.city) chips.push({ key: "city", label: current.city });
-  if (current.department) chips.push({ key: "department", label: current.department });
+  if (current.department) chips.push({ key: "department", label: optLabel(c, "department", current.department) });
   if (current.employmentType) chips.push({ key: "employmentType", label: optLabel(c, "employmentType", current.employmentType) });
   if (current.seniority) chips.push({ key: "seniority", label: optLabel(c, "seniority", current.seniority) });
   if (current.salary) chips.push({ key: "salary", label: optLabel(c, "salary", current.salary) });
@@ -146,7 +142,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
         </div>
         <button
           type="submit"
-          className="h-11 rounded-full bg-oboya-blue-dark px-8 text-sm font-semibold tracking-wider text-white uppercase transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
+          className="h-11 rounded-full bg-oboya-blue-dark px-8 text-sm font-semibold text-white transition-colors hover:bg-oboya-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-blue"
         >
           {x.searchSubmit}
         </button>
@@ -166,25 +162,12 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
           ]}
           onChange={(v) => update({ country: v })}
         /> : null}
-        {on.city ? <FilterSelect
-          id="openings-city"
-          label={x.filterCity}
-          value={current.city}
-          anyLabel={x.filterAllCities}
-          options={[
-            ...cities.map((c) => ({ value: c.name, label: c.name })),
-            ...(current.city && !cities.some((c) => c.name === current.city)
-              ? [{ value: current.city, label: current.city }]
-              : []),
-          ]}
-          onChange={(v) => update({ city: v })}
-        /> : null}
         {on.department ? <FilterSelect
           id="openings-department"
           label={x.filterDepartment}
           value={current.department}
           anyLabel={x.filterAllDepartments}
-          options={departments.map((d) => ({ value: d.name, label: d.name }))}
+          options={departments.map((d) => ({ value: d.name, label: optLabel(c, "department", d.name) }))}
           onChange={(v) => update({ department: v })}
         /> : null}
         {on.employmentType ? <FilterSelect
@@ -254,14 +237,14 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
               <button
                 type="button"
                 onClick={() => router.replace(pathname, { scroll: false })}
-                className="min-h-11 rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase hover:bg-oboya-blue-dark hover:text-white"
+                className="min-h-11 rounded-full border border-oboya-blue-dark px-6 text-sm font-semibold text-oboya-blue-dark hover:bg-oboya-blue-dark hover:text-white"
               >
                 {x.emptyClearFilters}
               </button>
             ) : null}
             <Link
               href="/work/apply"
-              className="inline-flex min-h-11 items-center rounded-full bg-oboya-green px-6 text-sm font-semibold tracking-wider text-white uppercase hover:bg-oboya-green/90"
+              className="inline-flex min-h-11 items-center rounded-full bg-oboya-green px-6 text-sm font-semibold text-white hover:bg-oboya-green/90"
             >
               {x.emptyTalentPoolCta}
             </Link>

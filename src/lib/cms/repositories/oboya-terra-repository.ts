@@ -145,7 +145,7 @@ function L(pick: (m: Messages) => string): LocalizedString {
 const HERO_IMAGE = "/assets/innovation/oboya-terra.jpg";
 const WHY_IMAGE = "/assets/homepage/capabilities-partnerships.jpg";
 const CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
-const CTA_HREF = "/contact";
+const CTA_HREF = "/contact#contact-form";
 
 export const DEFAULT_OBOYA_TERRA_SETTINGS: OboyaTerraSettings = {
   meta: {

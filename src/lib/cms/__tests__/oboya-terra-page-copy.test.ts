@@ -19,7 +19,7 @@ describe("oboya terra page copy defaults", () => {
     const s = normalizeOboyaTerraSettings(undefined);
     expect(s.why.items).toHaveLength(4);
     expect(s.hero.image).toBe("/assets/innovation/oboya-terra.jpg");
-    expect(s.cta.href).toBe("/contact");
+    expect(s.cta.href).toBe("/contact#contact-form");
     for (const l of LOCALES) {
       const m = MSGS[l];
       const c = localizeOboyaTerraPage(s, l);
@@ -47,9 +47,9 @@ describe("normalizeOboyaTerraSettings (page copy)", () => {
     expect(s.hero.title.en).toBe("X");
     expect(s.hero.title.es).toBe(D.hero.title.es);
     expect(s.hero.image).toBe(D.hero.image);
-    expect(s.cta.href).toBe("/contact");
+    expect(s.cta.href).toBe("/contact#contact-form");
     expect(s.cta.image).toBe(D.cta.image);
-    expect(normalizeOboyaTerraSettings({ cta: { href: "contact" } }).cta.href).toBe("/contact");
+    expect(normalizeOboyaTerraSettings({ cta: { href: "contact" } }).cta.href).toBe("/contact#contact-form");
     expect(normalizeOboyaTerraSettings({ cta: { href: "/about" } }).cta.href).toBe("/about");
   });
 

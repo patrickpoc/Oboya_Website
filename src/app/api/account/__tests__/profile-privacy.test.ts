@@ -107,7 +107,7 @@ describe("POST /api/account/consents", () => {
 describe("privacy export / info / delete", () => {
   it("info is public and exposes the DPO", async () => {
     const body = await (await info()).json();
-    expect(body).toMatchObject({ dpoEmail: "dpo@example.com", privacyVersion: PRIVACY_NOTICE_VERSION, hosting: { region: "us-west-2" } });
+    expect(body).toEqual({ dpoEmail: "dpo@example.com" });
   });
   it("export: attachment once, 429 inside 24 h, queues the confirmation e-mail", async () => {
     const ok = await exportData(req("/api/account/privacy/export", undefined));

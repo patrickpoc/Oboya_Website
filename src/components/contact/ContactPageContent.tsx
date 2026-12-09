@@ -28,9 +28,13 @@ const SUBJECT_MAX = 50;
 const MESSAGE_MAX = 500;
 const COMPANY_MAX = 120;
 
+/** Stable anchor for lead CTAs elsewhere on the site: /contact#contact-form */
+export const CONTACT_FORM_ID = "contact-form";
+const FORM_HASH = `#${CONTACT_FORM_ID}`;
+
 function isFormDeepLink() {
   const { search, hash } = window.location;
-  return new URLSearchParams(search).get("step") === "form" || hash === "#form";
+  return new URLSearchParams(search).get("step") === "form" || hash === "#form" || hash === FORM_HASH;
 }
 
 export function ContactPageContent({
@@ -72,7 +76,11 @@ export function ContactPageContent({
     const sync = () => setStep(isFormDeepLink() ? "form" : "intro");
     sync();
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -80,6 +88,14 @@ export function ContactPageContent({
       focusFormRef.current = false;
       window.scrollTo({ top: 0 });
       formHeadingRef.current?.focus({ preventScroll: true });
+    } else if (step === "form" && window.location.hash === FORM_HASH) {
+      // The form step only exists after hydration, so the browser cannot resolve the hash itself.
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        document
+          .getElementById(CONTACT_FORM_ID)
+          ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
     }
   }, [step]);
 
@@ -185,7 +201,10 @@ export function ContactPageContent({
         </Container>
       </section>
 
-      <section className="relative -mt-20 pb-20 md:-mt-36 md:pb-28">
+      <section
+        id={CONTACT_FORM_ID}
+        className="relative -mt-20 scroll-mt-24 pb-20 md:-mt-36 md:scroll-mt-28 md:pb-28"
+      >
         <Container size="wide">
           <div className="grid overflow-hidden rounded-sm bg-white shadow-[var(--shadow-card)] md:grid-cols-[minmax(240px,0.38fr)_1fr]">
             <aside className="flex flex-col gap-8 bg-oboya-soft-white px-4 py-8 sm:px-8 md:px-10 md:py-12">
@@ -481,7 +500,7 @@ export function ContactPageContent({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold tracking-wider text-oboya-blue-dark uppercase transition-colors hover:bg-oboya-blue-dark hover:text-white disabled:opacity-60 sm:w-auto"
+                      className="min-h-11 w-full rounded-full border border-oboya-blue-dark px-8 py-2.5 text-sm font-semibold text-oboya-blue-dark transition-colors hover:bg-oboya-blue-dark hover:text-white disabled:opacity-60 sm:w-auto"
                     >
                       {submitting ? view.text.submitting : view.text.submit}
                     </button>

@@ -178,31 +178,31 @@
         "short": "Flowers",
         "title": "Floriculture",
         "description": "Supporting flower growers, exporters, distributors, and retailers from propagation to point of sale.",
-        "cta": "Explore flower solutions"
+        "cta": "Explore Flower Solutions"
       },
       "fruits": {
         "short": "Fruits",
         "title": "Fruits",
         "description": "Optimizing cultivation, handling, packaging, and distribution across the fruit supply chain.",
-        "cta": "Explore fruit solutions"
+        "cta": "Explore Fruit Solutions"
       },
       "vegetables": {
         "short": "Vegetables & Herbs",
         "title": "Vegetables & Herbs",
         "description": "Supporting efficient production, handling, packaging, and commercialization for vegetable and herb operations.",
-        "cta": "Explore vegetable solutions"
+        "cta": "Explore Vegetable Solutions"
       },
       "logisticsDisplay": {
         "short": "Logistics & Display",
         "title": "Logistics & Display",
         "description": "Systems that improve product movement, merchandising, and point-of-sale presentation.",
-        "cta": "Explore logistics solutions"
+        "cta": "Explore Logistics Solutions"
       },
       "machineryAutomation": {
         "short": "Machinery & Automation",
         "title": "Machinery & Automation",
         "description": "Technology that increases efficiency, consistency, and scalability as operations grow.",
-        "cta": "Explore automation solutions"
+        "cta": "Explore Automation Solutions"
       }
     },
     "items": {

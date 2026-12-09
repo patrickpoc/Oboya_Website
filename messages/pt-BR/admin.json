@@ -1967,7 +1967,7 @@
           "city": "Cidade",
           "workModel": "Modelo de trabalho",
           "employmentType": "Tipo de contratação",
-          "seniority": "Senioridade",
+          "seniority": "Nível de experiência",
           "positions": "Vagas abertas",
           "summary": "Resumo",
           "description": "Descrição",
@@ -2155,8 +2155,15 @@
         "hybrid": "Híbrido",
         "remote": "Remoto"
       },
+      "department": {
+        "finance": "Finanças",
+        "sales_business_development": "Vendas e Desenvolvimento de Negócios",
+        "logistics_operations": "Logística e Operações",
+        "pr_marketing": "Relações Públicas e Marketing"
+      },
       "employmentType": {
         "full_time": "Tempo integral",
+        "freelance": "Freelancer",
         "part_time": "Meio período",
         "contract": "PJ / Contrato",
         "temporary": "Temporário",
@@ -2166,6 +2173,7 @@
       "seniority": {
         "intern": "Estagiário",
         "junior": "Júnior",
+        "specialist": "Especialista",
         "mid": "Pleno",
         "senior": "Sênior",
         "lead": "Líder",
@@ -2381,18 +2389,19 @@
         "city": "Filtro de cidade",
         "department": "Filtro de departamento",
         "employmentType": "Filtro de tipo de contratação",
-        "seniority": "Filtro de senioridade",
+        "seniority": "Filtro de nível de experiência",
         "salary": "Filtro de faixa salarial"
       },
-      "filtersHint": "As opções de país, cidade e departamento vêm das vagas publicadas. Os valores de tipo de contratação, senioridade e modelo de trabalho são fixos; apenas seus rótulos podem ser alterados.",
+      "filtersHint": "As opções de país e área vêm das vagas publicadas. Os valores de tipo de contrato, nível de experiência, área e modelo de trabalho são fixos; apenas os rótulos podem mudar.",
       "optionGroups": {
         "employmentType": "Rótulos de tipo de contratação",
-        "seniority": "Rótulos de senioridade",
+        "seniority": "Rótulos de nível de experiência",
         "salary": "Rótulos de faixa salarial",
         "workModel": "Rótulos de modelo de trabalho",
         "heardFrom": "Opções de \"Como conheceu a Oboya\"",
         "workAuthorization": "Opções de autorização de trabalho",
-        "languageLevel": "Opções de nível de idioma"
+        "languageLevel": "Opções de nível de idioma",
+        "department": "Rótulos de área"
       },
       "save": "Salvar configurações da página",
       "saved": "Configurações da página Carreiras salvas",
@@ -3516,6 +3525,11 @@
     "field_marketingOptIn": "Aceite de marketing",
     "homeSection": "Página inicial da loja",
     "homeHint": "Slides do hero, faixa de confiança e benefícios padrão exibidos na página inicial da loja e nas páginas de produto.",
+    "quickLinksSection": "Links rápidos do cabeçalho",
+    "quickLinksHint": "Atalhos opcionais no cabeçalho da loja. Todos vêm desativados por padrão.",
+    "quickLinkOffers": "Ofertas",
+    "quickLinkBestSellers": "Mais vendidos",
+    "quickLinkQuote": "Solicitar cotação",
     "slidesTitle": "Slides do hero",
     "slidesHint": "Exibidos como carrossel na página inicial da loja. Apenas slides ativos com imagem aparecem.",
     "noSlides": "Nenhum slide ainda. A loja usa o hero padrão.",
