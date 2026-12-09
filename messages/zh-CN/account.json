@@ -4,7 +4,7 @@
   "login": {
     "back": "返回商城",
     "title": "登录或创建账户",
-    "lead": "输入您的邮箱，我们将发送 6 位验证码，无需密码。",
+    "lead": "输入您的电子邮箱,我们将向您发送邮件验证码。",
     "country": "国家/地区",
     "countryHint": "我们据此为您的市场显示正确的文件和格式。",
     "email": "工作邮箱",
@@ -13,9 +13,9 @@
     "sending": "发送中...",
     "privacy": "继续即表示您接受隐私声明。",
     "privacyLink": "阅读声明",
-    "codeTitle": "输入 6 位验证码",
+    "codeTitle": "输入邮件验证码",
     "codeLead": "如果该邮箱可接收邮件，验证码正发送至 {email}。",
-    "codeLabel": "6 位验证码",
+    "codeLabel": "邮件验证码",
     "verify": "验证并继续",
     "verifying": "验证中...",
     "edit": "更改邮箱",
@@ -26,39 +26,57 @@
     "errors": {
       "email": "请输入有效的邮箱地址。",
       "country": "请选择您的国家/地区。",
-      "code": "请输入 6 位验证码。",
+      "code": "请输入邮件中的验证码。",
       "send": "无法发送验证码，请稍后重试。",
       "rateLimited": "尝试次数过多，请等待几分钟后重试。",
       "invalidCode": "验证码无效或已过期，请重新获取。",
       "generic": "出了点问题，请重试。",
-      "auth": "无法完成登录，请重新获取验证码。"
-    },
-    "profile": {
-      "title": "即将完成",
-      "lead": "请简单介绍一下自己。您可以稍后在首次提交报价请求前补充文件和地址。",
-      "fullName": "您的姓名",
-      "buyingAs": "购买身份",
-      "company": "企业",
-      "individual": "个人",
-      "companyName": "公司名称",
-      "phone": "电话（含国家/地区区号）",
-      "phoneHint": "示例：{example}",
-      "continue": "继续",
-      "saving": "保存中...",
-      "skip": "暂时跳过",
-      "errors": {
-        "fullName": "请输入您的姓名。",
-        "companyName": "请输入公司名称。",
-        "phone": "请输入有效的电话号码，例如 {example}。",
-        "generic": "无法保存您的信息。您可以稍后在账户中完成。"
-      }
+      "auth": "无法完成登录，请重新获取验证码。",
+      "passwordRequired": "请输入密码。",
+      "invalidCredentials": "邮箱或密码不正确。",
+      "reauth": "为了您的安全,请重新获取邮件验证码后再试。"
     },
     "or": "或",
-    "usePassword": "改用密码",
     "oauth": {
       "google": "使用 Google 继续",
       "microsoft": "使用 Microsoft 继续",
       "error": "无法启动登录，请重试。"
+    },
+    "signInTitle": "登录",
+    "signInLead": "欢迎回来。请输入您的邮箱和密码。",
+    "password": "密码",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "forgot": "忘记密码?",
+    "signIn": "登录",
+    "signingIn": "登录中...",
+    "createAccount": "创建账户",
+    "useCode": "改用邮件验证码登录",
+    "backToSignIn": "返回登录",
+    "start": {
+      "create": {
+        "title": "创建您的账户",
+        "lead": "请选择您的国家/地区并输入邮箱,我们将发送邮件验证码以确认。"
+      },
+      "code": {
+        "title": "使用邮件验证码登录",
+        "lead": "输入您的邮箱,我们将向您发送邮件验证码。"
+      },
+      "reset": {
+        "title": "重置密码",
+        "lead": "输入您的邮箱,我们将向您发送邮件验证码,之后您可以设置新密码。"
+      }
+    },
+    "newPassword": {
+      "resetTitle": "设置新密码",
+      "lead": "下次登录时将使用该密码。如果忘记密码,您仍可申请邮件验证码。",
+      "strength": {
+        "short": "太短:请至少使用 {min} 个字符。",
+        "ok": "不错。越长越安全。",
+        "strong": "强。"
+      },
+      "save": "保存密码并继续",
+      "saving": "保存中..."
     }
   },
   "staffAccount": {
@@ -67,41 +85,16 @@
     "cta": "前往管理后台登录"
   },
   "password": {
-    "metaTitle": "使用密码登录",
     "securityMetaTitle": "安全",
-    "title": "使用密码登录",
-    "signUpTitle": "使用密码创建账户",
-    "resetTitle": "重置密码",
-    "lead": "更喜欢一次性验证码？您随时可以仅用邮箱登录。",
-    "email": "工作邮箱",
-    "password": "密码",
     "newPassword": "新密码",
     "hint": "至少 {min} 个字符。越长越好，几个随机单词即可。",
-    "signIn": "登录",
-    "signingIn": "登录中...",
-    "signUp": "创建账户",
-    "signingUp": "创建中...",
-    "sendReset": "发送重置链接",
-    "sending": "发送中...",
-    "toSignUp": "新用户？创建账户",
-    "toSignIn": "已有账户？登录",
-    "forgot": "忘记密码？",
-    "useCode": "改用验证码登录",
-    "confirmTitle": "请查收邮件",
-    "confirmBody": "如果该地址可用，我们已发送邮件供您继续操作，请打开邮件完成。",
-    "resetSent": "如果该邮箱存在账户，重置链接正在发送中。",
     "errors": {
-      "email": "请输入有效的邮箱地址。",
-      "country": "请选择您的国家/地区。",
-      "invalid": "邮箱或密码不正确。",
       "rateLimited": "尝试次数过多，请等待几分钟后重试。",
       "tooShort": "请至少使用 {min} 个字符。",
       "tooLong": "该密码过长。",
       "breached": "该密码曾出现在数据泄露中，请更换其他密码。",
-      "captcha": "请完成安全验证。",
       "generic": "出了点问题，请重试。"
-    },
-    "country": "国家/地区"
+    }
   },
   "security": {
     "title": "安全",
@@ -121,8 +114,7 @@
     "profile": "个人资料",
     "actionBadge": "{count, plural, other {# 项需要您处理}}",
     "incompleteBadge": "注册信息未完善",
-    "team": "团队",
-    "privacy": "隐私"
+    "team": "团队"
   },
   "shell": {
     "title": "我的账户",
@@ -680,8 +672,7 @@
       "off": "关闭"
     },
     "links": {
-      "security": "密码与登录方式",
-      "privacy": "隐私、数据导出和账户删除"
+      "security": "密码与登录方式"
     },
     "errors": {
       "validation": "请检查高亮的字段。",
@@ -691,8 +682,6 @@
     }
   },
   "privacy": {
-    "metaTitle": "隐私",
-    "title": "隐私与您的数据",
     "lead": "查看数据存放位置、管理同意、下载副本或删除账户。",
     "version": "隐私声明版本 {version}",
     "policyLink": "阅读隐私政策",
@@ -752,7 +741,8 @@
         "generic": "无法删除账户。请重试或联系数据保护官。"
       },
       "reauth": "重新登录"
-    }
+    },
+    "summary": "隐私与数据"
   },
   "reconsent": {
     "title": "我们更新了隐私声明",
@@ -761,5 +751,24 @@
     "accept": "我接受",
     "accepting": "保存中...",
     "error": "无法保存，请重试。"
+  },
+  "setup": {
+    "title": "完成注册",
+    "lead": "您的电子邮箱已验证。请创建密码并完善资料，以便更快下单。",
+    "progress": "已完成 {done}/{total} 步",
+    "dismiss": "关闭",
+    "done": "已完成",
+    "todo": "待完成",
+    "steps": {
+      "password": "创建密码",
+      "personal": "您的姓名和电话",
+      "company": "企业或个人及相关证件"
+    },
+    "passwordLabel": "新密码",
+    "savePassword": "保存密码",
+    "success": "密码已保存。下次可使用该密码登录。",
+    "companyCta": "前往企业资料",
+    "continueShopping": "继续购物",
+    "back": "返回之前的页面"
   }
 }

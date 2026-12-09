@@ -81,5 +81,6 @@
       "phone": "Enter a valid phone number, for example {example}.",
       "generic": "We could not save your details. Please try again."
     }
-  }
+  },
+  "passwordLink": "Create a password for faster sign-in"
 }

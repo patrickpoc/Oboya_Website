@@ -80,7 +80,7 @@ describe("POST /api/account/bootstrap", () => {
   it("creates profile, sets app_metadata via service role, records privacy consent, links history", async () => {
     const res = await bootstrap(req("/api/account/bootstrap", { country: "br", locale: "pt-BR" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, created: true, linked: 2 });
+    expect(await res.json()).toEqual({ ok: true, created: true, linked: 2, hasPassword: false });
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ id: "u1", country_code: "BR", locale: "pt-BR" }));
     expect(updateUserById).toHaveBeenCalledWith("u1", { app_metadata: { account_type: "customer" } });
     expect(userRpc).toHaveBeenCalledWith("customer_record_consent", expect.objectContaining({ p_kind: "privacy", p_version: PRIVACY_NOTICE_VERSION, p_granted: true }));
@@ -88,9 +88,9 @@ describe("POST /api/account/bootstrap", () => {
   });
   it("is idempotent for existing customers (no insert, no new consent)", async () => {
     existing = { id: "u1", status: "active" };
-    user = { id: "u1", email: "a@b.co", app_metadata: { account_type: "customer" } };
+    user = { id: "u1", email: "a@b.co", app_metadata: { account_type: "customer", has_password: true } };
     const res = await bootstrap(req("/api/account/bootstrap", { country: "BR" }));
-    expect(await res.json()).toMatchObject({ created: false });
+    expect(await res.json()).toMatchObject({ created: false, hasPassword: true });
     expect(insert).not.toHaveBeenCalled();
     expect(userRpc).not.toHaveBeenCalled();
     expect(updateUserById).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, CircleDashed, Copy, Eye, EyeOff, Pencil } from "lucide-react";
@@ -167,7 +168,7 @@ export function CompanyTab({ customer, onUpdated }: Props) {
               <Input type="url" value={draft.website} placeholder="https://" onChange={(e) => setDraft({ ...draft, website: e.target.value })} />
             </Field>
             <Field label={t("phone")}>
-              <Input value={draft.phoneE164} inputMode="tel" placeholder={rule.dialCode ? `${rule.dialCode}…` : "+…"} onChange={(e) => setDraft({ ...draft, phoneE164: e.target.value })} />
+              <PhoneInput value={draft.phoneE164} defaultCountry={customer.countryCode} onChange={(v) => setDraft({ ...draft, phoneE164: v })} className="[&_button]:h-9 [&_input]:h-9 [&_input]:text-sm" />
             </Field>
             <Field label={t("currency")}>
               <Input value={draft.defaultCurrency} maxLength={3} placeholder={rule.defaultCurrency} className="uppercase" onChange={(e) => setDraft({ ...draft, defaultCurrency: e.target.value })} />

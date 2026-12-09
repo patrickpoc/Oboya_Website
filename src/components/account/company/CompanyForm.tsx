@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -136,8 +137,8 @@ export function CompanyForm({ company, canEdit, focus, backTo }: { company: Cust
           )}
           <div className="space-y-1.5">
             {label("acct-phone", t("phone"))}
-            <Input id="acct-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={!canEdit}
-              placeholder={example} aria-invalid={phoneBad || serverFields.includes("phone") || undefined} aria-describedby="acct-phone-hint" className={FIELD_CLASS} />
+            <PhoneInput id="acct-phone" value={phone} onChange={setPhone} disabled={!canEdit} defaultCountry={company.countryCode}
+              aria-invalid={phoneBad || serverFields.includes("phone") || undefined} aria-describedby="acct-phone-hint" />
             <p id="acct-phone-hint" className={`text-xs ${phoneBad ? "font-medium text-oboya-orange" : "text-oboya-blue-dark/60"}`}>{t("phoneHint", { example })}</p>
           </div>
         </div>

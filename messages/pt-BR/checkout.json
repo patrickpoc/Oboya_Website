@@ -81,5 +81,6 @@
       "phone": "Informe um telefone válido, por exemplo {example}.",
       "generic": "Não foi possível salvar seus dados. Tente novamente."
     }
-  }
+  },
+  "passwordLink": "Crie uma senha para entrar mais rápido"
 }

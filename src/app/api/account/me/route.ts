@@ -42,6 +42,7 @@ export async function GET() {
     completeness: profileCompleteness(auth.profile, company, addresses),
     actionNeeded: counts.actionNeeded,
     counts,
+    hasPassword: auth.user.app_metadata?.has_password === true,
     authFlags,
   });
 }

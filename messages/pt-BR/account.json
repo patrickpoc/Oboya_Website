@@ -4,7 +4,7 @@
   "login": {
     "back": "Voltar à loja",
     "title": "Entrar ou criar conta",
-    "lead": "Informe seu e-mail e enviaremos um código de 6 dígitos. Sem senha.",
+    "lead": "Informe seu e-mail e enviaremos um código por e-mail.",
     "country": "País",
     "countryHint": "Usamos para exibir os documentos e formatos corretos para o seu mercado.",
     "email": "E-mail corporativo",
@@ -13,9 +13,9 @@
     "sending": "Enviando...",
     "privacy": "Ao continuar, você aceita o aviso de privacidade.",
     "privacyLink": "Ler aviso",
-    "codeTitle": "Digite o código de 6 dígitos",
+    "codeTitle": "Digite o código do e-mail",
     "codeLead": "Se este e-mail puder receber mensagens, um código está a caminho de {email}.",
-    "codeLabel": "Código de 6 dígitos",
+    "codeLabel": "Código do e-mail",
     "verify": "Verificar e continuar",
     "verifying": "Verificando...",
     "edit": "Alterar e-mail",
@@ -26,39 +26,57 @@
     "errors": {
       "email": "Informe um e-mail válido.",
       "country": "Selecione seu país.",
-      "code": "Digite o código de 6 dígitos.",
+      "code": "Digite o código recebido no seu e-mail.",
       "send": "Não foi possível enviar o código. Tente novamente em instantes.",
       "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
       "invalidCode": "Este código é inválido ou expirou. Solicite um novo.",
       "generic": "Algo deu errado. Tente novamente.",
-      "auth": "Não foi possível concluir o login. Solicite um novo código."
-    },
-    "profile": {
-      "title": "Quase lá",
-      "lead": "Conte um pouco sobre você. Documentos e endereços podem ser adicionados depois, antes da sua primeira solicitação de cotação.",
-      "fullName": "Seu nome",
-      "buyingAs": "Estou comprando como",
-      "company": "Empresa",
-      "individual": "Pessoa física",
-      "companyName": "Nome da empresa",
-      "phone": "Telefone (com código do país)",
-      "phoneHint": "Exemplo: {example}",
-      "continue": "Continuar",
-      "saving": "Salvando...",
-      "skip": "Pular por enquanto",
-      "errors": {
-        "fullName": "Informe seu nome.",
-        "companyName": "Informe o nome da empresa.",
-        "phone": "Informe um telefone válido, por exemplo {example}.",
-        "generic": "Não foi possível salvar seus dados. Você pode concluir depois na sua conta."
-      }
+      "auth": "Não foi possível concluir o login. Solicite um novo código.",
+      "passwordRequired": "Informe sua senha.",
+      "invalidCredentials": "E-mail ou senha incorretos.",
+      "reauth": "Por segurança, solicite um novo código por e-mail e tente novamente."
     },
     "or": "ou",
-    "usePassword": "Usar senha",
     "oauth": {
       "google": "Continuar com Google",
       "microsoft": "Continuar com Microsoft",
       "error": "Não foi possível iniciar o login. Tente novamente."
+    },
+    "signInTitle": "Entrar",
+    "signInLead": "Bem-vindo de volta. Informe seu e-mail e senha.",
+    "password": "Senha",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "forgot": "Esqueceu a senha?",
+    "signIn": "Entrar",
+    "signingIn": "Entrando...",
+    "createAccount": "Criar conta",
+    "useCode": "Entrar com um código por e-mail",
+    "backToSignIn": "Voltar para entrar",
+    "start": {
+      "create": {
+        "title": "Crie sua conta",
+        "lead": "Escolha seu país e informe seu e-mail. Enviaremos um código por e-mail para confirmá-lo."
+      },
+      "code": {
+        "title": "Entrar com um código por e-mail",
+        "lead": "Informe seu e-mail e enviaremos um código por e-mail."
+      },
+      "reset": {
+        "title": "Redefina sua senha",
+        "lead": "Informe seu e-mail e enviaremos um código por e-mail. Depois, você poderá escolher uma nova senha."
+      }
+    },
+    "newPassword": {
+      "resetTitle": "Escolha uma nova senha",
+      "lead": "Você a usará para entrar da próxima vez. Ainda será possível pedir um código por e-mail se você a esquecer.",
+      "strength": {
+        "short": "Muito curta: use pelo menos {min} caracteres.",
+        "ok": "Boa. Quanto mais longa, mais forte.",
+        "strong": "Forte."
+      },
+      "save": "Salvar senha e continuar",
+      "saving": "Salvando..."
     }
   },
   "staffAccount": {
@@ -67,41 +85,16 @@
     "cta": "Ir para o login administrativo"
   },
   "password": {
-    "metaTitle": "Entrar com senha",
     "securityMetaTitle": "Segurança",
-    "title": "Entrar com senha",
-    "signUpTitle": "Criar conta com senha",
-    "resetTitle": "Redefinir senha",
-    "lead": "Prefere um código de uso único? Você pode sempre entrar apenas com o e-mail.",
-    "email": "E-mail corporativo",
-    "password": "Senha",
     "newPassword": "Nova senha",
     "hint": "Mínimo de {min} caracteres. Quanto mais longa, melhor; algumas palavras aleatórias funcionam bem.",
-    "signIn": "Entrar",
-    "signingIn": "Entrando...",
-    "signUp": "Criar conta",
-    "signingUp": "Criando...",
-    "sendReset": "Enviar link de redefinição",
-    "sending": "Enviando...",
-    "toSignUp": "Novo por aqui? Crie uma conta",
-    "toSignIn": "Já tem conta? Entre",
-    "forgot": "Esqueceu a senha?",
-    "useCode": "Entrar com código",
-    "confirmTitle": "Verifique seu e-mail",
-    "confirmBody": "Se o endereço puder ser usado, enviamos uma mensagem para continuar. Abra-a para concluir.",
-    "resetSent": "Se existir uma conta para este e-mail, um link de redefinição está a caminho.",
     "errors": {
-      "email": "Informe um e-mail válido.",
-      "country": "Selecione seu país.",
-      "invalid": "E-mail ou senha incorretos.",
       "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
       "tooShort": "Use pelo menos {min} caracteres.",
       "tooLong": "Esta senha é muito longa.",
       "breached": "Esta senha apareceu em um vazamento de dados. Escolha outra.",
-      "captcha": "Conclua a verificação de segurança.",
       "generic": "Algo deu errado. Tente novamente."
-    },
-    "country": "País"
+    }
   },
   "security": {
     "title": "Segurança",
@@ -121,8 +114,7 @@
     "profile": "Perfil",
     "actionBadge": "{count, plural, one {# item requer sua ação} other {# itens requerem sua ação}}",
     "incompleteBadge": "Cadastro incompleto",
-    "team": "Equipe",
-    "privacy": "Privacidade"
+    "team": "Equipe"
   },
   "shell": {
     "title": "Minha conta",
@@ -680,8 +672,7 @@
       "off": "Desativado"
     },
     "links": {
-      "security": "Senha e provedores de login",
-      "privacy": "Privacidade, exportação de dados e exclusão da conta"
+      "security": "Senha e provedores de login"
     },
     "errors": {
       "validation": "Verifique os campos destacados.",
@@ -691,8 +682,6 @@
     }
   },
   "privacy": {
-    "metaTitle": "Privacidade",
-    "title": "Privacidade e seus dados",
     "lead": "Veja onde seus dados ficam, gerencie consentimentos, baixe uma cópia ou exclua sua conta.",
     "version": "Aviso de privacidade, versão {version}",
     "policyLink": "Ler a política de privacidade",
@@ -752,7 +741,8 @@
         "generic": "Não foi possível excluir a conta. Tente novamente ou fale com o encarregado de proteção de dados."
       },
       "reauth": "Entrar novamente"
-    }
+    },
+    "summary": "Privacidade e dados"
   },
   "reconsent": {
     "title": "Atualizamos nosso aviso de privacidade",
@@ -761,5 +751,24 @@
     "accept": "Aceito",
     "accepting": "Salvando...",
     "error": "Não foi possível salvar. Tente novamente."
+  },
+  "setup": {
+    "title": "Conclua seu cadastro",
+    "lead": "Seu e-mail foi confirmado. Crie uma senha e complete seus dados para comprar mais rápido.",
+    "progress": "{done} de {total} etapas concluídas",
+    "dismiss": "Dispensar",
+    "done": "Concluído",
+    "todo": "Pendente",
+    "steps": {
+      "password": "Criar uma senha",
+      "personal": "Seu nome e telefone",
+      "company": "Empresa ou pessoa física e documentos"
+    },
+    "passwordLabel": "Nova senha",
+    "savePassword": "Salvar senha",
+    "success": "Senha salva. Você poderá entrar com ela na próxima vez.",
+    "companyCta": "Ir para os dados da empresa",
+    "continueShopping": "Continuar comprando",
+    "back": "Voltar para onde você estava"
   }
 }

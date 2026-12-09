@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
@@ -162,7 +163,7 @@ export function AddressesTab({ customer, onChanged }: Props) {
                 )}
               </F>
               <F label={t("postalCode")}><Input value={d.postalCode ?? ""} maxLength={20} inputMode="numeric" onChange={(e) => set({ postalCode: e.target.value || null })} /></F>
-              <F label={t("phone")}><Input value={d.phoneE164 ?? ""} inputMode="tel" placeholder={rule.dialCode || "+"} onChange={(e) => set({ phoneE164: e.target.value || null })} /></F>
+              <F label={t("phone")}><PhoneInput value={d.phoneE164 ?? ""} defaultCountry={d.countryCode || customer.countryCode} onChange={(v) => set({ phoneE164: v || null })} className="[&_button]:h-9 [&_input]:h-9 [&_input]:text-sm" /></F>
             </div>
             <div className="flex flex-wrap gap-4 text-sm text-oboya-blue-dark">
               {d.kind !== "shipping" ? (

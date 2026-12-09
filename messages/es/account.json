@@ -4,7 +4,7 @@
   "login": {
     "back": "Volver a la tienda",
     "title": "Iniciar sesión o crear cuenta",
-    "lead": "Ingresa tu correo y te enviaremos un código de 6 dígitos. Sin contraseña.",
+    "lead": "Introduce tu correo electrónico y te enviaremos un código por correo.",
     "country": "País",
     "countryHint": "Lo usamos para mostrar los documentos y formatos correctos para tu mercado.",
     "email": "Correo corporativo",
@@ -13,9 +13,9 @@
     "sending": "Enviando...",
     "privacy": "Al continuar, aceptas el aviso de privacidad.",
     "privacyLink": "Leer aviso",
-    "codeTitle": "Ingresa el código de 6 dígitos",
+    "codeTitle": "Introduce el código del correo",
     "codeLead": "Si este correo puede recibir mensajes, un código va en camino a {email}.",
-    "codeLabel": "Código de 6 dígitos",
+    "codeLabel": "Código del correo",
     "verify": "Verificar y continuar",
     "verifying": "Verificando...",
     "edit": "Cambiar correo",
@@ -26,39 +26,57 @@
     "errors": {
       "email": "Ingresa un correo válido.",
       "country": "Selecciona tu país.",
-      "code": "Ingresa el código de 6 dígitos.",
+      "code": "Introduce el código que recibiste por correo.",
       "send": "No pudimos enviar el código. Inténtalo de nuevo en un momento.",
       "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
       "invalidCode": "Este código no es válido o ha caducado. Solicita uno nuevo.",
       "generic": "Algo salió mal. Inténtalo de nuevo.",
-      "auth": "No se pudo completar el inicio de sesión. Solicita un nuevo código."
-    },
-    "profile": {
-      "title": "Casi listo",
-      "lead": "Cuéntanos un poco sobre ti. Puedes agregar documentos y direcciones después, antes de tu primera solicitud de cotización.",
-      "fullName": "Tu nombre",
-      "buyingAs": "Compro como",
-      "company": "Empresa",
-      "individual": "Persona natural",
-      "companyName": "Nombre de la empresa",
-      "phone": "Teléfono (con código de país)",
-      "phoneHint": "Ejemplo: {example}",
-      "continue": "Continuar",
-      "saving": "Guardando...",
-      "skip": "Omitir por ahora",
-      "errors": {
-        "fullName": "Ingresa tu nombre.",
-        "companyName": "Ingresa el nombre de la empresa.",
-        "phone": "Ingresa un teléfono válido, por ejemplo {example}.",
-        "generic": "No pudimos guardar tus datos. Puedes terminar más tarde en tu cuenta."
-      }
+      "auth": "No se pudo completar el inicio de sesión. Solicita un nuevo código.",
+      "passwordRequired": "Introduce tu contraseña.",
+      "invalidCredentials": "El correo o la contraseña son incorrectos.",
+      "reauth": "Por tu seguridad, solicita un nuevo código por correo e inténtalo de nuevo."
     },
     "or": "o",
-    "usePassword": "Usar contraseña",
     "oauth": {
       "google": "Continuar con Google",
       "microsoft": "Continuar con Microsoft",
       "error": "No pudimos iniciar el acceso. Inténtalo de nuevo."
+    },
+    "signInTitle": "Iniciar sesión",
+    "signInLead": "Te damos la bienvenida de nuevo. Introduce tu correo y tu contraseña.",
+    "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "signIn": "Iniciar sesión",
+    "signingIn": "Iniciando sesión...",
+    "createAccount": "Crear cuenta",
+    "useCode": "Iniciar sesión con un código por correo",
+    "backToSignIn": "Volver a iniciar sesión",
+    "start": {
+      "create": {
+        "title": "Crea tu cuenta",
+        "lead": "Elige tu país e introduce tu correo. Te enviaremos un código por correo para confirmarlo."
+      },
+      "code": {
+        "title": "Iniciar sesión con un código por correo",
+        "lead": "Introduce tu correo y te enviaremos un código por correo."
+      },
+      "reset": {
+        "title": "Restablece tu contraseña",
+        "lead": "Introduce tu correo y te enviaremos un código por correo. Después podrás elegir una nueva contraseña."
+      }
+    },
+    "newPassword": {
+      "resetTitle": "Elige una nueva contraseña",
+      "lead": "La usarás para iniciar sesión la próxima vez. Si la olvidas, aún podrás pedir un código por correo.",
+      "strength": {
+        "short": "Demasiado corta: usa al menos {min} caracteres.",
+        "ok": "Bien. Cuanto más larga, más segura.",
+        "strong": "Segura."
+      },
+      "save": "Guardar contraseña y continuar",
+      "saving": "Guardando..."
     }
   },
   "staffAccount": {
@@ -67,41 +85,16 @@
     "cta": "Ir al acceso administrativo"
   },
   "password": {
-    "metaTitle": "Iniciar sesión con contraseña",
     "securityMetaTitle": "Seguridad",
-    "title": "Iniciar sesión con contraseña",
-    "signUpTitle": "Crear cuenta con contraseña",
-    "resetTitle": "Restablecer contraseña",
-    "lead": "¿Prefieres un código de un solo uso? Siempre puedes iniciar sesión solo con tu correo.",
-    "email": "Correo corporativo",
-    "password": "Contraseña",
     "newPassword": "Nueva contraseña",
     "hint": "Mínimo {min} caracteres. Cuanto más larga, mejor; unas cuantas palabras al azar funcionan bien.",
-    "signIn": "Iniciar sesión",
-    "signingIn": "Iniciando sesión...",
-    "signUp": "Crear cuenta",
-    "signingUp": "Creando...",
-    "sendReset": "Enviar enlace de restablecimiento",
-    "sending": "Enviando...",
-    "toSignUp": "¿Nuevo aquí? Crea una cuenta",
-    "toSignIn": "¿Ya tienes cuenta? Inicia sesión",
-    "forgot": "¿Olvidaste tu contraseña?",
-    "useCode": "Iniciar sesión con código",
-    "confirmTitle": "Revisa tu correo",
-    "confirmBody": "Si la dirección puede usarse, enviamos un mensaje para continuar. Ábrelo para terminar.",
-    "resetSent": "Si existe una cuenta para este correo, un enlace de restablecimiento va en camino.",
     "errors": {
-      "email": "Ingresa un correo válido.",
-      "country": "Selecciona tu país.",
-      "invalid": "Correo o contraseña incorrectos.",
       "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
       "tooShort": "Usa al menos {min} caracteres.",
       "tooLong": "Esta contraseña es demasiado larga.",
       "breached": "Esta contraseña apareció en una filtración de datos. Elige otra.",
-      "captcha": "Completa la verificación de seguridad.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
-    },
-    "country": "País"
+    }
   },
   "security": {
     "title": "Seguridad",
@@ -121,8 +114,7 @@
     "profile": "Perfil",
     "actionBadge": "{count, plural, one {# elemento requiere tu acción} other {# elementos requieren tu acción}}",
     "incompleteBadge": "Registro incompleto",
-    "team": "Equipo",
-    "privacy": "Privacidad"
+    "team": "Equipo"
   },
   "shell": {
     "title": "Mi cuenta",
@@ -680,8 +672,7 @@
       "off": "Desactivado"
     },
     "links": {
-      "security": "Contraseña y proveedores de inicio de sesión",
-      "privacy": "Privacidad, exportación de datos y eliminación de la cuenta"
+      "security": "Contraseña y proveedores de inicio de sesión"
     },
     "errors": {
       "validation": "Revisa los campos resaltados.",
@@ -691,8 +682,6 @@
     }
   },
   "privacy": {
-    "metaTitle": "Privacidad",
-    "title": "Privacidad y tus datos",
     "lead": "Consulta dónde están tus datos, administra consentimientos, descarga una copia o elimina tu cuenta.",
     "version": "Aviso de privacidad, versión {version}",
     "policyLink": "Leer la política de privacidad",
@@ -752,7 +741,8 @@
         "generic": "No pudimos eliminar la cuenta. Inténtalo de nuevo o contacta al delegado de protección de datos."
       },
       "reauth": "Iniciar sesión de nuevo"
-    }
+    },
+    "summary": "Privacidad y datos"
   },
   "reconsent": {
     "title": "Actualizamos nuestro aviso de privacidad",
@@ -761,5 +751,24 @@
     "accept": "Acepto",
     "accepting": "Guardando...",
     "error": "No pudimos guardar. Inténtalo de nuevo."
+  },
+  "setup": {
+    "title": "Finaliza tu registro",
+    "lead": "Tu correo electrónico está confirmado. Crea una contraseña y completa tus datos para comprar más rápido.",
+    "progress": "{done} de {total} pasos completados",
+    "dismiss": "Descartar",
+    "done": "Hecho",
+    "todo": "Pendiente",
+    "steps": {
+      "password": "Crear una contraseña",
+      "personal": "Tu nombre y teléfono",
+      "company": "Empresa o persona física y documentos"
+    },
+    "passwordLabel": "Nueva contraseña",
+    "savePassword": "Guardar contraseña",
+    "success": "Contraseña guardada. Podrás iniciar sesión con ella la próxima vez.",
+    "companyCta": "Ir a los datos de la empresa",
+    "continueShopping": "Seguir comprando",
+    "back": "Volver a donde estabas"
   }
 }

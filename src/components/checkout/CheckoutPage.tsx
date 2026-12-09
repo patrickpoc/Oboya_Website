@@ -218,6 +218,14 @@ export function CheckoutPage({
               />
             ) : null}
 
+            {requireAccount && lineItems.length > 0 && account.status === "ready" && account.needsPassword ? (
+              <p className="mt-4 text-sm">
+                <Link href="/account/profile?setup=1&next=/checkout" className="inline-flex min-h-11 items-center font-medium text-oboya-blue underline">
+                  {t("passwordLink")}
+                </Link>
+              </p>
+            ) : null}
+
             {settings.sections.upsell && lineItems.length > 0 ? (
               <CheckoutUpsell popularProductIds={popularProductIds} />
             ) : null}

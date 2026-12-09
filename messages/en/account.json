@@ -4,7 +4,7 @@
   "login": {
     "back": "Back to shop",
     "title": "Sign in or create account",
-    "lead": "Enter your e-mail and we will send you a 6-digit code. No password needed.",
+    "lead": "Enter your e-mail and we will send you an e-mail code.",
     "country": "Country",
     "countryHint": "We use it to show the right documents and formats for your market.",
     "email": "Work e-mail",
@@ -13,9 +13,9 @@
     "sending": "Sending...",
     "privacy": "By continuing you accept the privacy notice.",
     "privacyLink": "Read it",
-    "codeTitle": "Enter the 6-digit code",
+    "codeTitle": "Enter the e-mail code",
     "codeLead": "If this e-mail can receive messages, a code is on its way to {email}.",
-    "codeLabel": "6-digit code",
+    "codeLabel": "E-mail code",
     "verify": "Verify and continue",
     "verifying": "Verifying...",
     "edit": "Change e-mail",
@@ -26,39 +26,57 @@
     "errors": {
       "email": "Enter a valid e-mail address.",
       "country": "Choose your country.",
-      "code": "Enter the 6-digit code.",
+      "code": "Enter the code from your e-mail.",
       "send": "We could not send the code. Please try again in a moment.",
       "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
       "invalidCode": "This code is invalid or has expired. Request a new one.",
       "generic": "Something went wrong. Please try again.",
-      "auth": "Sign-in could not be completed. Please request a new code."
-    },
-    "profile": {
-      "title": "Almost there",
-      "lead": "Tell us a bit about you. You can add documents and addresses later, before your first quote request.",
-      "fullName": "Your name",
-      "buyingAs": "I am buying as",
-      "company": "A company",
-      "individual": "Myself",
-      "companyName": "Company name",
-      "phone": "Phone (with country code)",
-      "phoneHint": "Example: {example}",
-      "continue": "Continue",
-      "saving": "Saving...",
-      "skip": "Skip for now",
-      "errors": {
-        "fullName": "Enter your name.",
-        "companyName": "Enter the company name.",
-        "phone": "Enter a valid phone number, e.g. {example}.",
-        "generic": "We could not save your details. You can finish this later in your account."
-      }
+      "auth": "Sign-in could not be completed. Please request a new code.",
+      "passwordRequired": "Enter your password.",
+      "invalidCredentials": "E-mail or password is incorrect.",
+      "reauth": "For your security, request a new e-mail code and try again."
     },
     "or": "or",
-    "usePassword": "Use a password instead",
     "oauth": {
       "google": "Continue with Google",
       "microsoft": "Continue with Microsoft",
       "error": "We could not start the sign-in. Please try again."
+    },
+    "signInTitle": "Sign in",
+    "signInLead": "Welcome back. Enter your e-mail and password.",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot password?",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "createAccount": "Create account",
+    "useCode": "Sign in with an e-mail code instead",
+    "backToSignIn": "Back to sign in",
+    "start": {
+      "create": {
+        "title": "Create your account",
+        "lead": "Choose your country and enter your e-mail. We will send you an e-mail code to confirm it."
+      },
+      "code": {
+        "title": "Sign in with an e-mail code",
+        "lead": "Enter your e-mail and we will send you an e-mail code."
+      },
+      "reset": {
+        "title": "Reset your password",
+        "lead": "Enter your e-mail and we will send you an e-mail code. Then you can choose a new password."
+      }
+    },
+    "newPassword": {
+      "resetTitle": "Choose a new password",
+      "lead": "You will use it to sign in next time. You can still ask for an e-mail code if you forget it.",
+      "strength": {
+        "short": "Too short: use at least {min} characters.",
+        "ok": "Good. Longer is stronger.",
+        "strong": "Strong."
+      },
+      "save": "Save password and continue",
+      "saving": "Saving..."
     }
   },
   "staffAccount": {
@@ -67,41 +85,16 @@
     "cta": "Go to admin login"
   },
   "password": {
-    "metaTitle": "Sign in with password",
     "securityMetaTitle": "Security",
-    "title": "Sign in with password",
-    "signUpTitle": "Create account with password",
-    "resetTitle": "Reset your password",
-    "lead": "Prefer a one-time code? You can always sign in with e-mail only.",
-    "email": "Work e-mail",
-    "password": "Password",
     "newPassword": "New password",
     "hint": "At least {min} characters. Longer is better; a few random words work well.",
-    "signIn": "Sign in",
-    "signingIn": "Signing in...",
-    "signUp": "Create account",
-    "signingUp": "Creating...",
-    "sendReset": "Send reset link",
-    "sending": "Sending...",
-    "toSignUp": "New here? Create an account",
-    "toSignIn": "Already have an account? Sign in",
-    "forgot": "Forgot your password?",
-    "useCode": "Sign in with a code instead",
-    "confirmTitle": "Check your e-mail",
-    "confirmBody": "If this address can be used, we sent a message to continue. Open it to finish.",
-    "resetSent": "If an account exists for this e-mail, a reset link is on its way.",
     "errors": {
-      "email": "Enter a valid e-mail address.",
-      "country": "Choose your country.",
-      "invalid": "E-mail or password is incorrect.",
       "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
       "tooShort": "Use at least {min} characters.",
       "tooLong": "This password is too long.",
       "breached": "This password appeared in a data breach. Choose a different one.",
-      "captcha": "Please complete the security check.",
       "generic": "Something went wrong. Please try again."
-    },
-    "country": "Country"
+    }
   },
   "security": {
     "title": "Security",
@@ -121,8 +114,7 @@
     "profile": "Profile",
     "actionBadge": "{count, plural, one {# item needs your action} other {# items need your action}}",
     "incompleteBadge": "Registration incomplete",
-    "team": "Team",
-    "privacy": "Privacy"
+    "team": "Team"
   },
   "shell": {
     "title": "My account",
@@ -680,8 +672,7 @@
       "off": "Off"
     },
     "links": {
-      "security": "Password and sign-in providers",
-      "privacy": "Privacy, data export and account deletion"
+      "security": "Password and sign-in providers"
     },
     "errors": {
       "validation": "Please check the highlighted fields.",
@@ -691,8 +682,7 @@
     }
   },
   "privacy": {
-    "metaTitle": "Privacy",
-    "title": "Privacy and your data",
+    "summary": "Privacy & data",
     "lead": "See where your data lives, manage consents, download a copy or delete your account.",
     "version": "Privacy notice version {version}",
     "policyLink": "Read the privacy policy",
@@ -761,5 +751,24 @@
     "accept": "I accept",
     "accepting": "Saving...",
     "error": "We could not save this. Please try again."
+  },
+  "setup": {
+    "title": "Finish your registration",
+    "lead": "Your e-mail is confirmed. Create a password and complete your details to order faster.",
+    "progress": "{done} of {total} steps done",
+    "dismiss": "Dismiss",
+    "done": "Done",
+    "todo": "Pending",
+    "steps": {
+      "password": "Create a password",
+      "personal": "Your name and phone",
+      "company": "Company or individual and documents"
+    },
+    "passwordLabel": "New password",
+    "savePassword": "Save password",
+    "success": "Password saved. You can sign in with it next time.",
+    "companyCta": "Go to company details",
+    "continueShopping": "Continue shopping",
+    "back": "Back to where you were"
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -113,7 +114,7 @@ export function CompletenessCard({
           {askPhone && (
           <div className="space-y-1.5">
             <Label htmlFor="co-phone">{t("complete.phone")}</Label>
-            <Input id="co-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={phoneExample} className={FIELD} />
+            <PhoneInput id="co-phone" value={phone} onChange={setPhone} defaultCountry={countryCode} />
           </div>
           )}
           {error && <p role="alert" className="text-sm font-medium text-oboya-orange">{error}</p>}

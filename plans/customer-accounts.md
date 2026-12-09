@@ -38,15 +38,16 @@ Criar contas de cliente **exclusivas do webshop** (nunca do admin), operação *
 
 ## 2. Decisões de arquitetura
 
-### 2.1 Método de autenticação — **decidido**
+### 2.1 Método de autenticação — **decidido (revisado 2026-12-09: senha primeiro)**
+> Decisão do dono: login **password-first**. Padrão: e-mail + senha; cadastro e recuperação por OTP de e-mail (código de 6–8 dígitos, rótulo "e-mail code") seguido de criação de senha obrigatória (mín. 9, HIBP). Contas só-OTP existentes recebem o passo "criar senha" no próximo login por código (rastreado em `app_metadata.has_password`, só service role). A tabela abaixo é o histórico das opções; hoje A = cadastro/recuperação/fallback, B = login principal (flag **ligada por padrão**; `ACCOUNT_AUTH_PASSWORD_ENABLED=false` = chave de emergência: UI só com código).
 | Opção | Prós | Contras |
 |-------|------|---------|
-| **A. E-mail + OTP 6 dígitos (MVP, ligado)** | Sem senha; scanners corporativos não queimam o código; enumeration-safe (`shouldCreateUser: true`); cria conta silenciosamente | Depende de SMTP rápido; 1 fator |
-| **B. Senha opcional (construído, flag off)** | Familiar para quem usa muito | Reset/vazamentos; só comprimento ≥ 12 + verificação de vazamento (HIBP k-anonymity), sem regras de composição |
+| **A. E-mail + OTP (6–8 dígitos; cadastro, recuperação, fallback)** | Sem senha; scanners corporativos não queimam o código; enumeration-safe (`shouldCreateUser: true`); cria conta silenciosamente | Depende de SMTP rápido; 1 fator |
+| **B. Senha (login principal, flag on por padrão)** | Familiar para quem usa muito | Reset/vazamentos; só comprimento ≥ 9 + verificação de vazamento (HIBP k-anonymity), sem regras de composição |
 | **C. OAuth Google/Microsoft (construído, flag off)** | Rápido em empresas Google Workspace/M365 | App registration; tela de consentimento |
 | D. Magic link | Simples | Consumido por scanners | 
 
-Flags (server env, lidas em RSC e passadas ao client como props; nunca `NEXT_PUBLIC_`): `ACCOUNT_AUTH_PASSWORD_ENABLED`, `ACCOUNT_AUTH_GOOGLE_ENABLED`, `ACCOUNT_AUTH_MICROSOFT_ENABLED` (default `false`). Com flag off: botões/rotas não aparecem **e** os route handlers correspondentes respondem 404. Template Supabase "Magic Link" com `{{ .Token }}`; OTP 10 min; Turnstile nativo do Supabase Auth.
+Flags (server env, lidas em RSC e passadas ao client como props; nunca `NEXT_PUBLIC_`): `ACCOUNT_AUTH_PASSWORD_ENABLED`, `ACCOUNT_AUTH_GOOGLE_ENABLED`, `ACCOUNT_AUTH_MICROSOFT_ENABLED` (`PASSWORD` default **`true`**, os demais `false`). Com flag off: botões/rotas não aparecem **e** os route handlers correspondentes respondem 404. Template Supabase "Magic Link" com `{{ .Token }}`; OTP 10 min; Turnstile nativo do Supabase Auth.
 
 ### 2.2 Separação de clientes e admins — **decidido: bloqueio bidirecional**
 Mesmo projeto Supabase e mesma `auth.users`; separação por tabela + regras:
@@ -149,6 +150,13 @@ flowchart TD
   D -->|código inválido/expirado| D2[Mensagem genérica + reenviar após 30 s]
   C -.flags on.-> P[Senha / Google / Microsoft]
 ```
+**Revisão 2026-12-09 (password-first), mesmo componente `LoginFlow` em `/account/login`, `LoginDialog` e checkout `AccountGate`:**
+1. Vista padrão "Sign in": e-mail + senha (mostrar/ocultar), "Forgot password?", "Sign in" (`POST /api/account/auth/password/sign-in`, enumeration-safe, rate-limited, depois bootstrap), botão "Create account" e link discreto "Sign in with an e-mail code instead".
+2. Create account: país → e-mail → OTP (6–8 dígitos) → bootstrap → **Create your password** (`POST /api/account/auth/password/change`, ≥ 9 + HIBP, recent-login satisfeito logo após o OTP, marca `app_metadata.has_password`) → passo leve de perfil → fim.
+3. Forgot password: e-mail → OTP → nova senha → logado (outras sessões revogadas pela rota).
+4. Conta só-OTP: após login por código, `bootstrap` devolve `hasPassword=false` ⇒ passo de criar senha, **obrigatório** (sem "pular").
+5. Flag off ⇒ UI só com código (país + e-mail + OTP + perfil), rotas de senha 404.
+Removidos: `/account/login/password`, rotas `password/sign-up` e `password/reset` (links por e-mail substituídos por OTP).
 Passo leve é suficiente para navegar, salvar favoritos e ver histórico; documentos e endereço são pedidos quando necessário (checkout/banner). OTP é enviado pelo Supabase Auth via SMTP `login@` (não passa pela fila da aplicação).
 
 ### 3.2 Gate no checkout com preservação do carrinho e completude
@@ -205,7 +213,7 @@ Detalhe → "Pedir novamente" → `/api/account/orders/[id]/reorder` valida cont
 Owner/admin → e-mail + papel → `company_invites` (token sha256, 7 dias) → e-mail (fila) → convidado faz OTP com o mesmo e-mail → `/account/invite/[token]` → RPC aceita → auditoria. Último owner protegido por trigger.
 
 ### 3.7 Recuperação de acesso
-Sem senha: novo OTP. Troca de e-mail com dupla confirmação (Supabase Auth, SMTP `login@`); ao confirmar, revogar outras sessões + auditoria. Com flag de senha ligada: reset por link Supabase para `/auth/account/callback?next=/account/profile/security`.
+Esqueci a senha (padrão): e-mail → OTP → nova senha → sessão ativa (a rota `change` revoga as outras sessões). Flag off: apenas novo OTP. Troca de e-mail com dupla confirmação (Supabase Auth, SMTP `login@`); ao confirmar, revogar outras sessões + auditoria.
 
 ### 3.8 Exclusão de conta
 `/account/privacy` → confirmar e-mail → RPC `customer_delete_account()` (anonimiza perfil, remove memberships, bloqueia se último owner com pedidos, mantém pedidos/versões/aceites 5 anos, remove `customer_submission_links`, cancela itens `queued` do titular na outbox) → `auth.admin.deleteUser` → e-mail (com contato do encarregado).
@@ -587,7 +595,7 @@ Namespaces novos `account`, `emails`; alterações em `checkout`, `shop`, `nav`,
 | S17 | Sem PII em URLs/logs; documentos mascarados; outbox guarda só template+params, `last_error` sem conteúdo | revisão + unit `maskTaxId` + unit do worker |
 | S18 | Validação de país no servidor | unit |
 | S19 | Flags off ⇒ rotas 404 e UI oculta | unit/e2e |
-| S20 | Senha (flag) ≥ 12 + HIBP; OAuth `redirectTo` allow-list | unit |
+| S20 | Senha ≥ 9 + HIBP (login, criação, reset); `has_password` só em `app_metadata` via service role (nunca `user_metadata`); criar/trocar exige login recente; OAuth `redirectTo` allow-list | unit (`password.test.ts`, `routes.test.ts`) |
 | S21 | Auditoria de ações sensíveis | consulta logs |
 | S22 | Revogação em troca de e-mail/exclusão | e2e 2 contextos |
 | S23 | PDFs/anexos validados | unit |
@@ -767,13 +775,12 @@ Novas/alteradas chaves em `messages/en/` (`namespace.path`):
 ## 16. Próximos passos — ativar senha, OAuth e (se necessário) Resend
 Pré-condição: T3b/T6 entregues, testes verdes nos dois estados.
 
-### 16.1 Senha opcional (T3b: construída, flag off)
-Código: `/account/login/password`, `/account/profile/security`, `POST /api/account/auth/password/{sign-up,sign-in,reset,change}` (404 com flag off), `src/lib/account/{password.server,password-rules,bootstrap.server}.ts`. Regra: ≥ 12 caracteres, ≤ 128, sem composição, HIBP k-anonymity (só 5 chars do SHA-1 saem; falha de rede = fail-open, Supabase "leaked password" é a 2ª camada).
-1. Supabase → Authentication → Providers → Email: **"Confirm email" ON (obrigatório: garante resposta de sign-up enumeration-safe)**, "Secure email change" on, "Prevent use of leaked passwords" on (Pro), Minimum password length 12.
-2. Templates "Confirm signup" e "Reset password" usam `{{ .ConfirmationURL }}` (o código já passa `redirectTo` = `/auth/account/callback?next=...`); Redirect URLs inclui `https://<dominio>/auth/account/callback`, previews, localhost.
-3. Vercel env `ACCOUNT_AUTH_PASSWORD_ENABLED=true`; redeploy.
-4. Testes: `npm test -- password`; smoke em Preview (criar conta, confirmar e-mail, logout, login, reset, trocar senha em /account/profile/security).
-5. Rollback: flag `false` (rotas e páginas voltam a 404; contas OTP não são afetadas).
+### 16.1 Senha (login principal; flag ligada por padrão)
+Código: `LoginFlow` (login, criar conta, esqueci a senha, criar senha), `/account/profile/security`, `POST /api/account/auth/password/{sign-in,change}` (404 com flag off), `src/lib/account/{password.server,password-rules,password-api.server,bootstrap.server}.ts`. Regra: ≥ 9 caracteres, ≤ 128, sem composição, HIBP k-anonymity (só 5 chars do SHA-1 saem; falha de rede = fail-open, Supabase "leaked password" é a 2ª camada). Aceitar OTP de 6–8 dígitos.
+1. Supabase → Authentication → Providers → Email: **"Confirm email" ON**, "Secure email change" on, **"Secure password change" on** (exige login recente; o OTP recém-verificado satisfaz), **Minimum password length 9**, "Prevent use of leaked passwords" on (Pro). Template "Magic Link" com `{{ .Token }}`; OTP length 6 ou 8 (a UI aceita 6–8).
+2. Vercel env: nenhuma obrigatória (padrão ligado); `ACCOUNT_AUTH_PASSWORD_ENABLED=false` só como chave de emergência; redeploy.
+3. Testes: `npm test -- password`; smoke em Preview (criar conta por OTP + senha, logout, login por senha, esqueci a senha, login por código de conta antiga cai no passo criar senha).
+4. Rollback: `ACCOUNT_AUTH_PASSWORD_ENABLED=false` (UI só com código; rotas de senha 404; contas com senha continuam entrando por OTP).
 
 ### 16.2 Google OAuth (T3b: construído, flag off)
 Código: botão em `LoginFlow` (`OAuthButtons`), `signInWithOAuth({provider:"google"})` com `redirectTo` = origem própria + `/auth/account/callback?next=<safeAccountNext>`; o callback roda o **mesmo bootstrap** do OTP (guarda de identidade, `account_type=customer`, consentimento, vínculo de histórico), recusa provider com flag off e e-mail sem `email_verified`. País inicial = padrão do idioma (editável em `/api/account/profile/country`).

@@ -33,5 +33,13 @@
     "pagination": "分页",
     "pageNumber": "第 {page} 页",
     "exploreSolutions": "探索解决方案"
+  },
+  "countryPicker": {
+    "title": "选择国家或地区",
+    "placeholder": "请选择国家或地区",
+    "search": "搜索国家或区号",
+    "callingCode": "国家电话区号",
+    "empty": "未找到国家或地区",
+    "close": "关闭"
   }
 }

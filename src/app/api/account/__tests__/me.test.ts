@@ -23,7 +23,7 @@ describe("GET /api/account/me", () => {
     dal = { ok: false, status: 403, error: "no_profile" };
     const res = await GET();
     expect(res.status).toBe(403);
-    expect(await res.json()).toMatchObject({ error: "no_profile", authFlags: { password: false } });
+    expect(await res.json()).toMatchObject({ error: "no_profile", authFlags: { password: true } });
   });
   it("returns profile, completeness and no-store", async () => {
     dal = { ok: true, user: { id: "u1", email: "a@b.co" }, profile: { countryCode: "BR", fullName: "A", phoneE164: null } };
@@ -33,5 +33,6 @@ describe("GET /api/account/me", () => {
     expect(json.completeness.complete).toBe(false);
     expect(json.email).toBe("a@b.co");
     expect(json.actionNeeded).toBe(0);
+    expect(json.hasPassword).toBe(false);
   });
 });

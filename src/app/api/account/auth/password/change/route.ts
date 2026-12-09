@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
-import { passwordGate } from "@/lib/account/password-api.server";
+import { markHasPassword, passwordGate } from "@/lib/account/password-api.server";
 import { isRecentLogin } from "@/lib/account/privacy.shared";
 import { auditAccount } from "@/lib/account/company.server";
 import { accountClientKey } from "@/lib/account/api.server";
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     if (error.status === 429) return accountFail("rateLimited", 429);
     return error.status === 422 || error.status === 400 ? accountFail("weakPassword", 400, { reason: "breached" }) : accountFail("unavailable", 503);
   }
+  await markHasPassword(customer.user.id, customer.user.app_metadata);
   // A password change must kill every other session (stolen cookie, forgotten device).
   await supabase.auth.signOut({ scope: "others" });
   void auditAccount({ userId: customer.user.id, companyId: null, action: "profile.password_changed", meta: { sessionsRevoked: true }, ipKey: accountClientKey(request) });

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 vi.mock("server-only", () => ({}));
 import { checkPassword, isPasswordBreached } from "@/lib/account/password.server";
+import { passwordStrength } from "@/lib/account/password-rules";
 import { accountCallbackUrl } from "@/lib/account/oauth";
 
 const sha = (p: string) => createHash("sha1").update(p).digest("hex").toUpperCase();
@@ -35,5 +36,13 @@ describe("accountCallbackUrl (S20)", () => {
   it("pins our origin and allow-lists next", () => {
     expect(accountCallbackUrl("https://x.test", "/en/shop", "en")).toBe("https://x.test/auth/account/callback?next=%2Fen%2Fshop");
     expect(accountCallbackUrl("https://x.test", "https://evil.com", "en")).toBe("https://x.test/auth/account/callback?next=%2Fen%2Faccount");
+  });
+});
+
+describe("passwordStrength hint", () => {
+  it("is length based", () => {
+    expect(passwordStrength("short")).toBe("short");
+    expect(passwordStrength("ninechars1")).toBe("ok");
+    expect(passwordStrength("a-much-longer-passphrase")).toBe("strong");
   });
 });

@@ -1,9 +1,10 @@
 "use client";
 
+import { CountryCombobox } from "@/components/ui/country-combobox";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { accountRequest, CARD_CLASS, FIELD_CLASS, focusField, PRIMARY_BTN, SECONDARY_BTN, SELECT_CLASS } from "@/components/account/company/api";
-import { useAccountFormat } from "@/components/account/use-account-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,6 @@ import { useRouter } from "@/i18n/navigation";
 import { useAccountSummary } from "@/hooks/useAccountSummary";
 import { getCountryRule, normalizePhone, validatePhone } from "@/lib/account/countries";
 import { PROFILE_LOCALES } from "@/lib/account/profile.shared";
-import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 
 type Msg = { kind: "ok" | "error"; text: string } | null;
 const LOCALE_NAMES: Record<string, string> = { en: "English", "pt-BR": "Português (Brasil)", es: "Español", "zh-CN": "简体中文" };
@@ -31,7 +31,6 @@ export function ProfileForm({
   const t = useTranslations("account.profile");
   const router = useRouter();
   const { refresh } = useAccountSummary();
-  const { country } = useAccountFormat();
   const [fullName, setFullName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [locale, setLocale] = useState(initialLocale);
@@ -89,8 +88,8 @@ export function ProfileForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="profile-phone">{t("personal.phone")}</Label>
-          <Input id="profile-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={example}
-            aria-invalid={phoneBad || fields.includes("phone") || undefined} aria-describedby="profile-phone-hint" className={FIELD_CLASS} />
+          <PhoneInput id="profile-phone" value={phone} onChange={setPhone} defaultCountry={countryCode}
+            aria-invalid={phoneBad || fields.includes("phone") || undefined} aria-describedby="profile-phone-hint" />
           <p id="profile-phone-hint" className={`text-xs ${phoneBad ? "font-medium text-oboya-orange" : "text-oboya-blue-dark/60"}`}>
             {phoneBad ? t("personal.phoneBad", { dial: rule.dialCode || "+" }) : t("personal.phoneHint", { example })}
           </p>
@@ -109,9 +108,7 @@ export function ProfileForm({
       <section className={`${CARD_CLASS} space-y-3`}>
         <div className="space-y-1.5">
           <Label htmlFor="profile-country">{t("personal.country")}</Label>
-          <select id="profile-country" value={newCountry} onChange={(e) => { setNewCountry(e.target.value); setConfirmCountry(false); setCountryMsg(null); }} className={SELECT_CLASS}>
-            {WORLD_COUNTRIES.map((c) => <option key={c.code} value={c.code}>{country(c.code) || c.name}</option>)}
-          </select>
+          <CountryCombobox id="profile-country" value={newCountry} label={t("personal.country")} onChange={(c) => { setNewCountry(c); setConfirmCountry(false); setCountryMsg(null); }} />
           <p className="text-xs text-oboya-blue-dark/60">{t("personal.countryHint")}</p>
         </div>
         {newCountry !== countryCode && !confirmCountry && (

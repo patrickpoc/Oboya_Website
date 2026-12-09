@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { accountClientKey, accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
 import { bootstrapCustomer, resolveCountry } from "@/lib/account/bootstrap.server";
-import { passwordGate } from "@/lib/account/password-api.server";
+import { markHasPassword, passwordGate } from "@/lib/account/password-api.server";
 import { isValidEmail } from "@/lib/security/email";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,6 +40,10 @@ export async function POST(request: Request) {
   if (!r.ok) {
     await supabase.auth.signOut();
     return accountFail(r.error, r.status);
+  }
+  // A working password proves one exists: covers passwords set before has_password was tracked.
+  if (data.user.app_metadata?.has_password !== true) {
+    await markHasPassword(data.user.id, { ...data.user.app_metadata, account_type: "customer" });
   }
   return accountJson({ ok: true, created: r.created });
 }

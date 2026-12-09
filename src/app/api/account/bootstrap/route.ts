@@ -39,5 +39,5 @@ export async function POST(request: Request) {
     if (r.error === "staff_account") await supabase.auth.signOut();
     return accountFail(r.error, r.status);
   }
-  return accountJson({ ok: true, created: r.created, linked: r.linked });
+  return accountJson({ ok: true, created: r.created, linked: r.linked, hasPassword: user.app_metadata?.has_password === true });
 }

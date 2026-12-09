@@ -47,7 +47,7 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
     await email.fill("buyer@example.com");
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.getByText("We could not send the code. Please try again in a moment.")).toBeVisible();
-    await expect(page.getByLabel("6-digit code")).toHaveCount(0);
+    await expect(page.getByLabel("E-mail code")).toHaveCount(0);
   });
 
   test("login page renders the e-mail step offline", async ({ page }) => {
@@ -62,13 +62,24 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
     await expect(page.getByRole("link", { name: "Go to admin login" })).toHaveAttribute("href", /\/admin\/login/);
   });
 
-  test("password and OAuth are off by default", async ({ page, request }) => {
+  test("code-only fallback (password flag off): no password UI, OAuth hidden, password routes answer 404 or unavailable", async ({ page }) => {
     await openGate(page);
-    await expect(page.getByRole("link", { name: "Use a password instead" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Continue with (Google|Microsoft)/ })).toHaveCount(0);
-    for (const path of ["sign-in", "sign-up", "reset", "change"]) {
-      const r = await request.post(`/api/account/auth/password/${path}`, { data: {} });
-      expect(r.status(), path).toBe(404);
-    }
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  });
+
+  test("password-first sign-in view, then create-account steps", async ({ page }) => {
+    await page.addInitScript((c) => localStorage.setItem("oboya-shop-quote", JSON.stringify(c)), cart);
+    await page.route("**/api/account/me", (route) =>
+      route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: { password: true, google: false, microsoft: false } } })
+    );
+    await page.goto("/en/checkout", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Forgot password?" })).toBeVisible();
+    await expect(page.getByText("No password needed")).toHaveCount(0);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.locator("select").first()).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });
 });

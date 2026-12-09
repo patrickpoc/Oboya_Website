@@ -9,7 +9,7 @@ export type CheckoutAccount =
   | { status: "loading" }
   | { status: "signedOut"; flags: LoginFlags }
   | { status: "unavailable" }
-  | { status: "ready"; completeness: Completeness; countryCode: string; hasCompany: boolean };
+  | { status: "ready"; completeness: Completeness; countryCode: string; hasCompany: boolean; needsPassword: boolean };
 
 const NO_FLAGS: LoginFlags = { password: false, google: false, microsoft: false };
 
@@ -26,6 +26,7 @@ export function useCheckoutAccount(enabled: boolean) {
           completeness: d.completeness as Completeness,
           countryCode: d.profile?.countryCode ?? "",
           hasCompany: Boolean(d.company),
+          needsPassword: d.authFlags?.password === true && d.hasPassword === false,
         };
       } else if (res.status === 401 || res.status === 403) {
         return { status: "signedOut", flags: d.authFlags ?? NO_FLAGS };

@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneInput } from "@/components/ui/phone-input";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -192,7 +193,11 @@ export function AddressBook({
               {err("stateCode") && <p className="text-xs font-medium text-oboya-orange">{t("fieldInvalid")}</p>}
             </div>
           )}
-          {text("phone", t("fields.phone"), { type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 32, placeholder: rule.dialCode ? `${rule.dialCode} ...` : undefined })}
+          <div className="space-y-1.5">
+            <Label htmlFor="addr-phone">{t("fields.phone")}</Label>
+            <PhoneInput id="addr-phone" value={draft.phone} onChange={(v) => set("phone", v)} defaultCountry={countryCode} aria-invalid={err("phone") || undefined} />
+            {err("phone") && <p className="text-xs font-medium text-oboya-orange">{t("fieldInvalid")}</p>}
+          </div>
           <div className="space-y-2">
             {draft.kind !== "shipping" && (
               <label className="flex min-h-11 items-center gap-3 text-sm">

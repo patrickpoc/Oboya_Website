@@ -8,6 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useOverlayA11y } from "@/hooks/use-overlay-a11y";
 import { useAccountSummary } from "@/hooks/useAccountSummary";
 import { cn } from "@/lib/utils";
+import { LoginDialog } from "@/components/account/auth/LoginDialog";
 
 const FOCUS_RING = "focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none";
 const itemClass = cn(
@@ -21,6 +22,7 @@ export function AccountMenu({ desktop }: { desktop: boolean }) {
   const pathname = usePathname();
   const { summary, clear } = useAccountSummary();
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -109,8 +111,8 @@ export function AccountMenu({ desktop }: { desktop: boolean }) {
         type="button"
         aria-label={buttonLabel}
         aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        aria-expanded={signedIn ? open : loginOpen}
+        onClick={() => (signedIn ? setOpen((v) => !v) : setLoginOpen(true))}
         className={cn(
           "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-oboya-blue-dark hover:bg-oboya-soft-white",
           FOCUS_RING
@@ -127,6 +129,7 @@ export function AccountMenu({ desktop }: { desktop: boolean }) {
         ) : null}
         {dot ? <span aria-hidden className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-white bg-oboya-orange" /> : null}
       </button>
+      {!signedIn ? <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} next={pathname || "/shop"} /> : null}
       {open && desktop ? (
         <div
           role="dialog"

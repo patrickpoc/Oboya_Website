@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, LayoutDashboard, Package, ShieldCheck, UserRound } from "lucide-react";
+import { Building2, LayoutDashboard, Package, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentType } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -9,13 +9,12 @@ import { cn } from "@/lib/utils";
 
 const FOCUS_RING = "focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none";
 
-type Item = { key: "overview" | "orders" | "company" | "profile" | "privacy"; href: "/account" | "/account/orders" | "/account/company" | "/account/profile" | "/account/privacy"; icon: ComponentType<{ className?: string }> };
+type Item = { key: "overview" | "orders" | "company" | "profile"; href: "/account" | "/account/orders" | "/account/company" | "/account/profile"; icon: ComponentType<{ className?: string }> };
 const ITEMS: Item[] = [
   { key: "overview", href: "/account", icon: LayoutDashboard },
   { key: "orders", href: "/account/orders", icon: Package },
   { key: "company", href: "/account/company", icon: Building2 },
   { key: "profile", href: "/account/profile", icon: UserRound },
-  { key: "privacy", href: "/account/privacy", icon: ShieldCheck },
 ];
 
 /**

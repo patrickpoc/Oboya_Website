@@ -33,5 +33,13 @@
     "pagination": "Pagination",
     "pageNumber": "Page {page}",
     "exploreSolutions": "Explore Solutions"
+  },
+  "countryPicker": {
+    "title": "Select country",
+    "placeholder": "Select a country",
+    "search": "Search country or code",
+    "callingCode": "Country calling code",
+    "empty": "No country found",
+    "close": "Close"
   }
 }

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { ShoppingCart, User } from "lucide-react";
+import { usePathname } from "@/i18n/navigation";
+import { ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -73,19 +73,6 @@ function ShopButton({
 
 const ACCOUNT_ROUTE = /^\/(shop|checkout|account)(\/|$)/;
 
-function AccountButton({ label, className }: { label: string; className: string }) {
-  return (
-    <Link
-      href="/account"
-      aria-label={label}
-      title={label}
-      className={cn("inline-flex size-11 shrink-0 items-center justify-center border transition-colors", className)}
-    >
-      <User className="size-5" aria-hidden />
-    </Link>
-  );
-}
-
 export function Navbar({
   transparent = true,
   persistTransparent = false,
@@ -130,13 +117,9 @@ export function Navbar({
   const menuLinks = header?.menuLinks;
   const logoSrc = header?.logoImage || undefined;
 
-  /** Shop/checkout/account: shop header owns the quotation icon, so swap the cart for "My account". */
+  /** Shop/checkout/account: the shop header owns the quotation + account icons, so hide the navbar cart. */
   const shopSlot = (className: string, variant?: "outline") =>
-    onAccountArea ? (
-      <AccountButton label={t("nav.myAccount")} className={cn("border-transparent", className)} />
-    ) : (
-      shopCta && <ShopButton cta={shopCta} className={className} variant={variant} />
-    );
+    onAccountArea ? null : shopCta && <ShopButton cta={shopCta} className={className} variant={variant} />;
 
   const menuButton = (tone: "light" | "dark") => (
     <HeroMenuButton

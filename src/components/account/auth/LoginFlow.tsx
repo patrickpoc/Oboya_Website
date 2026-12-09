@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { CountryCombobox } from "@/components/ui/country-combobox";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import NextLink from "next/link";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,16 +13,21 @@ import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { createClient } from "@/lib/supabase/client";
 import { isValidEmail } from "@/lib/security/email";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
-import { getCountryRule } from "@/lib/account/countries/registry";
 import { useShopOptional } from "@/contexts/ShopContext";
 import { refreshAccountSummary } from "@/hooks/useAccountSummary";
 import { isAllCountries } from "@/lib/shop/market";
+import { PASSWORD_MIN_LENGTH, passwordStrength } from "@/lib/account/password-rules";
 import { OAuthButtons } from "./OAuthButtons";
+import { PasswordField } from "./PasswordField";
 import { Turnstile, TURNSTILE_SITE_KEY } from "./Turnstile";
 
-type Step = "start" | "code" | "profile" | "staff";
+type Step = "signin" | "start" | "code" | "password" | "staff";
+/** create = new account, code = sign in with an e-mail code, reset = forgot password (code, then a new password). */
+type Mode = "create" | "code" | "reset";
 const COOLDOWN = 30;
 const FIELD = "h-11 rounded-lg bg-white px-3 text-base";
+const BTN2 = "h-11 w-full rounded-full border border-input bg-white text-oboya-blue-dark hover:bg-oboya-soft-white";
+const LINK = "inline-flex min-h-11 items-center text-sm text-oboya-blue underline";
 const BTN = "h-11 w-full rounded-full bg-oboya-blue text-white hover:bg-oboya-blue/90";
 const DEFAULT_COUNTRY: Record<string, string> = { "pt-BR": "BR", "zh-CN": "CN", es: "ES", en: "US" };
 
@@ -30,28 +36,27 @@ const post = (url: string, body: unknown) =>
 
 export type LoginFlags = { password: boolean; google: boolean; microsoft: boolean };
 
-const INVITE_NEXT = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?account\/invite\//;
+const CHECKOUT_NEXT = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?checkout(?:[/?#]|$)/;
 
 export function LoginFlow({
   next, initialStaffError, flags, onDone, headingAs: H = "h1",
 }: { next: string; initialStaffError: boolean; flags: LoginFlags; onDone?: () => void; headingAs?: "h1" | "h2" }) {
   const t = useTranslations("account");
   const locale = useLocale();
+  const router = useRouter();
   const marketCountry = useShopOptional()?.countryCode;
-  // Invitees join an existing company: the light step only collects name/phone.
-  const isInvite = INVITE_NEXT.test(next);
-  const [step, setStep] = useState<Step>(initialStaffError ? "staff" : "start");
-  const [country, setCountry] = useState(() => {
-    const m = marketCountry && !isAllCountries(marketCountry) ? marketCountry.toUpperCase() : "";
-    return WORLD_COUNTRIES.some((c) => c.code === m) ? m : (DEFAULT_COUNTRY[locale] ?? "US");
-  });
-  const countries = useMemo(() => {
-    let names: Intl.DisplayNames | null = null;
-    try { names = new Intl.DisplayNames([locale], { type: "region" }); } catch { /* fallback to English names */ }
-    return WORLD_COUNTRIES
-      .map((c) => ({ code: c.code, name: names?.of(c.code) ?? c.name }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale));
-  }, [locale]);
+  // Inside checkout the buyer stays put: CompletenessCard collects whatever is missing.
+  const inCheckout = CHECKOUT_NEXT.test(next);
+  const [step, setStep] = useState<Step>(initialStaffError ? "staff" : flags.password ? "signin" : "start");
+  const [mode, setMode] = useState<Mode>(flags.password ? "create" : "code");
+  const [password, setPassword] = useState("");
+  const [created, setCreated] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  // false during SSR and hydration, true after: keeps the first client render identical to the server's.
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const market = mounted && marketCountry && !isAllCountries(marketCountry) ? marketCountry.toUpperCase() : "";
+  const country = picked ?? (WORLD_COUNTRIES.some((c) => c.code === market) ? market : (DEFAULT_COUNTRY[locale] ?? "US"));
+  const setCountry = setPicked;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [token, setToken] = useState<string | null>(null);
@@ -60,13 +65,6 @@ export function LoginFlow({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [fullName, setFullName] = useState("");
-  const [accountType, setAccountType] = useState<"company" | "individual">("company");
-  const [legalName, setLegalName] = useState("");
-  const [phone, setPhone] = useState("");
-
-  const rule = getCountryRule(country);
-  const phoneExample = rule.dialCode ? `${rule.dialCode} ...` : "+1 555 0100";
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -80,6 +78,75 @@ export function LoginFlow({
     onDone();
   };
 
+  const goto = (s: Step, m?: Mode) => {
+    setError(null);
+    setNotice(null);
+    setToken(null);
+    setCaptchaKey((k) => k + 1);
+    if (m) setMode(m);
+    setStep(s);
+  };
+  /** Registration is finished on the profile page (password, name, phone, company), not inside the login flow. */
+  const setup = () => {
+    onDone?.();
+    router.push(`/account/profile?setup=1&next=${encodeURIComponent(next)}` as "/account/profile");
+  };
+  async function afterAuth(isNew: boolean, hasPassword: boolean) {
+    if (inCheckout) return finish();
+    if (isNew || (flags.password && !hasPassword)) return setup();
+    // Returning customer: only send to setup while the registration is still incomplete.
+    const me = await fetch("/api/account/me", { cache: "no-store", credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    return me?.completeness?.complete === false ? setup() : finish();
+  }
+
+  async function signIn() {
+    setError(null);
+    const addr = email.trim().toLowerCase();
+    if (!isValidEmail(addr)) return setError(t("login.errors.email"));
+    if (!password) return setError(t("login.errors.passwordRequired"));
+    if (TURNSTILE_SITE_KEY && !token) return setError(t("login.captchaRequired"));
+    setBusy(true);
+    try {
+      const res = await post("/api/account/auth/password/sign-in", { email: addr, password, locale, ...(token ? { captchaToken: token } : {}) });
+      if (res.status === 409) return setStep("staff");
+      if (res.status === 429) return setError(t("login.errors.rateLimited"));
+      if (!res.ok) return setError(res.status === 401 ? t("login.errors.invalidCredentials") : t("login.errors.generic"));
+      const data = (await res.json().catch(() => ({}))) as { created?: boolean };
+      setPassword("");
+      await afterAuth(!!data.created, true);
+    } catch {
+      setError(t("login.errors.generic"));
+    } finally {
+      setToken(null);
+      setCaptchaKey((k) => k + 1);
+      setBusy(false);
+    }
+  }
+
+  async function savePassword() {
+    setError(null);
+    if ([...password].length < PASSWORD_MIN_LENGTH) return setError(t("password.errors.tooShort", { min: PASSWORD_MIN_LENGTH }));
+    setBusy(true);
+    try {
+      const res = await post("/api/account/auth/password/change", { password });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; reason?: string };
+      if (res.ok) {
+        setPassword("");
+        return afterAuth(created, true);
+      }
+      if (res.status === 429) return setError(t("password.errors.rateLimited"));
+      if (body.error === "reauth_required") return setError(t("login.errors.reauth"));
+      if (body.error === "weakPassword") {
+        return setError(body.reason === "breached" ? t("password.errors.breached") : body.reason === "tooLong" ? t("password.errors.tooLong") : t("password.errors.tooShort", { min: PASSWORD_MIN_LENGTH }));
+      }
+      setError(t("password.errors.generic"));
+    } catch {
+      setError(t("password.errors.generic"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function sendCode() {
     setError(null);
     setNotice(null);
@@ -91,7 +158,7 @@ export function LoginFlow({
     try {
       const { error: err } = await createClient().auth.signInWithOtp({
         email: addr,
-        options: { shouldCreateUser: true, ...(token ? { captchaToken: token } : {}) },
+        options: { shouldCreateUser: true, data: { locale }, ...(token ? { captchaToken: token } : {}) },
       });
       if (err) {
         setError(err.status === 429 ? t("login.errors.rateLimited") : t("login.errors.send"));
@@ -112,21 +179,26 @@ export function LoginFlow({
   async function verify() {
     setError(null);
     const digits = code.replace(/\D/g, "");
-    if (digits.length !== 6) return setError(t("login.errors.code"));
+    if (digits.length < 6 || digits.length > 8) return setError(t("login.errors.code"));
     setBusy(true);
     try {
       const supabase = createClient();
-      const { error: err } = await supabase.auth.verifyOtp({ email, token: digits, type: "email" });
+      const { data: verified, error: err } = await supabase.auth.verifyOtp({ email, token: digits, type: "email" });
       if (err) return setError(err.status === 429 ? t("login.errors.rateLimited") : t("login.errors.invalidCode"));
+      // Keep the OTP email language in sync with the site language for the next code.
+      if (verified.user?.user_metadata?.locale !== locale) await supabase.auth.updateUser({ data: { locale } }).catch(() => {});
       const res = await post("/api/account/bootstrap", { country, locale });
       if (res.status === 409) {
         await supabase.auth.signOut();
         return setStep("staff");
       }
       if (!res.ok) return setError(t("login.errors.auth"));
-      const data = (await res.json()) as { created?: boolean };
-      if (data.created) setStep("profile");
-      else finish();
+      const data = (await res.json()) as { created?: boolean; hasPassword?: boolean };
+      setCreated(!!data.created);
+      setCode("");
+      // Only the forgot-password flow asks for a new password here; new accounts set theirs on the profile page.
+      if (flags.password && mode === "reset") setStep("password");
+      else await afterAuth(!!data.created, !!data.hasPassword);
     } catch {
       setError(t("login.errors.generic"));
     } finally {
@@ -141,28 +213,31 @@ export function LoginFlow({
     setNotice(t("login.resent"));
   }
 
-  async function saveProfile() {
-    setError(null);
-    if (!fullName.trim()) return setError(t("login.profile.errors.fullName"));
-    if (!isInvite && accountType === "company" && !legalName.trim()) return setError(t("login.profile.errors.companyName"));
-    setBusy(true);
-    try {
-      const res = isInvite
-        ? await fetch("/api/account/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fullName, phone }) })
-        : await post("/api/account/company", { fullName, accountType, legalName, phone });
-      if (res.ok || res.status === 409) return finish();
-      const body = (await res.json().catch(() => ({}))) as { field?: string; fields?: string[] };
-      setError(body.field === "phone" || body.fields?.includes("phone") ? t("login.profile.errors.phone", { example: phoneExample }) : t("login.profile.errors.generic"));
-    } catch {
-      setError(t("login.profile.errors.generic"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const card = "mx-auto w-full max-w-md rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)] sm:p-8";
   const err = error && (
     <p role="alert" className="text-sm font-medium text-oboya-orange">{error}</p>
+  );
+
+  const strength = passwordStrength(password);
+  const back = !onDone && (
+    <Link href="/shop" className="inline-flex min-h-11 items-center gap-1 text-sm text-oboya-blue-dark/70 hover:text-oboya-blue">
+      <ArrowLeft className="size-4" aria-hidden /> {t("login.back")}
+    </Link>
+  );
+  const emailField = (
+    <div className="space-y-1.5">
+      <Label htmlFor="acc-email">{t("login.email")}</Label>
+      <Input
+        id="acc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+        required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("login.emailPlaceholder")} className={FIELD}
+      />
+    </div>
+  );
+  const privacy = (
+    <p className="text-xs text-oboya-blue-dark/60">
+      {t("login.privacy")}{" "}
+      <Link href="/privacy" className="underline">{t("login.privacyLink")}</Link>
+    </p>
   );
 
   return (
@@ -179,53 +254,56 @@ export function LoginFlow({
         </div>
       )}
 
-      {step === "start" && (
-        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
-          {!onDone && (
-            <Link href="/shop" className="inline-flex min-h-11 items-center gap-1 text-sm text-oboya-blue-dark/70 hover:text-oboya-blue">
-              <ArrowLeft className="size-4" aria-hidden /> {t("login.back")}
-            </Link>
-          )}
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.title")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.lead")}</p>
-          <div className="space-y-1.5">
-            <Label htmlFor="acc-country">{t("login.country")}</Label>
-            <select
-              id="acc-country"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              autoComplete="country"
-              className={`${FIELD} w-full border border-input`}
-            >
-              {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-            </select>
-            <p className="text-xs text-oboya-blue-dark/60">{t("login.countryHint")}</p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="acc-email">{t("login.email")}</Label>
-            <Input
-              id="acc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-              required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("login.emailPlaceholder")} className={FIELD}
-            />
-          </div>
+      {step === "signin" && (
+        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void signIn(); }}>
+          {back}
+          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.signInTitle")}</H>
+          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.signInLead")}</p>
+          {emailField}
+          <PasswordField id="acc-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="current-password" />
+          <button type="button" className={LINK} onClick={() => goto("start", "reset")}>{t("login.forgot")}</button>
           <Turnstile onToken={setToken} resetKey={captchaKey} />
           {err}
-          <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.sending") : t("login.sendCode")}</Button>
+          <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.signingIn") : t("login.signIn")}</Button>
+          <Button type="button" variant="outline" className={BTN2} onClick={() => goto("start", "create")}>{t("login.createAccount")}</Button>
           {(flags.google || flags.microsoft) && (
             <>
               <p className="text-center text-xs text-oboya-blue-dark/60">{t("login.or")}</p>
               <OAuthButtons flags={flags} next={next} />
             </>
           )}
-          {flags.password && (
-            <Link href={{ pathname: "/account/login/password", query: { next } }} className="inline-flex min-h-11 items-center text-sm text-oboya-blue underline">
-              {t("login.usePassword")}
-            </Link>
+          <button type="button" className={LINK} onClick={() => goto("start", "code")}>{t("login.useCode")}</button>
+          {privacy}
+        </form>
+      )}
+
+      {step === "start" && (
+        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void sendCode(); }}>
+          {flags.password ? (
+            <button type="button" className={`${LINK} gap-1 text-oboya-blue-dark/70`} onClick={() => goto("signin")}>
+              <ArrowLeft className="size-4" aria-hidden /> {t("login.backToSignIn")}
+            </button>
+          ) : back}
+          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t(flags.password ? `login.start.${mode}.title` : "login.title")}</H>
+          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t(flags.password ? `login.start.${mode}.lead` : "login.lead")}</p>
+          {(mode === "create" || !flags.password) && (
+            <div className="space-y-1.5">
+              <Label htmlFor="acc-country">{t("login.country")}</Label>
+              <CountryCombobox id="acc-country" value={country} onChange={setCountry} label={t("login.country")} />
+              <p className="text-xs text-oboya-blue-dark/60">{t("login.countryHint")}</p>
+            </div>
           )}
-          <p className="text-xs text-oboya-blue-dark/60">
-            {t("login.privacy")}{" "}
-            <Link href="/privacy" className="underline">{t("login.privacyLink")}</Link>
-          </p>
+          {emailField}
+          <Turnstile onToken={setToken} resetKey={captchaKey} />
+          {err}
+          <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.sending") : t("login.sendCode")}</Button>
+          {!flags.password && (flags.google || flags.microsoft) && (
+            <>
+              <p className="text-center text-xs text-oboya-blue-dark/60">{t("login.or")}</p>
+              <OAuthButtons flags={flags} next={next} />
+            </>
+          )}
+          {privacy}
         </form>
       )}
 
@@ -245,7 +323,7 @@ export function LoginFlow({
           <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.verifying") : t("login.verify")}</Button>
           <Turnstile onToken={setToken} resetKey={captchaKey} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onClick={() => { setStep("start"); setCode(""); setError(null); }} className="min-h-11 text-sm text-oboya-blue underline">
+            <button type="button" onClick={() => { goto("start"); setCode(""); }} className="min-h-11 text-sm text-oboya-blue underline">
               {t("login.edit")}
             </button>
             <button type="button" onClick={() => void resend()} disabled={cooldown > 0 || busy} className="min-h-11 text-sm text-oboya-blue underline disabled:text-oboya-blue-dark/50 disabled:no-underline">
@@ -255,41 +333,20 @@ export function LoginFlow({
         </form>
       )}
 
-      {step === "profile" && (
-        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void saveProfile(); }}>
-          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.profile.title")}</H>
-          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.profile.lead")}</p>
-          <div className="space-y-1.5">
-            <Label htmlFor="acc-name">{t("login.profile.fullName")}</Label>
-            <Input id="acc-name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={FIELD} />
-          </div>
-          {!isInvite && rule.accountTypes.length > 1 && (
-            <fieldset className="space-y-1.5">
-              <legend className="text-sm font-medium">{t("login.profile.buyingAs")}</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(["company", "individual"] as const).map((v) => (
-                  <label key={v} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm ${accountType === v ? "border-oboya-blue bg-oboya-soft-white" : "border-input"}`}>
-                    <input type="radio" name="acc-type" checked={accountType === v} onChange={() => setAccountType(v)} className="accent-[var(--oboya-blue)]" />
-                    {t(`login.profile.${v}`)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          {!isInvite && accountType === "company" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="acc-company">{t("login.profile.companyName")}</Label>
-              <Input id="acc-company" autoComplete="organization" value={legalName} onChange={(e) => setLegalName(e.target.value)} className={FIELD} />
-            </div>
-          )}
-          <div className="space-y-1.5">
-            <Label htmlFor="acc-phone">{t("login.profile.phone")}</Label>
-            <Input id="acc-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={phoneExample} className={FIELD} />
-            <p className="text-xs text-oboya-blue-dark/60">{t("login.profile.phoneHint", { example: phoneExample })}</p>
-          </div>
+      {step === "password" && (
+        <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void savePassword(); }}>
+          <H className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("login.newPassword.resetTitle")}</H>
+          <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("login.newPassword.lead")}</p>
+          <PasswordField id="acc-new-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="new-password" autoFocus>
+            <p className="text-xs text-oboya-blue-dark/60">{t("password.hint", { min: PASSWORD_MIN_LENGTH })}</p>
+            {password && (
+              <p role="status" className={`text-xs font-medium ${strength === "short" ? "text-oboya-orange" : "text-oboya-green"}`}>
+                {t(`login.newPassword.strength.${strength}`, { min: PASSWORD_MIN_LENGTH })}
+              </p>
+            )}
+          </PasswordField>
           {err}
-          <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.profile.saving") : t("login.profile.continue")}</Button>
-          <button type="button" onClick={finish} className="min-h-11 w-full text-sm text-oboya-blue underline">{t("login.profile.skip")}</button>
+          <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.newPassword.saving") : t("login.newPassword.save")}</Button>
         </form>
       )}
     </div>

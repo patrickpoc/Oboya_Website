@@ -48,7 +48,7 @@ export function NotificationsForm({ notifyMessages, marketingOptIn }: { notifyMe
         <div>
           <p className="text-sm font-medium text-oboya-blue-dark">{t("notifications.marketing")}</p>
           <p className="text-xs text-oboya-blue-dark/60">
-            {t("notifications.marketingHint")} <Link href="/account/privacy" className="underline">{t("notifications.marketingLink")}</Link>
+            {t("notifications.marketingHint")} <Link href="/account/profile#privacy" className="underline">{t("notifications.marketingLink")}</Link>
           </p>
         </div>
         <span className="mt-0.5 text-xs font-medium text-oboya-blue-dark/60" >{marketingOptIn ? t("notifications.on") : t("notifications.off")}</span>

@@ -81,5 +81,6 @@
       "phone": "Ingresa un teléfono válido, por ejemplo {example}.",
       "generic": "No pudimos guardar tus datos. Inténtalo de nuevo."
     }
-  }
+  },
+  "passwordLink": "Crea una contraseña para iniciar sesión más rápido"
 }
