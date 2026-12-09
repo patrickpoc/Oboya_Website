@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ImageField } from "@/components/admin/media/ImageField";
@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/select";
 import {
   SHOP_CONFIG_PAGE_SIZES,
+  SHOP_CONFIG_QUOTE_REMINDER_RANGE,
+  SHOP_CONFIG_QUOTE_VALIDITY_RANGE,
   SHOP_CONFIG_RFQ_FIELD_KEYS,
   SHOP_HOME_MAX_BANNERS,
   SHOP_HOME_MAX_TRUST_ITEMS,
@@ -143,6 +145,21 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
     });
   };
 
+  // Free typing in a draft; clamp to the allowed range on blur (the server clamps on save too).
+  const [draft, setDraft] = useState<Partial<Record<"quoteValidityDays" | "quoteReminderDays", string>>>({});
+  const commitRfqNumber = (key: "quoteValidityDays" | "quoteReminderDays") => {
+    const raw = draft[key];
+    if (raw === undefined) return;
+    const range =
+      key === "quoteValidityDays"
+        ? SHOP_CONFIG_QUOTE_VALIDITY_RANGE
+        : SHOP_CONFIG_QUOTE_REMINDER_RANGE;
+    const n = Math.round(Number(raw));
+    const clamped = raw.trim() !== "" && Number.isFinite(n) ? Math.min(range.max, Math.max(range.min, n)) : range.min;
+    patch({ rfq: { ...value.rfq, [key]: clamped } });
+    setDraft((d) => ({ ...d, [key]: undefined }));
+  };
+
   return (
     <div className="space-y-4">
       <Card>
@@ -246,6 +263,50 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
             />
             {t("rfqEnabled")}
           </label>
+
+          <div className="space-y-3 rounded-lg border border-border/60 p-4">
+            <p className="text-sm font-medium text-oboya-blue-dark">{t("accountsSection")}</p>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={value.rfq.requireAccount}
+                disabled={!value.rfq.enabled}
+                onCheckedChange={(checked) =>
+                  patch({ rfq: { ...value.rfq, requireAccount: checked === true } })
+                }
+              />
+              {t("requireAccount")}
+            </label>
+            <p className="text-xs text-muted-foreground">{t("requireAccountHint")}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="quote-validity-days">{t("quoteValidityDays")}</Label>
+                <Input
+                  id="quote-validity-days"
+                  type="number"
+                  inputMode="numeric"
+                  min={SHOP_CONFIG_QUOTE_VALIDITY_RANGE.min}
+                  max={SHOP_CONFIG_QUOTE_VALIDITY_RANGE.max}
+                  value={draft.quoteValidityDays ?? value.rfq.quoteValidityDays}
+                  onChange={(e) => setDraft((d) => ({ ...d, quoteValidityDays: e.target.value }))}
+                  onBlur={() => commitRfqNumber("quoteValidityDays")}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="quote-reminder-days">{t("quoteReminderDays")}</Label>
+                <Input
+                  id="quote-reminder-days"
+                  type="number"
+                  inputMode="numeric"
+                  min={SHOP_CONFIG_QUOTE_REMINDER_RANGE.min}
+                  max={SHOP_CONFIG_QUOTE_REMINDER_RANGE.max}
+                  value={draft.quoteReminderDays ?? value.rfq.quoteReminderDays}
+                  onChange={(e) => setDraft((d) => ({ ...d, quoteReminderDays: e.target.value }))}
+                  onBlur={() => commitRfqNumber("quoteReminderDays")}
+                />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("quoteDaysHint")}</p>
+          </div>
 
           <div className="space-y-2">
             <p className="text-sm font-medium text-oboya-blue-dark">{t("rfqFields")}</p>

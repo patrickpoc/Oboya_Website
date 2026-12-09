@@ -72,6 +72,14 @@ export function normalizeDoc(raw: unknown): AccessControlDoc {
     if (!matrix[roleId]) matrix[roleId] = structuredClone(row);
   }
 
+  // Modules added after the doc was saved: system roles get their default; stored values win.
+  for (const roleId of Object.keys(fallback.matrix)) {
+    const row = matrix[roleId] as Record<string, unknown>;
+    for (const m of CMS_MODULES) {
+      if (!(m in row)) row[m] = structuredClone(fallback.matrix[roleId][m] ?? "none");
+    }
+  }
+
   // Super admin always full on every module.
   matrix.super_admin = Object.fromEntries(
     CMS_MODULES.map((m) => [m, "full" as const])

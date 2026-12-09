@@ -47,5 +47,39 @@
   "partialTotal": "Total parcial estimado",
   "subtotalPriced": "Subtotal ({count, plural, one {# artículo con precio} other {# artículos con precio}})",
   "unavailableInCurrency": "No disponible en {currency}",
-  "unavailableBlock": "Elimine los artículos no disponibles en {currency} para enviar su solicitud."
+  "unavailableBlock": "Elimine los artículos no disponibles en {currency} para enviar su solicitud.",
+  "gateTitle": "Inicia sesión para enviar tu solicitud",
+  "gateLead": "Tu cotización queda guardada aquí. Inicia sesión o crea una cuenta con un código de un solo uso y volverás directo a ella.",
+  "accountLoading": "Verificando tu cuenta…",
+  "accountUnavailable": "No pudimos verificar tu cuenta en este momento. Recarga la página.",
+  "trackOrder": "Dar seguimiento a esta solicitud",
+  "complete": {
+    "title": "Completa tus datos para enviar la solicitud",
+    "lead": "Aún necesitamos lo siguiente para tu país:",
+    "fields": {
+      "country": "País",
+      "fullName": "Nombre completo",
+      "phone": "Teléfono",
+      "accountType": "Tipo de cuenta",
+      "legalName": "Razón social",
+      "billingAddress": "Dirección de facturación",
+      "document": "Documento de la empresa"
+    },
+    "fullName": "Nombre completo",
+    "buyingAs": "Comprando como",
+    "company": "Empresa",
+    "individual": "Persona natural",
+    "legalName": "Razón social",
+    "phone": "Teléfono",
+    "save": "Guardar y continuar",
+    "saving": "Guardando…",
+    "goToCompany": "Completar documentos y dirección",
+    "afterSave": "Tu cotización se conserva mientras haces esto.",
+    "errors": {
+      "fullName": "Ingresa tu nombre completo.",
+      "legalName": "Ingresa la razón social.",
+      "phone": "Ingresa un teléfono válido, por ejemplo {example}.",
+      "generic": "No pudimos guardar tus datos. Inténtalo de nuevo."
+    }
+  }
 }

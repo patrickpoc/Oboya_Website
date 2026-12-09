@@ -215,7 +215,17 @@
     "viewAll": "View all in {category}",
     "subcategories": "Subcategories",
     "menuHint": "Browse categories and subcategories",
-    "close": "Close"
+    "close": "Close",
+    "account": {
+      "label": "Account",
+      "signIn": "Sign in / create account",
+      "completeProfile": "Complete your profile",
+      "orders": "My orders",
+      "company": "Company",
+      "profile": "Profile",
+      "signOut": "Sign out",
+      "labelWithCount": "Account, {count, plural, one {# order needs action} other {# orders need action}}"
+    }
   },
   "search": {
     "suggestionsLabel": "Search suggestions",

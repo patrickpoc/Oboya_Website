@@ -15,6 +15,26 @@
     {
       "path": "/api/cron/crm-sync",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/email-outbox",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/customer-quotes-expiry",
+      "schedule": "15 * * * *"
+    },
+    {
+      "path": "/api/cron/customer-completeness-reminder",
+      "schedule": "45 * * * *"
+    },
+    {
+      "path": "/api/cron/purge-customer-invites",
+      "schedule": "20 4 * * *"
+    },
+    {
+      "path": "/api/cron/purge-email-outbox",
+      "schedule": "40 4 * * *"
     }
   ]
 }

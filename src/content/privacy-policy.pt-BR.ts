@@ -3,7 +3,7 @@ import type { LegalSection } from "@/components/legal/LegalDocument";
 export const PRIVACY_HERO_TITLE_PT = "Política de Privacidade";
 export const PRIVACY_HERO_BODY_PT =
   "A Oboya Horticulture respeita a sua privacidade e está comprometida em proteger os dados pessoais que você fornece ao utilizar nossos sites, serviços online, canais de comunicação e plataformas digitais.";
-export const PRIVACY_UPDATED_PT = "20 de outubro de 2026";
+export const PRIVACY_UPDATED_PT = "9 de dezembro de 2026";
 
 export const PRIVACY_SECTIONS_PT: LegalSection[] = [
   {
@@ -101,11 +101,30 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Os processadores nomeados incluem a Vercel, Inc. (hospedagem, entrega e analytics opcional de primeira parte) e a Supabase, Inc. (banco de dados, autenticação e armazenamento de arquivos). Ambos podem tratar dados nos Estados Unidos.",
+        text: "Nossos operadores incluem a Supabase, Inc. (banco de dados, autenticação e armazenamento de arquivos), a Vercel, Inc. (hospedagem, entrega e analytics opcional de primeira parte), a Simply.com A/S (envio de e-mails transacionais, União Europeia) e a Cloudflare, Inc. (proteção antirrobô Turnstile em formulários e login). Supabase e Vercel podem tratar dados nos Estados Unidos.",
+      },
+      { type: "h3", text: "6.1 Contas de clientes e transferência para os Estados Unidos" },
+      {
+        type: "p",
+        text: "Se você criar uma conta de cliente ou solicitar uma cotação, os dados da conta (e-mail, nome, dados da empresa e fiscais, endereços, histórico de cotações e pedidos, mensagens e documentos enviados) são armazenados em banco de dados Supabase hospedado nos Estados Unidos (AWS us-west-2, Oregon). Trata-se de transferência internacional de dados pessoais.",
       },
       {
         type: "p",
-        text: "As transferências internacionais, inclusive para os EUA, são amparadas, quando exigido pelo art. 33 da LGPD, pelas cláusulas contratuais padrão e salvaguardas equivalentes desses provedores.",
+        text: "A transferência se ampara no art. 33, II, da LGPD (cláusulas contratuais padrão e salvaguardas equivalentes) e no Capítulo V do GDPR, por meio das Cláusulas Contratuais Padrão do Adendo de Tratamento de Dados (DPA) da Supabase (https://supabase.com/legal/customer-resources/data-processing-addendum), aplicável ao nosso uso do serviço. A Supabase atua como nossa operadora.",
+      },
+      { type: "h3", text: "6.2 Operadores das contas de clientes" },
+      {
+        type: "ul",
+        items: [
+          "Supabase, Inc. – banco de dados, autenticação e armazenamento de arquivos (Estados Unidos);",
+          "Simply.com A/S – envio de e-mails transacionais, como códigos de acesso e avisos de cotação (União Europeia);",
+          "Vercel, Inc. – hospedagem e entrega (Estados Unidos e rede global de borda);",
+          "Cloudflare, Inc. – proteção antirrobô Turnstile em formulários e login.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Não enviamos e-mails de marketing por esta infraestrutura. Comunicações de marketing só são enviadas mediante seu consentimento específico e registrado, que pode ser revogado a qualquer momento na sua conta.",
       },
     ],
   },
@@ -164,6 +183,10 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
         type: "p",
         text: "Registros de consultas e cotações que não resultem em contrato são retidos por 12 meses a partir do envio e, em seguida, excluídos ou anonimizados.",
       },
+      {
+        type: "p",
+        text: "Dados de conta de cliente são mantidos enquanto a conta estiver ativa. Pedidos, versões de cotação e registros de aceite são retidos por 5 anos após a operação, para cumprir obrigações legais, fiscais e contábeis, mesmo que você exclua a conta; nesse caso seu perfil é anonimizado e o acesso removido.",
+      },
     ],
   },
   {
@@ -175,7 +198,7 @@ export const PRIVACY_SECTIONS_PT: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Para exercer direitos, escreva para o contato de privacidade indicado nesta política. Também é possível apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).",
+        text: "Se você tem conta de cliente, pode baixar uma cópia dos seus dados (JSON) ou excluir a conta em /account/privacy. Para exercer direitos, escreva ao nosso Encarregado (DPO) em info@oboya-horticulture.com ou ao contato de privacidade indicado nesta política. Também é possível apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).",
       },
     ],
   },

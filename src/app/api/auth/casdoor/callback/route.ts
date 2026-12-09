@@ -10,6 +10,7 @@ import {
   provisionCasdoorSession,
   requestCasdoorLink,
 } from "@/lib/cms/server/casdoor.server";
+import { isCustomerEmail } from "@/lib/cms/server/account-identity.server";
 import { safeAdminNext } from "@/lib/security/admin-next";
 import { clientIpFromRequest } from "@/lib/security/client-ip";
 import { checkInMemoryRateLimit } from "@/lib/security/rate-limit";
@@ -241,6 +242,7 @@ export async function GET(request: Request) {
     if (!user || user.id !== linkUserId) return fail("casdoor_oauth_session");
 
     try {
+      if (await isCustomerEmail(profile.email)) return fail("customer_account");
       await requestCasdoorLink(profile, user.id);
     } catch (error) {
       if (error instanceof CasdoorLinkError) {
@@ -264,6 +266,18 @@ export async function GET(request: Request) {
       tokens.id_token,
       secure
     );
+  }
+
+  // Customers and staff stay separate: a customer e-mail never gets an admin session.
+  try {
+    if (await isCustomerEmail(profile.email)) {
+      await supabase.auth.signOut({ scope: "local" });
+      return fail("customer_account");
+    }
+  } catch (error) {
+    console.error("Casdoor identity check failed:", error);
+    await supabase.auth.signOut({ scope: "local" });
+    return fail("casdoor_failed");
   }
 
   let seed;

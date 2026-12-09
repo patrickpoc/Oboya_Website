@@ -6,7 +6,7 @@ import {
   PRIVACY_UPDATED_PT,
 } from "@/content/privacy-policy.pt-BR";
 
-export const PRIVACY_UPDATED = "October 20, 2026";
+export const PRIVACY_UPDATED = "December 9, 2026";
 export const PRIVACY_HERO_TITLE = "Privacy Policy";
 export const PRIVACY_HERO_BODY =
   "Oboya Horticulture respects your privacy and is committed to protecting the personal data and information you provide when using our websites, online services, communication channels, and digital platforms.";
@@ -366,11 +366,30 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Named processors currently include Vercel, Inc. (website hosting, edge delivery, and optional first-party analytics) and Supabase, Inc. (database, authentication, and file storage). Both providers may process data in the United States.",
+        text: "Our processors currently include Supabase, Inc. (database, authentication, and file storage), Vercel, Inc. (website hosting, edge delivery, and optional first-party analytics), Simply.com A/S (transactional email delivery, European Union) and Cloudflare, Inc. (Turnstile bot protection on forms and sign-in). Supabase and Vercel may process data in the United States.",
+      },
+      { type: "h3", text: "6.1 Customer accounts and transfer to the United States" },
+      {
+        type: "p",
+        text: "If you create a customer account or request a quotation, your account data (email address, name, company and tax details, addresses, quotation and order history, messages and uploaded documents) is stored in a Supabase database hosted in the United States (AWS us-west-2, Oregon). This is an international transfer of Personal Data.",
       },
       {
         type: "p",
-        text: "International transfers, including to the United States, are supported where required by LGPD Art. 33 through the providers’ standard contractual clauses and equivalent contractual safeguards.",
+        text: "The transfer is carried out under LGPD Art. 33, II (standard contractual clauses and equivalent contractual safeguards) and Chapter V of the GDPR, through the Standard Contractual Clauses included in Supabase’s Data Processing Addendum (https://supabase.com/legal/customer-resources/data-processing-addendum), which applies to our use of the service. Supabase acts as our processor (operador).",
+      },
+      { type: "h3", text: "6.2 Processors for customer accounts" },
+      {
+        type: "ul",
+        items: [
+          "Supabase, Inc. – database, authentication and file storage (United States);",
+          "Simply.com A/S – delivery of transactional emails such as sign-in codes and quotation notices (European Union);",
+          "Vercel, Inc. – hosting and edge delivery (United States and global edge network);",
+          "Cloudflare, Inc. – Turnstile bot protection on forms and sign-in.",
+        ],
+      },
+      {
+        type: "p",
+        text: "We do not send marketing emails through this infrastructure. Marketing communications are sent only with your separate, recorded consent, which you can withdraw at any time in your account.",
       },
     ],
   },
@@ -494,6 +513,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       },
       {
         type: "p",
+        text: "Customer account data is kept while your account is active. Orders, quotation versions and acceptance records are retained for 5 years after the transaction to meet legal, tax and accounting obligations, even if you delete your account; in that case your profile is anonymized and your sign-in is removed.",
+      },
+      {
+        type: "p",
         text: "When Personal Data is no longer required, we will delete, anonymize, or otherwise securely dispose of it where appropriate and permitted by applicable law.",
       },
     ],
@@ -530,7 +553,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     blocks: [
       {
         type: "p",
-        text: "To exercise applicable privacy rights or ask questions about our processing of Personal Data, contact:",
+        text: "If you have a customer account, you can download a copy of your data (JSON) or delete your account yourself at /account/privacy. For any other request or question about our processing of Personal Data, contact our Data Protection Officer (encarregado) at info@oboya-horticulture.com or:",
       },
       { type: "contact" },
       {

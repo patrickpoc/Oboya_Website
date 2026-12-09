@@ -159,9 +159,16 @@ export default function UsersPage() {
         });
         const data = (await res.json()) as {
           error?: string;
+          code?: string;
           temporaryPassword?: string;
         };
-        if (!res.ok) throw new Error(data.error || t("createFailed"));
+        if (!res.ok) {
+          throw new Error(
+            data.code === "customer_account"
+              ? t("errors.customerAccount")
+              : data.error || t("createFailed")
+          );
+        }
         toast.success(
           data.temporaryPassword
             ? t("createdWithPassword", { password: data.temporaryPassword })

@@ -1,0 +1,765 @@
+{
+  "metaTitle": "Sign in or create account",
+  "metaDescription": "Sign in to your Oboya account with a one-time code. No password needed.",
+  "login": {
+    "back": "Back to shop",
+    "title": "Sign in or create account",
+    "lead": "Enter your e-mail and we will send you a 6-digit code. No password needed.",
+    "country": "Country",
+    "countryHint": "We use it to show the right documents and formats for your market.",
+    "email": "Work e-mail",
+    "emailPlaceholder": "you@company.com",
+    "sendCode": "Send code",
+    "sending": "Sending...",
+    "privacy": "By continuing you accept the privacy notice.",
+    "privacyLink": "Read it",
+    "codeTitle": "Enter the 6-digit code",
+    "codeLead": "If this e-mail can receive messages, a code is on its way to {email}.",
+    "codeLabel": "6-digit code",
+    "verify": "Verify and continue",
+    "verifying": "Verifying...",
+    "edit": "Change e-mail",
+    "resend": "Resend code",
+    "resendIn": "Resend code in {seconds} s",
+    "resent": "A new code was requested.",
+    "captchaRequired": "Please complete the security check.",
+    "errors": {
+      "email": "Enter a valid e-mail address.",
+      "country": "Choose your country.",
+      "code": "Enter the 6-digit code.",
+      "send": "We could not send the code. Please try again in a moment.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "invalidCode": "This code is invalid or has expired. Request a new one.",
+      "generic": "Something went wrong. Please try again.",
+      "auth": "Sign-in could not be completed. Please request a new code."
+    },
+    "profile": {
+      "title": "Almost there",
+      "lead": "Tell us a bit about you. You can add documents and addresses later, before your first quote request.",
+      "fullName": "Your name",
+      "buyingAs": "I am buying as",
+      "company": "A company",
+      "individual": "Myself",
+      "companyName": "Company name",
+      "phone": "Phone (with country code)",
+      "phoneHint": "Example: {example}",
+      "continue": "Continue",
+      "saving": "Saving...",
+      "skip": "Skip for now",
+      "errors": {
+        "fullName": "Enter your name.",
+        "companyName": "Enter the company name.",
+        "phone": "Enter a valid phone number, e.g. {example}.",
+        "generic": "We could not save your details. You can finish this later in your account."
+      }
+    },
+    "or": "or",
+    "usePassword": "Use a password instead",
+    "oauth": {
+      "google": "Continue with Google",
+      "microsoft": "Continue with Microsoft",
+      "error": "We could not start the sign-in. Please try again."
+    }
+  },
+  "staffAccount": {
+    "title": "Team account detected",
+    "body": "This e-mail belongs to an Oboya team account. Use the admin login instead.",
+    "cta": "Go to admin login"
+  },
+  "password": {
+    "metaTitle": "Sign in with password",
+    "securityMetaTitle": "Security",
+    "title": "Sign in with password",
+    "signUpTitle": "Create account with password",
+    "resetTitle": "Reset your password",
+    "lead": "Prefer a one-time code? You can always sign in with e-mail only.",
+    "email": "Work e-mail",
+    "password": "Password",
+    "newPassword": "New password",
+    "hint": "At least {min} characters. Longer is better; a few random words work well.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "signUp": "Create account",
+    "signingUp": "Creating...",
+    "sendReset": "Send reset link",
+    "sending": "Sending...",
+    "toSignUp": "New here? Create an account",
+    "toSignIn": "Already have an account? Sign in",
+    "forgot": "Forgot your password?",
+    "useCode": "Sign in with a code instead",
+    "confirmTitle": "Check your e-mail",
+    "confirmBody": "If this address can be used, we sent a message to continue. Open it to finish.",
+    "resetSent": "If an account exists for this e-mail, a reset link is on its way.",
+    "errors": {
+      "email": "Enter a valid e-mail address.",
+      "country": "Choose your country.",
+      "invalid": "E-mail or password is incorrect.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "tooShort": "Use at least {min} characters.",
+      "tooLong": "This password is too long.",
+      "breached": "This password appeared in a data breach. Choose a different one.",
+      "captcha": "Please complete the security check.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "country": "Country"
+  },
+  "security": {
+    "title": "Security",
+    "lead": "Manage how you sign in.",
+    "passwordTitle": "Password",
+    "passwordLead": "Set or change your password. You can still sign in with an e-mail code.",
+    "save": "Save password",
+    "saving": "Saving...",
+    "saved": "Password updated.",
+    "back": "Back to account"
+  },
+  "nav": {
+    "label": "Account navigation",
+    "overview": "Overview",
+    "orders": "Orders",
+    "company": "Company",
+    "profile": "Profile",
+    "actionBadge": "{count, plural, one {# item needs your action} other {# items need your action}}",
+    "incompleteBadge": "Registration incomplete",
+    "team": "Team",
+    "privacy": "Privacy"
+  },
+  "shell": {
+    "title": "My account",
+    "signedInAs": "Signed in as {name}"
+  },
+  "completeness": {
+    "title": "Complete your registration",
+    "titleCount": "Complete your registration ({count} missing)",
+    "body": "To send quote requests in {country} we still need: {fields}.",
+    "cta": "Complete now",
+    "done": "Your registration is complete.",
+    "fields": {
+      "country": "country",
+      "fullName": "your name",
+      "phone": "phone",
+      "accountType": "account type",
+      "legalName": "company name",
+      "billingAddress": "billing address",
+      "document": "company document"
+    },
+    "backToCheckout": "Back to checkout"
+  },
+  "dashboard": {
+    "metaTitle": "My account",
+    "title": "Hello, {name}",
+    "titleNoName": "Welcome",
+    "lead": "Follow your quote requests, review quotes and keep your company details up to date.",
+    "actionTitle": "Action needed",
+    "actionQuote": "Quote {reference} is ready{validUntil, select, none {} other { · valid until {validUntil}}}",
+    "actionMessages": "{count, plural, one {# new message} other {# new messages}} on {reference}",
+    "review": "Review",
+    "read": "Read",
+    "allClear": "All clear. Nothing needs your attention right now.",
+    "recentTitle": "Recent requests",
+    "seeAll": "See all",
+    "quickTitle": "Quick links",
+    "quick": {
+      "shop": "Browse the shop",
+      "orders": "My requests",
+      "company": "Company & documents",
+      "profile": "Profile & notifications"
+    },
+    "noOrdersTitle": "No requests yet",
+    "noOrdersBody": "Add products to your quote list and send your first request.",
+    "goShop": "Go to the shop"
+  },
+  "orders": {
+    "metaTitle": "My requests",
+    "title": "Requests",
+    "lead": "Quote requests sent from this account and their status.",
+    "tabs": {
+      "orders": "Requests",
+      "history": "History"
+    },
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "open": "Open",
+      "action": "Needs action",
+      "closed": "Closed"
+    },
+    "search": {
+      "label": "Search by reference or SKU",
+      "placeholder": "Reference or SKU",
+      "submit": "Search",
+      "clear": "Clear search"
+    },
+    "count": "{count, plural, =0 {No requests} one {# request} other {# requests}}",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "sent": "Sent {date}",
+    "updated": "Updated {date}",
+    "validUntil": "Valid until {date}",
+    "quoteVersion": "Quote v{version}",
+    "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+    "view": "View request",
+    "empty": {
+      "title": "No requests yet",
+      "body": "Products you add to your quote list and send appear here.",
+      "filtered": "No requests match this filter.",
+      "cta": "Go to the shop",
+      "clearFilters": "Clear filters"
+    },
+    "loadError": "We could not load your requests. Please try again."
+  },
+  "history": {
+    "title": "History",
+    "lead": "Quote requests sent with this e-mail before you had an account. Read-only.",
+    "legacyHint": "Sent before you had an account",
+    "empty": "No earlier requests were found for this e-mail.",
+    "relink": "Look for earlier requests",
+    "relinking": "Looking...",
+    "relinked": "{count, plural, =0 {No new requests found.} one {# request linked.} other {# requests linked.}}",
+    "view": "View details",
+    "detailTitle": "Request {reference}",
+    "yourMessage": "Your message",
+    "itemsTitle": "Items",
+    "quantity": "Qty {quantity}",
+    "status": {
+      "received": "Received",
+      "inReview": "In review",
+      "replied": "Replied",
+      "closedWon": "Closed – won",
+      "closed": "Closed"
+    },
+    "noReference": "No reference",
+    "itemsCount": "{count, plural, one {# item} other {# items}}"
+  },
+  "status": {
+    "submitted": "Received",
+    "under_review": "In review",
+    "quoted": "Quote ready",
+    "revision_requested": "Revision requested",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "in_production": "In production",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "closed": "Closed"
+  },
+  "order": {
+    "metaTitle": "Request {reference}",
+    "back": "All requests",
+    "reference": "Reference",
+    "sentOn": "Sent on {date}",
+    "contact": "Your contact: {name}",
+    "itemsTitle": "Items ({count})",
+    "notesTitle": "Your notes",
+    "qty": "Qty",
+    "sku": "SKU {sku}",
+    "pricePending": "Price on quote",
+    "nextAction": {
+      "quotedTitle": "Your quote is ready",
+      "quotedBody": "Review quote v{version}{validUntil, select, none {} other {, valid until {validUntil}}}. Accept it, ask for changes or decline.",
+      "submittedTitle": "Request received",
+      "submittedBody": "Our team will review your request and get back to you with a quote.",
+      "underReviewTitle": "Under review",
+      "underReviewBody": "{name, select, none {Our team is} other {{name} is}} preparing your quote.",
+      "revisionTitle": "Revision requested",
+      "revisionBody": "We are working on an updated quote.",
+      "acceptedTitle": "Quote accepted",
+      "acceptedBody": "Thank you. Our team will contact you about the next steps.",
+      "expiredTitle": "Quote expired",
+      "expiredBody": "This quote is no longer valid. Send a message and we will refresh it, or request again.",
+      "closedTitle": "Request closed",
+      "closedBody": "This request is closed. You can request the same items again.",
+      "accept": "Accept quote",
+      "decline": "Decline",
+      "requestRevision": "Request changes",
+      "cancel": "Cancel request",
+      "requestAgain": "Request again"
+    },
+    "accept": {
+      "title": "Accept quote v{version}",
+      "body": "By accepting you confirm the quoted items, quantities and conditions for {reference}.",
+      "consent": "I confirm this acceptance on behalf of my company.",
+      "confirm": "Accept quote",
+      "working": "Accepting..."
+    },
+    "decline": {
+      "title": "Decline quote",
+      "body": "Tell us why (optional). This helps us improve future quotes.",
+      "reason": "Reason",
+      "confirm": "Decline quote",
+      "working": "Declining..."
+    },
+    "revision": {
+      "title": "Request changes",
+      "body": "Describe what should change (quantities, items, delivery, terms).",
+      "message": "What should change?",
+      "confirm": "Send request",
+      "working": "Sending..."
+    },
+    "cancelDialog": {
+      "title": "Cancel this request?",
+      "body": "The request {reference} will be cancelled. You can send a new one at any time.",
+      "confirm": "Cancel request",
+      "working": "Cancelling..."
+    },
+    "keep": "Keep",
+    "close": "Close",
+    "timeline": {
+      "title": "Timeline",
+      "by": "by {name}",
+      "system": "Automatic",
+      "current": "Current step",
+      "kinds": {
+        "submitted": "Request sent",
+        "start_review": "Review started",
+        "quote_published": "Quote v{version} published",
+        "request_revision": "Changes requested",
+        "accept": "Quote accepted",
+        "decline": "Quote declined",
+        "cancel": "Request cancelled",
+        "expire": "Quote expired",
+        "expired": "Quote expired",
+        "start_production": "Production started",
+        "ship": "Shipped",
+        "deliver": "Delivered",
+        "close": "Request closed",
+        "other": "Updated"
+      }
+    },
+    "versions": {
+      "title": "Quotes",
+      "empty": "No quote has been published yet.",
+      "version": "Version {version}",
+      "current": "Current",
+      "status": {
+        "published": "Open",
+        "superseded": "Replaced",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "expired": "Expired"
+      },
+      "publishedBy": "Published {date}{name, select, none {} other { by {name}}}",
+      "validUntil": "Valid until {date}",
+      "total": "Total",
+      "download": "Download PDF",
+      "noDocument": "PDF not attached",
+      "note": "Note from our team",
+      "lines": "{count, plural, one {# line} other {# lines}}",
+      "linesLabel": "Quoted items",
+      "onRequest": "On request",
+      "lineSummary": "{quantity} × {unit}"
+    },
+    "messages": {
+      "title": "Messages",
+      "empty": "No messages yet. Write to our team about this request.",
+      "placeholder": "Write a message...",
+      "send": "Send",
+      "sending": "Sending...",
+      "sent": "Message sent.",
+      "you": "You",
+      "team": "Oboya team",
+      "closed": "This request is closed; new messages are disabled.",
+      "readOnly": "Only buyers and administrators can send messages.",
+      "newCount": "{count, plural, one {# new message} other {# new messages}}",
+      "limit": "{count}/5000"
+    },
+    "reorder": {
+      "title": "Request again",
+      "body": "{count, plural, one {# item} other {# items}} can be added to your quote list.",
+      "skipped": "{count, plural, one {# item is} other {# items are}} no longer available and will be skipped.",
+      "cartNotEmpty": "Your quote list already has {count, plural, one {# item} other {# items}}.",
+      "merge": "Add to list",
+      "replace": "Replace list",
+      "confirm": "Add to quote list",
+      "working": "Adding...",
+      "nothing": "None of these items is available any more.",
+      "done": "Items added to your quote list.",
+      "noCountry": "Choose a country in the shop first."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "forbidden": "You do not have permission for this action.",
+      "notFound": "This request was not found.",
+      "quoteExpired": "This quote has expired. Ask our team for a new one.",
+      "invalidTransition": "This action is no longer available. Refresh the page.",
+      "consentRequired": "Please confirm the acceptance.",
+      "messageRequired": "Please describe the changes you need.",
+      "orderClosed": "This request is closed.",
+      "rateLimited": "Too many actions. Please wait a moment and try again."
+    }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "We could not load this page. Please try again.",
+    "retry": "Try again",
+    "home": "Back to my account"
+  },
+  "loading": "Loading your account...",
+  "documents": {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "ie": "State registration (IE)",
+    "ein": "EIN",
+    "resale_certificate": "Resale certificate",
+    "vat": "VAT ID",
+    "uscc": "Unified social credit code (USCC)",
+    "rfc": "RFC",
+    "tax_id": "Tax ID"
+  },
+  "company": {
+    "metaTitle": "Company and tax documents",
+    "title": "Company",
+    "titleIndividual": "Your account",
+    "lead": "Legal details used on your quotes and invoices.",
+    "tabs": {
+      "label": "Company sections",
+      "company": "Details",
+      "addresses": "Addresses",
+      "team": "Team"
+    },
+    "readOnly": "Only owners and admins can edit these details.",
+    "country": "Country",
+    "countryHint": "Change your country in your profile.",
+    "accountType": "Account type",
+    "types": {
+      "company": "Company",
+      "individual": "Individual"
+    },
+    "legalName": "Legal name",
+    "legalNameIndividual": "Full name",
+    "tradeName": "Trade name (optional)",
+    "website": "Website (optional)",
+    "phone": "Company phone",
+    "phoneHint": "Start with the country code, e.g. {example}",
+    "documentsTitle": "Tax documents",
+    "documentsLead": "Required for {country}. Letters and punctuation are formatted for you.",
+    "required": "required",
+    "optional": "optional",
+    "taxIdLabel": "Document name (e.g. VAT, TIN)",
+    "valid": "Valid format",
+    "invalid": "This document does not look right. Check the digits.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Changes saved.",
+    "savedComplete": "Changes saved. Your registration is complete and you can send quote requests.",
+    "stillMissing": "Saved. Still missing: {fields}.",
+    "fieldInvalid": "Check this field.",
+    "create": {
+      "title": "Set up your account",
+      "lead": "Tell us who is buying. You can add documents and addresses next.",
+      "fullName": "Your full name",
+      "submit": "Create account"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "last_owner": "A company must keep at least one owner.",
+      "tax_id_taken": "This tax document is already registered on another account. Contact us if you think this is a mistake.",
+      "team_not_available": "Team members are only available for company accounts.",
+      "conflict": "This entry already exists.",
+      "limit": "You reached the maximum number of saved addresses.",
+      "notFound": "This item no longer exists.",
+      "validation": "Please check the highlighted fields.",
+      "no_company": "Complete your company details first."
+    }
+  },
+  "addresses": {
+    "metaTitle": "Addresses",
+    "title": "Addresses",
+    "lead": "Billing and shipping addresses in the format used in {country}.",
+    "readOnly": "Your role can view addresses but not change them.",
+    "empty": {
+      "title": "No addresses yet",
+      "body": "Add a billing address to be able to send quote requests."
+    },
+    "billingNeeded": "A billing address is required before your first quote request.",
+    "add": "Add address",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this address?",
+    "confirmYes": "Yes, delete",
+    "cancel": "Cancel",
+    "formTitleNew": "New address",
+    "formTitleEdit": "Edit address",
+    "defaultBilling": "Default billing",
+    "defaultShipping": "Default shipping",
+    "kinds": {
+      "billing": "Billing",
+      "shipping": "Shipping",
+      "both": "Billing and shipping"
+    },
+    "fields": {
+      "kind": "Used for",
+      "label": "Label (optional)",
+      "recipientName": "Recipient (optional)",
+      "line1": "Address",
+      "line2": "Complement (optional)",
+      "district": "District",
+      "city": "City",
+      "stateCode": "State",
+      "stateFree": "State / region (optional)",
+      "stateSelect": "Select a state",
+      "postalCode": "Postal code",
+      "phone": "Phone (optional)",
+      "isDefaultBilling": "Use as default billing address",
+      "isDefaultShipping": "Use as default shipping address",
+      "state": "State"
+    },
+    "save": "Save address",
+    "saving": "Saving...",
+    "saved": "Address saved.",
+    "deleted": "Address deleted.",
+    "fieldInvalid": "Check this field.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "last_owner": "A company must keep at least one owner.",
+      "tax_id_taken": "This tax document is already registered on another account. Contact us if you think this is a mistake.",
+      "team_not_available": "Team members are only available for company accounts.",
+      "conflict": "This entry already exists.",
+      "limit": "You reached the maximum number of saved addresses.",
+      "notFound": "This item no longer exists.",
+      "validation": "Please check the highlighted fields.",
+      "no_company": "Complete your company details first."
+    }
+  },
+  "team": {
+    "metaTitle": "Team",
+    "title": "Team",
+    "lead": "People who can use this company account.",
+    "individualNotice": "Team members are only available for company accounts.",
+    "membersTitle": "Members",
+    "you": "You",
+    "since": "Joined {date}",
+    "nameMissing": "No name yet",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "buyer": "Buyer",
+      "viewer": "Viewer"
+    },
+    "roleHelp": {
+      "owner": "Full control, including team and owners.",
+      "admin": "Edits company data and manages the team, except owners.",
+      "buyer": "Sends quote requests, manages addresses and answers quotes.",
+      "viewer": "Read-only access to requests and quotes."
+    },
+    "changeRole": "Role for {name}",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from the company?",
+    "removeYes": "Yes, remove",
+    "cancel": "Cancel",
+    "removed": "Member removed.",
+    "roleChanged": "Role updated.",
+    "invitesTitle": "Pending invitations",
+    "invitesEmpty": "No pending invitations.",
+    "expired": "Expired",
+    "expiresOn": "Expires {date}",
+    "resend": "Resend",
+    "revoke": "Revoke",
+    "resent": "Invitation sent again.",
+    "revoked": "Invitation revoked.",
+    "inviteTitle": "Invite someone",
+    "email": "Work e-mail",
+    "role": "Role",
+    "send": "Send invitation",
+    "sending": "Sending...",
+    "sent": "Invitation sent. It is valid for 7 days.",
+    "emailInvalid": "Enter a valid e-mail address.",
+    "readOnly": "Only owners and admins can manage the team.",
+    "empty": {
+      "title": "You are the only member",
+      "body": "Invite colleagues so they can follow quotes and send requests."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "last_owner": "A company must keep at least one owner.",
+      "tax_id_taken": "This tax document is already registered on another account. Contact us if you think this is a mistake.",
+      "team_not_available": "Team members are only available for company accounts.",
+      "conflict": "This entry already exists.",
+      "limit": "You reached the maximum number of saved addresses.",
+      "notFound": "This item no longer exists.",
+      "validation": "Please check the highlighted fields.",
+      "no_company": "Complete your company details first.",
+      "incompleteCompany": "Complete your company profile (documents and billing address) before inviting people."
+    }
+  },
+  "invite": {
+    "metaTitle": "Company invitation",
+    "title": "Join {company}",
+    "titleNoName": "Join a company",
+    "lead": "You were invited to join as {role}. You are signed in as {email}.",
+    "accept": "Accept invitation",
+    "accepting": "Joining...",
+    "success": "You joined the company.",
+    "goCompany": "Go to company",
+    "states": {
+      "invalid": {
+        "title": "Invitation not found",
+        "body": "This link is not valid. Ask the person who invited you to send a new invitation."
+      },
+      "expired": {
+        "title": "Invitation expired",
+        "body": "Invitations are valid for 7 days. Ask the company owner or admin to send a new one."
+      },
+      "used": {
+        "title": "Invitation already used",
+        "body": "This invitation was already accepted. If it was you, open your account."
+      },
+      "mismatch": {
+        "title": "Wrong e-mail address",
+        "body": "This invitation was sent to {maskedEmail}, but you are signed in with {email}. Sign out and sign in again with the invited address."
+      }
+    },
+    "openAccount": "Open my account",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "last_owner": "A company must keep at least one owner.",
+      "tax_id_taken": "This tax document is already registered on another account. Contact us if you think this is a mistake.",
+      "team_not_available": "Team members are only available for company accounts.",
+      "conflict": "This entry already exists.",
+      "limit": "You reached the maximum number of saved addresses.",
+      "notFound": "This item no longer exists.",
+      "validation": "Please check the highlighted fields.",
+      "no_company": "Complete your company details first."
+    }
+  },
+  "profile": {
+    "metaTitle": "Profile",
+    "title": "Profile and notifications",
+    "lead": "Your personal data, the language of our e-mails and what we notify you about.",
+    "personal": {
+      "title": "Personal data",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "phoneHint": "International format, for example {example}",
+      "phoneBad": "Use the international format with the {dial} calling code.",
+      "country": "Country",
+      "countryHint": "Defines the registration fields and documents we ask for.",
+      "countryChange": "Change country",
+      "countryWarn": "Changing country clears the country-specific documents of companies you own. You will need to fill them in again.",
+      "countryConfirm": "Change country",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Profile saved.",
+      "countrySaved": "Country updated.",
+      "cancel": "Cancel"
+    },
+    "language": {
+      "title": "E-mail language",
+      "lead": "Notifications and order e-mails are sent in this language.",
+      "label": "Language"
+    },
+    "email": {
+      "title": "Sign-in e-mail",
+      "current": "Current e-mail: {email}",
+      "lead": "We send a confirmation link to both your current and your new address. The change applies once both are confirmed, and your other devices are signed out afterwards.",
+      "new": "New e-mail",
+      "submit": "Change e-mail",
+      "sending": "Sending...",
+      "sent": "Check both inboxes and confirm the change. Until then you keep signing in with your current e-mail."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "lead": "Choose which e-mails we send about your orders.",
+      "orderUpdates": "Order updates",
+      "orderUpdatesHint": "Quotes, status changes, quote expiry reminders and confirmations. Required for the service, always on.",
+      "messages": "Messages from our team",
+      "messagesHint": "E-mail when our sales team writes to you about an order.",
+      "marketing": "News and offers",
+      "marketingHint": "Optional, off by default. Manage it in Privacy.",
+      "marketingLink": "Manage in Privacy",
+      "on": "On",
+      "off": "Off"
+    },
+    "links": {
+      "security": "Password and sign-in providers",
+      "privacy": "Privacy, data export and account deletion"
+    },
+    "errors": {
+      "validation": "Please check the highlighted fields.",
+      "rateLimited": "Too many attempts. Try again later.",
+      "same_email": "That is already your e-mail.",
+      "generic": "We could not save this. Please try again."
+    }
+  },
+  "privacy": {
+    "metaTitle": "Privacy",
+    "title": "Privacy and your data",
+    "lead": "See where your data lives, manage consents, download a copy or delete your account.",
+    "version": "Privacy notice version {version}",
+    "policyLink": "Read the privacy policy",
+    "consent": {
+      "title": "Consents",
+      "lead": "Account and quote processing is based on the contract with you and needs no extra consent.",
+      "marketing": "Send me news and offers by e-mail",
+      "marketingHint": "Optional and off by default. This is never sent with order e-mails and you can withdraw it at any time.",
+      "since": "Given on {date} (notice {version})",
+      "off": "Not given",
+      "save": "Save preference",
+      "saving": "Saving...",
+      "saved": "Preference saved.",
+      "error": "We could not save your preference."
+    },
+    "hosting": {
+      "title": "Where your data lives",
+      "body": "Your data is stored with Supabase in the United States (AWS us-west-2, Oregon). This international transfer relies on LGPD art. 33, II and GDPR chapter V (standard contractual clauses in Supabase's data processing addendum).",
+      "dpa": "Data processing addendum"
+    },
+    "processors": {
+      "title": "Who processes it for us",
+      "supabase": "Database, sign-in and file storage (United States).",
+      "simply": "Transactional e-mail and sign-in codes (Denmark, EU).",
+      "cloudflare": "Bot protection on sign-in and quote forms.",
+      "vercel": "Website hosting.",
+      "crm": "Our sales CRM, receives quote requests."
+    },
+    "dpo": {
+      "title": "Data protection officer",
+      "body": "For requests that are not available here, write to our data protection officer:"
+    },
+    "export": {
+      "title": "Download your data",
+      "lead": "A JSON file with your profile, company, addresses, orders, quotes, messages, quote history and consents. It leaves out internal staff notes and other people's e-mails. You can export once every 24 hours.",
+      "button": "Download JSON",
+      "preparing": "Preparing...",
+      "done": "Your export was downloaded.",
+      "limit": "You already exported in the last 24 hours. Try again tomorrow.",
+      "error": "We could not prepare your export."
+    },
+    "delete": {
+      "title": "Delete account",
+      "lead": "This removes your personal profile and sign-in. It cannot be undone.",
+      "retention": "Orders, quotes and acceptances are kept for 5 years as required by law, without your personal profile. Teams you own with no orders are deleted. Queued e-mails to you are cancelled.",
+      "confirmLabel": "Type your e-mail ({email}) to confirm",
+      "button": "Delete my account",
+      "deleting": "Deleting...",
+      "confirm": "Delete permanently",
+      "cancel": "Cancel",
+      "done": "Your account was deleted.",
+      "errors": {
+        "email_mismatch": "The e-mail does not match your account.",
+        "reauth_required": "For your safety, sign in again and come back here within 15 minutes.",
+        "last_owner": "You are the last owner of a team that still has members. Transfer ownership or remove the members first.",
+        "rateLimited": "Too many attempts. Try again later.",
+        "generic": "We could not delete the account. Please try again or contact the data protection officer."
+      },
+      "reauth": "Sign in again"
+    }
+  },
+  "reconsent": {
+    "title": "We updated our privacy notice",
+    "body": "Version {version} explains international transfers and our processors. Please review it and accept to confirm you are aware.",
+    "review": "Review notice",
+    "accept": "I accept",
+    "accepting": "Saving...",
+    "error": "We could not save this. Please try again."
+  }
+}

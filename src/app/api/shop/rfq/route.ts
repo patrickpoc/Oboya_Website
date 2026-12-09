@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
-import { addQuoteSubmissionWithReference } from "@/lib/cms/server/forms.server";
+import { addQuoteSubmissionWithReference, nextQuoteReference } from "@/lib/cms/server/forms.server";
+import { requireCustomerApi } from "@/lib/account/dal.server";
+import { loadCheckoutSnapshot, pickAddress } from "@/lib/account/checkout.server";
+import { COUNTRY_RULE_VERSION } from "@/lib/account/countries/registry";
+import { enqueueEmail } from "@/lib/email/enqueue.server";
+import { notifyStaffRfqReceived } from "@/lib/email/staff-notify.server";
+import { isSameOrigin, readBoundedJson } from "@/lib/security/public-request";
+import { verifyTurnstile } from "@/lib/security/turnstile.server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { scheduleCrmForward } from "@/lib/crm/forward.server";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { readProducts } from "@/lib/cms/server/products.server";
@@ -34,6 +42,7 @@ const NAME_MAX = 120;
 const PHONE_MAX = 32;
 const MESSAGE_MAX = 500;
 const ITEMS_MAX = 50;
+const BODY_MAX_BYTES = 64 * 1024;
 
 function asString(value: unknown): string {
   return String(value ?? "").trim();
@@ -50,15 +59,51 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Quote requests are disabled" }, { status: 403 });
     }
 
-    const body = (await request.json()) as Record<string, unknown>;
+    // requireAccount on: identity comes from the session/profile, never from the client payload.
+    const accountMode = shopConfig.rfq.requireAccount === true;
+    let customer: Awaited<ReturnType<typeof requireCustomerApi>> & { ok: true } | null = null;
+    let snapshot: Awaited<ReturnType<typeof loadCheckoutSnapshot>> | null = null;
+    let body: Record<string, unknown>;
+    if (accountMode) {
+      if (!isSupabaseConfigured()) {
+        return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
+      }
+      if (!isSameOrigin(request)) {
+        return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      }
+      const auth = await requireCustomerApi();
+      if (!auth.ok) {
+        return NextResponse.json({ error: auth.error }, { status: auth.status });
+      }
+      const read = await readBoundedJson(request, BODY_MAX_BYTES);
+      if (!read.ok) {
+        return NextResponse.json({ error: "Invalid body" }, { status: read.status });
+      }
+      body = (read.body ?? {}) as Record<string, unknown>;
+      if (!(await verifyTurnstile(body.captchaToken, clientIpFromRequest(request)))) {
+        return NextResponse.json({ error: "captcha_failed" }, { status: 400 });
+      }
+      snapshot = await loadCheckoutSnapshot(auth.user.id, auth.profile);
+      if (!snapshot.completeness.complete || !snapshot.company) {
+        return NextResponse.json(
+          { error: "profile_incomplete", missing: snapshot.completeness.missing },
+          { status: 400 }
+        );
+      }
+      customer = auth;
+    } else {
+      body = (await request.json()) as Record<string, unknown>;
+    }
 
-    const company = asString(body.company);
-    const contactName = asString(body.contactName);
-    const email = asString(body.email);
-    const phone = asString(body.phone);
-    const country = asString(body.country);
-    const countryCode = asString(body.countryCode);
-    const currency = asString(body.currency);
+    const company = customer ? snapshot!.company!.legalName : asString(body.company);
+    const contactName = customer ? (customer.profile.fullName ?? "") : asString(body.contactName);
+    const email = customer ? (customer.user.email ?? "") : asString(body.email);
+    const phone = customer ? (customer.profile.phoneE164 ?? "") : asString(body.phone);
+    // Account mode: the market is the company's country (snapshot), never the client's; currency is still validated
+    // against that market below.
+    const country = customer ? "" : asString(body.country);
+    const countryCode = customer ? snapshot!.company!.countryCode : asString(body.countryCode);
+    const currency = asString(body.currency) || (customer ? (snapshot!.company!.defaultCurrency ?? "") : "");
     const message = asString(body.message);
     const officeIdRaw = asString(body.officeId);
     const officeId = officeIdRaw || null;
@@ -281,7 +326,7 @@ export async function POST(request: Request) {
 
     const { pricedTotal: estimatedTotal, pendingCount, pricing } =
       summarizeQuoteLines(validatedItems);
-    const { entry, referenceId } = await addQuoteSubmissionWithReference(countryCode, {
+    const submissionData = {
       company,
       contactName,
       email,
@@ -301,7 +346,84 @@ export async function POST(request: Request) {
       privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
       acceptedAt: new Date().toISOString(),
       meta: { ipHash, ...sanitizeLeadContext(body.context) },
-    });
+    };
+
+    let referenceId: string;
+    let entry: { id: string; type: "quote"; data: Record<string, unknown>; createdAt: string };
+    let orderId: string | null = null;
+    if (customer && snapshot) {
+      const db = createServiceClient();
+      type Created = { order_id: string; submission_id: string; reference: string };
+      let created = null as Created | null;
+      let lastError = "";
+      for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
+        const reference = await nextQuoteReference(countryCode);
+        const { data, error } = await db.rpc("customer_create_order", {
+          p: {
+            user_id: customer.user.id,
+            company_id: snapshot.company!.id,
+            reference,
+            currency,
+            country_rule_version: COUNTRY_RULE_VERSION,
+            contact: { name: contactName, email, phone },
+            billing_address: pickAddress(snapshot.addresses, "billing"),
+            shipping_address: pickAddress(snapshot.addresses, "shipping"),
+            notes: message,
+            submission_data: { ...submissionData, customerId: customer.user.id, companyId: snapshot.company!.id },
+            items: validatedItems.map((item) => ({
+              sku: item.sku,
+              name: item.name,
+              quantity: item.quantity,
+              unit_price: item.unitPrice,
+              currency,
+              meta: {
+                productId: item.productId,
+                variantId: item.variantId,
+                variantColor: item.variantColor,
+                saleMode: item.saleMode,
+                image: item.image,
+              },
+            })),
+          },
+        });
+        if (!error) {
+          created = data as typeof created;
+        } else {
+          lastError = error.message ?? "";
+          if (/company_not_active/.test(lastError)) {
+            return NextResponse.json({ error: "company_blocked" }, { status: 403 });
+          }
+          if (/forbidden|42501/.test(lastError) || error.code === "42501") {
+            return NextResponse.json({ error: "forbidden" }, { status: 403 });
+          }
+          if (!/duplicate key|23505|unique/i.test(lastError)) throw new Error(lastError);
+        }
+      }
+      const done = created as Created | null;
+      if (!done) throw new Error(lastError || "Could not allocate quote reference");
+      referenceId = done.reference;
+      orderId = done.order_id;
+      entry = {
+        id: done.submission_id,
+        type: "quote",
+        data: { ...submissionData, referenceId },
+        createdAt: new Date().toISOString(),
+      };
+      const orderPath = `/account/orders/${orderId}`;
+      await enqueueEmail({
+        to: email,
+        template: "rfqReceived",
+        params: { reference: referenceId, path: orderPath },
+        locale: customer.profile.locale,
+        toUserId: customer.user.id,
+        dedupeKey: `rfqReceived:${orderId}`,
+      });
+      await notifyStaffRfqReceived({ id: orderId, reference: referenceId });
+    } else {
+      const saved = await addQuoteSubmissionWithReference(countryCode, submissionData);
+      referenceId = saved.referenceId;
+      entry = saved.entry as unknown as typeof entry;
+    }
     try {
       scheduleCrmForward(entry);
     } catch (error) {
@@ -310,6 +432,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       referenceId,
+      orderId,
       ok: true,
       estimatedTotal: pricing === "quote_only" ? null : estimatedTotal,
       pricing,

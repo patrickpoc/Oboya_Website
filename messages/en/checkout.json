@@ -47,5 +47,39 @@
   "partialTotal": "Estimated partial total",
   "subtotalPriced": "Subtotal ({count, plural, one {# priced item} other {# priced items}})",
   "unavailableInCurrency": "Not available in {currency}",
-  "unavailableBlock": "Remove the items not available in {currency} to send your request."
+  "unavailableBlock": "Remove the items not available in {currency} to send your request.",
+  "gateTitle": "Sign in to send your request",
+  "gateLead": "Your quotation stays here. Sign in or create an account with a one-time code and you will come right back to it.",
+  "accountLoading": "Checking your account…",
+  "accountUnavailable": "We could not check your account right now. Please reload the page.",
+  "trackOrder": "Track this request",
+  "complete": {
+    "title": "Complete your details to send the request",
+    "lead": "We still need the following for your country:",
+    "fields": {
+      "country": "Country",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "accountType": "Account type",
+      "legalName": "Company name",
+      "billingAddress": "Billing address",
+      "document": "Company document"
+    },
+    "fullName": "Full name",
+    "buyingAs": "Buying as",
+    "company": "Company",
+    "individual": "Individual",
+    "legalName": "Company name",
+    "phone": "Phone",
+    "save": "Save and continue",
+    "saving": "Saving…",
+    "goToCompany": "Complete documents and address",
+    "afterSave": "Your quotation is kept while you do this.",
+    "errors": {
+      "fullName": "Enter your full name.",
+      "legalName": "Enter your company name.",
+      "phone": "Enter a valid phone number, for example {example}.",
+      "generic": "We could not save your details. Please try again."
+    }
+  }
 }

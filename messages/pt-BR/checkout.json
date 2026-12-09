@@ -47,5 +47,39 @@
   "partialTotal": "Total parcial estimado",
   "subtotalPriced": "Subtotal ({count, plural, one {# item com preço} other {# itens com preço}})",
   "unavailableInCurrency": "Indisponível em {currency}",
-  "unavailableBlock": "Remova os itens indisponíveis em {currency} para enviar sua solicitação."
+  "unavailableBlock": "Remova os itens indisponíveis em {currency} para enviar sua solicitação.",
+  "gateTitle": "Entre para enviar sua solicitação",
+  "gateLead": "Sua cotação fica guardada aqui. Entre ou crie uma conta com um código de uso único e você voltará direto para ela.",
+  "accountLoading": "Verificando sua conta…",
+  "accountUnavailable": "Não foi possível verificar sua conta agora. Recarregue a página.",
+  "trackOrder": "Acompanhar esta solicitação",
+  "complete": {
+    "title": "Complete seus dados para enviar a solicitação",
+    "lead": "Ainda precisamos do seguinte para o seu país:",
+    "fields": {
+      "country": "País",
+      "fullName": "Nome completo",
+      "phone": "Telefone",
+      "accountType": "Tipo de conta",
+      "legalName": "Razão social",
+      "billingAddress": "Endereço de cobrança",
+      "document": "Documento da empresa"
+    },
+    "fullName": "Nome completo",
+    "buyingAs": "Comprando como",
+    "company": "Empresa",
+    "individual": "Pessoa física",
+    "legalName": "Razão social",
+    "phone": "Telefone",
+    "save": "Salvar e continuar",
+    "saving": "Salvando…",
+    "goToCompany": "Completar documentos e endereço",
+    "afterSave": "Sua cotação fica guardada enquanto você faz isso.",
+    "errors": {
+      "fullName": "Informe seu nome completo.",
+      "legalName": "Informe a razão social.",
+      "phone": "Informe um telefone válido, por exemplo {example}.",
+      "generic": "Não foi possível salvar seus dados. Tente novamente."
+    }
+  }
 }

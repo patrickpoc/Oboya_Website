@@ -24,7 +24,7 @@ export function useRfq({
   estimatedTotal: number;
 }) {
   const resetRfqStatus = useCallback(() => {
-    setState((prev) => ({ ...prev, rfqStatus: "idle", rfqReferenceId: null }));
+    setState((prev) => ({ ...prev, rfqStatus: "idle", rfqReferenceId: null, rfqOrderId: null }));
   }, []);
 
   const submitRfq = useCallback(
@@ -91,6 +91,7 @@ export function useRfq({
         });
         const result = (await response.json()) as {
           referenceId?: string;
+          orderId?: string | null;
           error?: string;
         };
         if (!response.ok) {
@@ -101,6 +102,7 @@ export function useRfq({
           ...prev,
           rfqStatus: "success",
           rfqReferenceId: referenceId,
+          rfqOrderId: result.orderId ?? null,
           items: [],
           isQuoteModalOpen: false,
         }));

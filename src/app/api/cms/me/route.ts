@@ -61,7 +61,8 @@ export async function GET() {
     if (!user) {
       user = await getOrCreateProfileForAuthUser(
         authUser.id,
-        authUser.email ?? ""
+        authUser.email ?? "",
+        authUser.app_metadata?.account_type
       );
     }
 

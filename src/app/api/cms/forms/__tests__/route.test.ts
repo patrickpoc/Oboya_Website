@@ -45,3 +45,39 @@ describe("POST /api/cms/forms CRM forwarding", () => {
     expect(await res.json()).toEqual({ ok: true, id: "sub-1" });
   });
 });
+
+describe("PATCH /api/cms/forms linked orders", () => {
+  const patch = async (body: unknown, rows: unknown[]) => {
+    vi.resetModules();
+    vi.doMock("@/lib/cms/server/forms.server", () => ({
+      readFormSubmissions: async () => rows,
+      updateFormSubmissions: async (ids: string[]) => ids.map((id) => ({ id })),
+      logFormActivities: async () => undefined,
+    }));
+    const { cmsGuard } = await import("@/lib/cms/server/require-cms-auth");
+    vi.mocked(cmsGuard).mockResolvedValue({ user: { id: "u", name: "U" } } as never);
+    const { PATCH } = await import("../route");
+    return PATCH(new Request("http://x/api/cms/forms", { method: "PATCH", body: JSON.stringify(body) }));
+  };
+
+  it("rejects status changes for order-linked submissions with 409", async () => {
+    const res = await patch({ id: "a", status: "replied" }, [{ id: "a", data: { customerOrderId: "o1" } }]);
+    expect(res.status).toBe(409);
+  });
+
+  it("still allows non-status edits and unlinked status changes", async () => {
+    expect((await patch({ id: "a", read: true }, [{ id: "a", data: { customerOrderId: "o1" } }])).status).toBe(200);
+    expect((await patch({ id: "b", status: "replied" }, [{ id: "b", data: {} }])).status).toBe(200);
+  });
+
+  it("bulk status change skips linked ids, applies the rest and reports skipped", async () => {
+    const res = await patch({ ids: ["a", "b"], status: "replied" }, [
+      { id: "a", data: { customerOrderId: "o1" } },
+      { id: "b", data: {} },
+    ]);
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { items: { id: string }[]; skipped: number };
+    expect(json.skipped).toBe(1);
+    expect(json.items.map((i) => i.id)).toEqual(["b"]);
+  });
+});

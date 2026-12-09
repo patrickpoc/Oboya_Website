@@ -1,0 +1,74 @@
+import { expect, test, type Page } from "./fixtures";
+
+const locales = ["en", "pt-BR", "es", "zh-CN"] as const;
+const cart = { countryCode: "US", currency: "USD", items: [{ productId: "SKU-001", quantity: 1 }] };
+
+async function noPageOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+}
+
+/**
+ * The offline harness has no Supabase, so /account/login (server resolves the session) cannot render
+ * outside the staff_account branch. The same LoginFlow is mounted by the checkout gate, which only needs
+ * a mocked /api/account/me, so the flow is exercised there.
+ */
+async function openGate(page: Page, locale = "en") {
+  await page.addInitScript((c) => localStorage.setItem("oboya-shop-quote", JSON.stringify(c)), cart);
+  await page.route("**/api/account/me", (route) =>
+    route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: { password: false, google: false, microsoft: false } } })
+  );
+  await page.goto(`/${locale}/checkout`, { waitUntil: "domcontentloaded" });
+  const email = page.locator("form input[autocomplete='email'], form input[type='email']").first();
+  await expect(email).toBeVisible();
+  return email;
+}
+
+test.describe("account login (offline harness: Supabase unconfigured)", () => {
+  for (const locale of locales) {
+    test(`${locale} gate renders country and e-mail step without overflow at 390px`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openGate(page, locale);
+      await expect(page.locator("#checkout-gate-title")).toBeVisible();
+      await expect(page.locator("select, [role='combobox']").first()).toBeVisible();
+      await expect(page.locator('input[type="password"]')).toHaveCount(0);
+      await noPageOverflow(page);
+    });
+  }
+
+  test("invalid e-mail shows a validation error", async ({ page }) => {
+    const email = await openGate(page);
+    await email.fill("not-an-email");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await expect(page.getByText("Enter a valid e-mail address.")).toBeVisible();
+  });
+
+  test("valid e-mail with Supabase unavailable shows the send error and stays on the first step", async ({ page }) => {
+    const email = await openGate(page);
+    await email.fill("buyer@example.com");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await expect(page.getByText("We could not send the code. Please try again in a moment.")).toBeVisible();
+    await expect(page.getByLabel("6-digit code")).toHaveCount(0);
+  });
+
+  test("login page renders the e-mail step offline", async ({ page }) => {
+    await page.goto("/en/account/login", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("input[type='email']").first()).toBeVisible();
+  });
+
+  test("?error=staff_account shows the team account notice with an admin link", async ({ page }) => {
+    await page.goto("/en/account/login?error=staff_account", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Team account detected")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to admin login" })).toHaveAttribute("href", /\/admin\/login/);
+  });
+
+  test("password and OAuth are off by default", async ({ page, request }) => {
+    await openGate(page);
+    await expect(page.getByRole("link", { name: "Use a password instead" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Continue with (Google|Microsoft)/ })).toHaveCount(0);
+    for (const path of ["sign-in", "sign-up", "reset", "change"]) {
+      const r = await request.post(`/api/account/auth/password/${path}`, { data: {} });
+      expect(r.status(), path).toBe(404);
+    }
+  });
+});

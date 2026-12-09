@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, ClipboardCheck, Inbox, Package, Timer } from "lucide-react";
+import { ChevronRight, ClipboardCheck, ClipboardList, Inbox, Package, Timer } from "lucide-react";
 import { StatCard } from "@/components/admin/dashboard/StatCard";
 import { EntityAvatar } from "@/components/admin/common/EntityAvatar";
 import { FilterTabs } from "@/components/admin/common/FilterBar";
@@ -50,9 +50,11 @@ export function DashboardOverview() {
   const canForms = can("forms", "view");
   const canApprovals = can("dashboard", "view");
   const canMarketplace = can("marketplace", "view");
+  const canOrders = can("customers", "view");
   const [leadCounts, setLeadCounts] = useState<{ unread: number; open: number } | null>(null);
   const [review, setReview] = useState<number | null>(null);
   const [products, setProducts] = useState<number | null>(null);
+  const [orders, setOrders] = useState<number | null>(null);
   const [recent, setRecent] = useState<Record<RecentKind, RecentList> | null>(null);
   const [tab, setTab] = useState<RecentKind>("contact");
 
@@ -82,8 +84,13 @@ export function DashboardOverview() {
         if (!signal.aborted) setProducts(data?.unitStats?.active ?? 0);
       });
     }
+    if (canOrders) {
+      void getJson<{ action?: number }>("/api/cms/orders/count", signal).then((data) => {
+        if (!signal.aborted) setOrders(data?.action ?? 0);
+      });
+    }
     return () => controller.abort();
-  }, [canForms, canApprovals, canMarketplace]);
+  }, [canForms, canApprovals, canMarketplace, canOrders]);
 
   const recentItems = recent ?? { contact: { items: [], total: 0 }, quote: { items: [], total: 0 } };
   const overdue = [...recentItems.contact.items, ...recentItems.quote.items].filter(
@@ -103,6 +110,11 @@ export function DashboardOverview() {
               icon={Timer}
             />
           </>
+        ) : null}
+        {canOrders ? (
+          <Link href="/admin/orders?status=action" className="block rounded-xl focus-visible:ring-2 focus-visible:ring-oboya-blue">
+            <StatCard title={t("statOrdersAction")} value={orders ?? PLACEHOLDER} icon={ClipboardList} />
+          </Link>
         ) : null}
         {canApprovals ? (
           <StatCard title={t("statPendingApprovals")} value={review ?? PLACEHOLDER} icon={ClipboardCheck} />

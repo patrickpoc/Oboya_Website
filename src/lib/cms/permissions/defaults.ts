@@ -47,6 +47,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: EDIT,
     settings: EDIT,
     analytics: VIEW,
+    customers: FULL,
     audit_logs: VIEW,
   },
   ceo: {
@@ -62,6 +63,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: VIEW,
     settings: VIEW,
     analytics: VIEW,
+    customers: FULL,
     audit_logs: VIEW,
   },
   cfo: {
@@ -77,6 +79,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: VIEW,
     settings: VIEW,
     analytics: VIEW,
+    customers: VIEW,
     audit_logs: VIEW,
   },
   cto: {
@@ -92,6 +95,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: EDIT,
     settings: FULL,
     analytics: VIEW,
+    customers: VIEW,
     audit_logs: VIEW,
   },
   content_manager: {
@@ -107,6 +111,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   marketplace_manager: {
@@ -122,6 +127,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   sales_manager: {
@@ -137,6 +143,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: EDIT,
     audit_logs: NONE,
   },
   hr_manager: {
@@ -152,6 +159,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   content_analyst: {
@@ -167,6 +175,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   marketplace_analyst: {
@@ -182,6 +191,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   sales_analyst: {
@@ -197,6 +207,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: DRAFT,
     audit_logs: NONE,
   },
   hr_analyst: {
@@ -212,6 +223,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: NONE,
   },
   recruiter: {
@@ -227,6 +239,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: NONE,
     analytics: NONE,
+    customers: NONE,
     audit_logs: NONE,
   },
   viewer: {
@@ -242,6 +255,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     users: NONE,
     settings: VIEW,
     analytics: VIEW,
+    customers: NONE,
     audit_logs: VIEW,
   },
 };

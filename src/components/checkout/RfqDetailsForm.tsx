@@ -45,9 +45,12 @@ function composePhone(dial: string, local: string) {
 export function RfqDetailsForm({
   form,
   onChange,
+  accountMode = false,
 }: {
   form: RfqFormState;
   onChange: (next: RfqFormState) => void;
+  /** Identity comes from the signed-in account: hide company/contact fields. */
+  accountMode?: boolean;
 }) {
   const t = useTranslations("shop");
   const tContact = useTranslations("contact");
@@ -88,7 +91,7 @@ export function RfqDetailsForm({
     <div className="space-y-3 border-t border-border/50 pt-4">
       {TEXT_FIELDS.map((field) => {
         const config = fields[field.key];
-        if (!config.visible) return null;
+        if (accountMode || !config.visible) return null;
         const id = `checkout-rfq-${field.formKey}`;
         return (
           <div key={field.key} className="space-y-1.5">
@@ -109,7 +112,7 @@ export function RfqDetailsForm({
         );
       })}
 
-      {phoneConfig.visible ? (
+      {!accountMode && phoneConfig.visible ? (
         <div className="space-y-1.5">
           <label htmlFor="checkout-rfq-phone" className="text-xs font-medium text-oboya-blue-dark">
             {t("phone")}
@@ -149,7 +152,7 @@ export function RfqDetailsForm({
         </div>
       ) : null}
 
-      {countryConfig.visible ? (
+      {!accountMode && countryConfig.visible ? (
         <div className="space-y-1.5">
           <label
             htmlFor="checkout-rfq-country"

@@ -1,0 +1,84 @@
+{
+  "common": {
+    "greeting": "Hola,",
+    "footer": "Recibes este mensaje por actividad en tu cuenta Oboya. Por tu seguridad, los enlaces requieren que inicies sesión.",
+    "viewOrder": "Ver solicitud",
+    "privacyLink": "Aviso de privacidad",
+    "dpoContact": "Contacto de protección de datos: {dpoEmail}",
+    "brand": "Oboya Horticulture"
+  },
+  "rfqReceived": {
+    "subject": "Recibimos tu solicitud {reference}",
+    "intro": "Recibimos tu solicitud de cotización {reference}. Nuestro equipo la revisará y te responderá pronto.",
+    "cta": "Ver solicitud"
+  },
+  "completeProfile": {
+    "subject": "Completa tu cuenta Oboya",
+    "intro": "Tu cuenta está casi lista. Para solicitar cotizaciones aún necesitamos: {missing}.",
+    "cta": "Completar tu perfil",
+    "fields": {
+      "country": "país",
+      "fullName": "nombre completo",
+      "phone": "teléfono",
+      "accountType": "tipo de cuenta",
+      "legalName": "razón social",
+      "billingAddress": "dirección de facturación",
+      "document": "documentos de la empresa"
+    }
+  },
+  "quoted": {
+    "subject": "Tu cotización {reference} está lista",
+    "intro": "Hay una cotización disponible para la solicitud {reference}{validUntil, select, none {.} other { hasta {validUntil}.}}",
+    "cta": "Revisar cotización"
+  },
+  "expiring": {
+    "subject": "La cotización {reference} vence pronto",
+    "intro": "La cotización de la solicitud {reference} vence el {validUntil}.",
+    "cta": "Revisar cotización"
+  },
+  "message": {
+    "subject": "Nuevo mensaje en {reference}",
+    "intro": "{salesName, select, none {Tienes} other {{salesName} te envió}} un nuevo mensaje en la solicitud {reference}.",
+    "cta": "Leer mensaje"
+  },
+  "digest": {
+    "subject": "{count, plural, one {# actualización} other {# actualizaciones}} en {reference}",
+    "intro": "{count, plural, one {Hay # actualización nueva} other {Hay # actualizaciones nuevas}} en la solicitud {reference}.",
+    "cta": "Ver solicitud"
+  },
+  "accepted": {
+    "subject": "Cotización {reference} aceptada",
+    "intro": "Se registró la decisión sobre la solicitud {reference}. Puedes seguir los próximos pasos en tu cuenta.",
+    "cta": "Ver solicitud"
+  },
+  "invite": {
+    "subject": "Te invitaron a unirte a una empresa en Oboya",
+    "intro": "Te invitaron a unirte a una cuenta de empresa en Oboya. La invitación es válida por 7 días.",
+    "cta": "Aceptar invitación"
+  },
+  "deleted": {
+    "subject": "Tu cuenta Oboya fue eliminada",
+    "intro": "Se completó la eliminación de tu cuenta. Los registros que debemos conservar por ley se retienen únicamente durante el plazo legal.",
+    "cta": "Visitar nuestro sitio web"
+  },
+  "exported": {
+    "subject": "Tu exportación de datos está lista",
+    "intro": "Se solicitó la exportación de tus datos personales y está disponible en tu cuenta.",
+    "cta": "Abrir configuración de privacidad"
+  },
+  "staff_rfq_received": {
+    "subject": "Nueva solicitud de cotización {reference}",
+    "intro": "Un cliente envió la solicitud de cotización {reference}.",
+    "cta": "Abrir en el admin"
+  },
+  "staff_customer_action": {
+    "subject": "{action, select, cancel {El cliente canceló} request_revision {El cliente solicitó una revisión de} accept {El cliente aceptó} decline {El cliente rechazó} other {Acción del cliente en}} {reference}",
+    "intro": "{action, select, cancel {El cliente canceló} request_revision {El cliente solicitó una revisión de la cotización de} accept {El cliente aceptó la cotización de} decline {El cliente rechazó la cotización de} other {El cliente realizó una acción en}} la solicitud {reference}.",
+    "cta": "Abrir en el admin"
+  },
+  "staff_message": {
+    "subject": "Nuevo mensaje del cliente en {reference}",
+    "intro": "Un cliente envió un nuevo mensaje en la solicitud {reference}.",
+    "cta": "Abrir en el admin"
+  }
+}

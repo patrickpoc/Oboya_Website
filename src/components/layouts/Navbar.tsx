@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ShoppingCart } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { ShoppingCart, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -70,6 +71,21 @@ function ShopButton({
   );
 }
 
+const ACCOUNT_ROUTE = /^\/(shop|checkout|account)(\/|$)/;
+
+function AccountButton({ label, className }: { label: string; className: string }) {
+  return (
+    <Link
+      href="/account"
+      aria-label={label}
+      title={label}
+      className={cn("inline-flex size-11 shrink-0 items-center justify-center border transition-colors", className)}
+    >
+      <User className="size-5" aria-hidden />
+    </Link>
+  );
+}
+
 export function Navbar({
   transparent = true,
   persistTransparent = false,
@@ -79,6 +95,7 @@ export function Navbar({
   header,
 }: NavbarProps) {
   const t = useTranslations();
+  const onAccountArea = ACCOUNT_ROUTE.test(usePathname());
   const isScrolled = useScrollPosition(40);
   const pastMarker = usePastTransitionMarker("hero");
   const pastStoryExit = useStoryExitHandoff(storyExitId);
@@ -112,6 +129,14 @@ export function Navbar({
   const showLang = header ? header.showLanguageSwitcher : true;
   const menuLinks = header?.menuLinks;
   const logoSrc = header?.logoImage || undefined;
+
+  /** Shop/checkout/account: shop header owns the quotation icon, so swap the cart for "My account". */
+  const shopSlot = (className: string, variant?: "outline") =>
+    onAccountArea ? (
+      <AccountButton label={t("nav.myAccount")} className={cn("border-transparent", className)} />
+    ) : (
+      shopCta && <ShopButton cta={shopCta} className={className} variant={variant} />
+    );
 
   const menuButton = (tone: "light" | "dark") => (
     <HeroMenuButton
@@ -150,7 +175,7 @@ export function Navbar({
 
         <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
           <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {shopCta && <ShopButton cta={shopCta} className="bg-oboya-blue-dark text-white hover:bg-oboya-blue" />}
+            {shopSlot("bg-oboya-blue-dark text-white hover:bg-oboya-blue")}
             {cta && (
               <ChromeLink
                 href={cta.href}
@@ -166,7 +191,7 @@ export function Navbar({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-            {shopCta && <ShopButton cta={shopCta} className="bg-oboya-blue-dark text-white hover:bg-oboya-blue" />}
+            {shopSlot("bg-oboya-blue-dark text-white hover:bg-oboya-blue")}
             {showLang && <LanguageSwitcher light={false} />}
           </div>
         </div>
@@ -205,7 +230,7 @@ export function Navbar({
 
                 <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
                   <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
+                    {shopSlot(SHOP_LIGHT, "outline")}
                     {cta && (
                       <ChromeLink
                         href={cta.href}
@@ -223,7 +248,7 @@ export function Navbar({
                   </div>
 
                   <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
+                    {shopSlot(SHOP_LIGHT, "outline")}
                     {showLang && <LanguageSwitcher light />}
                   </div>
                 </div>
@@ -275,7 +300,7 @@ export function Navbar({
                 />
                 <div className="min-w-0 justify-self-end">
                   <div className="flex items-center gap-1.5 sm:gap-2">
-                    {shopCta && <ShopButton cta={shopCta} className={SHOP_LIGHT} variant="outline" />}
+                    {shopSlot(SHOP_LIGHT, "outline")}
                     {cta && (
                     <ChromeLink
                       href={cta.href}
@@ -333,7 +358,7 @@ export function Navbar({
         />
 
         <div className="hidden items-center gap-5 justify-self-end lg:flex xl:gap-8">
-          {shopCta && <ShopButton cta={shopCta} className="bg-oboya-green text-white hover:bg-oboya-green/90" />}
+          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green/90")}
           {cta && (
             <ChromeLink
               href={cta.href}
@@ -349,7 +374,7 @@ export function Navbar({
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2 lg:hidden">
-          {shopCta && <ShopButton cta={shopCta} className="bg-oboya-green text-white hover:bg-oboya-green/90" />}
+          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green/90")}
           {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
       </nav>

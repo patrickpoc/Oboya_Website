@@ -4,6 +4,10 @@ import { Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { AccountGate } from "@/components/checkout/AccountGate";
+import { CompletenessCard } from "@/components/checkout/CompletenessCard";
+import { useCheckoutAccount } from "@/components/checkout/useCheckoutAccount";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 import { AddToQuoteDialog } from "@/components/shop/quote/AddToQuoteDialog";
 import { CatalogLoading, RfqError } from "@/components/shop/states/ShopStateViews";
 import { CheckoutSuccessDialog } from "@/components/checkout/CheckoutSuccessDialog";
@@ -67,11 +71,16 @@ export function CheckoutPage({
     submitRfq,
     rfqStatus,
     rfqReferenceId,
+    rfqOrderId,
     resetRfqStatus,
   } = useShop();
   const { data: mapData } = useMapLocations();
   const [form, setForm] = useState<RfqFormState>(EMPTY_FORM);
   const [submittedPricing, setSubmittedPricing] = useState<QuotePricing | undefined>();
+  const requireAccount = shopConfig.rfq.requireAccount === true;
+  const { account, refresh: refreshAccount } = useCheckoutAccount(requireAccount);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const searchParams = useSearchParams();
   const refParam = searchParams.get("ref")?.trim() ?? "";
   const urlReference = /^OBOYA-[A-Z]{2,5}-\d{1,8}$/.test(refParam) ? refParam : null;
@@ -109,18 +118,31 @@ export function CheckoutPage({
     event.preventDefault();
     try {
       setSubmittedPricing(pricing);
-      const referenceId = await submitRfq(form, office?.officeId ?? null);
+      const referenceId = await submitRfq(
+        requireAccount ? { ...form, captchaToken: captchaToken ?? undefined } : form,
+        office?.officeId ?? null
+      );
       setForm(EMPTY_FORM);
       router.replace(`/checkout?ref=${encodeURIComponent(referenceId)}`);
     } catch {
       // rfqStatus is set in ShopContext
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
     }
   };
 
   const hasUnavailable = lineItems.some((item) => item.unavailable);
   const pricedCount = lineItems.filter((item) => item.lineTotal !== null).length;
+  const accountReady =
+    !requireAccount || (account.status === "ready" && account.completeness.complete);
+  const captchaReady = !requireAccount || !TURNSTILE_SITE_KEY || Boolean(captchaToken);
   const canSubmit =
-    shopConfig.rfq.enabled && lineItems.length > 0 && Boolean(currency) && !hasUnavailable;
+    shopConfig.rfq.enabled &&
+    lineItems.length > 0 &&
+    Boolean(currency) &&
+    !hasUnavailable &&
+    accountReady &&
+    captchaReady;
 
   return (
     <section className="bg-oboya-soft-white py-6 md:py-12">
@@ -184,6 +206,18 @@ export function CheckoutPage({
               )}
             </section>
 
+            {requireAccount && shopConfig.rfq.enabled && lineItems.length > 0 && account.status === "signedOut" ? (
+              <AccountGate flags={account.flags} locale={locale} onDone={() => void refreshAccount()} />
+            ) : null}
+            {requireAccount && lineItems.length > 0 && account.status === "ready" && !account.completeness.complete ? (
+              <CompletenessCard
+                missing={account.completeness.missing}
+                countryCode={account.countryCode}
+                hasCompany={account.hasCompany}
+                onSaved={() => void refreshAccount()}
+              />
+            ) : null}
+
             {settings.sections.upsell && lineItems.length > 0 ? (
               <CheckoutUpsell popularProductIds={popularProductIds} />
             ) : null}
@@ -246,7 +280,23 @@ export function CheckoutPage({
                 </div>
               ) : null}
 
-              {canSubmit ? <RfqDetailsForm form={form} onChange={setForm} /> : null}
+              {requireAccount && account.status === "loading" ? (
+                <p className="mt-4 text-sm text-oboya-blue-dark/60" aria-live="polite">{t("accountLoading")}</p>
+              ) : null}
+              {requireAccount && account.status === "unavailable" ? (
+                <p className="mt-4 text-sm text-oboya-orange" role="alert">{t("accountUnavailable")}</p>
+              ) : null}
+
+              {shopConfig.rfq.enabled && lineItems.length > 0 && hasUnavailable === false && accountReady ? (
+                <>
+                  <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} />
+                  {requireAccount ? (
+                    <div className="mt-3">
+                      <Turnstile onToken={setCaptchaToken} resetKey={captchaKey} />
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
 
               <button
                 type="submit"
@@ -285,6 +335,7 @@ export function CheckoutPage({
         }
         confirmationMessage={confirmation || undefined}
         pricing={submittedPricing}
+        orderId={rfqStatus === "success" ? rfqOrderId : null}
         onClose={() => {
           resetRfqStatus();
           router.push("/shop");

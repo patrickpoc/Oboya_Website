@@ -1,0 +1,84 @@
+{
+  "common": {
+    "greeting": "您好，",
+    "footer": "您收到此邮件是因为您的 Oboya 账户有新动态。为了您的安全，链接需要登录后才能打开。",
+    "viewOrder": "查看请求",
+    "privacyLink": "隐私声明",
+    "dpoContact": "数据保护联系方式：{dpoEmail}",
+    "brand": "Oboya Horticulture"
+  },
+  "rfqReceived": {
+    "subject": "我们已收到您的请求 {reference}",
+    "intro": "我们已收到您的报价请求 {reference}，团队将审核并尽快回复您。",
+    "cta": "查看请求"
+  },
+  "completeProfile": {
+    "subject": "完善您的 Oboya 账户",
+    "intro": "您的账户即将就绪。要请求报价，我们还需要：{missing}。",
+    "cta": "完善您的资料",
+    "fields": {
+      "country": "国家/地区",
+      "fullName": "全名",
+      "phone": "电话",
+      "accountType": "账户类型",
+      "legalName": "公司名称",
+      "billingAddress": "账单地址",
+      "document": "公司证件"
+    }
+  },
+  "quoted": {
+    "subject": "您的报价 {reference} 已就绪",
+    "intro": "请求 {reference} 的报价已可查看{validUntil, select, none {。} other {，有效期至 {validUntil}。}}",
+    "cta": "查看报价"
+  },
+  "expiring": {
+    "subject": "报价 {reference} 即将到期",
+    "intro": "请求 {reference} 的报价将于 {validUntil} 到期。",
+    "cta": "查看报价"
+  },
+  "message": {
+    "subject": "{reference} 有新消息",
+    "intro": "{salesName, select, none {您有} other {{salesName} 向您发送了}}一条关于请求 {reference} 的新消息。",
+    "cta": "阅读消息"
+  },
+  "digest": {
+    "subject": "{reference} 有 {count, plural, other {# 条更新}}",
+    "intro": "请求 {reference} 有 {count, plural, other {# 条新更新}}。",
+    "cta": "查看请求"
+  },
+  "accepted": {
+    "subject": "报价 {reference} 已接受",
+    "intro": "请求 {reference} 的决定已记录。您可以在账户中跟进后续步骤。",
+    "cta": "查看请求"
+  },
+  "invite": {
+    "subject": "您被邀请加入 Oboya 上的一家公司",
+    "intro": "您被邀请加入 Oboya 上的公司账户，邀请有效期 7 天。",
+    "cta": "接受邀请"
+  },
+  "deleted": {
+    "subject": "您的 Oboya 账户已删除",
+    "intro": "您的账户删除已完成。依法必须保留的记录仅在法定期限内保留。",
+    "cta": "访问我们的网站"
+  },
+  "exported": {
+    "subject": "您的数据导出已就绪",
+    "intro": "您的个人数据导出已提出请求，可在账户中获取。",
+    "cta": "打开隐私设置"
+  },
+  "staff_rfq_received": {
+    "subject": "新的报价请求 {reference}",
+    "intro": "客户提交了报价请求 {reference}。",
+    "cta": "在后台打开"
+  },
+  "staff_customer_action": {
+    "subject": "{action, select, cancel {客户已取消} request_revision {客户申请修改} accept {客户已接受} decline {客户已拒绝} other {客户操作：}} {reference}",
+    "intro": "{action, select, cancel {客户取消了} request_revision {客户申请修改以下请求的报价：} accept {客户接受了以下请求的报价：} decline {客户拒绝了以下请求的报价：} other {客户对以下请求执行了操作：}}请求 {reference}。",
+    "cta": "在后台打开"
+  },
+  "staff_message": {
+    "subject": "客户在 {reference} 发来新消息",
+    "intro": "客户在请求 {reference} 中发来一条新消息。",
+    "cta": "在后台打开"
+  }
+}

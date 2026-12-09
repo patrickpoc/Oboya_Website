@@ -38,6 +38,7 @@ export type CmsModule =
   | "careers"
   | "media"
   | "forms"
+  | "customers"
   | "users"
   | "settings"
   | "analytics"

@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/middleware";
+import { isCustomerPath, refreshCustomerSession } from "@/lib/supabase/customer-session";
 import { isHostedRuntime } from "@/lib/security/runtime";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -30,6 +31,11 @@ export async function proxy(request: NextRequest) {
     return new NextResponse("Service unavailable", { status: 503 });
   }
 
+  // Customer auth return: the route handler exchanges the code itself; no admin gating here.
+  if (pathname.startsWith("/auth/account")) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   if (
     isSupabaseConfigured() &&
     (pathname.startsWith("/admin") || pathname.startsWith("/auth"))
@@ -41,7 +47,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  return withSecureLocaleCookie(request, intlMiddleware(request));
+  const response = withSecureLocaleCookie(request, intlMiddleware(request));
+  if (isSupabaseConfigured() && isCustomerPath(pathname)) {
+    return refreshCustomerSession(request, response);
+  }
+  return response;
 }
 
 /**

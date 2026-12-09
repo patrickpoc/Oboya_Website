@@ -32,6 +32,8 @@ import solutionsPage from "./solutionsPage.json";
 import innovationPage from "./innovationPage.json";
 import oboyaTerraPage from "./oboyaTerraPage.json";
 import admin from "./admin.json";
+import account from "./account.json";
+import emails from "./emails.json";
 import latestNews from "./latestNews.json";
 
 const messages = {
@@ -69,6 +71,8 @@ const messages = {
   innovationPage,
   oboyaTerraPage,
   admin,
+  account,
+  emails,
   latestNews,
 };
 

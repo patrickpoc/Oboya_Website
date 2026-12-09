@@ -246,6 +246,7 @@ export interface ShopState {
   status: ShopStatus;
   rfqStatus: RfqStatus;
   rfqReferenceId: string | null;
+  rfqOrderId?: string | null;
   visibleCount: number;
 }
 
@@ -261,6 +262,8 @@ export interface RfqPayload {
   officeId: string | null;
   privacyAccepted: boolean;
   marketingOptIn?: boolean;
+  /** Turnstile token; only used when shopConfig.rfq.requireAccount is on. */
+  captchaToken?: string;
   items: {
     productId: string;
     variantId?: string | null;

@@ -9,6 +9,7 @@ import { CountryFlag } from "@/components/ui/country-flag";
 import { useShop } from "@/contexts/ShopContext";
 import { useFavorites } from "@/lib/shop/favorites";
 import { isGlobalMarket } from "@/lib/shop/global-market";
+import { AccountMenu } from "@/components/shop/header/AccountMenu";
 import { CategoriesDrawer, CategoriesPopover } from "@/components/shop/header/CategoriesMenu";
 import { MarketSheet } from "@/components/shop/header/MarketSheet";
 import { ShopSearch } from "@/components/shop/header/ShopSearch";
@@ -160,6 +161,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
           <Badge count={itemCount} />
         </IconButton>
       ) : null}
+      <AccountMenu desktop={isLg} />
     </>
   );
 

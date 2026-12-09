@@ -3,6 +3,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { QuotePricing } from "@/lib/shop/quote-pricing";
+import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,14 +16,18 @@ export function CheckoutSuccessDialog({
   referenceId,
   confirmationMessage,
   pricing,
+  orderId,
   onClose,
 }: {
   referenceId: string | null;
   confirmationMessage?: string;
   pricing?: QuotePricing;
+  /** When set (signed-in flow), links to the order tracking page. */
+  orderId?: string | null;
   onClose: () => void;
 }) {
   const t = useTranslations("shop");
+  const tCheckout = useTranslations("checkout");
 
   return (
     <Dialog
@@ -51,12 +56,23 @@ export function CheckoutSuccessDialog({
             {referenceId}
           </p>
         </div>
+        {orderId ? (
+          <Link
+            href={`/account/orders/${orderId}`}
+            className={buttonVariants({
+              variant: "outline",
+              className: "mt-6 h-11 w-full rounded-full border-oboya-blue text-oboya-blue",
+            })}
+          >
+            {tCheckout("trackOrder")}
+          </Link>
+        ) : null}
         <button
           type="button"
           onClick={onClose}
           className={buttonVariants({
             className:
-              "mt-6 h-11 w-full rounded-full bg-oboya-blue text-white hover:bg-oboya-blue/90",
+              "mt-3 h-11 w-full rounded-full bg-oboya-blue text-white hover:bg-oboya-blue/90",
           })}
         >
           {t("quoteSentClose")}

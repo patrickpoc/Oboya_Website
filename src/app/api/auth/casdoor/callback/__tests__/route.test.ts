@@ -16,6 +16,7 @@ const h = vi.hoisted(() => {
     CasdoorLinkError,
     cookieJar: new Map<string, string>(),
     provisionCasdoorSession: vi.fn(),
+    isCustomerEmail: vi.fn(),
     requestCasdoorLink: vi.fn(),
     verifyCasdoorIdToken: vi.fn(),
     fetchCasdoorProfile: vi.fn(),
@@ -34,6 +35,9 @@ vi.mock("@/lib/cms/server/casdoor.server", () => ({
   CasdoorLinkError: h.CasdoorLinkError,
   provisionCasdoorSession: h.provisionCasdoorSession,
   requestCasdoorLink: h.requestCasdoorLink,
+}));
+vi.mock("@/lib/cms/server/account-identity.server", () => ({
+  isCustomerEmail: h.isCustomerEmail,
 }));
 vi.mock("@/lib/auth/casdoor/id-token", () => ({ verifyCasdoorIdToken: h.verifyCasdoorIdToken }));
 vi.mock("@/lib/auth/casdoor/profile", () => ({ fetchCasdoorProfile: h.fetchCasdoorProfile }));
@@ -76,6 +80,7 @@ describe("GET /api/auth/casdoor/callback", () => {
       new Response(JSON.stringify({ access_token: "at", id_token: "idt" }), { status: 200 })
     );
     vi.stubGlobal("fetch", tokenFetch);
+    h.isCustomerEmail.mockResolvedValue(false);
     h.verifyCasdoorIdToken.mockResolvedValue({ sub: "sub-1" });
     h.fetchCasdoorProfile.mockResolvedValue(profile);
     h.signOut.mockResolvedValue({});
@@ -105,6 +110,15 @@ describe("GET /api/auth/casdoor/callback", () => {
     const { GET } = await import("../route");
     expect(location(await GET(callback()))).toBe("casdoor_oauth_profile");
     expect(h.provisionCasdoorSession).not.toHaveBeenCalled();
+  });
+
+  it("refuses a customer e-mail before provisioning any admin session", async () => {
+    h.isCustomerEmail.mockResolvedValue(true);
+    const { GET } = await import("../route");
+    const res = await GET(callback());
+    expect(location(res)).toBe("customer_account");
+    expect(h.provisionCasdoorSession).not.toHaveBeenCalled();
+    expect(h.verifyOtp).not.toHaveBeenCalled();
   });
 
   it("opens no session while the request is pending", async () => {

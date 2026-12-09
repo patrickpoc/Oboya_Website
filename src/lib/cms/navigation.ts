@@ -15,6 +15,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   History,
+  UsersRound,
 } from "lucide-react";
 import type { CmsModule } from "@/lib/cms/types";
 
@@ -177,6 +178,16 @@ export const adminNavigation: AdminNavItem[] = [
     ],
   },
   {
+    labelKey: "customers",
+    label: "Customers",
+    icon: UsersRound,
+    module: "customers",
+    children: [
+      { labelKey: "customersList", label: "Customers", href: "/admin/customers" },
+      { labelKey: "orders", label: "Orders", href: "/admin/orders" },
+    ],
+  },
+  {
     labelKey: "usersPermissions",
     label: "Users & Permissions",
     icon: Users,
@@ -219,8 +230,10 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "localization", label: "Localization", href: "/admin/settings/localization" },
       { labelKey: "languages", label: "Languages", href: "/admin/settings/languages" },
       { labelKey: "socialNetworks", label: "Social Networks", href: "/admin/settings/social" },
+      { labelKey: "privacySettings", label: "Privacy", href: "/admin/settings/privacy" },
       { labelKey: "integrations", label: "Integrations", href: "/admin/settings/integrations" },
       { labelKey: "emailTemplates", label: "Email Templates", href: "/admin/settings/email-templates" },
+      { labelKey: "emailOutbox", label: "Email outbox", href: "/admin/settings/email-outbox" },
       { labelKey: "analytics", label: "Analytics", href: "/admin/settings/analytics" },
       { labelKey: "backups", label: "Backups", href: "/admin/settings/backups" },
     ],

@@ -8,6 +8,13 @@ vi.mock("@/lib/crm/forward.server", () => ({
   syncPendingCrmBatch: (o: unknown) => sync(o),
 }));
 
+const ordersOn = vi.fn(() => false);
+const syncOrders = vi.fn(async (_n?: unknown) => ({ processed: 1, sent: 1, retried: 0, failed: 0 }));
+vi.mock("@/lib/crm/order-status.server", () => ({
+  isOrderStatusSyncConfigured: () => ordersOn(),
+  syncPendingOrderStatusBatch: (n: unknown) => syncOrders(n),
+}));
+
 const call = async (auth?: string) => {
   const { GET } = await import("../route");
   return GET(new Request("http://x/api/cron/crm-sync", { headers: auth ? { authorization: auth } : {} }));
@@ -17,6 +24,8 @@ beforeEach(() => {
   vi.stubEnv("CRON_SECRET", "c");
   configured.mockReturnValue(true);
   sync.mockClear();
+  syncOrders.mockClear();
+  ordersOn.mockReturnValue(false);
 });
 
 describe("GET /api/cron/crm-sync", () => {
@@ -44,5 +53,18 @@ describe("isValidBearer", () => {
     expect(isValidBearer("Bearer cc", "c")).toBe(false);
     expect(isValidBearer(null, "c")).toBe(false);
     expect(isValidBearer("Bearer ", undefined)).toBe(false);
+  });
+  it("also retries pending order statuses when configured", async () => {
+    ordersOn.mockReturnValue(true);
+    const body = await (await call("Bearer c")).json();
+    expect(body.orders).toEqual({ processed: 1, sent: 1, retried: 0, failed: 0 });
+    expect(syncOrders).toHaveBeenCalledWith(25);
+  });
+  it("runs only the order batch when leads are off", async () => {
+    configured.mockReturnValue(false);
+    ordersOn.mockReturnValue(true);
+    expect((await call("Bearer c")).status).toBe(200);
+    expect(sync).not.toHaveBeenCalled();
+    expect(syncOrders).toHaveBeenCalled();
   });
 });

@@ -122,11 +122,23 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "No valid fields to update" }, { status: 400 });
     }
     const current = await readFormSubmissions();
-    const updated = await applyFormPatch(ids, patch, { id: auth.user.id, name: auth.user.name }, current);
+    // Status of a submission linked to a customer order is owned by the order workflow.
+    let targetIds = ids;
+    if (patch.status) {
+      const linked = new Set(
+        current.filter((row) => ids.includes(row.id) && row.data?.customerOrderId).map((row) => row.id)
+      );
+      targetIds = ids.filter((id) => !linked.has(id));
+      if (linked.size > 0 && targetIds.length === 0) {
+        return NextResponse.json({ error: "Status is managed by the linked order" }, { status: 409 });
+      }
+    }
+    const skipped = ids.length - targetIds.length;
+    const updated = await applyFormPatch(targetIds, patch, { id: auth.user.id, name: auth.user.name }, current);
     if (updated.length === 0) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    return NextResponse.json(ids.length === 1 ? updated[0] : { items: updated });
+    return NextResponse.json(ids.length === 1 ? updated[0] : { items: updated, skipped });
   } catch (error) {
     console.error("Failed to update submission:", error);
     return NextResponse.json(
