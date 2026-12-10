@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Dialog, DialogContent, DialogClose, DialogTitle } from "@/components/ui/dialog";
 import { LoginFlow, type LoginFlags } from "@/components/account/auth/LoginFlow";
+import { AuthTransitionOverlay } from "@/components/account/auth/AuthTransitionOverlay";
 import { refreshAccountSummary } from "@/hooks/useAccountSummary";
 
 const NO_FLAGS: LoginFlags = { password: false, google: false, microsoft: false };
@@ -30,6 +31,8 @@ export function LoginDialog({ open, onClose, next }: { open: boolean; onClose: (
   }, [open, flags]);
 
   return (
+    <>
+    <AuthTransitionOverlay />
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
         showCloseButton={false}
@@ -60,5 +63,6 @@ export function LoginDialog({ open, onClose, next }: { open: boolean; onClose: (
         ) : null}
       </DialogContent>
     </Dialog>
+    </>
   );
 }

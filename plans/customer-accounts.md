@@ -47,7 +47,7 @@ Criar contas de cliente **exclusivas do webshop** (nunca do admin), operação *
 | **C. OAuth Google/Microsoft (construído, flag off)** | Rápido em empresas Google Workspace/M365 | App registration; tela de consentimento |
 | D. Magic link | Simples | Consumido por scanners | 
 
-Flags (server env, lidas em RSC e passadas ao client como props; nunca `NEXT_PUBLIC_`): `ACCOUNT_AUTH_PASSWORD_ENABLED`, `ACCOUNT_AUTH_GOOGLE_ENABLED`, `ACCOUNT_AUTH_MICROSOFT_ENABLED` (`PASSWORD` default **`true`**, os demais `false`). Com flag off: botões/rotas não aparecem **e** os route handlers correspondentes respondem 404. Template Supabase "Magic Link" com `{{ .Token }}`; OTP 10 min; Turnstile nativo do Supabase Auth.
+Flags (server env, lidas em RSC e passadas ao client como props; nunca `NEXT_PUBLIC_`): `ACCOUNT_AUTH_PASSWORD_ENABLED`, `ACCOUNT_AUTH_GOOGLE_ENABLED`, `ACCOUNT_AUTH_MICROSOFT_ENABLED` (`PASSWORD` default **`true`**, os demais `false`). Com flag off: botões/rotas não aparecem **e** os route handlers correspondentes respondem 404. Template Supabase "Magic Link" com `{{ .Token }}`; OTP 10 min; **CAPTCHA do Supabase Auth fica OFF** (exigiria captcha em toda chamada de auth); Turnstile é verificado pelo nosso servidor (`verifyTurnstile`).
 
 ### 2.2 Separação de clientes e admins — **decidido: bloqueio bidirecional**
 Mesmo projeto Supabase e mesma `auth.users`; separação por tabela + regras:
@@ -585,7 +585,7 @@ Namespaces novos `account`, `emails`; alterações em `checkout`, `shop`, `nav`,
 | S7 | Histórico sem vazamento | 404 para submissão não vinculada; projeção sem `meta`/`ipHash`/notas |
 | S8 | `app_metadata` só por service role | grep + teste bootstrap |
 | S9 | Origin check em mutations | unit por rota |
-| S10 | Captcha em OTP e RFQ | Turnstile on; rota sem token → 400 |
+| S10 | Captcha: **Supabase Auth CAPTCHA ON** (Turnstile secret no Supabase); widget Cloudflare **Invisible** (`interaction-only`, sem espaço); **as duas chaves na Vercel obrigatórias** (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`). Nossas rotas só repassam o token ao GoTrue (uso único, sem verificação dupla): `signInWithOtp` (`/api/account/auth/send-code`: criar, código, esqueci a senha, reenviar), `signInWithPassword` (login cliente com widget invisível, login admin, troca de senha admin), `resetPasswordForEmail` (esqueci admin; `redirectTo` de `NEXT_PUBLIC_SITE_URL`). `verifyTurnstile` próprio (hostname + `action`) só no RFQ anônimo. Actions: `send-code`, `account-signin`, `admin-signin`, `admin-forgot`, `admin-password`, `rfq`. Rate limit compartilhado em DB (`bump_rate_limit`) por IP e por e-mail; admin exige perfil `cms_user_profiles` ativo ou `account_type=staff` | Sem token em runtime hospedado → 400 `captcha` sem chamar Supabase; `captcha_failed` do GoTrue → 400 `captcha`; não-staff → signOut local + 401 genérico; limite por e-mail (send-code só e-mail) → 429; resposta uniforme (testes `send-code.test.ts`, `cms/auth/__tests__/routes.test.ts`, `password.test.ts`, `security/__tests__/turnstile.test.ts`, `auth-helpers.test.ts`) |
 | S11 | Rate limits (OTP, bootstrap, RFQ, mensagens 20/h, export 3/dia, relink 5/dia) | unit |
 | S12 | Enumeration-safe | mensagens únicas |
 | S13 | Cookies `HttpOnly; Secure; SameSite=Lax` | Playwright |
@@ -680,7 +680,7 @@ Estimativa: S (≤ ½ dia), M (1–2 dias), L (3–5 dias), XL (> 5 dias).
 - [ ] Vercel env: `EMAIL_PROVIDER=smtp`, `SMTP_HOST=smtp.simply.com`, `SMTP_PORT=587`, `SMTP_USER=noreply@oboya-horticulture.com`, `SMTP_PASSWORD`, `EMAIL_FROM=noreply@oboya-horticulture.com`, `EMAIL_REPLY_TO`, `EMAIL_HOURLY_BUDGET=100`, `EMAIL_BURST_MAX=20`, `CUSTOMER_NOTIFY_STAFF_EMAIL`, `CRON_SECRET`, Turnstile keys, flags de auth `false`.
 - [ ] **Pendente (único item aberto de e-mail):** confirmar com o Simply que SMTP autenticado a partir de IPs externos (Vercel, Supabase) é permitido sem bloqueio e qual é o limite efetivo da conta; teste de envio real a partir de Preview (`/api/cron/email-outbox` com 1 item) e verificação de DKIM/DMARC `pass` no cabeçalho recebido (mail-tester ou Gmail "mostrar original").
 - [x] SPF `v=spf1 include:spf.simply.com -all`, DKIM `simplycom1/2._domainkey`, DMARC `_dmarc` → verificados (2026-12-09).
-- [ ] Migrações M1–M6 aplicadas em produção (lista em `memory/prod-pending-sql.md`); Turnstile ligado no Supabase Auth; "secure email change" on.
+- [ ] Migrações M1–M6 aplicadas em produção (lista em `memory/prod-pending-sql.md`); **CAPTCHA do Supabase Auth DESLIGADO** (Turnstile é verificado pelo nosso servidor; widget Cloudflare em modo "Invisible"); "secure email change" on.
 - [ ] Texto final do aviso de privacidade (nova versão) publicado antes de ligar o gate.
 - [ ] Alertas configurados (falhas de e-mail, fila, cron ausente).
 
@@ -714,7 +714,7 @@ Novas/alteradas chaves em `messages/en/` (`namespace.path`):
 
 ## Acceptance criteria
 - [ ] Anônimo monta carrinho; gate inline (país → OTP → passo leve); `CompletenessCard` bloqueia até completo; RFQ enviado sem perder itens; `customer_orders` + `cms_form_submissions` ligados; CRM `pending`; e-mail `rfqReceived` **enfileirado** (não enviado inline).
-- [ ] `POST /api/shop/rfq`: anônimo → 401; incompleto → 400 `profile_incomplete`; sem Origin → 403; captcha inválido → 400; `requireAccount=false` → fluxo anônimo, sem pedido.
+- [ ] `POST /api/shop/rfq`: anônimo → 401; incompleto → 400 `profile_incomplete`; sem Origin → 403; captcha só no modo anônimo (`requireAccount=false`: inválido → 400 `captcha_failed`); com sessão não há captcha; `requireAccount=false` → fluxo anônimo, sem pedido.
 - [ ] Registro de países: validações server-side; E.164; tipos de conta por país; fallback.
 - [ ] Bloqueio bidirecional em todos os pontos (trigger, Casdoor, `/api/cms/users`, bootstrap).
 - [ ] Cliente em `/admin/login` → `/en/account`; `GET /api/cms/*` → 403; auto-insert em `cms_user_profiles` falha.
@@ -749,7 +749,7 @@ Novas/alteradas chaves em `messages/en/` (`namespace.path`):
 - **Proxy em `/{locale}/account|checkout`:** custo extra de `getUser()`; manter fora do resto do site.
 - **`updateSession` redirect loop:** teste e2e.
 - **Mesmo namespace `account.json`** (T3, 3b, 5a–5c) e `admin.json` (9a–9d) → sequenciais; shop × admin em paralelo.
-- **Dashboard Supabase (não código):** SMTP customizado `login@`, templates, expiração OTP, Turnstile, "secure email change", rate limit de e-mail; registrar em `memory/prod-pending-sql.md`.
+- **Dashboard Supabase (não código):** SMTP customizado `login@`, templates, expiração OTP, CAPTCHA do Supabase **OFF**, "secure email change", rate limit de e-mail; registrar em `memory/prod-pending-sql.md`.
 - **`/shop/checkout/page.tsx` e `/checkout/page.tsx` coexistem:** T4 verifica; não duplicar gate.
 
 ---

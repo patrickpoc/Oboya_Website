@@ -1319,7 +1319,12 @@
     "supabaseMissing": "Supabase não configurado. O desenvolvimento local usa dados mock.",
     "sentNotice": "Se a conta existir, você receberá um e-mail em breve.",
     "passwordsMismatchPeriod": "As senhas não coincidem.",
-    "passwordUpdateFailed": "Falha ao atualizar a senha"
+    "passwordUpdateFailed": "Falha ao atualizar a senha",
+    "captchaRequired": "Conclua a verificação de segurança.",
+    "captchaFailed": "A verificação de segurança falhou. Recarregue a página e tente novamente.",
+    "invalidCredentials": "E-mail ou senha inválidos.",
+    "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
+    "genericError": "Algo deu errado. Tente novamente."
   },
   "dashboard": {
     "title": "Painel",

@@ -43,8 +43,18 @@ describe("POST /api/cms/me/change-password", () => {
 
     const res = await POST(post({ password: "new-password-1", currentPassword: "old-password" }));
     expect(res.status).toBe(200);
-    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@oboya.cc", password: "old-password" });
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@oboya.cc", password: "old-password", options: { captchaToken: undefined } });
     expect(updateUser).toHaveBeenCalledWith({ password: "new-password-1" });
+  });
+
+  it("forwards the Turnstile token and maps a captcha failure", async () => {
+    const { POST } = await import("../route");
+    signInWithPassword.mockResolvedValueOnce({ error: { code: "captcha_failed", message: "captcha protection" } });
+    const res = await POST(post({ password: "new-password-1", currentPassword: "old-password", captchaToken: "tok" }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "captcha" });
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@oboya.cc", password: "old-password", options: { captchaToken: "tok" } });
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it("rejects a wrong current password", async () => {

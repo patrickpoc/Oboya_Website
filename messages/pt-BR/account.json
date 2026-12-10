@@ -50,6 +50,7 @@
     "forgot": "Esqueceu a senha?",
     "signIn": "Entrar",
     "signingIn": "Entrando...",
+    "redirecting": "Entrando na sua conta…",
     "createAccount": "Criar Conta",
     "useCode": "Entrar com um código por e-mail",
     "backToSignIn": "Voltar para Entrar",
@@ -77,7 +78,8 @@
       },
       "save": "Salvar Senha e Continuar",
       "saving": "Salvando..."
-    }
+    },
+    "captchaFailed": "A verificação de segurança falhou. Recarregue a página e tente novamente."
   },
   "staffAccount": {
     "title": "Conta da equipe detectada",

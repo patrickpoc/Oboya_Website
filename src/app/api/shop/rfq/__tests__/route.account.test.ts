@@ -75,10 +75,11 @@ describe("POST /api/shop/rfq with requireAccount on", () => {
     expect((await post(base, { origin: "http://evil.test", host: "localhost" })).status).toBe(403);
   });
 
-  it("rejects a failed captcha", async () => {
-    verifyTurnstile.mockResolvedValueOnce(false);
-    expect((await post(base)).status).toBe(400);
-    expect(rpc).not.toHaveBeenCalled();
+  it("never asks a signed-in account request for a captcha", async () => {
+    verifyTurnstile.mockResolvedValue(false);
+    expect((await post(base)).status).toBe(200);
+    expect(verifyTurnstile).not.toHaveBeenCalled();
+    verifyTurnstile.mockResolvedValue(true);
   });
 
   it("blocks incomplete profiles", async () => {

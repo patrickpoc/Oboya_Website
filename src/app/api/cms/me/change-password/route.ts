@@ -4,12 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getCmsUsers, saveCmsUser } from "@/lib/cms/repositories/users-repository";
 import { isHostedRuntime } from "@/lib/security/runtime";
+import { captchaTokenFor, isCaptchaError } from "@/lib/security/auth-captcha.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       password?: string;
       currentPassword?: string;
+      captchaToken?: string;
     };
     const password = body.password?.trim() ?? "";
     const currentPassword = body.currentPassword?.trim() ?? "";
@@ -59,10 +62,22 @@ export async function POST(request: Request) {
         );
       }
 
+      // The current-password check is a password grant: Supabase Auth CAPTCHA requires a Turnstile token.
+      const captcha = captchaTokenFor(body.captchaToken);
+      if (!captcha.ok) {
+        return NextResponse.json({ error: "captcha" }, { status: 400 });
+      }
+      if (await authRateLimited("cms-change-password-user", user.id, 5, 10 * 60_000)) {
+        return NextResponse.json({ error: "Too many attempts" }, { status: 429 });
+      }
       const { error: verifyError } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: currentPassword,
+        options: { captchaToken: captcha.token },
       });
+      if (isCaptchaError(verifyError)) {
+        return NextResponse.json({ error: "captcha" }, { status: 400 });
+      }
       if (verifyError) {
         return NextResponse.json(
           { error: "Current password is incorrect" },

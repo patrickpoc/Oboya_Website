@@ -8,7 +8,7 @@ import { Container } from "@/components/ui/container";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
-import { createClient } from "@/lib/supabase/client";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toast } from "sonner";
 import { useAdminDocumentTitle } from "@/lib/cms/admin-document-title";
@@ -20,6 +20,8 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,14 +34,33 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/admin/reset-password`,
-    });
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      toast.error(t("captchaRequired"));
+      setLoading(false);
+      return;
+    }
+
+    // Server route: forwards the Turnstile token to Supabase Auth CAPTCHA, rate limits, uniform answer (no enumeration).
+    let status = 0;
+    let body: { error?: string } = {};
+    try {
+      const res = await fetch("/api/cms/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email, ...(captchaToken ? { captchaToken } : {}) }),
+      });
+      status = res.status;
+      body = await res.json().catch(() => ({}));
+    } catch {
+      /* generic error below */
+    }
 
     setLoading(false);
-    if (error) {
-      toast.error(error.message);
+    if (status !== 200) {
+      toast.error(status === 429 ? t("rateLimited") : body.error === "captcha" ? t("captchaFailed") : t("genericError"));
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
       return;
     }
     setSent(true);
@@ -73,6 +94,7 @@ export default function ForgotPasswordPage() {
                 required
               />
             </div>
+            <Turnstile action="admin-forgot" onToken={setCaptchaToken} resetKey={captchaKey} errorText={t("captchaFailed")} />
             <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading ? t("sending") : t("sendResetLink")}
             </Button>

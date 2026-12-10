@@ -1319,7 +1319,12 @@
     "supabaseMissing": "Supabase is not configured. Local development uses mock data.",
     "sentNotice": "If an account exists, you will receive an email shortly.",
     "passwordsMismatchPeriod": "Passwords do not match.",
-    "passwordUpdateFailed": "Failed to update password"
+    "passwordUpdateFailed": "Failed to update password",
+    "captchaRequired": "Please complete the security check.",
+    "captchaFailed": "The security check failed. Reload the page and try again.",
+    "invalidCredentials": "Invalid e-mail or password.",
+    "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+    "genericError": "Something went wrong. Please try again."
   },
   "dashboard": {
     "title": "Dashboard",

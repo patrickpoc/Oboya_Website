@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
+import { accountFail, accountJson } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { markHasPassword, passwordGate } from "@/lib/account/password-api.server";
 import { isRecentLogin } from "@/lib/account/privacy.shared";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   if ("res" in gate) return gate.res;
   const customer = await requireCustomerApi();
   if (!customer.ok) return accountFail(customer.error, customer.status);
-  if (accountRateLimited("pw-change-user", customer.user.id, 5, 60 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("pw-change-user", customer.user.id, 5, 60 * 60_000)) return accountFail("rateLimited", 429);
   if (!isRecentLogin(customer.user.last_sign_in_at)) return accountFail("reauth_required", 403);
   const parsed = schema.safeParse(gate.body);
   if (!parsed.success) return accountFail("validation", 400);

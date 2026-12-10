@@ -50,6 +50,7 @@
     "forgot": "¿Olvidaste tu contraseña?",
     "signIn": "Iniciar Sesión",
     "signingIn": "Iniciando sesión...",
+    "redirecting": "Iniciando tu sesión…",
     "createAccount": "Crear Cuenta",
     "useCode": "Iniciar sesión con un código por correo",
     "backToSignIn": "Volver a Iniciar Sesión",
@@ -77,7 +78,8 @@
       },
       "save": "Guardar Contraseña y Continuar",
       "saving": "Guardando..."
-    }
+    },
+    "captchaFailed": "La verificación de seguridad falló. Recarga la página e inténtalo de nuevo."
   },
   "staffAccount": {
     "title": "Cuenta de equipo detectada",

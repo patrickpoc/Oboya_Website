@@ -50,6 +50,7 @@
     "forgot": "忘记密码?",
     "signIn": "登录",
     "signingIn": "登录中...",
+    "redirecting": "正在为您登录…",
     "createAccount": "创建账户",
     "useCode": "改用邮件验证码登录",
     "backToSignIn": "返回登录",
@@ -77,7 +78,8 @@
       },
       "save": "保存密码并继续",
       "saving": "保存中..."
-    }
+    },
+    "captchaFailed": "安全验证失败。请刷新页面后重试。"
   },
   "staffAccount": {
     "title": "检测到团队账户",

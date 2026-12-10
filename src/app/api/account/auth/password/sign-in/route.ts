@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson } from "@/lib/account/api.server";
 import { bootstrapCustomer, resolveCountry } from "@/lib/account/bootstrap.server";
 import { markHasPassword, passwordGate } from "@/lib/account/password-api.server";
+import { captchaTokenFor, isCaptchaError } from "@/lib/security/auth-captcha.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { isValidEmail } from "@/lib/security/email";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,22 +16,24 @@ const schema = z.object({
   captchaToken: z.string().max(4096).optional(),
 });
 
-/** One generic `invalid` answer for unknown e-mail, wrong password and unconfirmed account. */
+/**
+ * Customer password sign-in. The Turnstile token (invisible widget) is forwarded to Supabase Auth CAPTCHA.
+ * One generic `invalid` answer for unknown e-mail, wrong password and unconfirmed account.
+ */
 export async function POST(request: Request) {
   const gate = await passwordGate(request, "pw-signin", 30);
   if ("res" in gate) return gate.res;
   const parsed = schema.safeParse(gate.body);
   if (!parsed.success) return accountFail("invalid", 401);
-  const { email, password, locale, captchaToken } = parsed.data;
-  if (accountRateLimited("pw-signin-email", email, 8, 10 * 60_000)) return accountFail("rateLimited", 429);
+  const { email, password, locale } = parsed.data;
+  const captcha = captchaTokenFor(parsed.data.captchaToken);
+  if (!captcha.ok) return accountFail("captcha", 400);
+  if (await authRateLimited("pw-signin-email", email, 8, 10 * 60_000)) return accountFail("rateLimited", 429);
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-    ...(captchaToken ? { options: { captchaToken } } : {}),
-  });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captcha.token } });
   if (error?.status === 429) return accountFail("rateLimited", 429);
+  if (isCaptchaError(error)) return accountFail("captcha", 400);
   if (error || !data.user) return accountFail("invalid", 401);
 
   const r = await bootstrapCustomer(supabase, data.user, {
@@ -38,7 +42,7 @@ export async function POST(request: Request) {
     ipKey: accountClientKey(request),
   });
   if (!r.ok) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return accountFail(r.error, r.status);
   }
   // A working password proves one exists: covers passwords set before has_password was tracked.

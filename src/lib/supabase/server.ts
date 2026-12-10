@@ -106,3 +106,11 @@ export function createPublicClient(options?: { tags?: string[] }) {
     },
   });
 }
+
+/** Session-less anon client for server-side auth calls that must not touch cookies (e.g. sending an OTP e-mail). */
+export function createStatelessAuthClient() {
+  const { url, anonKey } = getSupabaseEnv();
+  return createSupabaseClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: "implicit" },
+  });
+}

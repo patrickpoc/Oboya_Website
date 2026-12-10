@@ -1319,7 +1319,12 @@
     "supabaseMissing": "未配置 Supabase。本地开发使用模拟数据。",
     "sentNotice": "若账户存在，您很快会收到邮件。",
     "passwordsMismatchPeriod": "两次密码不一致。",
-    "passwordUpdateFailed": "更新密码失败"
+    "passwordUpdateFailed": "更新密码失败",
+    "captchaRequired": "请完成安全验证。",
+    "captchaFailed": "安全验证失败。请刷新页面后重试。",
+    "invalidCredentials": "电子邮箱或密码无效。",
+    "rateLimited": "尝试次数过多，请稍等几分钟后重试。",
+    "genericError": "出现问题，请重试。"
   },
   "dashboard": {
     "title": "仪表盘",
