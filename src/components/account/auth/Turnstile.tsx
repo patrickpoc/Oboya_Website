@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type TurnstileApi = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -29,10 +29,21 @@ function loadScript(): Promise<void> {
   });
 }
 
-/** Cloudflare Turnstile widget (script tag, no dependency). Renders nothing when the site key is absent. */
-export function Turnstile({ onToken, resetKey }: { onToken: (token: string | null) => void; resetKey: number }) {
+/**
+ * Cloudflare Turnstile widget (script tag, no dependency). Renders nothing when the site key is absent.
+ * Works with Invisible and Managed widgets: `appearance: "interaction-only"` keeps a managed widget hidden unless a
+ * challenge needs the user, and the host reserves no space, so an invisible widget adds no gap to the form.
+ * `errorText` is shown when the challenge fails (network, blocked script, failed verification).
+ */
+/** Per-widget action; the server checks it (RFQ) and it shows up in Cloudflare analytics. */
+export type TurnstileAction = "send-code" | "account-signin" | "admin-signin" | "admin-forgot" | "admin-password" | "rfq";
+
+export function Turnstile({
+  onToken, resetKey, errorText, action,
+}: { onToken: (token: string | null) => void; resetKey: number; errorText?: string; action: TurnstileAction }) {
   const host = useRef<HTMLDivElement>(null);
   const cb = useRef(onToken);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     cb.current = onToken;
   });
@@ -41,24 +52,44 @@ export function Turnstile({ onToken, resetKey }: { onToken: (token: string | nul
     if (!TURNSTILE_SITE_KEY || !host.current) return;
     let id: string | undefined;
     let cancelled = false;
+    const fail = () => {
+      cb.current(null);
+      if (!cancelled) setFailed(true);
+    };
     cb.current(null);
     loadScript()
       .then(() => {
         if (cancelled || !host.current || !window.turnstile) return;
+        setFailed(false);
         id = window.turnstile.render(host.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          callback: (t: string) => cb.current(t),
+          appearance: "interaction-only",
+          action,
+          callback: (t: string) => {
+            setFailed(false);
+            cb.current(t);
+          },
           "expired-callback": () => cb.current(null),
-          "error-callback": () => cb.current(null),
+          "error-callback": () => {
+            fail();
+            return true;
+          },
         });
       })
-      .catch(() => cb.current(null));
+      .catch(fail);
     return () => {
       cancelled = true;
       if (id) window.turnstile?.remove(id);
     };
-  }, [resetKey]);
+  }, [resetKey, action]);
 
   if (!TURNSTILE_SITE_KEY) return null;
-  return <div ref={host} className="min-h-[65px]" />;
+  return (
+    <div className="empty:hidden" data-testid="turnstile">
+      <div ref={host} className="empty:hidden [&_iframe]:max-w-full" />
+      {failed && errorText ? (
+        <p role="alert" className="mt-1 text-sm font-medium text-oboya-orange">{errorText}</p>
+      ) : null}
+    </div>
+  );
 }

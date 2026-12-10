@@ -89,4 +89,61 @@ test.describe("account login (offline harness: Supabase unconfigured)", () => {
     await expect(trigger).toContainText("Brazil");
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });
+
+  test("send code goes through the server route with the Turnstile token, then the code step has no captcha", async ({ page }) => {
+    const email = await openGate(page);
+    let sent: Record<string, unknown> | null = null;
+    await page.route("**/api/account/auth/send-code", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { ok: true } });
+    });
+    await email.fill("buyer@example.com");
+    await page.getByRole("button", { name: "Send Code" }).click();
+    await expect(page.getByLabel("E-mail code")).toBeVisible();
+    expect(sent).toMatchObject({ email: "buyer@example.com", locale: "en", captchaToken: "e2e-token" });
+    // Resend is cooling down, so no widget is mounted on the verify screen.
+    await expect(page.getByTestId("turnstile")).toHaveCount(0);
+  });
+
+  test("a rejected captcha shows a clear error and stays on the e-mail step", async ({ page }) => {
+    const email = await openGate(page);
+    await page.route("**/api/account/auth/send-code", (route) => route.fulfill({ status: 400, json: { error: "captcha" } }));
+    await email.fill("buyer@example.com");
+    await page.getByRole("button", { name: "Send Code" }).click();
+    await expect(page.getByText("The security check failed. Reload the page and try again.")).toBeVisible();
+    await expect(page.getByLabel("E-mail code")).toHaveCount(0);
+  });
+
+  test("a failing widget shows the security-check error", async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { __turnstileFail: true }));
+    await openGate(page);
+    await expect(page.getByText("The security check failed. Reload the page and try again.")).toBeVisible();
+  });
+
+  test("password sign-in sends the invisible widget's token (Supabase CAPTCHA) without reserving space", async ({ page }) => {
+    await openGate(page, "en", { password: true, google: false, microsoft: false });
+    let body: Record<string, unknown> | null = null;
+    await page.route("**/api/account/auth/password/sign-in", async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 401, json: { error: "invalid" } });
+    });
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __turnstileActions?: string[] }).__turnstileActions ?? [])).toContain("account-signin");
+    const box = await page.getByTestId("turnstile").boundingBox();
+    expect(box?.height ?? 0).toBe(0);
+    await page.locator("[role='dialog'] input[type='email']").fill("buyer@example.com");
+    await page.locator("[role='dialog'] input[type='password']").fill("whatever-password");
+    await page.getByRole("button", { name: "Sign In", exact: true }).click();
+    await expect.poll(() => body).not.toBeNull();
+    expect(body).toMatchObject({ email: "buyer@example.com", captchaToken: "e2e-token" });
+  });
 });
+
+test.describe("admin auth routes (offline harness)", () => {
+  test("sign-in and forgot-password routes are server-side and fail closed without Supabase", async ({ request }) => {
+    for (const path of ["/api/cms/auth/sign-in", "/api/cms/auth/forgot-password"]) {
+      const res = await request.post(path, { data: { email: "a@b.co", password: "x" } });
+      expect(res.status()).toBe(503);
+    }
+  });
+});
+

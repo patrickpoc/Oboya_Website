@@ -10,6 +10,7 @@ import { Logo } from "@/components/brand/Logo";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useAdminDocumentTitle } from "@/lib/cms/admin-document-title";
 import { hardNavigate } from "@/lib/cms/hard-navigate";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 
 export default function ChangePasswordPage() {
   const t = useTranslations("admin.auth");
@@ -20,6 +21,8 @@ export default function ChangePasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,6 +37,10 @@ export default function ChangePasswordPage() {
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !captchaToken && current) {
+      setError(t("captchaRequired"));
+      return;
+    }
     setLoading(true);
 
     try {
@@ -45,11 +52,13 @@ export default function ChangePasswordPage() {
       const res = await fetch("/api/cms/me/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password, currentPassword: current }),
+        body: JSON.stringify({ password, currentPassword: current, ...(captchaToken ? { captchaToken } : {}) }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setError(data.error || t("updatePasswordFailed"));
+        setError(data.error === "captcha" ? t("captchaFailed") : data.error || t("updatePasswordFailed"));
+        setCaptchaToken(null);
+        setCaptchaKey((k) => k + 1);
         setLoading(false);
         return;
       }
@@ -121,6 +130,7 @@ export default function ChangePasswordPage() {
             </p>
           )}
 
+          <Turnstile action="admin-password" onToken={setCaptchaToken} resetKey={captchaKey} errorText={t("captchaFailed")} />
           <Button type="submit" className="w-full rounded-full" disabled={loading}>
             {loading ? tCommon("saving") : t("savePasswordContinue")}
           </Button>

@@ -89,6 +89,21 @@ describe("password routes with flag on", () => {
     expect(updateUserById).not.toHaveBeenCalled();
   });
 
+  it("sign-in forwards the Turnstile token to Supabase CAPTCHA and requires it on hosting", async () => {
+    signInWithPassword.mockResolvedValue({ data: { user: { id: "u1", app_metadata: { has_password: true } }, session: {} }, error: null });
+    await signInRoute(req("/x", { ...good, captchaToken: "tok" }));
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.co", password: good.password, options: { captchaToken: "tok" } });
+    vi.stubEnv("VERCEL", "1");
+    signInWithPassword.mockClear();
+    const res = await signInRoute(req("/x", good));
+    vi.unstubAllEnvs();
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "captcha" });
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    signInWithPassword.mockResolvedValueOnce({ data: { user: null, session: null }, error: { status: 400, message: "captcha protection: request disallowed (captcha_failed)" } });
+    expect((await signInRoute(req("/x", { ...good, captchaToken: "bad" }))).status).toBe(400);
+  });
+
   it("sign-in is rate limited per e-mail", async () => {
     let last = 0;
     for (let i = 0; i < 9; i++) last = (await signInRoute(req("/x", good))).status;

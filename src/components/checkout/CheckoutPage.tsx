@@ -53,6 +53,7 @@ type Step = "idle" | "login" | "complete";
 export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const t = useTranslations("checkout");
   const tShop = useTranslations("shop");
+  const tAccount = useTranslations("account");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const {
@@ -97,7 +98,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
     try {
       setSubmittedPricing(pricing);
       const referenceId = await submitRfq(
-        requireAccount ? { ...form, captchaToken: captchaToken ?? undefined } : form,
+        // Captcha only in the legacy anonymous mode; signed-in account checkout needs none.
+        requireAccount ? form : { ...form, captchaToken: captchaToken ?? undefined },
         office?.officeId ?? null
       );
       setForm(EMPTY_FORM);
@@ -162,7 +164,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const hasUnavailable = lineItems.some((item) => item.unavailable);
   const unavailableCount = lineItems.filter((item) => item.unavailable).length;
   const pricedCount = lineItems.filter((item) => item.lineTotal !== null).length;
-  const captchaReady = !requireAccount || !TURNSTILE_SITE_KEY || Boolean(captchaToken);
+  const captchaReady = requireAccount || !TURNSTILE_SITE_KEY || Boolean(captchaToken);
   const canSubmit = rfqEnabled && hasItems && Boolean(currency) && !hasUnavailable && captchaReady;
   const submitting = rfqStatus === "submitting";
   const showTotal = pricing !== "quote_only" && Boolean(currency);
@@ -253,9 +255,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                     onSubmit={handleSubmit}
                   >
                     <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} />
-                    {requireAccount ? (
+                    {!requireAccount ? (
                       <div className="mt-3 empty:hidden">
-                        <Turnstile onToken={setCaptchaToken} resetKey={captchaKey} />
+                        <Turnstile action="rfq" onToken={setCaptchaToken} resetKey={captchaKey} errorText={tAccount("login.captchaFailed")} />
                       </div>
                     ) : null}
                   </form>

@@ -19,6 +19,7 @@ import { isAllCountries } from "@/lib/shop/market";
 import { PASSWORD_MIN_LENGTH, passwordStrength } from "@/lib/account/password-rules";
 import { OAuthButtons } from "./OAuthButtons";
 import { PasswordField } from "./PasswordField";
+import { AuthTransitionOverlay, hideAuthOverlay, showAuthOverlay } from "./AuthTransitionOverlay";
 import { Turnstile, TURNSTILE_SITE_KEY } from "./Turnstile";
 
 type Step = "signin" | "start" | "code" | "password" | "staff";
@@ -74,7 +75,8 @@ export function LoginFlow({
 
   const finish = () => {
     if (!onDone) return window.location.assign(next);
-    void refreshAccountSummary();
+    // Stays on the page (dialog/checkout): keep the veil only while the account state refreshes.
+    void refreshAccountSummary().finally(() => setTimeout(hideAuthOverlay, 250));
     onDone();
   };
 
@@ -92,6 +94,7 @@ export function LoginFlow({
     router.push(`/account/profile?setup=1&next=${encodeURIComponent(next)}` as "/account/profile");
   };
   async function afterAuth(isNew: boolean, hasPassword: boolean) {
+    showAuthOverlay();
     if (inCheckout) return finish();
     if (isNew || (flags.password && !hasPassword)) return setup();
     // Returning customer: only send to setup while the registration is still incomplete.
@@ -106,19 +109,29 @@ export function LoginFlow({
     if (!password) return setError(t("login.errors.passwordRequired"));
     if (TURNSTILE_SITE_KEY && !token) return setError(t("login.captchaRequired"));
     setBusy(true);
+    let rearm = true;
     try {
+      // Server route: forwards the (invisible) Turnstile token to Supabase Auth CAPTCHA with the password grant.
       const res = await post("/api/account/auth/password/sign-in", { email: addr, password, locale, ...(token ? { captchaToken: token } : {}) });
       if (res.status === 409) return setStep("staff");
       if (res.status === 429) return setError(t("login.errors.rateLimited"));
-      if (!res.ok) return setError(res.status === 401 ? t("login.errors.invalidCredentials") : t("login.errors.generic"));
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        return setError(res.status === 401 ? t("login.errors.invalidCredentials") : body.error === "captcha" ? t("login.captchaFailed") : t("login.errors.generic"));
+      }
+      rearm = false;
       const data = (await res.json().catch(() => ({}))) as { created?: boolean };
       setPassword("");
       await afterAuth(!!data.created, true);
     } catch {
+      hideAuthOverlay();
       setError(t("login.errors.generic"));
     } finally {
-      setToken(null);
-      setCaptchaKey((k) => k + 1);
+      // Tokens are single-use: re-arm the widget after any failed attempt.
+      if (rearm) {
+        setToken(null);
+        setCaptchaKey((k) => k + 1);
+      }
       setBusy(false);
     }
   }
@@ -141,6 +154,7 @@ export function LoginFlow({
       }
       setError(t("password.errors.generic"));
     } catch {
+      hideAuthOverlay();
       setError(t("password.errors.generic"));
     } finally {
       setBusy(false);
@@ -156,19 +170,20 @@ export function LoginFlow({
     if (TURNSTILE_SITE_KEY && !token) return setError(t("login.captchaRequired"));
     setBusy(true);
     try {
-      const { error: err } = await createClient().auth.signInWithOtp({
-        email: addr,
-        options: { shouldCreateUser: true, data: { locale }, ...(token ? { captchaToken: token } : {}) },
-      });
-      if (err) {
-        setError(err.status === 429 ? t("login.errors.rateLimited") : t("login.errors.send"));
-        return;
+      // Server route: rate limits, then asks Supabase to send the code with the Turnstile token (Supabase CAPTCHA).
+      const res = await post("/api/account/auth/send-code", { email: addr, locale, ...(token ? { captchaToken: token } : {}) });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(res.status === 429 ? t("login.errors.rateLimited") : body.error === "captcha" ? t("login.captchaFailed") : t("login.errors.send"));
+        return false;
       }
       setEmail(addr);
       setStep("code");
       setCooldown(COOLDOWN);
+      return true;
     } catch {
       setError(t("login.errors.send"));
+      return false;
     } finally {
       setToken(null);
       setCaptchaKey((k) => k + 1);
@@ -200,6 +215,7 @@ export function LoginFlow({
       if (flags.password && mode === "reset") setStep("password");
       else await afterAuth(!!data.created, !!data.hasPassword);
     } catch {
+      hideAuthOverlay();
       setError(t("login.errors.generic"));
     } finally {
       setBusy(false);
@@ -209,8 +225,7 @@ export function LoginFlow({
   async function resend() {
     if (cooldown > 0 || busy) return;
     if (TURNSTILE_SITE_KEY && !token) return setError(t("login.captchaRequired"));
-    await sendCode();
-    setNotice(t("login.resent"));
+    if (await sendCode()) setNotice(t("login.resent"));
   }
 
   const card = bare
@@ -244,6 +259,7 @@ export function LoginFlow({
 
   return (
     <div className={card}>
+      {!onDone && <AuthTransitionOverlay />}
       <div aria-live="polite" className="sr-only">{notice}</div>
 
       {step === "staff" && (
@@ -264,7 +280,7 @@ export function LoginFlow({
           {emailField}
           <PasswordField id="acc-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="current-password" />
           <button type="button" className={LINK} onClick={() => goto("start", "reset")}>{t("login.forgot")}</button>
-          <Turnstile onToken={setToken} resetKey={captchaKey} />
+          <Turnstile action="account-signin" onToken={setToken} resetKey={captchaKey} errorText={t("login.captchaFailed")} />
           {err}
           <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.signingIn") : t("login.signIn")}</Button>
           <Button type="button" variant="outline" className={BTN2} onClick={() => goto("start", "create")}>{t("login.createAccount")}</Button>
@@ -296,7 +312,7 @@ export function LoginFlow({
             </div>
           )}
           {emailField}
-          <Turnstile onToken={setToken} resetKey={captchaKey} />
+          <Turnstile action="send-code" onToken={setToken} resetKey={captchaKey} errorText={t("login.captchaFailed")} />
           {err}
           <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.sending") : t("login.sendCode")}</Button>
           {!flags.password && (flags.google || flags.microsoft) && (
@@ -323,7 +339,8 @@ export function LoginFlow({
           </div>
           {err}
           <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.verifying") : t("login.verify")}</Button>
-          <Turnstile onToken={setToken} resetKey={captchaKey} />
+          {/* Verifying needs no captcha; the (invisible) widget only arms the resend once the cooldown is over. */}
+          {cooldown === 0 && <Turnstile action="send-code" onToken={setToken} resetKey={captchaKey} errorText={t("login.captchaFailed")} />}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button type="button" onClick={() => { goto("start"); setCode(""); }} className="min-h-11 text-sm text-oboya-blue underline">
               {t("login.edit")}

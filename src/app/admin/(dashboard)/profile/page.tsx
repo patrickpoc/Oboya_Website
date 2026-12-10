@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CasdoorLinkCard } from "@/components/admin/auth/CasdoorLinkCard";
 import { EditorGuard } from "@/components/admin/common";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +26,9 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const tAuth = useTranslations("admin.auth");
 
   const handleSaveProfile = async () => {
     setSaving(true);
@@ -60,15 +64,19 @@ export default function ProfilePage() {
       toast.error(t("passwordsMismatch"));
       return;
     }
+    if (TURNSTILE_SITE_KEY && !captchaToken && currentPassword) {
+      toast.error(tAuth("captchaRequired"));
+      return;
+    }
 
     try {
       const res = await fetch("/api/cms/me/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: newPassword, currentPassword }),
+        body: JSON.stringify({ password: newPassword, currentPassword, ...(captchaToken ? { captchaToken } : {}) }),
       });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error || t("passwordUpdateFailed"));
+      if (!res.ok) throw new Error(data.error === "captcha" ? tAuth("captchaFailed") : data.error || t("passwordUpdateFailed"));
       toast.success(t("passwordUpdated"));
       setCurrentPassword("");
       setNewPassword("");
@@ -76,6 +84,10 @@ export default function ProfilePage() {
       setUser({ ...user, mustChangePassword: false });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("updateActionFailed"));
+    } finally {
+      // Tokens are single-use: re-arm the invisible widget after every attempt.
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
     }
   };
 
@@ -194,6 +206,7 @@ export default function ProfilePage() {
                 autoComplete="new-password"
               />
             </div>
+            <Turnstile action="admin-password" onToken={setCaptchaToken} resetKey={captchaKey} errorText={tAuth("captchaFailed")} />
             <button
               type="button"
               onClick={() => void handleChangePassword()}

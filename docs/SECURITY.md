@@ -8,7 +8,9 @@ Apply this checklist at deploy time. Code patches alone do not close RLS finding
 
 - Disable public signups (Authentication → Providers → Email → **Confirm email** as needed; turn **off** “Allow new users to sign up”).
 - Keep **email** as the only provider unless a new provider is explicitly approved.
-- Enable **CAPTCHA** (hCaptcha or Cloudflare Turnstile) on Auth.
+- Supabase Auth **CAPTCHA ON** (Dashboard → Authentication → Attack Protection → Turnstile, with the Turnstile **secret** key). The anon key is public, so GoTrue (`/auth/v1/otp`, `token?grant_type=password`, `/recover`, signup/resend) must enforce the captcha itself. Our routes only forward the token (single-use: never verified twice): `signInWithOtp` in `/api/account/auth/send-code` (create, code sign-in, forgot password, resend), `signInWithPassword` in `/api/account/auth/password/sign-in`, `/api/cms/auth/sign-in` and `/api/cms/me/change-password` (current-password check), `resetPasswordForEmail` in `/api/cms/auth/forgot-password`. `verifyOtp`, refresh and `updateUser` need no token. Our own `verifyTurnstile` (`src/lib/security/turnstile.server.ts`; checks success, hostname = `NEXT_PUBLIC_SITE_URL` host/www/Vercel hosts, localhost only off-hosting, and `action`) is used only by the legacy anonymous RFQ. Widget actions: `send-code`, `account-signin`, `admin-signin`, `admin-forgot`, `admin-password`, `rfq`. Cloudflare widget mode: **Invisible** (rendered `interaction-only`, no reserved space).
+- Auth routes (`/api/account/auth/*`, `/api/cms/auth/*`) use the shared DB limiter `bump_rate_limit` (migration `20261210_auth_rate_limits.sql`, service role only) per IP and per e-mail (send-code per e-mail alone). Server calls reach GoTrue from shared Vercel egress IPs: raise Supabase Auth per-IP rate limits accordingly and add Vercel WAF rate-limit rules on `/api/account/auth/*` and `/api/cms/auth/*`.
+- Admin reset `redirectTo` is built from `NEXT_PUBLIC_SITE_URL` (Host header never used on hosting; missing → 503). Admin sign-in keeps the session only for an active `cms_user_profiles` row or `app_metadata.account_type = "staff"`.
 - Require **MFA (Authenticator)** for `super_admin` and `admin`. After MFA is enrolled for those accounts, set `CMS_REQUIRE_MFA=true` on Vercel so `requireCmsAuth` demands AAL2.
 
 ## 2. Passwords
@@ -33,8 +35,10 @@ Confirm:
 ## 4. Vercel
 
 - Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`.
-- Optional: `CMS_REQUIRE_MFA=true`, `CMS_BOOTSTRAP_ADMIN_EMAIL`, `TURNSTILE_SECRET_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
-- Firewall / WAF: rate-limit `POST /api/shop/rfq` and `POST /api/cms/forms`. Enable Attack Challenge if those paths flood.
+- **Required:** `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (both Turnstile keys; the same secret also goes into Supabase Auth → CAPTCHA). Without the site key the widget does not render and every hosted auth call fails with `captcha`.
+- Optional: `CMS_REQUIRE_MFA=true`, `CMS_BOOTSTRAP_ADMIN_EMAIL`.
+- Apply `supabase/migrations/20261210_auth_rate_limits.sql` before deploying.
+- Firewall / WAF: rate-limit `POST /api/shop/rfq`, `POST /api/cms/forms`, `POST /api/account/auth/*` and `POST /api/cms/auth/*`. Enable Attack Challenge if those paths flood.
 - Daily cron `GET /api/cron/purge-forms` is defined in `vercel.json` (Authorization: `Bearer CRON_SECRET`).
 
 ## 5. Smoke tests after deploy

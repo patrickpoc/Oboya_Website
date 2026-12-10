@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/container";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
-import { createClient } from "@/lib/supabase/client";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { safeAdminNext } from "@/lib/security/admin-next";
 import { useAdminDocumentTitle } from "@/lib/cms/admin-document-title";
@@ -62,6 +62,8 @@ export function AdminLoginForm({
     return null;
   });
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   // The signed-out notice is a one-shot cookie set by the logout route.
   useEffect(() => {
@@ -91,37 +93,51 @@ export function AdminLoginForm({
       return;
     }
 
-    const supabase = createClient();
-
-    // Drop any previous session before signing in as this account.
-    await supabase.auth.signOut();
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError(t("captchaRequired"));
+      setLoading(false);
+      return;
+    }
     localStorage.removeItem("oboya-admin-user");
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    // Server route: forwards the Turnstile token to Supabase Auth CAPTCHA, rate limits and sets the session cookie.
+    let result: { ok?: boolean; mustChangePassword?: boolean; error?: string } = {};
+    let status = 0;
+    try {
+      const res = await fetch("/api/cms/auth/sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email, password, ...(captchaToken ? { captchaToken } : {}) }),
+      });
+      status = res.status;
+      result = await res.json().catch(() => ({}));
+    } catch {
+      /* generic error below */
+    }
 
-    if (signInError) {
-      setError(signInError.message);
+    if (status !== 200 || !result.ok) {
+      setError(
+        status === 429
+          ? t("rateLimited")
+          : result.error === "captcha"
+            ? t("captchaFailed")
+            : status === 401
+              ? t("invalidCredentials")
+              : t("genericError")
+      );
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
       return;
     }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const mustChange =
-      user?.user_metadata?.must_change_password === true ||
-      user?.app_metadata?.must_change_password === true;
-
-    if (mustChange) {
+    if (result.mustChangePassword) {
       hardNavigate("/admin/change-password");
       return;
     }
 
-    const next = safeAdminNext(searchParams.get("next"));
-    window.location.href = next;
+    window.location.href = safeAdminNext(searchParams.get("next"));
   };
 
   if (!isSupabaseConfigured()) {
@@ -231,6 +247,8 @@ export function AdminLoginForm({
               autoComplete="current-password"
             />
           </div>
+
+          <Turnstile action="admin-signin" onToken={setCaptchaToken} resetKey={captchaKey} errorText={t("captchaFailed")} />
 
           {error && (
             <p className="text-sm text-destructive" role="alert">

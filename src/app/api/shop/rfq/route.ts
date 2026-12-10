@@ -79,10 +79,8 @@ export async function POST(request: Request) {
       if (!read.ok) {
         return NextResponse.json({ error: "Invalid body" }, { status: read.status });
       }
+      // Authenticated account-mode request: no captcha (the session is the proof); Turnstile guards anonymous mode only.
       body = (read.body ?? {}) as Record<string, unknown>;
-      if (!(await verifyTurnstile(body.captchaToken, clientIpFromRequest(request)))) {
-        return NextResponse.json({ error: "captcha_failed" }, { status: 400 });
-      }
       snapshot = await loadCheckoutSnapshot(auth.user.id, auth.profile);
       if (!snapshot.completeness.complete || !snapshot.company) {
         return NextResponse.json(
@@ -93,6 +91,9 @@ export async function POST(request: Request) {
       customer = auth;
     } else {
       body = (await request.json()) as Record<string, unknown>;
+      if (!(await verifyTurnstile(body.captchaToken, clientIpFromRequest(request), "rfq"))) {
+        return NextResponse.json({ error: "captcha_failed" }, { status: 400 });
+      }
     }
 
     const company = customer ? snapshot!.company!.legalName : asString(body.company);

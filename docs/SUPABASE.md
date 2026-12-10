@@ -46,6 +46,9 @@ If **Users** stays empty after “Loading users…” or **Media Library** is em
 | `NEXT_PUBLIC_SUPABASE_URL` | yes |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes |
 | `SUPABASE_SERVICE_ROLE_KEY` | **yes** for Users create/edit/delete/list emails |
+| `NEXT_PUBLIC_SITE_URL` | **yes** (admin reset `redirectTo`, Turnstile hostname check) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | **yes** (Supabase Auth CAPTCHA is ON; widget mode Invisible) |
+| `TURNSTILE_SECRET_KEY` | **yes** (server; same secret in Supabase → Authentication → Attack Protection → CAPTCHA) |
 
 3. **Redeploy** after adding env vars (env changes do not apply to old deployments).
 4. Log out / log in to the admin so the session picks up the `super_admin` profile.

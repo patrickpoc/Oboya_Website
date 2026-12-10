@@ -31,6 +31,8 @@ vi.mock("@/lib/map-locations.server", () => ({
 vi.mock("@/lib/security/rate-limit", () => ({ assertFormRateLimit: async () => ({ ok: true }) }));
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => false }));
 vi.mock("@/lib/supabase/admin", () => ({ isServiceRoleConfigured: () => false }));
+const verifyTurnstile = vi.fn(async (..._a: unknown[]) => true);
+vi.mock("@/lib/security/turnstile.server", () => ({ verifyTurnstile: (...a: unknown[]) => verifyTurnstile(...a) }));
 
 function product(id: string, over: Record<string, unknown> = {}) {
   return {
@@ -214,5 +216,16 @@ describe("POST /api/shop/rfq CRM forwarding", () => {
     const res = await post([{ productId: "stock", quantity: 1 }]);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, referenceId: "OBOYA-BR-1" });
+  });
+});
+
+describe("POST /api/shop/rfq anonymous (legacy) mode captcha", () => {
+  it("rejects a failed Turnstile check before saving", async () => {
+    verifyTurnstile.mockResolvedValueOnce(false);
+    const res = await post([{ productId: "p1", quantity: 1 }]);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "captcha_failed" });
+    expect(addQuote).not.toHaveBeenCalled();
+    expect(verifyTurnstile).toHaveBeenCalledWith(undefined, expect.any(String), "rfq");
   });
 });

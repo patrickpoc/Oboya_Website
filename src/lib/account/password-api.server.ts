@@ -2,7 +2,8 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { getAccountAuthFlags } from "@/lib/account/authFlags.server";
-import { accountClientKey, accountFail, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, readAccountBody } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
 
@@ -12,7 +13,7 @@ export async function passwordGate(request: Request, bucket: string, maxPerIp = 
   if (!isSupabaseConfigured() || !isServiceRoleConfigured()) return { res: accountFail("unavailable", 503) };
   const read = await readAccountBody(request);
   if (read.res) return { res: read.res };
-  if (accountRateLimited(`${bucket}-ip`, accountClientKey(request), maxPerIp, 10 * 60_000)) return { res: accountFail("rateLimited", 429) };
+  if (await authRateLimited(`${bucket}-ip`, accountClientKey(request), maxPerIp, 10 * 60_000)) return { res: accountFail("rateLimited", 429) };
   return { body: read.body };
 }
 
