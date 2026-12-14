@@ -31,7 +31,12 @@ export function BlogPostContent({
   detailPlaceholder,
   backLabel = "Back to blog",
 }: BlogPostContentProps) {
-  const safeBody = useMemo(() => sanitizeRichHtml(body), [body]);
+  // The page <h1> is the title: content h1/h2 become h2, deeper levels become h3 (no skipped levels).
+  const safeBody = useMemo(
+    () =>
+      sanitizeRichHtml(body).replace(/<(\/?)h([1-6])(?=[\s>])/gi, (_m, slash, level) => `<${slash}h${Number(level) <= 2 ? 2 : 3}`),
+    [body],
+  );
 
   return (
     <article>
@@ -57,7 +62,7 @@ export function BlogPostContent({
             <ArrowLeft className="size-4" />
             {backLabel}
           </Link>
-          <p className="mt-8 text-xs font-semibold tracking-[0.14em] text-oboya-blue uppercase">
+          <p className="mt-8 text-xs font-semibold tracking-[0.14em] text-oboya-blue-light uppercase">
             {categoryLabel}
           </p>
           <h1 className={cn(TITLE_CLASS, "mt-4 max-w-4xl text-balance")}>
@@ -92,7 +97,7 @@ export function BlogPostContent({
 
           {safeBody ? (
             <div
-              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue [&_img]:rounded-xl`}
+              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue [&_a]:underline [&_a]:underline-offset-2 [&_img]:rounded-xl`}
               dangerouslySetInnerHTML={{ __html: safeBody }}
             />
           ) : (

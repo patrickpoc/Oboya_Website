@@ -28,6 +28,9 @@ const NAV_BAR =
 const NAV_BAR_INLINE = `${NAV_BAR} lg:grid-cols-[auto_auto_1fr_auto] lg:gap-x-6`;
 const LOGO_INLINE = "col-start-2 justify-self-center lg:justify-self-start";
 
+/** Preview flag: show inline nav links over the transparent home hero bar at lg+. Set false to revert. */
+const HOME_TOP_INLINE_NAV = true;
+
 export type SiteHeaderData = Awaited<ReturnType<typeof readSiteHeader>>;
 
 interface NavbarProps {
@@ -265,7 +268,12 @@ export function Navbar({
               className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-transparent"
             >
               <nav
-                className={cn("pointer-events-auto", NAV_BAR, "max-[359px]:grid-cols-[auto_1fr_auto]")}
+                className={cn(
+                  "pointer-events-auto",
+                  NAV_BAR,
+                  "max-[359px]:grid-cols-[auto_1fr_auto]",
+                  HOME_TOP_INLINE_NAV && "lg:grid-cols-[auto_auto_1fr_auto] lg:gap-x-6",
+                )}
                 aria-label={t("nav.mainNav")}
               >
                 <div className="min-w-0 justify-self-start">
@@ -281,9 +289,19 @@ export function Navbar({
                   src={logoSrc}
                   variant="light"
                   priority
-                  className="col-start-2 justify-self-center max-[420px]:[&_img]:h-6 max-[380px]:[&_img]:h-5"
+                  className={cn(
+                    "col-start-2 justify-self-center max-[420px]:[&_img]:h-6 max-[380px]:[&_img]:h-5",
+                    HOME_TOP_INLINE_NAV && "lg:justify-self-start",
+                  )}
                 />
-                <div className="min-w-0 justify-self-end">
+                {HOME_TOP_INLINE_NAV && (
+                  <InlineNavLinks
+                    items={inlineItems}
+                    light
+                    className="[&_a]:[text-shadow:0_1px_6px_rgb(1_32_63/55%)]"
+                  />
+                )}
+                <div className={cn("min-w-0 justify-self-end", HOME_TOP_INLINE_NAV && "lg:col-start-4")}>
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     {shopSlot(SHOP_LIGHT, "outline")}
                     {cta && (

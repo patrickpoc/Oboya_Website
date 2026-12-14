@@ -23,20 +23,6 @@ export function HeroMediaGradients() {
   );
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  return reduced;
-}
-
 type NetworkInformationLike = { saveData?: boolean; effectiveType?: string };
 
 function readPrefersReducedData() {
@@ -45,15 +31,15 @@ function readPrefersReducedData() {
   return (
     Boolean(connection?.saveData) ||
     connection?.effectiveType === "slow-2g" ||
-    connection?.effectiveType === "2g" ||
-    connection?.effectiveType === "3g" ||
-    window.matchMedia("(max-width: 767px)").matches
+    connection?.effectiveType === "2g"
   );
 }
 
+const VIDEO_READY_TIMEOUT_MS = 8000;
+
 const subscribeNoop = () => () => {};
 
-/** Mobile viewport, Data Saver or a 2G/3G connection: show the image instead of video. */
+/** Data Saver or a 2G connection: show the image instead of video. */
 function usePrefersReducedData() {
   return useSyncExternalStore(subscribeNoop, readPrefersReducedData, () => false);
 }
@@ -110,9 +96,6 @@ function HeroMediaInner({
 }: HeroMediaProps) {
   const intro = useHomeIntro();
   const markHeroReady = intro?.markHeroReady;
-  const motionPref = usePrefersReducedMotion();
-  const reducedMotion = motionPref === true;
-  const motionKnown = motionPref !== null;
   const reducedData = usePrefersReducedData();
   const videoRef = useRef<HTMLVideoElement>(null);
   const notified = useRef(false);
@@ -126,16 +109,7 @@ function HeroMediaInner({
 
   const videoAvailable =
     mediaType === "video" && Boolean(videoSrc) && !reducedData && !videoFailed;
-  const wantsVideo =
-    videoAvailable && motionKnown && !reducedMotion && !autoplayBlocked;
-  const showControl =
-    videoAvailable && (reducedMotion || autoplayBlocked || userPlayed);
-  const canShowVideo = !reducedMotion || userPlayed;
-
-  // Reduced motion: never play on its own.
-  useEffect(() => {
-    if (reducedMotion && !userPlayed) videoRef.current?.pause();
-  }, [reducedMotion, userPlayed]);
+  const showControl = videoAvailable && (autoplayBlocked || userPlayed);
 
   const onToggle = useCallback(() => {
     const el = videoRef.current;
@@ -162,63 +136,39 @@ function HeroMediaInner({
     markHeroReady?.();
   }, [markHeroReady]);
 
-  const [imageSettled, setImageSettled] = useState(false);
-  const onImageSettled = useCallback(() => setImageSettled(true), []);
-
-  // The hero image doubles as the video poster: release the intro gate as soon
-  // as it settles instead of waiting for play(); the video then fades in over it.
+  // Video is the hero: the intro screen waits for canplay/playing. If the
+  // connection is too slow, reveal the site with the image after a timeout and
+  // keep loading: the video fades in whenever it becomes playable.
   useEffect(() => {
-    if (imageSettled || !imageSrc) notifyReady();
-  }, [imageSettled, imageSrc, notifyReady]);
+    if (!videoAvailable) {
+      notifyReady();
+      return;
+    }
+    const timer = window.setTimeout(notifyReady, VIDEO_READY_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [videoAvailable, notifyReady]);
 
-  useEffect(() => {
-    // Poster first: don't compete with the hero image for bandwidth.
-    if (!wantsVideo || !videoSrc || !(imageSettled || !imageSrc)) return;
+  const onCanPlay = useCallback(() => {
     const el = videoRef.current;
     if (!el) return;
-
-    let cancelled = false;
-    let finished = false;
-
-    const finish = async () => {
-      if (cancelled || finished) return;
-      finished = true;
-      try {
-        el.muted = true;
-        await el.play();
-        if (cancelled) return;
+    el.muted = true;
+    el.play().then(
+      () => {
         setShowVideo(true);
         notifyReady();
-      } catch {
-        if (cancelled) return;
+      },
+      () => {
         setAutoplayBlocked(true);
         setShowVideo(false);
         notifyReady();
       }
-    };
+    );
+  }, [notifyReady]);
 
-    // preload="none": play() itself starts loading. Defer it until the page
-    // has loaded and the browser is idle so the video never competes with LCP.
-    let idleId: number | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(() => void finish(), { timeout: 3000 });
-      } else {
-        timer = setTimeout(() => void finish(), 2500);
-      }
-    };
-    const onLoad = () => schedule();
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", onLoad, { once: true });
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", onLoad);
-      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
-      if (timer) clearTimeout(timer);
-    };
-  }, [wantsVideo, videoSrc, imageSettled, imageSrc, notifyReady]);
+  // The SSR'd <video> may reach canplay before hydration attaches handlers.
+  useEffect(() => {
+    if (videoAvailable && (videoRef.current?.readyState ?? 0) >= 3) onCanPlay();
+  }, [videoAvailable, onCanPlay]);
 
   const showImage =
     Boolean(imageSrc) &&
@@ -234,8 +184,6 @@ function HeroMediaInner({
           priority
           className="size-full object-cover object-center"
           sizes="100vw"
-          onLoad={onImageSettled}
-          onError={onImageSettled}
         />
       ) : null}
 
@@ -249,13 +197,14 @@ function HeroMediaInner({
           muted
           loop
           playsInline
-          preload="none"
+          preload="auto"
+          autoPlay
           aria-hidden
           tabIndex={-1}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onCanPlay={onCanPlay}
           onPlaying={() => {
-            if (!canShowVideo) return;
             setShowVideo(true);
             notifyReady();
           }}

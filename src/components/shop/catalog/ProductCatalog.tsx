@@ -15,7 +15,11 @@ import { ViewSwitcher } from "@/components/shop/toolbar/ViewSwitcher";
 import { ALL_COUNTRIES_CURRENCY } from "@/lib/shop/market";
 import { countActiveSkus } from "@/lib/shop/color-variants";
 
-export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) {
+export function ProductCatalog({
+  onBackToHome,
+}: {
+  onBackToHome?: () => void;
+}) {
   const t = useTranslations("shop");
   const {
     isAllCountries,
@@ -46,7 +50,7 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
           loadMoreProducts();
         }
       },
-      { rootMargin: "320px 0px", threshold: 0 }
+      { rootMargin: "320px 0px", threshold: 0 },
     );
 
     observer.observe(node);
@@ -88,45 +92,51 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
         </div>
       </div>
       {isAllCountries ? (
-        <p className="mb-3 text-xs leading-snug text-muted-foreground">{t("allCountriesPriceNote")}</p>
+        <p className="mb-3 text-xs leading-snug text-muted-foreground">
+          {t("allCountriesPriceNote")}
+        </p>
       ) : null}
       <FilterChips />
 
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-4 xl:gap-5">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-4 xl:gap-5">
           {displayedProducts.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              currency={currency}
-              allCountries={isAllCountries}
-              eager={index < 2}
-              viewMode="grid"
-              onAddToQuote={
-                rfqEnabled
-                  ? (variantId) => openAddToQuoteDialog(product.id, variantId)
-                  : undefined
-              }
-            />
+            <li key={product.id} className="grid">
+              <ProductCard
+                Heading="h2"
+                product={product}
+                currency={currency}
+                allCountries={isAllCountries}
+                eager={index < 2}
+                viewMode="grid"
+                onAddToQuote={
+                  rfqEnabled
+                    ? (variantId) => openAddToQuoteDialog(product.id, variantId)
+                    : undefined
+                }
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3">
           {displayedProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              currency={currency}
-              allCountries={isAllCountries}
-              viewMode="list"
-              onAddToQuote={
-                rfqEnabled
-                  ? (variantId) => openAddToQuoteDialog(product.id, variantId)
-                  : undefined
-              }
-            />
+            <li key={product.id}>
+              <ProductCard
+                Heading="h2"
+                product={product}
+                currency={currency}
+                allCountries={isAllCountries}
+                viewMode="list"
+                onAddToQuote={
+                  rfqEnabled
+                    ? (variantId) => openAddToQuoteDialog(product.id, variantId)
+                    : undefined
+                }
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {hasMoreProducts ? (

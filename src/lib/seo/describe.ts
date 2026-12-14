@@ -33,10 +33,20 @@ export function pickDescription(
 ): string {
   const own = plainText(stored);
   const norm = (s: string) => s.toLowerCase().replace(/\s*\|\s*oboya.*$/i, "").trim();
-  if (own && norm(own) !== norm(title)) return excerptFrom(own);
+  if (own && !isTitleLike(own, title, norm)) return excerptFrom(own);
   for (const text of fallbacks) {
     const derived = excerptFrom(text);
-    if (derived && norm(derived) !== norm(title)) return derived;
+    if (derived && !isTitleLike(derived, title, norm, false)) return derived;
   }
   return excerptFrom(own);
+}
+
+/** A stored description that is really just a title: equal/near-equal to it, or short with no sentence punctuation. */
+function isTitleLike(own: string, title: string, norm: (s: string) => string, checkShape = true): boolean {
+  const a = norm(own);
+  const b = norm(title);
+  if (!a) return true;
+  if (a === b) return true;
+  if (b.length >= 8 && (a.includes(b) || b.includes(a)) && Math.abs(a.length - b.length) <= 20) return true;
+  return checkShape && a.length < 60 && !/[.!?。！？]/.test(a);
 }

@@ -33,7 +33,7 @@ export function HeroCarousel() {
   const t = useTranslations("shop");
   const locale = useLocale();
   const { shopConfig } = useShop();
-  const trackRef = useRef<HTMLUListElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -131,7 +131,7 @@ export function HeroCarousel() {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <ul
+      <div
         ref={trackRef}
         onScroll={onScroll}
         className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -141,7 +141,7 @@ export function HeroCarousel() {
           const showImage = hasImage && loaded(i);
           const primaryHref = slide.href || "/shop#best-sellers";
           return (
-            <li
+            <div
               key={slide.id}
               role="group"
               aria-roledescription="slide"
@@ -250,10 +250,10 @@ export function HeroCarousel() {
                   </ul>
                 ) : null}
               </Container>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
 
       {count > 1 ? (
         <>

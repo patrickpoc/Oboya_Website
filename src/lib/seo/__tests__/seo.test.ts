@@ -30,11 +30,20 @@ describe("descriptions", () => {
     );
   });
   it("keeps overrides, replaces empty or title-equal", () => {
-    expect(pickDescription("Custom text", "Title", "Body")).toBe("Custom text");
+    expect(pickDescription("A custom description written by an admin.", "Title", "Body")).toBe(
+      "A custom description written by an admin.",
+    );
+    expect(pickDescription("Frequently Asked Questions", "FAQ", "How do I order? You can order online. We ship worldwide.")).toBe(
+      "How do I order? You can order online. We ship worldwide.",
+    );
+    expect(pickDescription("Frequently asked questions about Oboya", "Frequently Asked Questions", "Answers: we ship worldwide in 5 days.")).toBe(
+      "Answers: we ship worldwide in 5 days.",
+    );
     expect(pickDescription("Contact Us | Oboya Horticulture", "Contact Us", "Reach our team today.")).toBe(
       "Reach our team today.",
     );
     expect(pickDescription("", "T", "Body text")).toBe("Body text");
+    expect(pickDescription("x".repeat(300), "T").length).toBeLessThanOrEqual(160);
   });
 });
 

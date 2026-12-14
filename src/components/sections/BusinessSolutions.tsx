@@ -247,6 +247,7 @@ export function BusinessSolutions({
                     )}
                   >
                     <span className="underline decoration-2 underline-offset-4">{cta}</span>
+                    <span className="sr-only">: {title}</span>
                     <ArrowRight className="ml-5 size-5" aria-hidden />
                   </LinkTag>
                 </div>

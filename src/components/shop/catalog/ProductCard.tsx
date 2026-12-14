@@ -44,6 +44,8 @@ interface ProductCardProps {
   isBestSeller?: boolean;
   /** Above-the-fold card (first grid row): load eagerly at high priority, it is usually the LCP. */
   eager?: boolean;
+  /** Heading level of the name; h2 when the card sits directly under the page h1. */
+  Heading?: "h2" | "h3";
 }
 
 function ProductCardComponent({
@@ -54,6 +56,7 @@ function ProductCardComponent({
   onAddToQuote,
   isBestSeller = false,
   eager = false,
+  Heading = "h3",
 }: ProductCardProps) {
   const t = useTranslations("shop");
   const locale = useLocale();
@@ -207,11 +210,11 @@ function ProductCardComponent({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2.5 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-2.5">
-        <h3 className="line-clamp-2 text-sm leading-snug font-semibold break-words text-oboya-blue-dark [hyphens:auto]">
+        <Heading className="line-clamp-2 text-sm leading-snug font-semibold break-words text-oboya-blue-dark [hyphens:auto]">
           <Link href={detailHref} className="hover:text-oboya-blue">
             {name}
           </Link>
-        </h3>
+        </Heading>
         {displaySku ? (
           <p className="truncate text-xs text-muted-foreground">
             {t("card.sku", { sku: displaySku })}

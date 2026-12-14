@@ -80,7 +80,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   if (config.template === "faqs") {
-    fallbackBody = pickLocalized((await readFaqsPage()).heroSubtitle, locale) || fallbackBody;
+    const answers = (await readFaqs())
+      .slice(0, 3)
+      .map((f) => plainText(pickLocalized(f.answer, locale)))
+      .filter(Boolean)
+      .join(" ");
+    fallbackBody = answers || pickLocalized((await readFaqsPage()).heroSubtitle, locale) || fallbackBody;
   }
 
   description = pickDescription(description, title, fallbackBody, `${title} | ${siteConfig.name}`);

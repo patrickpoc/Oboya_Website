@@ -9,7 +9,10 @@ import { ProductCard } from "@/components/shop/catalog/ProductCard";
 import { useShop } from "@/contexts/ShopContext";
 import { useHorizontalCarousel } from "@/hooks/useHorizontalCarousel";
 import { getShopCatalog } from "@/lib/shop/catalog";
-import { DEFAULT_RELATED_LIMIT, resolveRelatedProducts } from "@/lib/shop/related-products";
+import {
+  DEFAULT_RELATED_LIMIT,
+  resolveRelatedProducts,
+} from "@/lib/shop/related-products";
 import type { ShopProduct } from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +84,8 @@ export function RelatedProductsCarousel({
     if (!viewport) return;
     const per = cardsPerView(window.innerWidth);
     setPerView(per);
-    const width = (viewport.clientWidth - SHADOW_BLEED * 2 - GAP * Math.floor(per)) / per;
+    const width =
+      (viewport.clientWidth - SHADOW_BLEED * 2 - GAP * Math.floor(per)) / per;
     setCardWidth(Math.max(160, width));
   }, []);
 
@@ -123,7 +127,9 @@ export function RelatedProductsCarousel({
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           {/* Embedded in the PDP, the section heading already shows this title. */}
           {embedded ? null : (
-            <h2 className="text-lg font-semibold text-oboya-blue-dark">{t("relatedProducts")}</h2>
+            <h2 className="text-lg font-semibold text-oboya-blue-dark">
+              {t("relatedProducts")}
+            </h2>
           )}
           {embedded && categoryHref && categoryLabel ? (
             <Link
@@ -157,17 +163,23 @@ export function RelatedProductsCarousel({
       </div>
       <div
         ref={viewportRef}
-        className={cn("-mx-4 -my-4 overflow-hidden px-4 py-4", carousel.viewportClassName)}
+        className={cn(
+          "-mx-4 -my-4 overflow-hidden px-4 py-4",
+          carousel.viewportClassName,
+        )}
       >
-        <motion.div
-          className={cn("flex items-stretch select-none", carousel.trackClassName)}
+        <motion.ul
+          className={cn(
+            "flex items-stretch select-none",
+            carousel.trackClassName,
+          )}
           style={{ gap: GAP, width: "max-content", ...carousel.trackStyle }}
           animate={{ x: carousel.motionX }}
           transition={carousel.transition}
           {...carousel.trackHandlers}
         >
           {products.map((related) => (
-            <div
+            <li
               key={related.id}
               className="flex shrink-0 self-stretch [&>article]:h-full [&>article]:w-full"
               style={{ width: cardWidth > 0 ? cardWidth : "min(70%, 16rem)" }}
@@ -183,9 +195,9 @@ export function RelatedProductsCarousel({
                     : undefined
                 }
               />
-            </div>
+            </li>
           ))}
-        </motion.div>
+        </motion.ul>
       </div>
     </section>
   );

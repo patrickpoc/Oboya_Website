@@ -76,11 +76,18 @@ export function slugifyFilterOption(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * Slugs the old admin generated when the typed name was non-Latin or began with "&"
+ * ("and", "option", "option-2"…). They carry no meaning, so the name is used instead.
+ */
+const DEGENERATE_SLUG = /^(and|option(-\d+)?)$/;
+
 export function entityPublicKey(entity: SluggableEntity): string {
+  const stored = entity.slug?.trim();
   const slug =
-    entity.slug?.trim() ||
+    (stored && !DEGENERATE_SLUG.test(stored) ? stored : "") ||
     slugifyFilterOption(entity.nameI18n?.en || entity.name);
-  return slug || entity.id;
+  return slug || stored || entity.id;
 }
 
 export function optionPublicKey(option: FilterOption): string {

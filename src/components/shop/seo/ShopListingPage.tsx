@@ -30,13 +30,12 @@ type Props = {
 export async function ShopListingPage({ trail, ...listing }: Props) {
   const t = await getTranslations({ locale: listing.locale, namespace: "shop" });
   const at = (path: string) => `${siteConfig.url}/${listing.locale}${path}`;
-  const breadcrumb = trail
-    ? buildBreadcrumbJsonLd([
-        { name: t("seo.breadcrumbHome"), url: at("") },
-        { name: t("metaTitle"), url: at("/shop") },
-        ...trail.map((item) => ({ name: item.name, url: at(item.path) })),
-      ])
-    : null;
+  const crumbs = [
+    { name: t("seo.breadcrumbHome"), path: `/${listing.locale}` },
+    { name: t("metaTitle"), path: `/${listing.locale}/shop` },
+    ...(trail ?? []).map((item) => ({ name: item.name, path: `/${listing.locale}${item.path}` })),
+  ];
+  const breadcrumb = buildBreadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, url: `${siteConfig.url}${c.path}` })));
 
   const itemList = listing.items.length
     ? buildItemListJsonLd(
@@ -52,9 +51,9 @@ export async function ShopListingPage({ trail, ...listing }: Props) {
     : null;
 
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={crumbs}>
       {itemList ? <JsonLd data={itemList} /> : null}
-      {breadcrumb ? <JsonLd data={breadcrumb} /> : null}
+      <JsonLd data={breadcrumb} />
       <Suspense>
         <ShopPageContent heading={listing.heading} seo={<ShopSeoListing {...listing} />} />
       </Suspense>

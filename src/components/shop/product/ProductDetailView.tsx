@@ -297,39 +297,6 @@ export function ProductDetailView({
       <Suspense fallback={null}>
         <VariantParamBridge onChange={setVariantParam} />
       </Suspense>
-      <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-4 md:mb-5">
-        <ol className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground sm:text-sm">
-          <li>
-            <Link
-              href="/shop"
-              className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
-            >
-              {t("pdp.breadcrumbShop")}
-            </Link>
-          </li>
-          {category ? (
-            <>
-              <li aria-hidden>›</li>
-              <li>
-                <Link
-                  href={categoryHref}
-                  className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
-                >
-                  {categoryLabel}
-                </Link>
-              </li>
-            </>
-          ) : null}
-          <li aria-hidden>›</li>
-          <li
-            aria-current="page"
-            className="min-w-0 truncate font-medium text-oboya-blue-dark"
-          >
-            {name}
-          </li>
-        </ol>
-      </nav>
-
       <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_20rem] lg:gap-10">
         <div className="min-w-0">
           <ProductGallery

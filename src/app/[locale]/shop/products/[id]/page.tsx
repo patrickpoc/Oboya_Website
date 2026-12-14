@@ -119,7 +119,7 @@ export default async function ProductDetailPage({ params }: Props) {
   ];
 
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={trail.map((c) => ({ name: c.name, path: c.url.slice(siteConfig.url.length) }))}>
       <JsonLd data={jsonLd} />
       <Suspense>
         <ShopHeader />

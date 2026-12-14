@@ -47,3 +47,19 @@ describe("category routes", () => {
     expect(shopAlternates("en", "/shop").canonical).toBe("/en/shop");
   });
 });
+
+describe("legacy degenerate slugs", () => {
+  const fert = {
+    id: "and",
+    name: "Fertilizer & Bio Bacteria",
+    nameI18n: { en: "Fertilizer & Bio Bacteria" },
+    slug: "and",
+    subcategories: [{ id: "option-2", name: "Bio Bacteria", slug: "option-2" }],
+  } as unknown as ShopCategory;
+  it("derives the slug from the name and still resolves the old key by id", () => {
+    expect(categoryRoutePath(fert)).toBe("/shop/c/fertilizer-and-bio-bacteria");
+    expect(categoryRoutePath(fert, fert.subcategories[0])).toContain("/bio-bacteria");
+    expect(resolveCategoryRoute([fert], "and")).toBeNull();
+    expect(resolveLegacyCategoryQuery([fert], "and", "option-2")?.subcategory?.id).toBe("option-2");
+  });
+});
