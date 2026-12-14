@@ -7,6 +7,7 @@ import { ProductImagesCard } from "@/components/admin/marketplace/ProductImagesC
 import { ProductMarketsCard } from "@/components/admin/marketplace/ProductMarketsCard";
 import { ProductPublicationCard } from "@/components/admin/marketplace/ProductPublicationCard";
 import { ProductRegistrationCard } from "@/components/admin/marketplace/ProductRegistrationCard";
+import { ProductLogisticsCard } from "@/components/admin/marketplace/ProductLogisticsCard";
 import { ProductRelatedProductsCard } from "@/components/admin/marketplace/ProductRelatedProductsCard";
 import { ProductSeoCard } from "@/components/admin/marketplace/ProductSeoCard";
 import { ProductVideosCard } from "@/components/admin/marketplace/ProductVideosCard";
@@ -62,6 +63,7 @@ export function createEmptyCmsProduct(seed?: {
     subcategoryIds: [],
     videos: [],
     relatedFilters: null,
+    logistics: {},
     defaultColor: "",
     defaultColorName: { en: "", "pt-BR": "", es: "", "zh-CN": "" },
     featuredColorId: "",
@@ -139,6 +141,8 @@ export function ProductEditorForm({
         loading={catalogLoading}
         onUpdate={update}
       />
+
+      <ProductLogisticsCard product={product} onUpdate={update} />
 
       <ProductSeoCard product={product} onUpdate={update} />
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useShop } from "@/contexts/ShopContext";
 import { useProductName } from "@/lib/shop/use-product-name";
-import { getProductMoq } from "@/lib/shop/quantity";
+import { lineQuantityBounds } from "@/lib/shop/quantity";
 import { formatShopPrice } from "@/lib/shop/format-price";
 import { getVariantOptionKind } from "@/lib/shop/color-variants";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
@@ -22,6 +22,7 @@ interface CartItemProps {
   currency: string;
   image: string;
   sku: string;
+  sample?: boolean;
   onUpdateQuantity: (quantity: number) => void;
   onRemove: () => void;
 }
@@ -36,6 +37,7 @@ export function CartItemRow({
   currency,
   image,
   sku,
+  sample = false,
   onUpdateQuantity,
   onRemove,
 }: CartItemProps) {
@@ -43,7 +45,7 @@ export function CartItemRow({
   const getProductName = useProductName();
   const { getProductById } = useShop();
   const product = getProductById(productId);
-  const moq = getProductMoq(product, variantId);
+  const { moq, max } = lineQuantityBounds(product, variantId, sample);
   const imageSrc = image || product?.images[0] || FALLBACK_IMAGE;
 
   return (
@@ -68,7 +70,11 @@ export function CartItemRow({
             {t(product && getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}: {variantName}
           </p>
         ) : null}
-        <p className="text-[10px] text-oboya-green">{t("moq", { count: moq })}</p>
+        {sample ? (
+          <p className="text-[10px] font-semibold text-oboya-orange">{t("sampleBadge")}</p>
+        ) : (
+          <p className="text-[10px] text-oboya-green">{t("moq", { count: moq })}</p>
+        )}
         {unavailable ? (
           <p className="mt-1 text-xs font-medium text-oboya-orange">
             {t("unavailableInCurrency", { currency })}
@@ -85,6 +91,7 @@ export function CartItemRow({
             value={quantity}
             onChange={onUpdateQuantity}
             moq={moq}
+            max={max}
             size="sm"
           />
           <button

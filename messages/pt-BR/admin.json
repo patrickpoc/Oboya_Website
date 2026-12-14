@@ -561,11 +561,96 @@
           "default_swatch_label": {
             "meaning": "1-2 letras para a opção base quando o produto usa amostras de variação. Em branco usa os primeiros caracteres do nome em inglês.",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "Comprimento em cm de uma unidade. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "Largura em cm de uma unidade. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "Altura em cm de uma unidade. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "Peso bruto em kg de uma unidade (com embalagem). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "Peso líquido em kg de uma unidade (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "Comprimento em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "Largura em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "Altura em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "Peso bruto em kg de uma caixa / embalagem (com embalagem). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "Peso líquido em kg de uma caixa / embalagem (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "Quantidade de unidades dentro de uma caixa. Número inteiro, 1 ou mais. Em branco deixa vazio.",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "Comprimento em cm de um palete completo. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "Largura em cm de um palete completo. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "Altura em cm de um palete completo. Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "Peso bruto em kg de um palete completo (com embalagem). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "Peso líquido em kg de um palete completo (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco deixa vazio.",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "Quantidade de caixas em um palete. Número inteiro, 1 ou mais. Em branco deixa vazio.",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "Tipo de palete em texto livre (até 60 caracteres). Em branco deixa vazio.",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "sim ou não (yes/no): se o palete carregado pode ser empilhado. Em branco deixa vazio.",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "Código tarifário HS / NCM: 4 a 10 dígitos, pontos permitidos. Em branco deixa vazio.",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "País de origem como código ISO de 2 letras. Em branco deixa vazio.",
+            "example": "BR"
           }
         }
       },
       "colExtras": "Relacionados, vídeos, descrição",
-      "extrasSummary": "{related} relacionados · {videos} vídeos"
+      "extrasSummary": "{related} relacionados · {videos} vídeos",
+      "logisticsFilled": "Logística preenchida"
     },
     "bulkUpdate": {
       "title": "Atualização em massa",
@@ -679,6 +764,31 @@
       "preview": "Prévia",
       "previewHint": "Renderização aproximada da loja.",
       "imagesTitle": "Imagens",
+      "logistics": {
+        "title": "Logística",
+        "description": "Dimensões, pesos e dados de embalagem usados no cálculo de frete. Deixe em branco o que não souber.",
+        "unit": "Por unidade",
+        "unitHint": "Uma unidade vendável.",
+        "case": "Por embalagem / caixa",
+        "caseHint": "Caixa ou embalagem de transporte.",
+        "pallet": "Por palete",
+        "palletHint": "Palete completo, incluindo o próprio palete.",
+        "lengthCm": "Comprimento (cm)",
+        "widthCm": "Largura (cm)",
+        "heightCm": "Altura (cm)",
+        "grossKg": "Peso bruto (kg)",
+        "netKg": "Peso líquido (kg)",
+        "volume": "Volume (calculado)",
+        "unitsPerCase": "Unidades por caixa",
+        "casesPerPallet": "Caixas por palete",
+        "palletType": "Tipo de palete",
+        "palletTypePlaceholder": "ex.: PBR, EUR, Euro 1",
+        "stackable": "Empilhável",
+        "hsCode": "Código HS / NCM",
+        "originIso": "País de origem (ISO, ex.: BR)",
+        "overridesTitle": "Exceções por SKU",
+        "overridesHint": "Preencha apenas o que muda em uma cor/variação; campos vazios usam os valores do produto."
+      },
       "videosTitle": "Vídeos",
       "videosHint": "Até {max} vídeos, exibidos após as imagens na galeria da loja. Adicione um link do YouTube ou Vimeo, envie um arquivo ou escolha um da biblioteca de mídia.",
       "videoLinkPlaceholder": "Link do YouTube ou Vimeo",
@@ -1204,6 +1314,90 @@
           "default_swatch_label": {
             "meaning": "Somente linhas-mãe. 1-2 letras para a opção base no modo variation. Em branco usa os primeiros caracteres do nome em inglês.",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "Comprimento em cm de uma unidade. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "Largura em cm de uma unidade. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "Altura em cm de uma unidade. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "Peso bruto em kg de uma unidade (com embalagem). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "Peso líquido em kg de uma unidade (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "Comprimento em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "Largura em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "Altura em cm de uma caixa / embalagem. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "Peso bruto em kg de uma caixa / embalagem (com embalagem). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "Peso líquido em kg de uma caixa / embalagem (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "Quantidade de unidades dentro de uma caixa. Número inteiro, 1 ou mais. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "Comprimento em cm de um palete completo. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "Largura em cm de um palete completo. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "Altura em cm de um palete completo. Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "Peso bruto em kg de um palete completo (com embalagem). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "Peso líquido em kg de um palete completo (só o produto, não acima do bruto). Ponto ou vírgula decimal. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "Quantidade de caixas em um palete. Número inteiro, 1 ou mais. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "Tipo de palete em texto livre (até 60 caracteres). Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "sim ou não (yes/no): se o palete carregado pode ser empilhado. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "Código tarifário HS / NCM: 4 a 10 dígitos, pontos permitidos. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "País de origem como código ISO de 2 letras. Em branco mantém o valor atual; em uma linha de cor define a exceção dessa cor.",
+            "example": "BR"
           }
         }
       },
@@ -1219,6 +1413,7 @@
       "relatedPlaceholder": "SKU-1; SKU-2",
       "unknownSkus": "SKU(s) desconhecido(s): {skus}",
       "videoPlaceholder": "YouTube/Vimeo ou arquivo https://; …",
+      "logisticsReadOnly": "Somente leitura aqui. Edite a logística no editor do produto ou na planilha.",
       "swatchColor": "Cor",
       "swatchVariation": "Variação",
       "listModeLabel": "Como alterar a lista",
@@ -3598,6 +3793,12 @@
     "field_marketingOptIn": "Aceite de marketing",
     "homeSection": "Página inicial da loja",
     "homeHint": "Slides do hero, faixa de confiança e benefícios padrão exibidos na página inicial da loja e nas páginas de produto.",
+    "catalogDownloadSection": "Download do catálogo",
+    "catalogDownloadHint": "Permite que visitantes baixem o catálogo público (apenas produtos publicados, sem preços). Tudo vem desligado por padrão.",
+    "catalogDownloadEnabled": "Ativar download do catálogo",
+    "catalogDownloadFormat_pdf": "PDF (página pronta para impressão)",
+    "catalogDownloadFormat_csv": "CSV",
+    "catalogDownloadFormat_xlsx": "Excel (.xlsx)",
     "quickLinksSection": "Links rápidos do cabeçalho",
     "quickLinksHint": "Atalhos opcionais no cabeçalho da loja. Todos vêm desativados por padrão.",
     "quickLinkOffers": "Ofertas",

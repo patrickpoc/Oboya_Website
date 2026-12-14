@@ -36,4 +36,10 @@ describe("validateProductWrite", () => {
     expect((await validateProductWrite(custom({ filterOptionIds: { applications: ["zz"] } }), null)).field).toBe("relatedFilters");
     expect((await validateProductWrite(custom({ filterOptionIds: { applications: ["a1"] } }), null)).error).toBeUndefined();
   });
+  it("validates product and variant logistics", async () => {
+    expect((await validateProductWrite(base({ logistics: { unit: { lengthCm: -2 } } }), null)).field).toBe("logistics");
+    const variant = { id: "v", logistics: { hsCode: "x" } };
+    expect((await validateProductWrite(base({ colorVariants: [variant] }), null)).field).toBe("logistics");
+    expect((await validateProductWrite(base({ logistics: { unit: { lengthCm: 5 } } }), null)).error).toBeUndefined();
+  });
 });

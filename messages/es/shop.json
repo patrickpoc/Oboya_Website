@@ -173,7 +173,11 @@
   "stock": {
     "in_stock": "En stock",
     "limited": "Limitado",
-    "on_request": "Bajo pedido"
+    "on_request": "Bajo pedido",
+    "limitedStock": "Stock limitado",
+    "stockOnRequest": "Stock bajo consulta",
+    "availableIn": "Disponible en {country}",
+    "notAvailableIn": "No disponible en {country}"
   },
   "metaTitle": "Tienda",
   "quoteSentTitle": "¡Solicitud de cotización enviada!",
@@ -307,7 +311,20 @@
     "addCompare": "Añadir {name} a la comparación",
     "removeCompare": "Quitar {name} de la comparación",
     "compareFull": "Puedes comparar hasta {max} productos. Quita uno para añadir otro.",
-    "viewProduct": "Ver {name}"
+    "viewProduct": "Ver {name}",
+    "perCase": "{count}/caja",
+    "casesPerPallet": "{count} cajas/palé"
+  },
+  "seo": {
+    "h1": "Productos e insumos para horticultura",
+    "categories": "Categorías",
+    "pagination": "Paginación",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "pageOf": "Página {page} de {total}",
+    "categoryTitle": "{category}",
+    "categoryDescription": "Explore {category} de Oboya Horticulture y solicite una cotización comercial.",
+    "breadcrumbHome": "Inicio"
   },
   "pdp": {
     "breadcrumbLabel": "Ruta de navegación",
@@ -343,7 +360,21 @@
     "noDescription": "Aún no hay descripción disponible para este producto.",
     "noSpecs": "Aún no se han publicado especificaciones para este producto.",
     "stickyBarLabel": "Acciones del producto",
-    "selectVariantHint": "Selecciona una variación para ver el precio"
+    "selectVariantHint": "Selecciona una variación para ver el precio",
+    "logistics": {
+      "title": "Embalaje y Logística",
+      "unitsPerCase": "Unidades por caja",
+      "casesPerPallet": "Cajas por palé",
+      "caseSize": "Tamaño de la caja",
+      "caseWeight": "Peso de la caja",
+      "caseVolume": "Volumen de la caja",
+      "palletType": "Tipo de palé",
+      "palletSize": "Tamaño del palé",
+      "palletWeight": "Peso del palé",
+      "palletVolume": "Volumen del palé",
+      "hsCode": "Código HS",
+      "origin": "Origen"
+    }
   },
   "favorites": {
     "title": "Favoritos",
@@ -380,5 +411,29 @@
     "viewProduct": "Ver Producto",
     "rowShortDescription": "Descripción corta",
     "rowFullDescription": "Descripción completa"
+  },
+  "sampleBadge": "Solicitud de Muestra",
+  "requestSample": "Solicitar Muestra",
+  "sampleHint": "Las muestras ignoran el MOQ (hasta {max} unidades) y se cotizan por separado.",
+  "catalogExport": {
+    "button": "Descargar catálogo",
+    "format_pdf": "PDF",
+    "format_csv": "CSV",
+    "format_xlsx": "Excel (.xlsx)",
+    "title": "Catálogo de productos Oboya",
+    "generated": "Generado el {date}",
+    "count": "{count, plural, one {# artículo} other {# artículos}}",
+    "print": "Imprimir / Guardar como PDF",
+    "columns": {
+      "sku": "SKU",
+      "name": "Producto",
+      "variant": "Variación",
+      "category": "Categoría",
+      "subcategory": "Subcategoría",
+      "moq": "MOQ",
+      "saleMode": "Modo de venta",
+      "specs": "Especificaciones principales",
+      "logistics": "Embalaje y logística"
+    }
   }
 }

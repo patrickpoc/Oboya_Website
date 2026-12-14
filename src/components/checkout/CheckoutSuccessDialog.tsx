@@ -17,6 +17,7 @@ export function CheckoutSuccessDialog({
   confirmationMessage,
   pricing,
   orderId,
+  hasSamples = false,
   onClose,
 }: {
   referenceId: string | null;
@@ -24,6 +25,8 @@ export function CheckoutSuccessDialog({
   pricing?: QuotePricing;
   /** When set (signed-in flow), links to the order tracking page. */
   orderId?: string | null;
+  /** The request included sample items. */
+  hasSamples?: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("shop");
@@ -48,6 +51,9 @@ export function CheckoutSuccessDialog({
               ? t("quoteSentBodyQuoteOnly")
               : t("quoteSentBody")}
         </DialogDescription>
+        {hasSamples ? (
+          <p className="mt-3 text-sm font-medium text-oboya-orange">{tCheckout("sampleNote")}</p>
+        ) : null}
         <div className="mt-6 rounded-xl bg-oboya-soft-white px-4 py-3">
           <p className="text-xs uppercase tracking-wide text-oboya-blue-dark/60">
             {t("quoteSentReference")}

@@ -1,17 +1,11 @@
 {
   "learnMore": "Más Información",
-  "loremLink": "Lorem ipsum",
   "backHome": "Volver al Inicio",
   "notFoundTitle": "Página no encontrada",
   "notFoundDesc": "La página que busca no existe.",
   "errorTitle": "Algo salió mal",
   "errorDesc": "No pudimos cargar esta página. Inténtalo de nuevo.",
   "tryAgain": "Reintentar",
-  "loremShort": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum tempor, massa eu auctor pharetra, leo est efficitur orci.",
-  "loremP1": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum tempor, massa eu auctor pharetra, leo est efficitur orci.",
-  "loremP2": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  "loremP3": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
-  "loremP4": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
   "a11y": {
     "solutionsStatus": "{n} de {total}: {title}",
     "previousTestimonials": "Testimonios anteriores",

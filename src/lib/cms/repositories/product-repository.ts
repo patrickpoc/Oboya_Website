@@ -1,6 +1,7 @@
 import { normalizeBoost } from "@/lib/shop/boost";
 import { normalizeProductVideos } from "@/lib/shop/product-videos";
 import { normalizeRelatedFilters, normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { normalizeLogistics } from "@/lib/shop/product-logistics";
 import { normalizeProductTag } from "@/lib/shop/product-tags";
 import {
   normalizeColorVariants,
@@ -48,6 +49,7 @@ function withDefaults(p: ShopProduct): CmsProduct {
     ...normalizeTaxonomy(p),
     videos: normalizeProductVideos(p.videos),
     relatedFilters: normalizeRelatedFilters(p.relatedFilters),
+    logistics: normalizeLogistics(p.logistics),
     moq,
     enabledCountries: p.enabledCountries ?? { ...p.availability },
     saleMode: p.saleMode === "quote" ? "quote" : "stock",

@@ -26,6 +26,8 @@ interface PageProps {
   params: Promise<{ locale: string; slug: string[] }>;
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
     getAllPageSlugs().map((slug) => ({ locale, slug }))
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const config = getPageConfig(slug);
 
   if (!config) {
-    return { title: "Not Found" };
+    notFound();
   }
 
   const t = await getTranslations({ locale, namespace: "pages" });

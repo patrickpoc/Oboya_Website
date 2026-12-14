@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { CategoryIcon } from "@/components/shop/CategoryIcon";
 import { SUBTITLE_CLASS } from "@/components/ui/typography";
 import { useShop } from "@/contexts/ShopContext";
-import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 
 const TILE =
@@ -26,7 +26,7 @@ export function DepartmentStrip() {
         {categories.map((category) => (
           <li key={category.id} className="contents">
             <Link
-              href={`/shop?category=${encodeURIComponent(entityPublicKey(category))}`}
+              href={categoryRoutePath(category)}
               className={TILE}
             >
               <CategoryIcon category={category} className="size-6" />

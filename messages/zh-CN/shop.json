@@ -173,7 +173,11 @@
   "stock": {
     "in_stock": "有货",
     "limited": "库存有限",
-    "on_request": "需询价"
+    "on_request": "需询价",
+    "limitedStock": "库存有限",
+    "stockOnRequest": "库存待询",
+    "availableIn": "可在{country}供应",
+    "notAvailableIn": "{country}暂不供应"
   },
   "metaTitle": "商店",
   "quoteSentTitle": "询价请求已发送！",
@@ -307,7 +311,20 @@
     "addCompare": "将{name}加入对比",
     "removeCompare": "将{name}移出对比",
     "compareFull": "最多可对比 {max} 件产品。请先移除一件再添加。",
-    "viewProduct": "查看{name}"
+    "viewProduct": "查看{name}",
+    "perCase": "{count}/箱",
+    "casesPerPallet": "{count} 箱/托盘"
+  },
+  "seo": {
+    "h1": "园艺产品与用品",
+    "categories": "分类",
+    "pagination": "分页",
+    "prev": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {page} 页，共 {total} 页",
+    "categoryTitle": "{category}",
+    "categoryDescription": "浏览 Oboya Horticulture 的{category}，并申请商务报价。",
+    "breadcrumbHome": "首页"
   },
   "pdp": {
     "breadcrumbLabel": "面包屑导航",
@@ -343,7 +360,21 @@
     "noDescription": "该产品暂无描述。",
     "noSpecs": "该产品暂未发布规格。",
     "stickyBarLabel": "产品操作",
-    "selectVariantHint": "请选择规格以查看价格"
+    "selectVariantHint": "请选择规格以查看价格",
+    "logistics": {
+      "title": "包装与物流",
+      "unitsPerCase": "每箱数量",
+      "casesPerPallet": "每托盘箱数",
+      "caseSize": "箱尺寸",
+      "caseWeight": "箱重量",
+      "caseVolume": "箱体积",
+      "palletType": "托盘类型",
+      "palletSize": "托盘尺寸",
+      "palletWeight": "托盘重量",
+      "palletVolume": "托盘体积",
+      "hsCode": "HS 编码",
+      "origin": "原产地"
+    }
   },
   "favorites": {
     "title": "收藏",
@@ -380,5 +411,29 @@
     "viewProduct": "查看产品",
     "rowShortDescription": "简短描述",
     "rowFullDescription": "完整描述"
+  },
+  "sampleBadge": "样品申请",
+  "requestSample": "申请样品",
+  "sampleHint": "样品不受最小起订量限制(最多 {max} 件),并单独报价。",
+  "catalogExport": {
+    "button": "下载目录",
+    "format_pdf": "PDF",
+    "format_csv": "CSV",
+    "format_xlsx": "Excel (.xlsx)",
+    "title": "Oboya 产品目录",
+    "generated": "生成于 {date}",
+    "count": "{count, plural, other {# 项}}",
+    "print": "打印 / 另存为 PDF",
+    "columns": {
+      "sku": "SKU",
+      "name": "产品",
+      "variant": "规格款式",
+      "category": "分类",
+      "subcategory": "子分类",
+      "moq": "起订量",
+      "saleMode": "销售方式",
+      "specs": "主要规格",
+      "logistics": "包装与物流"
+    }
   }
 }

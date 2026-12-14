@@ -1,6 +1,6 @@
 # Feedback externo dez/2026 (ChatGPT + Gemini) — plano de execução
 
-- status: draft
+- status: implemented (review fix loop 1 applied 2026-12-14; pending final review)
 - requested: 2026-12-14 · by: Patrick (via orquestrador)
 
 ## Goal
@@ -232,3 +232,12 @@ Conferido no dev server antes de aprovar o plano:
 **Etapa 6 — Levantamento ERP (pesquisa, sem código)** — D6.
 
 **Fechamento:** i18n, reviewer, checks (lint, i18n:check, test, build, e2e, curl do HTML SSR, Rich Results, Lighthouse antes/depois). Tudo numa branch `feat/feedback-dec-2026` com **Pull Request no GitHub** (link para o Patrick revisar todas as mudanças); merge na main só com aprovação.
+
+## Desvios registrados (execução)
+- **T2.2** (pill regional no card): moot — o card não exibe aviso regional; a disponibilidade por país fica na PDP (MarketAvailability) e no filtro de país.
+- **T2.3** (specs-chave no card): o card usa apenas os campos estruturados de logística (pack/pallet) quando existem; sem heurística sobre `specs[]` livres.
+- **3.3** (export do catálogo): o arquivo não tem coluna de preço (SKU, nome, categoria, MOQ, logística).
+- Paginação migrou de `?page=N` para segmento `/shop/page/[n]` e `/shop/c/<cat>[/<sub>]/page/[n]` (proxy 308 de `?page=`), para manter `/shop` estático/ISR.
+
+## Fix loop 1 (review + security)
+S1–S5, review 1–14 e nits 15–22 aplicados; ver relatório final do orquestrador.

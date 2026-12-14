@@ -134,12 +134,12 @@ export function SolutionsExplorer({
           transition={{ duration: reduceMotion ? 0 : 0.3 }}
           className="mt-6 grid gap-4 md:mt-7 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-end md:gap-8 lg:gap-12"
         >
-          <h1
+          <h2
             id="solutions-explorer-heading"
             className={cn(TITLE_CLASS, "text-oboya-blue-dark text-balance")}
           >
             {heading}
-          </h1>
+          </h2>
           {/* No sector description under "All Crops". */}
           {activeFilter !== "all" && description ? (
             <p className={`${BODY_CLASS} max-w-lg text-oboya-blue-dark md:justify-self-end`}>

@@ -27,6 +27,19 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** Namespaces read only by Server Components (verified: no client useTranslations). */
+const SERVER_ONLY_NAMESPACES = new Set([
+  "admin",
+  "emails",
+  "metadata",
+  "aboutPage",
+  "aboutV2",
+  "legalPage",
+  "companyOverview",
+  "innovationPage",
+  "homeCta",
+]);
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -47,6 +60,22 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/site.webmanifest",
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: "/assets/homepage/hero-vineyard.jpg",
+        width: 1024,
+        height: 640,
+        alt: siteConfig.name,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/assets/homepage/hero-vineyard.jpg"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -72,8 +101,10 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   // `admin` (~half of each locale file) is served by AdminLocaleContext under
   // /admin; public client components never read it.
-  const messages = { ...(await getMessages()) };
-  delete messages.admin;
+  const all = (await getMessages()) as Record<string, unknown>;
+  const messages = Object.fromEntries(
+    Object.entries(all).filter(([ns]) => !SERVER_ONLY_NAMESPACES.has(ns)),
+  );
 
   return (
     <html

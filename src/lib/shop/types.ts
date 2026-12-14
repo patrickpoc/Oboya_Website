@@ -1,3 +1,4 @@
+import type { ProductLogistics } from "@/lib/shop/product-logistics";
 export type CurrencyCode = string;
 export type ShopLocalizedText = Partial<Record<"en" | "pt-BR" | "es" | "zh-CN", string>>;
 
@@ -99,6 +100,8 @@ export interface ProductColorVariant {
   /** "label" draws `swatchLabel` (max 2 chars) instead of the color fill. Missing = "color". */
   swatchType?: "color" | "label";
   swatchLabel?: string;
+  /** Logistics overrides for this SKU; unset fields fall back to the product. */
+  logistics?: ProductLogistics;
 }
 
 export type ProductVideoKind = "file" | "youtube" | "vimeo";
@@ -179,6 +182,8 @@ export interface ShopProduct {
   featuredColorId?: string;
   /** Additional color options after the default. Empty = no color selection UI. */
   colorVariants: ProductColorVariant[];
+  /** Freight data; absent/empty when not filled. */
+  logistics?: ProductLogistics;
 }
 
 export interface ShopCatalog {
@@ -194,6 +199,8 @@ export interface CartItem {
   /** Selected color variant id, or null/undefined for base product. */
   variantId?: string | null;
   quantity: number;
+  /** Sample request: MOQ does not apply (capped at SAMPLE_MAX_QUANTITY). */
+  sample?: boolean;
 }
 
 export interface ShopFilters {
@@ -264,6 +271,11 @@ export interface RfqPayload {
   marketingOptIn?: boolean;
   /** Turnstile token; only used when shopConfig.rfq.requireAccount is on. */
   captchaToken?: string;
+  /** Optional delivery details (see lib/shop/checkout/delivery). */
+  destinationCountry?: string;
+  destinationPort?: string;
+  desiredDate?: string;
+  incoterm?: string;
   items: {
     productId: string;
     variantId?: string | null;
@@ -271,6 +283,7 @@ export interface RfqPayload {
     quantity: number;
     saleMode: SaleMode;
     unitPrice: number | null;
+    sample?: boolean;
   }[];
   estimatedTotal: number;
 }

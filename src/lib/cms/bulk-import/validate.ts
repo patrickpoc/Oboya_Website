@@ -5,6 +5,7 @@ import type {
   ImportValidationIssue,
   ImportWorkspaceRow,
 } from "@/lib/cms/bulk-import/types";
+import { validateLogistics } from "@/lib/shop/product-logistics";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
 import { IMPORT_FIELD_LABELS } from "@/lib/cms/bulk-import/types";
@@ -128,6 +129,13 @@ function validateRow(
       `Boost must be a whole number from ${PRODUCT_BOOST_MIN} to ${PRODUCT_BOOST_MAX}.`,
       "Enter a valid boost (0 keeps the normal order)."
     );
+  }
+
+  const logisticsError =
+    validateLogistics(product.logistics) ??
+    (product.colorVariants ?? []).map((v) => validateLogistics(v.logistics)).find(Boolean);
+  if (logisticsError) {
+    pushIssue(issues, row, "logistics", "blocked", logisticsError, "Fix the logistics values.");
   }
 
   const { categoryIds, subcategoryIds } = normalizeTaxonomy(product);

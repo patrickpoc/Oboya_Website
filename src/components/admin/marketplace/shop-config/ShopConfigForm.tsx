@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  CATALOG_DOWNLOAD_FORMATS,
   SHOP_CONFIG_PAGE_SIZES,
   SHOP_CONFIG_QUOTE_REMINDER_RANGE,
   SHOP_CONFIG_QUOTE_VALIDITY_RANGE,
@@ -372,6 +373,38 @@ export function ShopConfigForm({ value, onChange, countries }: Props) {
           <p className="-mt-3 text-xs text-muted-foreground">
             {t("rfqConfirmationHint")}
           </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base text-oboya-blue-dark">
+            {t("catalogDownloadSection")}
+          </CardTitle>
+          <CardDescription>{t("catalogDownloadHint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <Checkbox
+              checked={value.catalogDownload.enabled}
+              onCheckedChange={(checked) =>
+                patch({ catalogDownload: { ...value.catalogDownload, enabled: checked === true } })
+              }
+            />
+            {t("catalogDownloadEnabled")}
+          </label>
+          {CATALOG_DOWNLOAD_FORMATS.map((format) => (
+            <label key={format} className="flex items-center gap-2 pl-6 text-sm">
+              <Checkbox
+                checked={value.catalogDownload[format]}
+                disabled={!value.catalogDownload.enabled}
+                onCheckedChange={(checked) =>
+                  patch({ catalogDownload: { ...value.catalogDownload, [format]: checked === true } })
+                }
+              />
+              {t(`catalogDownloadFormat_${format}`)}
+            </label>
+          ))}
         </CardContent>
       </Card>
 

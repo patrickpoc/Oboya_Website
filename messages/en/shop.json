@@ -173,7 +173,11 @@
   "stock": {
     "in_stock": "In stock",
     "limited": "Limited",
-    "on_request": "On request"
+    "on_request": "On request",
+    "limitedStock": "Limited stock",
+    "stockOnRequest": "Stock on request",
+    "availableIn": "Available in {country}",
+    "notAvailableIn": "Not available in {country}"
   },
   "metaTitle": "Shop",
   "quoteSentTitle": "Quotation request sent!",
@@ -307,7 +311,20 @@
     "addCompare": "Add {name} to compare",
     "removeCompare": "Remove {name} from compare",
     "compareFull": "You can compare up to {max} products. Remove one to add another.",
-    "viewProduct": "View {name}"
+    "viewProduct": "View {name}",
+    "perCase": "{count}/case",
+    "casesPerPallet": "{count} cases/pallet"
+  },
+  "seo": {
+    "h1": "Horticulture products and supplies",
+    "categories": "Categories",
+    "pagination": "Pagination",
+    "prev": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {total}",
+    "categoryTitle": "{category}",
+    "categoryDescription": "Browse {category} from Oboya Horticulture and request a commercial quotation.",
+    "breadcrumbHome": "Home"
   },
   "pdp": {
     "breadcrumbLabel": "Breadcrumb",
@@ -343,7 +360,21 @@
     "noDescription": "No description available for this product yet.",
     "noSpecs": "No specifications have been published for this product yet.",
     "stickyBarLabel": "Product actions",
-    "selectVariantHint": "Select a variation to see its price"
+    "selectVariantHint": "Select a variation to see its price",
+    "logistics": {
+      "title": "Packaging & Logistics",
+      "unitsPerCase": "Units per case",
+      "casesPerPallet": "Cases per pallet",
+      "caseSize": "Case size",
+      "caseWeight": "Case weight",
+      "caseVolume": "Case volume",
+      "palletType": "Pallet type",
+      "palletSize": "Pallet size",
+      "palletWeight": "Pallet weight",
+      "palletVolume": "Pallet volume",
+      "hsCode": "HS code",
+      "origin": "Origin"
+    }
   },
   "favorites": {
     "title": "Favorites",
@@ -380,5 +411,29 @@
     "viewProduct": "View Product",
     "rowShortDescription": "Short description",
     "rowFullDescription": "Full description"
+  },
+  "sampleBadge": "Sample Request",
+  "requestSample": "Request Sample",
+  "sampleHint": "Samples ignore the MOQ (up to {max} units) and are quoted separately.",
+  "catalogExport": {
+    "button": "Download catalog",
+    "format_pdf": "PDF",
+    "format_csv": "CSV",
+    "format_xlsx": "Excel (.xlsx)",
+    "title": "Oboya product catalog",
+    "generated": "Generated on {date}",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "print": "Print / Save as PDF",
+    "columns": {
+      "sku": "SKU",
+      "name": "Product",
+      "variant": "Variation",
+      "category": "Category",
+      "subcategory": "Subcategory",
+      "moq": "MOQ",
+      "saleMode": "Sale mode",
+      "specs": "Key specifications",
+      "logistics": "Packaging & logistics"
+    }
   }
 }

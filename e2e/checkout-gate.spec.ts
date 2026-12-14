@@ -22,7 +22,7 @@ async function openAndSubmit(page: Page) {
   await expect(page.getByText("Demo pot").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sign in to send your request" })).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("checkbox").first().check();
+  await page.locator("input[type=checkbox][required]").check();
   await page.getByRole("button", { name: "Request Quotation" }).click();
 }
 

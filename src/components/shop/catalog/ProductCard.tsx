@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Check, FileText, GitCompare, Heart } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { StockBadge } from "@/components/shop/product/StockBadge";
+import { getCardLogisticsCounts, resolveLogistics } from "@/lib/shop/logistics-display";
 import { Link } from "@/i18n/navigation";
 import { ColorSwatchGroup } from "@/components/shop/ColorSwatchGroup";
 import { buttonVariants } from "@/components/ui/button";
@@ -50,6 +52,7 @@ function ProductCardComponent({
   isBestSeller = false,
 }: ProductCardProps) {
   const t = useTranslations("shop");
+  const locale = useLocale();
   const getProductName = useProductName();
   const { getShortDescription } = useProductDescription();
   const name = getProductName(product as Parameters<typeof getProductName>[0]);
@@ -69,6 +72,14 @@ function ProductCardComponent({
   const imageSrc = resolveVariantImage(product, activeVariant);
   const displaySku = resolveVariantSku(product, activeVariant);
   const displayMoq = resolveVariantMoq(product, activeVariant);
+  const { unitsPerCase, casesPerPallet } = getCardLogisticsCounts(resolveLogistics(product, activeVariant));
+  const nf = new Intl.NumberFormat(locale);
+  const packLine = [
+    unitsPerCase ? t("card.perCase", { count: nf.format(unitsPerCase) }) : null,
+    casesPerPallet ? t("card.casesPerPallet", { count: nf.format(casesPerPallet) }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const showSwatches = hasColorVariants(product);
   const cartVariantId = toCartVariantId(activeVariant?.id);
   // The detail page opens on the featured color, so the base color needs an explicit param.
@@ -211,6 +222,8 @@ function ProductCardComponent({
         <div className="mt-auto space-y-0.5 pt-1">
           {priceLine}
           <p className="text-xs leading-snug text-oboya-green">{t("card.moqShort", { count: displayMoq })}</p>
+          {packLine ? <p className="text-xs leading-snug text-muted-foreground">{packLine}</p> : null}
+          <StockBadge status={product.stockStatus} isQuote={isQuote} />
         </div>
       </div>
 

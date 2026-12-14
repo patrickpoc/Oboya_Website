@@ -4,6 +4,7 @@ import path from "node:path";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { normalizeBoost } from "@/lib/shop/boost";
 import { normalizeColorVariants, normalizeImageColorIds, normalizeLocalizedColorName, normalizeSwatchLabel } from "@/lib/shop/color-variants";
+import { isLogisticsEmpty, normalizeLogistics } from "@/lib/shop/product-logistics";
 import { normalizeProductVideos } from "@/lib/shop/product-videos";
 import { normalizeRelatedFilters, normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { ALL_PRODUCTS_TAG, CATALOG_TAG } from "@/lib/cms/cache-tags";
@@ -21,6 +22,7 @@ export type ProductRow = {
   subcategory_ids?: unknown;
   videos?: unknown;
   default_swatch_label?: unknown;
+  logistics?: unknown;
   related_filters?: unknown;
   images: unknown;
   image_color_ids?: unknown;
@@ -110,6 +112,7 @@ export function rowToProduct(row: ProductRow): CmsProduct {
     featuredColorId:
       typeof row.featured_color_id === "string" ? row.featured_color_id : "",
     colorVariants: normalizeColorVariants(row.color_variants),
+    logistics: normalizeLogistics(row.logistics),
     name: parseObject<CmsProduct["name"]>(row.name, { en: "", "pt-BR": "", es: "", "zh-CN": "" }),
     shortDescription: parseObject<CmsProduct["shortDescription"]>(row.short_description, {
       en: "",
@@ -144,6 +147,7 @@ export const MULTI_TAXONOMY_COLUMNS = ["category_ids", "subcategory_ids"] as con
 export const VIDEOS_COLUMN = "videos";
 export const RELATED_FILTERS_COLUMN = "related_filters";
 export const DEFAULT_SWATCH_LABEL_COLUMN = "default_swatch_label";
+export const LOGISTICS_COLUMN = "logistics";
 const OPTIONAL_COLUMNS: string[] = [
   FEATURED_COLOR_COLUMN,
   SALE_MODE_COLUMN,
@@ -152,6 +156,7 @@ const OPTIONAL_COLUMNS: string[] = [
   VIDEOS_COLUMN,
   RELATED_FILTERS_COLUMN,
   DEFAULT_SWATCH_LABEL_COLUMN,
+  LOGISTICS_COLUMN,
 ];
 export const OPTIONAL_COLUMN_RETRIES = OPTIONAL_COLUMNS.length;
 const disabledOptionalColumns = new Set<string>();
@@ -232,6 +237,13 @@ export function productToRow(product: CmsProduct): ProductRow {
       { status: 503 }
     );
   }
+  if (!isLogisticsEmpty(product.logistics) && disabledOptionalColumns.has(LOGISTICS_COLUMN)) {
+    // Fail closed: dropping logistics would silently lose freight data.
+    throw Object.assign(
+      new Error("Apply migration 20261214_cms_products_logistics first"),
+      { status: 503 }
+    );
+  }
   const row = productToRowWithFeatured(product);
   for (const column of disabledOptionalColumns) {
     delete (row as Record<string, unknown>)[column];
@@ -282,6 +294,7 @@ export function productToRowWithFeatured(product: CmsProduct): ProductRow {
     },
     featured_color_id: product.featuredColorId ?? "",
     color_variants: product.colorVariants ?? [],
+    logistics: normalizeLogistics(product.logistics),
     name: product.name,
     short_description: product.shortDescription,
     description: product.description,
@@ -350,6 +363,7 @@ export const PRODUCT_LIST_COLUMNS = [
   "default_color_name",
   FEATURED_COLOR_COLUMN,
   "color_variants",
+  LOGISTICS_COLUMN,
   "name",
   "short_description",
   "status",

@@ -22,4 +22,9 @@ describe("toPublicProduct", () => {
     const out = toPublicProduct({ ...base, saleMode: "stock", stockQuantity: 5 });
     expect(out.prices).toEqual({ USD: 10 });
   });
+  it("exposes logistics only when filled", () => {
+    expect(toPublicProduct(base)).not.toHaveProperty("logistics");
+    expect(toPublicProduct({ ...base, logistics: {} })).not.toHaveProperty("logistics");
+    expect(toPublicProduct({ ...base, logistics: { unit: { lengthCm: 5 } } }).logistics).toEqual({ unit: { lengthCm: 5 } });
+  });
 });

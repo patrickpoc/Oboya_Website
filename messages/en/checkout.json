@@ -84,5 +84,35 @@
       "generic": "We could not save your details. Please try again."
     }
   },
-  "passwordLink": "Create a Password for Faster Sign-in"
+  "passwordLink": "Create a Password for Faster Sign-in",
+  "delivery": {
+    "title": "Delivery Details (Optional)",
+    "country": "Destination Country",
+    "port": "Destination Port or City",
+    "date": "Desired Delivery Date",
+    "dateInPast": "The desired delivery date cannot be in the past.",
+    "incoterm": "Incoterm",
+    "incotermPlaceholder": "Select an Incoterm",
+    "incoterms": {
+      "EXW": "EXW - Ex Works",
+      "FOB": "FOB - Free on Board",
+      "CIF": "CIF - Cost, Insurance and Freight",
+      "DAP": "DAP - Delivered at Place",
+      "DDP": "DDP - Delivered Duty Paid",
+      "NOT_SURE": "Not Sure"
+    }
+  },
+  "responseTime": "Our regional team replies within 24 business hours.",
+  "sampleNote": "Your request includes sample items. Our team will confirm sample availability.",
+  "quickOrder": {
+    "open": "Quick Order",
+    "title": "Quick Order by SKU",
+    "hint": "Paste one line per product: SKU, quantity.",
+    "placeholder": "SKU-001, 500\nSKU-002, 1200",
+    "matched": "{count, plural, one {# product matched} other {# products matched}}",
+    "belowMoq": "{sku}: minimum order is {moq}; the quantity will be raised to the MOQ.",
+    "unmatched": "{count, plural, one {# SKU not found:} other {# SKUs not found:}}",
+    "add": "Add to Quotation List",
+    "added": "Added to your quotation list."
+  }
 }

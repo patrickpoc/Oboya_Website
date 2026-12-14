@@ -165,7 +165,7 @@ export const CONTACT_PAGE_DEFAULT_TEXT = {
     "zh-CN": "电子邮件"
   },
   "emailPlaceholder": {
-    "en": "lorem@ipsum.com",
+    "en": "you@company.com",
     "pt-BR": "seu@email.com",
     "es": "su@email.com",
     "zh-CN": "your@email.com"

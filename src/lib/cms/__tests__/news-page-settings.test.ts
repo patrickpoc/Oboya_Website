@@ -27,7 +27,7 @@ describe("normalizeNewsPageSettings", () => {
   it("legacy eyebrow/headline docs fall back to defaults and drop the old fields", () => {
     const s = normalizeNewsPageSettings({
       eyebrow: { en: "Latest News" },
-      headline: { en: "Lorem ipsum" },
+      headline: { en: "Legacy headline" },
       postsPerPage: 4,
     });
     expect(s.subtitle).toEqual(NEWS_PAGE_DEFAULT_TEXT.subtitle);

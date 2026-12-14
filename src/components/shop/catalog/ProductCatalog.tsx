@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useShop } from "@/contexts/ShopContext";
 import { ProductCard } from "@/components/shop/catalog/ProductCard";
 import { FilterChips } from "@/components/shop/catalog/FilterChips";
+import { CatalogDownloadMenu } from "@/components/shop/catalog/CatalogDownloadMenu";
 import {
   EmptyResults,
   LoadingSkeleton,
@@ -67,6 +68,7 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {t("resultsCount", { count: activeSkuCount })}
           </p>
+          <CatalogDownloadMenu />
           {/* Below lg the header already has a "Back to home" chip. */}
           <button
             type="button"

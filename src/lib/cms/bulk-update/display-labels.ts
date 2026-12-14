@@ -248,6 +248,8 @@ export function formatFieldDisplayValue(
     case "shortZh":
     case "videos":
     case "defaultSwatchLabel":
+    case "logistics":
+    case "variantLogistics":
     case "variantSwatchType":
     case "variantSwatchLabel":
     case "variantSku":

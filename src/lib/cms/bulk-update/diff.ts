@@ -11,6 +11,13 @@ import {
   type BulkSkuRowKind,
   type BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
+import {
+  isLogisticsEmpty,
+  logisticsFingerprint,
+  logisticsSummary,
+  mergeLogistics,
+  normalizeLogistics,
+} from "@/lib/shop/product-logistics";
 import { normalizeBoost } from "@/lib/shop/boost";
 import type { ProductColorVariant } from "@/lib/shop/types";
 import { normalizeColorVariants, normalizeLocalizedColorName } from "@/lib/shop/color-variants";
@@ -155,6 +162,8 @@ export function isBulkFieldEqual(
       return sameOrdered(videoUrls(original), videoUrls(pending));
     case "defaultSwatchLabel":
       return (original.defaultSwatchLabel || "") === (pending.defaultSwatchLabel || "");
+    case "logistics":
+      return logisticsFingerprint(original.logistics) === logisticsFingerprint(pending.logistics);
     case "application":
       return sameStringArray(original.application, pending.application);
     case "cultures":
@@ -213,7 +222,8 @@ export function isBulkFieldEqual(
     case "variantMoq":
     case "variantPriceUsd":
     case "variantPriceBrl":
-    case "variantPriceEur": {
+    case "variantPriceEur":
+    case "variantLogistics": {
       const before = findVariant(original, variantId);
       const after = findVariant(pending, variantId);
       if (!before && !after) return true;
@@ -247,6 +257,8 @@ export function isBulkFieldEqual(
           return priceValue(before.prices, "BRL") === priceValue(after.prices, "BRL");
         case "variantPriceEur":
           return priceValue(before.prices, "EUR") === priceValue(after.prices, "EUR");
+        case "variantLogistics":
+          return logisticsFingerprint(before.logistics) === logisticsFingerprint(after.logistics);
         default:
           return true;
       }
@@ -349,6 +361,11 @@ function applyVariantPatch(
     next.nameI18n = { ...next.nameI18n, [locale]: value };
     // `name` mirrors the English label (legacy readers).
     if (locale === "en") next.name = value;
+  }
+  if (patch.variantLogistics !== undefined) {
+    const merged = mergeLogistics(next.logistics, patch.variantLogistics);
+    if (isLogisticsEmpty(merged)) delete next.logistics;
+    else next.logistics = merged;
   }
   if (patch.variantMoq !== undefined) {
     const moq = Number(patch.variantMoq);
@@ -491,6 +508,7 @@ export function applyPatchToProduct(
   };
 
   if (patch.moq !== undefined) next.moq = patch.moq;
+  if (patch.logistics !== undefined) next.logistics = mergeLogistics(next.logistics, patch.logistics);
   applyTaxonomyPatch(next, patch);
   applyContentPatch(next, patch);
   if (patch.application !== undefined) next.application = [...patch.application];
@@ -588,6 +606,9 @@ export function buildPatchFromPending(
       case "defaultSwatchLabel":
         patch.defaultSwatchLabel = pending.defaultSwatchLabel ?? "";
         break;
+      case "logistics":
+        patch.logistics = normalizeLogistics(pending.logistics) as Record<string, unknown>;
+        break;
       case "application":
         patch.application = [...pending.application];
         break;
@@ -660,6 +681,7 @@ export function normalizeProductForBulk(product: CmsProduct): CmsProduct {
     }),
     relatedProductIds: [...(product.relatedProductIds ?? [])],
     videos: normalizeProductVideos(product.videos),
+    logistics: normalizeLogistics(product.logistics),
     name: { ...product.name },
     shortDescription: { ...product.shortDescription },
     description: { ...product.description },
@@ -820,6 +842,8 @@ export function formatFieldValue(
       return videoUrls(product).join("; ");
     case "defaultSwatchLabel":
       return product.defaultSwatchLabel || "";
+    case "logistics":
+      return logisticsSummary(product.logistics);
     case "application":
       return (product.application ?? []).join("; ");
     case "cultures":
@@ -871,7 +895,8 @@ export function formatFieldValue(
     case "variantMoq":
     case "variantPriceUsd":
     case "variantPriceBrl":
-    case "variantPriceEur": {
+    case "variantPriceEur":
+    case "variantLogistics": {
       const variant = findVariant(product, variantId);
       if (!variant) return "";
       switch (field) {
@@ -903,6 +928,8 @@ export function formatFieldValue(
           return String(priceValue(variant.prices, "BRL") || "");
         case "variantPriceEur":
           return String(priceValue(variant.prices, "EUR") || "");
+        case "variantLogistics":
+          return logisticsSummary(variant.logistics);
         default:
           return "";
       }

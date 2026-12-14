@@ -36,3 +36,7 @@ export const LIST_COLUMN_NOTES: readonly string[] = [
   "desc_* accepts basic HTML (p, h2, h3, ul, ol, li, a, img, strong, em). Anything else is removed when saved and you get a warning.",
   "name_*, short_* and desc_* use the language codes en, ptBR, es and zhCN. Old column names such as Category and Subcategory keep working.",
 ];
+
+/** Logistics columns, shared by both templates (Instructions sheet). */
+export const LOGISTICS_COLUMN_NOTE =
+  "Logistics columns (all optional): unit_*, case_* and pallet_* length/width/height in cm and gross/net weight in kg (decimal point or comma), units_per_case, cases_per_pallet (whole numbers), pallet_type (text), pallet_stackable (yes/no), hs_code (4 to 10 digits, dots allowed) and origin_iso (2-letter ISO code, e.g. BR). Volume in m3 is calculated automatically. In Bulk Update, blank cells keep the current value; on color rows they set that color's override.";

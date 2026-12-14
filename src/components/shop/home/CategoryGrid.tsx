@@ -10,7 +10,7 @@ import { useMarketProducts } from "@/components/shop/home/useHomeProducts";
 import { TITLE_CLASS } from "@/components/ui/typography";
 import { useShop } from "@/contexts/ShopContext";
 import { categoriesWithProducts, categoryCoverImage } from "@/lib/shop/category-media";
-import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { needsUnoptimized } from "@/lib/shop/image-host";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 
@@ -48,7 +48,7 @@ export function CategoryGrid() {
           return (
             <li key={category.id}>
               <Link
-                href={`/shop?category=${encodeURIComponent(entityPublicKey(category))}`}
+                href={categoryRoutePath(category)}
                 className={`group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-md ${FOCUS}`}
               >
                 <div className="relative aspect-[4/3] bg-oboya-soft-white">

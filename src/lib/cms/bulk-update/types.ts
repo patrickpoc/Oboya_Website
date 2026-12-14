@@ -42,6 +42,7 @@ export const BULK_PARENT_CONTENT_FIELDS = [
   "relatedProductIds",
   "videos",
   "defaultSwatchLabel",
+  "logistics",
 ] as const;
 
 export const BULK_PARENT_PRICE_FIELDS = [
@@ -73,6 +74,7 @@ export const BULK_VARIANT_FIELDS = [
   "variantPriceUsd",
   "variantPriceBrl",
   "variantPriceEur",
+  "variantLogistics",
 ] as const;
 
 export const BULK_EDITABLE_FIELDS = [
@@ -127,6 +129,8 @@ export type BulkProductPatch = Partial<{
   /** Canonical URLs; existing videos with the same URL keep their title and poster. */
   videoUrls: string[];
   defaultSwatchLabel: string;
+  /** Raw logistics cells (see logisticsFromCells); merged over the current values. */
+  logistics: Record<string, unknown>;
   application: string[];
   cultures: string[];
   certifications: string[];
@@ -157,6 +161,8 @@ export type BulkProductPatch = Partial<{
   variantPriceUsd: number | null;
   variantPriceBrl: number | null;
   variantPriceEur: number | null;
+  /** Per-SKU logistics override, merged over the variant's current values. */
+  variantLogistics: Record<string, unknown>;
 }>;
 
 export type BulkWorkspaceRow = {

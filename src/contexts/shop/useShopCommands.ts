@@ -9,8 +9,7 @@ import { selectMarket } from "@/lib/shop/market";
 import type { ShopConfig } from "@/lib/cms/shop-config/types";
 import {
   clampQuantity,
-  getProductMaxQuantity,
-  getProductMoq,
+  lineQuantityBounds,
 } from "@/lib/shop/quantity";
 import {
   normalizeColorVariants,
@@ -175,12 +174,11 @@ export function useShopCommands({
   }, []);
 
   const addItem = useCallback(
-    (productId: string, quantity = 1, variantId: string | null = null) => {
+    (productId: string, quantity = 1, variantId: string | null = null, sample = false) => {
       if (!shopConfigRef.current.rfq.enabled) return;
       const product = getProductByIdFromState(productId);
       const normalizedVariantId = variantId || null;
-      const moq = getProductMoq(product, normalizedVariantId);
-      const maxQty = getProductMaxQuantity(product, normalizedVariantId);
+      const { moq, max: maxQty } = lineQuantityBounds(product, normalizedVariantId, sample);
       const normalizedQuantity = clampQuantity(quantity, moq, maxQty);
 
       setState((prev) => {
@@ -189,13 +187,15 @@ export function useShopCommands({
         const existing = prev.items.find((item) =>
           sameCartLine(item, productId, normalizedVariantId)
         );
-        const nextQuantity = existing
-          ? clampQuantity(existing.quantity + normalizedQuantity, moq, maxQty)
-          : normalizedQuantity;
+        // A sample request overrides an existing line (flag + sample quantity); a regular add to a sample line is a regular line again.
+        const nextQuantity =
+          existing && !sample && !existing.sample
+            ? clampQuantity(existing.quantity + normalizedQuantity, moq, maxQty)
+            : normalizedQuantity;
         const items = existing
           ? prev.items.map((item) =>
               sameCartLine(item, productId, normalizedVariantId)
-                ? { ...item, quantity: nextQuantity }
+                ? { ...item, quantity: nextQuantity, sample: sample || undefined }
                 : item
             )
           : [
@@ -204,6 +204,7 @@ export function useShopCommands({
                 productId,
                 variantId: normalizedVariantId,
                 quantity: nextQuantity,
+                ...(sample ? { sample: true } : {}),
               },
             ];
         // Close quick-view immediately; defer cart open so Base UI dialog
@@ -224,14 +225,34 @@ export function useShopCommands({
     (productId: string, quantity: number, variantId: string | null = null) => {
       const product = getProductByIdFromState(productId);
       const normalizedVariantId = variantId || null;
-      const moq = getProductMoq(product, normalizedVariantId);
-      const maxQty = getProductMaxQuantity(product, normalizedVariantId);
 
+      setState((prev) => ({
+        ...prev,
+        items: prev.items.map((item) => {
+          if (!sameCartLine(item, productId, normalizedVariantId)) return item;
+          const { moq, max } = lineQuantityBounds(product, normalizedVariantId, item.sample);
+          return { ...item, quantity: clampQuantity(quantity, moq, max) };
+        }),
+      }));
+    },
+    [getProductByIdFromState]
+  );
+
+  const setItemSample = useCallback(
+    (productId: string, sample: boolean, variantId: string | null = null) => {
+      const product = getProductByIdFromState(productId);
+      const normalizedVariantId = variantId || null;
+      const { moq, max } = lineQuantityBounds(product, normalizedVariantId, sample);
       setState((prev) => ({
         ...prev,
         items: prev.items.map((item) =>
           sameCartLine(item, productId, normalizedVariantId)
-            ? { ...item, quantity: clampQuantity(quantity, moq, maxQty) }
+            ? {
+                ...item,
+                sample: sample || undefined,
+                // Marking as sample starts at 1; unmarking returns to the MOQ.
+                quantity: clampQuantity(sample ? 1 : Math.max(item.quantity, moq), moq, max),
+              }
             : item
         ),
       }));
@@ -324,6 +345,7 @@ export function useShopCommands({
       clearFilters,
       addItem,
       updateQuantity,
+      setItemSample,
       removeItem,
       clearCart,
       setCartOpen,
@@ -348,6 +370,7 @@ export function useShopCommands({
       clearFilters,
       addItem,
       updateQuantity,
+      setItemSample,
       removeItem,
       clearCart,
       setCartOpen,

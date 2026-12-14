@@ -147,3 +147,23 @@ describe("default_swatch_label column (20261205)", () => {
     expect(withoutDisabledColumns(PRODUCT_LIST_COLUMNS).split(",")).not.toContain("default_swatch_label");
   });
 });
+
+describe("logistics column (20261214)", () => {
+  beforeEach(() => resetOptionalColumnsForTests());
+  const product = { id: "a", categoryId: "c", subcategoryId: "s", logistics: { unit: { lengthCm: 10 }, hsCode: "3917" } } as unknown as CmsProduct;
+
+  it("maps both ways and reads legacy rows as empty", () => {
+    const row = productToRow(product);
+    expect(row.logistics).toEqual({ unit: { lengthCm: 10 }, hsCode: "3917" });
+    expect(rowToProduct(row).logistics).toEqual({ unit: { lengthCm: 10 }, hsCode: "3917" });
+    expect(rowToProduct({ id: "a" } as unknown as ProductRow).logistics).toEqual({});
+    expect(PRODUCT_LIST_COLUMNS.split(",")).toContain("logistics");
+  });
+
+  it("drops the column when missing, failing closed only if logistics is filled", () => {
+    expect(disableMissingOptionalColumn({ code: "42703", message: "column cms_products.logistics does not exist" })).toBe(true);
+    expect(() => productToRow(product)).toThrow(/20261214/);
+    expect(productToRow({ ...product, logistics: {} } as CmsProduct)).not.toHaveProperty("logistics");
+    expect(withoutDisabledColumns(PRODUCT_LIST_COLUMNS).split(",")).not.toContain("logistics");
+  });
+});

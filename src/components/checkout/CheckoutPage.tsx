@@ -11,6 +11,7 @@ import { CheckoutStickyBar, CHECKOUT_FORM_ID } from "@/components/checkout/Check
 import { CheckoutSuccessDialog } from "@/components/checkout/CheckoutSuccessDialog";
 import { CheckoutUpsell } from "@/components/checkout/CheckoutUpsell";
 import { CompletenessCard } from "@/components/checkout/CompletenessCard";
+import { QuickOrderPanel } from "@/components/checkout/QuickOrderPanel";
 import { RfqDetailsForm, type RfqFormState } from "@/components/checkout/RfqDetailsForm";
 import { useCheckoutAccount } from "@/components/checkout/useCheckoutAccount";
 import { AddToQuoteDialog } from "@/components/shop/quote/AddToQuoteDialog";
@@ -21,6 +22,7 @@ import { Container } from "@/components/ui/container";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LEAD_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { useShop } from "@/contexts/ShopContext";
+import { RfqDateError } from "@/contexts/shop/useRfq";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { CheckoutPageSettings } from "@/lib/cms/checkout-page/types";
@@ -38,6 +40,10 @@ const EMPTY_FORM: RfqFormState = {
   phone: "",
   country: "",
   message: "",
+  destinationCountry: "",
+  destinationPort: "",
+  desiredDate: "",
+  incoterm: "",
   privacyAccepted: false,
   marketingOptIn: false,
 };
@@ -67,6 +73,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
     pricing,
     itemCount,
     updateQuantity,
+    setItemSample,
     removeItem,
     submitRfq,
     rfqStatus,
@@ -76,6 +83,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   } = useShop();
   const { data: mapData } = useMapLocations();
   const [form, setForm] = useState<RfqFormState>(EMPTY_FORM);
+  const [dateError, setDateError] = useState(false);
+  const [submittedSamples, setSubmittedSamples] = useState(false);
   const [submittedPricing, setSubmittedPricing] = useState<QuotePricing | undefined>();
   const requireAccount = shopConfig.rfq.requireAccount === true;
   const { account, refresh: refreshAccount } = useCheckoutAccount(requireAccount);
@@ -95,8 +104,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const confirmation = pickLocalizedLabel(locale, "", shopConfig.rfq.confirmationI18n).trim();
 
   const doSubmit = async () => {
+    setDateError(false);
     try {
       setSubmittedPricing(pricing);
+      setSubmittedSamples(lineItems.some((item) => item.sample));
       const referenceId = await submitRfq(
         // Captcha only in the legacy anonymous mode; signed-in account checkout needs none.
         requireAccount ? form : { ...form, captchaToken: captchaToken ?? undefined },
@@ -104,7 +115,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
       );
       setForm(EMPTY_FORM);
       router.replace(`/checkout?ref=${encodeURIComponent(referenceId)}`);
-    } catch {
+    } catch (error) {
+      if (error instanceof RfqDateError) setDateError(true);
       // rfqStatus is set in ShopContext
       setCaptchaToken(null);
       setCaptchaKey((k) => k + 1);
@@ -181,6 +193,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
             {tShop("header.backToShop")}
           </Link>
 
+          <div className="float-right ml-3 mt-5 md:mt-6">
+            <QuickOrderPanel />
+          </div>
           <header className="mt-5 max-w-3xl md:mt-6">
             <h1 className={cn(TITLE_CLASS, "text-oboya-blue-dark")}>{t("title")}</h1>
             <p className={cn(LEAD_CLASS, "mt-2 text-oboya-blue-dark/70")}>{t("lead")}</p>
@@ -219,6 +234,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                         currency={currency ?? "USD"}
                         image={item.image}
                         sku={item.sku}
+                        sample={item.sample}
+                        onToggleSample={(on) => setItemSample(item.productId, on, item.variantId)}
                         onUpdateQuantity={(qty) => updateQuantity(item.productId, qty, item.variantId)}
                         onRemove={() => removeItem(item.productId, item.variantId)}
                       />
@@ -254,7 +271,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                     className="mt-4"
                     onSubmit={handleSubmit}
                   >
-                    <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} />
+                    <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} dateError={dateError} />
                     {!requireAccount ? (
                       <div className="mt-3 empty:hidden">
                         <Turnstile action="rfq" onToken={setCaptchaToken} resetKey={captchaKey} errorText={tAccount("login.captchaFailed")} />
@@ -343,6 +360,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                 >
                   {submitting ? t("submitting") : t("requestQuotation")}
                 </button>
+                <p className="mt-2 text-center text-xs text-oboya-blue-dark/60">{t("responseTime")}</p>
                 {requireAccount && showForm && account.status === "signedOut" ? (
                   <p className="mt-2 text-center text-xs text-oboya-blue-dark/60">{t("signInHint")}</p>
                 ) : null}
@@ -424,6 +442,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
         referenceId={rfqStatus === "success" && rfqReferenceId ? rfqReferenceId : urlReference}
         confirmationMessage={confirmation || undefined}
         pricing={submittedPricing}
+        hasSamples={submittedSamples}
         orderId={rfqStatus === "success" ? rfqOrderId : null}
         onClose={() => {
           resetRfqStatus();

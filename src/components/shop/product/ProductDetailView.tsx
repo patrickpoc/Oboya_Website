@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { GitCompare, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PackagingLogistics } from "@/components/shop/product/PackagingLogistics";
+import { StockBadge, MarketAvailability } from "@/components/shop/product/StockBadge";
+import { isLogisticsEmpty } from "@/lib/shop/product-logistics";
+import { prioritizePackagingSpecs, resolveLogistics } from "@/lib/shop/logistics-display";
 import { Link } from "@/i18n/navigation";
 import { ProductColorThumbnailPicker } from "@/components/shop/product/ProductColorThumbnailPicker";
 import { ProductDescriptionContent } from "@/components/shop/product/ProductDescriptionContent";
@@ -37,7 +41,7 @@ import { useProductName } from "@/lib/shop/use-product-name";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { LocalPriceBadge } from "@/components/shop/product/LocalPriceBadge";
-import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { COMPARE_MAX, useCompare } from "@/lib/shop/compare";
 import { useFavorites } from "@/lib/shop/favorites";
 import { RecentlyViewed } from "@/components/shop/home/RecentlyViewed";
@@ -135,7 +139,7 @@ export function ProductDetailView({
     ? pickLocalizedLabel(locale, category.name, category.nameI18n)
     : "";
   const categoryHref = category
-    ? `/shop?category=${encodeURIComponent(entityPublicKey(category))}`
+    ? categoryRoutePath(category)
     : "/shop";
   const price = currency
     ? resolveVariantPrice(product, activeVariant, currency)
@@ -166,6 +170,12 @@ export function ProductDetailView({
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+  const logistics = resolveLogistics(product, activeVariant);
+  const hasLogistics = !isLogisticsEmpty(logistics);
+  const prioritized = useMemo(
+    () => (hasLogistics ? { specs: product.specs, highlighted: 0 } : prioritizePackagingSpecs(product.specs)),
+    [hasLogistics, product.specs],
+  );
   const keySpecs = product.specs.slice(0, 5);
 
   const galleryImages = useMemo(() => {
@@ -203,7 +213,7 @@ export function ProductDetailView({
     tabs.push({
       id: "specifications",
       label: t("pdp.tabs.specifications"),
-      content: <SpecificationTable specs={product.specs} />,
+      content: <SpecificationTable specs={prioritized.specs} highlightCount={prioritized.highlighted} />,
     });
   }
   if (product.documents.length > 0) {
@@ -313,7 +323,7 @@ export function ProductDetailView({
         </div>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-4 flex-wrap items-center gap-2">
             {categoryLabel ? (
               <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
                 {categoryLabel}
@@ -406,6 +416,8 @@ export function ProductDetailView({
             </span>
           </p>
 
+          {hasLogistics ? <PackagingLogistics logistics={logistics} className="mt-6" /> : null}
+
           {keySpecs.length > 0 ? (
             <div className="mt-6">
               <h2 className="text-sm font-semibold text-oboya-blue-dark">
@@ -449,6 +461,10 @@ export function ProductDetailView({
           aria-label={t("pdp.stickyBarLabel")}
           className="min-w-0 rounded-2xl border border-border/70 bg-white p-4 sm:p-5 md:col-span-2 lg:sticky lg:top-44 lg:col-span-1"
         >
+          <div className="mb-3 flex min-h-5 flex-wrap items-center gap-2">
+            <StockBadge status={product.stockStatus} isQuote={isQuote} />
+            <MarketAvailability product={product} />
+          </div>
           {isQuote ? (
             <>
               <RfqBadge />

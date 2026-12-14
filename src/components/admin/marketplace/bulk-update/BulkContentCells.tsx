@@ -22,6 +22,7 @@ import type {
   BulkValidationIssue,
   BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
+import { logisticsSummary } from "@/lib/shop/product-logistics";
 import { cn } from "@/lib/utils";
 import { sanitizeVariationLabel } from "@/lib/shop/color-variants";
 
@@ -53,6 +54,7 @@ const LIST_COLUMNS: ListColumn[] = [
   { field: "variantSwatchType", width: "min-w-[9rem]" },
   { field: "variantSwatchLabel", width: "min-w-[7rem]" },
   { field: "defaultSwatchLabel", width: "min-w-[8rem]" },
+  { field: "logistics", width: "min-w-[12rem]" },
 ];
 
 export function BulkContentHeaders({ expanded }: { expanded: boolean }) {
@@ -316,6 +318,18 @@ export function BulkContentCells({ row, catalog, locale, issues, expanded, onPat
           )
         ) : (
           <Dash />
+        )}
+      </td>
+      <td className={TD}>
+        {shell(
+          isParent ? "logistics" : "variantLogistics",
+          <p
+            className="max-w-[16rem] truncate text-xs text-muted-foreground"
+            title={t("logisticsReadOnly")}
+          >
+            {logisticsSummary(isParent ? product.logistics : variant?.logistics) || "—"}
+          </p>,
+          "min-w-[12rem]"
         )}
       </td>
     </>

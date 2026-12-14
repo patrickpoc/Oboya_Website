@@ -92,6 +92,7 @@ export function QuoteCart() {
                   currency={currency}
                   image={item.image}
                   sku={item.sku}
+                  sample={item.sample}
                   onUpdateQuantity={(qty) =>
                     updateQuantity(item.productId, qty, item.variantId)
                   }

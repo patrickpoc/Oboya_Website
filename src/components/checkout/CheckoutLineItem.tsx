@@ -7,7 +7,7 @@ import { RfqBadge } from "@/components/shop/product/RfqBadge";
 import { QuantityInput } from "@/components/shop/QuantityInput";
 import { useShop } from "@/contexts/ShopContext";
 import { formatShopPrice } from "@/lib/shop/format-price";
-import { getProductMoq } from "@/lib/shop/quantity";
+import { lineQuantityBounds } from "@/lib/shop/quantity";
 import { useProductName } from "@/lib/shop/use-product-name";
 
 const FALLBACK_IMAGE = "/assets/homepage/greenhouse-technology.webp";
@@ -22,6 +22,8 @@ export function CheckoutLineItem({
   currency,
   image,
   sku,
+  sample = false,
+  onToggleSample,
   onUpdateQuantity,
   onRemove,
 }: {
@@ -34,14 +36,17 @@ export function CheckoutLineItem({
   currency: string;
   image: string;
   sku: string;
+  sample?: boolean;
+  onToggleSample?: (sample: boolean) => void;
   onUpdateQuantity: (quantity: number) => void;
   onRemove: () => void;
 }) {
   const t = useTranslations("checkout");
+  const tShop = useTranslations("shop");
   const getProductName = useProductName();
   const { getProductById } = useShop();
   const product = getProductById(productId);
-  const moq = getProductMoq(product, variantId);
+  const { moq, max } = lineQuantityBounds(product, variantId, sample);
   const imageSrc = image || product?.images[0] || FALLBACK_IMAGE;
 
   return (
@@ -66,7 +71,22 @@ export function CheckoutLineItem({
             {t("color")}: {variantName}
           </p>
         ) : null}
-        <p className="text-xs text-oboya-green">{t("moq", { count: moq })}</p>
+        {sample ? (
+          <p className="text-xs font-semibold text-oboya-orange">{tShop("sampleBadge")}</p>
+        ) : (
+          <p className="text-xs text-oboya-green">{t("moq", { count: moq })}</p>
+        )}
+        {onToggleSample ? (
+          <label className="mt-1 flex min-h-11 items-center gap-2 text-xs text-oboya-blue-dark/80 sm:min-h-0">
+            <input
+              type="checkbox"
+              checked={sample}
+              onChange={(event) => onToggleSample(event.target.checked)}
+              className="size-5 shrink-0 accent-oboya-blue-dark sm:size-4"
+            />
+            {tShop("requestSample")}
+          </label>
+        ) : null}
         {unavailable ? (
           <p className="mt-1 text-sm font-medium text-oboya-orange">
             {t("unavailableInCurrency", { currency })}
@@ -85,6 +105,7 @@ export function CheckoutLineItem({
           value={quantity}
           onChange={onUpdateQuantity}
           moq={moq}
+          max={max}
           size="md"
           className="md:justify-self-end"
         />

@@ -4,6 +4,11 @@ import { getAllPageSlugs } from "@/constants/pages";
 import { listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 import { isExternalPost } from "@/lib/cms/news-external";
 import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
+import { readMarketplaceFilters } from "@/lib/cms/server/marketplace-config.server";
+import { toPublicProduct } from "@/lib/cms/server/public-product";
+import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
+import { paginateListing } from "@/lib/shop/catalog-server";
 import { readBlogCategories, readBlogPosts, readCaseStudies, readProducts } from "@/lib/cms/readers";
 
 const baseUrl = "https://www.oboya-horticulture.com";
@@ -67,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   const products = await readProducts({ source: "sitemap" });
+  const publicProducts = (products as CmsProduct[]).map(toPublicProduct) as CmsProduct[];
   const productEntries = routing.locales.flatMap((locale) =>
     products.map((product) => ({
       url: `${baseUrl}/${locale}/shop/products/${product.sku || product.id}`,
@@ -82,6 +88,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
+
+  // Only categories/subcategories that list at least one published product.
+  const { categories } = await readMarketplaceFilters();
+  const hasProducts = (categoryId: string, subcategoryId?: string) =>
+    paginateListing(publicProducts, { categoryId, subcategoryId, page: 1 }).total > 0;
+  const categoryPaths = categories.flatMap((category) => [
+    ...(hasProducts(category.id) ? [categoryRoutePath(category)] : []),
+    ...category.subcategories
+      .filter((sub) => hasProducts(category.id, sub.id))
+      .map((sub) => categoryRoutePath(category, sub)),
+  ]);
+  const categoryEntries = categoryPaths.flatMap((path) =>
+    routing.locales.map((locale) => ({
+      url: `${baseUrl}/${locale}${path}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+      alternates: {
+        languages: {
+          ...Object.fromEntries(routing.locales.map((loc) => [loc, `${baseUrl}/${loc}${path}`])),
+          "x-default": `${baseUrl}/${routing.defaultLocale}${path}`,
+        },
+      },
+    }))
+  );
 
   const openings = await listPublicOpenings("en");
   const workEntries = routing.locales.flatMap((locale) => [
@@ -103,6 +134,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...homeEntries,
     ...workEntries,
     ...shopIndexEntries,
+    ...categoryEntries,
     ...productEntries,
     ...blogEntries,
     ...caseStudyEntries,

@@ -7,6 +7,7 @@ import {
 } from "@/lib/shop/color-variants";
 
 export const MAX_QUANTITY = 999_999;
+export const SAMPLE_MAX_QUANTITY = 10;
 export const QUICK_INCREMENTS = [100, 1000, 10_000] as const;
 
 export function getProductMoq(
@@ -42,4 +43,14 @@ export function getProductMaxQuantity(
     return Math.max(moq, product.stockQuantity);
   }
   return MAX_QUANTITY;
+}
+
+/** MOQ/max for a cart line: samples ignore MOQ and are capped small. */
+export function lineQuantityBounds(
+  product: ShopProduct | null | undefined,
+  variantId: string | null | undefined,
+  sample: boolean | undefined
+) {
+  if (sample) return { moq: 1, max: SAMPLE_MAX_QUANTITY };
+  return { moq: getProductMoq(product, variantId), max: getProductMaxQuantity(product, variantId) };
 }
