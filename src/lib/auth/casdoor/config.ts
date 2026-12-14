@@ -8,7 +8,7 @@ import "server-only";
  */
 import { isHostedRuntime } from "@/lib/security/runtime";
 
-const DEFAULT_ISSUER = "https://oboss.psorai.eu.org";
+const DEFAULT_ISSUER = "https://sso.oboya-horticulture.com";
 
 /** Routes live under /api so the locale/admin proxy never intercepts them. */
 export const CASDOOR_CALLBACK_PATH = "/api/auth/casdoor/callback";
