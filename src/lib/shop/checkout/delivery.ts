@@ -13,9 +13,31 @@ export interface DeliveryDetails {
   incoterm?: Incoterm | "";
 }
 
-/** Control characters (newlines included) become spaces so free text cannot inject lines into notes. */
+/** Control and format (bidi etc.) characters, newlines included, become spaces so free text cannot inject lines into notes. */
 export function stripControlChars(value: string) {
-  return value.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim();
+  return value.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+export const RFQ_DETAILS_HEADER = "— Request details (system) —";
+export const RFQ_CUSTOMER_HEADER = "— Customer message —";
+
+/** Keeps line breaks for readability but drops other control/format characters. */
+export function sanitizeCustomerMessage(value: string) {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\P{Cc}\n\t]|\p{Cf}/gu, " ")
+    .trim();
+}
+
+/** Generated summary first under a fixed header; customer text last so it cannot impersonate system lines. */
+export function composeRfqMessage(customerMessage: string, summary: string) {
+  const text = sanitizeCustomerMessage(customerMessage);
+  return [
+    summary && `${RFQ_DETAILS_HEADER}\n${summary}`,
+    text && `${RFQ_CUSTOMER_HEADER}\n${text}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 const emptyToUndefined = (value: unknown) =>
@@ -42,7 +64,10 @@ export function deliverySchema(now = new Date()) {
       z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && value >= earliest)
+        .refine((value) => {
+          const d = new Date(`${value}T00:00:00Z`);
+          return !Number.isNaN(d.getTime()) && utcDay(d) === value && value >= earliest;
+        })
         .optional()
     ),
     incoterm: z.preprocess(emptyToUndefined, z.enum(INCOTERMS).optional()),

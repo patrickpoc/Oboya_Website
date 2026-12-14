@@ -15,6 +15,12 @@ export function legacyCategoryRedirect(request: NextRequest) {
   url.pathname = `/${locale}/shop/c/${category}${sub ? `/${sub}` : ""}`;
   url.searchParams.delete("category");
   url.searchParams.delete("subcategory");
+  const rawPage = url.searchParams.get("page");
+  if (rawPage !== null) {
+    const n = /^\d{1,6}$/.test(rawPage) ? Number(rawPage) : 1;
+    url.searchParams.delete("page");
+    if (n > 1) url.pathname += `/page/${n}`;
+  }
   return NextResponse.redirect(url, 308);
 }
 

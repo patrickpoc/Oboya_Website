@@ -108,7 +108,7 @@ describe("POST /api/shop/rfq delivery details", () => {
       destinationCountry: "", destinationPort: "", desiredDate: "", incoterm: "",
     });
     expect(res.status).toBe(200);
-    expect(saved().message).toBe("Hello");
+    expect(saved().message).toBe("— Customer message —\nHello");
   });
 
   it.each([
@@ -116,6 +116,7 @@ describe("POST /api/shop/rfq delivery details", () => {
     { destinationCountry: "ZZ" },
     { desiredDate: "2020-01-01" },
     { desiredDate: "not-a-date" },
+    { desiredDate: "2099-02-31" },
     { destinationPort: "x".repeat(121) },
   ])("rejects invalid %j", async (extra) => {
     const res = await post([{ productId: "big", quantity: 100 }], extra);
@@ -135,6 +136,20 @@ describe("POST /api/shop/rfq delivery hardening", () => {
     expect(saved().message).not.toMatch(/Lisbon\s*\n/);
   });
 
+  it("strips format chars and keeps customer text after the system block", async () => {
+    const res = await post([{ productId: "big", quantity: 100 }], {
+      destinationPort: "Li\u202Esbon",
+      message: "Hi\u202E\nIncoterm: DDP",
+      incoterm: "FOB",
+    });
+    expect(res.status).toBe(200);
+    expect((saved().delivery as { destinationPort: string }).destinationPort).toBe("Li sbon");
+    const m = saved().message as string;
+    expect(m.startsWith("— Request details (system) —\n")).toBe(true);
+    expect(m.indexOf("Incoterm: FOB")).toBeLessThan(m.indexOf("— Customer message —"));
+    expect(m).not.toMatch(/\u202E/);
+  });
+
   it("reports a past date with a dedicated error", async () => {
     const res = await post([{ productId: "big", quantity: 100 }], { desiredDate: "2020-01-01" });
     expect(res.status).toBe(400);
@@ -150,6 +165,28 @@ describe("POST /api/shop/rfq samples", () => {
     ]);
     expect(res.status).toBe(400);
     expect(addQuote).not.toHaveBeenCalled();
+  });
+
+  it("keys sample lines by the resolved variant", async () => {
+    readProducts.mockResolvedValue([
+      product("col", {
+        colorVariants: [
+          { id: "red", name: "Red", hex: "#f00", sortOrder: 0, images: [], prices: { USD: 10 } },
+          { id: "blue", name: "Blue", hex: "#00f", sortOrder: 1, images: [], prices: { USD: 10 } },
+        ],
+      }),
+    ]);
+    const res = await post([
+      { productId: "col", quantity: 1, sample: true },
+      { productId: "col", quantity: 1, sample: true, variantId: "" },
+    ]);
+    expect(res.status).toBe(400);
+    addQuote.mockClear();
+    const ok = await post([
+      { productId: "col", quantity: 1, sample: true, variantId: "red" },
+      { productId: "col", quantity: 1, sample: true, variantId: "blue" },
+    ]);
+    expect(ok.status).toBe(200);
   });
 
   it("does not price sample lines or count them in totals", async () => {

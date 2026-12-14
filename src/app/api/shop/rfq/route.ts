@@ -17,7 +17,7 @@ import {
 } from "@/lib/cms/server/marketplace-config.server";
 import { readMapLocations } from "@/lib/map-locations.server";
 import { clampQuantity, getProductMoq, MAX_QUANTITY, SAMPLE_MAX_QUANTITY } from "@/lib/shop/quantity";
-import { parseDelivery, summarizeRfqExtras } from "@/lib/shop/checkout/delivery";
+import { composeRfqMessage, parseDelivery, summarizeRfqExtras } from "@/lib/shop/checkout/delivery";
 import {
   getActiveVariant,
   getVariantDisplayName,
@@ -290,7 +290,7 @@ export async function POST(request: Request) {
       }
       const sample = item.sample === true;
       if (sample) {
-        const key = `${productId}::${variantId ?? ""}`;
+        const key = `${product.id}::${displayVariant?.id ?? ""}`;
         if (sampleKeys.has(key)) {
           return NextResponse.json({ error: `Duplicate sample line for ${product.sku}` }, { status: 400 });
         }
@@ -362,7 +362,7 @@ export async function POST(request: Request) {
       delivery,
       validatedItems.filter((line) => line.sample)
     );
-    const fullMessage = [message, extrasSummary].filter(Boolean).join("\n\n");
+    const fullMessage = composeRfqMessage(message, extrasSummary);
     const submissionData = {
       company,
       contactName,

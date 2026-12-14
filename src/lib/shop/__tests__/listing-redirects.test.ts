@@ -15,6 +15,10 @@ describe("legacyCategoryRedirect", () => {
       "/en/shop/c/flowers/roses?q=red"
     );
   });
+  it("folds page into the same redirect", () => {
+    expect(loc(legacyCategoryRedirect(req("/en/shop?category=a&page=2")))).toBe("/en/shop/c/a/page/2");
+    expect(loc(legacyCategoryRedirect(req("/en/shop?category=a&subcategory=b&page=1")))).toBe("/en/shop/c/a/b");
+  });
   it("ignores ids with unsafe chars, other paths and no category", () => {
     expect(legacyCategoryRedirect(req("/en/shop?category=Cat_1"))).toBeNull();
     expect(legacyCategoryRedirect(req("/en/shop/c/x?category=y"))).toBeNull();
