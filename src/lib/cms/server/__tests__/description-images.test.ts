@@ -35,7 +35,7 @@ describe("reconcileDescriptionImages", () => {
   it("removes images no product references", async () => {
     const { reconcileDescriptionImages } = await import("@/lib/cms/product-description-images");
     await reconcileDescriptionImages({ productId: "p", previous: html("/img/a.png"), next: html() });
-    expect(removeMediaAsset).toHaveBeenCalledWith({ id: "a1", url: "/img/a.png" });
+    expect(removeMediaAsset).toHaveBeenCalledWith({ id: "a1" });
   });
 
   it("keeps a URL still used by another or a trashed product", async () => {

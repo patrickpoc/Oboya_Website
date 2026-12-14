@@ -3,9 +3,13 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
+import {
+  ImageDecodeError,
+  optimizeRasterImage,
+  renameForMime,
+} from "@/lib/cms/media-image-optimize";
 import type { MediaAsset } from "@/lib/cms/types";
-import { saveMediaAsset, deleteMediaAsset } from "@/lib/cms/repositories/media-repository";
+import { saveMediaAsset, deleteMediaAsset, getMediaAssets } from "@/lib/cms/repositories/media-repository";
 import { FOLDER_WEBSITE_FILES } from "@/lib/cms/media-folder-ids";
 import { assertLocalDiskWritable } from "@/lib/cms/server/local-fs.server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -101,9 +105,6 @@ export function isAllowedCompletedMediaUrl(url: string, id: string): boolean {
   }
 }
 
-/** Decoded-pixel cap: stops a small, highly compressed file from expanding into gigabytes. */
-const MAX_INPUT_PIXELS = 40_000_000;
-
 /** The file is not a decodable image, or decodes past the pixel cap. Callers answer 422. */
 export class MediaImageError extends Error {
   constructor(message = "The image could not be processed. Use a valid, smaller JPEG, PNG or WebP.") {
@@ -112,43 +113,146 @@ export class MediaImageError extends Error {
   }
 }
 
+/** Rotate, resize, strip metadata and re-encode (usually to WebP). GIF passes through. */
 async function stripImageMetadata(
   buffer: Buffer,
   mime: string
 ): Promise<{ buffer: Buffer; mime: string }> {
-  if (!IMAGE_TYPES.has(mime) || mime === "image/gif") {
-    return { buffer, mime };
-  }
   try {
-    const image = sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS }).rotate();
-    if (mime === "image/png") return { buffer: await image.png().toBuffer(), mime };
-    if (mime === "image/webp") return { buffer: await image.webp().toBuffer(), mime };
-    return { buffer: await image.jpeg({ quality: 90 }).toBuffer(), mime: "image/jpeg" };
-  } catch {
-    throw new MediaImageError();
+    const out = await optimizeRasterImage(buffer, mime);
+    return { buffer: out.buffer, mime: out.mime };
+  } catch (error) {
+    if (error instanceof ImageDecodeError) throw new MediaImageError();
+    throw error;
   }
 }
 
-async function reencodeStoredImage(url: string, mime: string) {
-  if (!IMAGE_TYPES.has(mime) || mime === "image/gif") return;
-  const objectPath = storagePathFromPublicUrl(url);
-  if (!objectPath?.startsWith("uploads/")) return;
+/** The asset id (or its object) already exists; a completed upload must always be a fresh one. */
+export class MediaConflictError extends Error {
+  constructor() {
+    super("Media asset already exists");
+    this.name = "MediaConflictError";
+  }
+}
+
+const MIME_BY_EXT: Record<string, string> = Object.fromEntries(
+  Object.entries(EXT_BY_MIME).map(([mime, ext]) => [ext, mime])
+);
+MIME_BY_EXT.jpeg = "image/jpeg";
+
+/** Download a public object, refusing (before buffering) anything over `max` bytes. */
+async function fetchCapped(url: string, max: number): Promise<Buffer> {
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error("Could not inspect uploaded image");
+  if (!response.ok) throw new Error("Could not inspect uploaded image");
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > max) throw new MediaImageError("Image is too large. Max 8MB.");
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("Could not inspect uploaded image");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      throw new MediaImageError("Image is too large. Max 8MB.");
+    }
+    chunks.push(value);
   }
-  const original = Buffer.from(await response.arrayBuffer());
-  const stripped = await stripImageMetadata(original, mime);
+  return Buffer.concat(chunks);
+}
+
+async function removeObjectBestEffort(
+  supabase: Awaited<ReturnType<typeof mediaSupabase>>,
+  objectPath: string
+) {
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).remove([objectPath]);
+  if (error) console.error("Supabase storage cleanup failed:", objectPath, error.message);
+}
+
+/**
+ * Finish a direct (signed) upload. Only fresh uploads are accepted: the object path must embed `id`,
+ * no cms_media row may exist for that id or object, and the row is INSERTed (never upserted).
+ * The declared mime is ignored in favour of the object extension.
+ */
+export async function completeSignedUpload(input: {
+  id: string;
+  name: string;
+  url: string;
+  type: MediaAsset["type"];
+  size: number;
+  folder?: string;
+}): Promise<MediaAsset> {
+  if (!isSupabaseConfigured()) throw new Error("Direct uploads require Supabase Storage.");
+  if (!isAllowedCompletedMediaUrl(input.url, input.id)) throw new Error("Invalid media URL");
+  const objectPath = storagePathFromPublicUrl(input.url);
+  if (!objectPath || !MEDIA_OBJECT_RE.test(objectPath) || !objectPath.includes(`media-${input.id}.`)) {
+    throw new Error("Invalid media URL");
+  }
+  const mime = MIME_BY_EXT[objectPath.split(".").pop()!.toLowerCase()];
+  if (!mime || mediaKind(mime) !== input.type) throw new Error("Media type does not match the uploaded file");
+
   const supabase = await mediaSupabase();
-  const { error: uploadError } = await supabase.storage
-    .from(MEDIA_BUCKET)
-    .upload(objectPath, stripped.buffer, {
+  const { data: existing, error: lookupError } = await supabase
+    .from("cms_media")
+    .select("id")
+    .or(`id.eq.${input.id},url.like.%${objectPath}`)
+    .limit(1);
+  if (lookupError) throw new Error(lookupError.message || "Failed to check media library");
+  if (existing && existing.length > 0) throw new MediaConflictError();
+
+  const storage = supabase.storage.from(MEDIA_BUCKET);
+  const publicUrl = (path: string) => storage.getPublicUrl(path).data.publicUrl;
+  let finalPath = objectPath;
+  let finalMime = mime;
+  let finalSize = input.size;
+
+  if (input.type === "image") {
+    let stripped: { buffer: Buffer; mime: string };
+    try {
+      stripped = await stripImageMetadata(await fetchCapped(publicUrl(objectPath), IMAGE_MAX), mime);
+    } catch (error) {
+      if (error instanceof MediaImageError) await removeObjectBestEffort(supabase, objectPath);
+      throw error;
+    }
+    finalPath = renameForMime(objectPath, stripped.mime);
+    finalMime = stripped.mime;
+    finalSize = stripped.buffer.byteLength;
+    const { error: uploadError } = await storage.upload(finalPath, stripped.buffer, {
       contentType: stripped.mime,
-      upsert: true,
+      upsert: finalPath === objectPath,
     });
-  if (uploadError) {
-    throw new Error("Could not strip image metadata");
+    if (uploadError) throw new Error("Could not strip image metadata");
+  } else {
+    const head = await fetch(publicUrl(objectPath), { method: "HEAD" });
+    if (!head.ok) throw new Error("Uploaded file not found");
+    const length = Number(head.headers.get("content-length"));
+    if (Number.isFinite(length) && length > 0) finalSize = length;
   }
+
+  const now = new Date().toISOString();
+  const asset: MediaAsset = {
+    id: input.id,
+    name: input.type === "image" ? renameForMime(input.name, finalMime) : input.name,
+    url: publicUrl(finalPath),
+    type: input.type,
+    mimeType: finalMime,
+    size: finalSize,
+    folder: input.folder || FOLDER_WEBSITE_FILES,
+    tags: input.type === "video" ? ["video", "upload"] : ["upload"],
+    createdAt: now,
+    updatedAt: now,
+  };
+  let saved: MediaAsset;
+  try {
+    saved = await registerMediaAsset(asset);
+  } catch (error) {
+    if (finalPath !== objectPath) await removeObjectBestEffort(supabase, finalPath);
+    throw error;
+  }
+  if (finalPath !== objectPath) await removeObjectBestEffort(supabase, objectPath);
+  return saved;
 }
 
 export async function createSignedMediaUpload(input: {
@@ -205,6 +309,7 @@ export async function createSignedMediaUpload(input: {
   };
 }
 
+/** Insert a new asset. Never overwrites: an existing id is a conflict. */
 export async function registerMediaAsset(input: {
   id: string;
   name: string;
@@ -214,14 +319,12 @@ export async function registerMediaAsset(input: {
   size: number;
   folder?: string;
   tags?: string[];
-  skipReencode?: boolean;
 }) {
   if (!isAllowedCompletedMediaUrl(input.url, input.id)) {
     throw new Error("Invalid media URL");
   }
 
   const now = new Date().toISOString();
-  const folder = input.folder || FOLDER_WEBSITE_FILES;
   const asset: MediaAsset = {
     id: input.id,
     name: input.name,
@@ -229,7 +332,7 @@ export async function registerMediaAsset(input: {
     type: input.type,
     mimeType: input.mimeType,
     size: input.size,
-    folder,
+    folder: input.folder || FOLDER_WEBSITE_FILES,
     tags: input.tags ?? (input.type === "video" ? ["video", "upload"] : ["upload"]),
     createdAt: now,
     updatedAt: now,
@@ -237,7 +340,7 @@ export async function registerMediaAsset(input: {
 
   if (isSupabaseConfigured()) {
     const supabase = await mediaSupabase();
-    const { error } = await supabase.from("cms_media").upsert({
+    const { error } = await supabase.from("cms_media").insert({
       id: asset.id,
       name: asset.name,
       url: asset.url,
@@ -251,13 +354,13 @@ export async function registerMediaAsset(input: {
     });
 
     if (error) {
+      if (error.code === "23505") throw new MediaConflictError();
       throw new Error(
         error.message || "Failed to save media asset to the database"
       );
     }
-    if (asset.type === "image" && !input.skipReencode) {
-      await reencodeStoredImage(asset.url, asset.mimeType);
-    }
+  } else if (getMediaAssets().some((a) => a.id === asset.id)) {
+    throw new MediaConflictError();
   }
 
   return saveMediaAsset(asset);
@@ -278,22 +381,21 @@ export async function storeMediaLocally(input: {
     );
   }
 
-  const { id, filename } = buildObjectFilename(input.mime);
-  await mkdir(uploadsRoot(), { recursive: true });
   const original = Buffer.from(await input.file.arrayBuffer());
   const stripped = await stripImageMetadata(original, input.mime);
+  const { id, filename } = buildObjectFilename(stripped.mime);
+  await mkdir(uploadsRoot(), { recursive: true });
   await writeFile(resolveLocalUploadPath(filename), stripped.buffer);
 
   return registerMediaAsset({
     id,
-    name: path.basename(input.file.name || filename),
+    name: renameForMime(path.basename(input.file.name || filename), stripped.mime),
     url: `/uploads/${filename}`,
     type: input.kind,
     mimeType: stripped.mime,
     size: stripped.buffer.byteLength,
     folder: input.folder,
     tags: input.tags,
-    skipReencode: true,
   });
 }
 
@@ -312,9 +414,9 @@ export async function storeMediaViaSupabaseServer(input: {
   }
 
   const supabase = await mediaSupabase();
-  const { id, filename, objectPath } = buildObjectFilename(input.mime);
   const original = Buffer.from(await input.file.arrayBuffer());
   const stripped = await stripImageMetadata(original, input.mime);
+  const { id, filename, objectPath } = buildObjectFilename(stripped.mime);
 
   const { error } = await supabase.storage
     .from(MEDIA_BUCKET)
@@ -336,14 +438,13 @@ export async function storeMediaViaSupabaseServer(input: {
 
   return registerMediaAsset({
     id,
-    name: path.basename(input.file.name || filename),
+    name: renameForMime(path.basename(input.file.name || filename), stripped.mime),
     url: publicUrl,
     type: input.kind,
     mimeType: stripped.mime,
     size: stripped.buffer.byteLength,
     folder: input.folder,
     tags: input.tags,
-    skipReencode: true,
   });
 }
 
@@ -359,14 +460,22 @@ function storagePathFromPublicUrl(url: string): string | null {
   return null;
 }
 
-export async function removeMediaAsset(input: {
-  id: string;
-  url?: string;
-}): Promise<boolean> {
+/** Object path comes from the stored asset row (by id), never from client input. */
+export async function removeMediaAsset(input: { id: string }): Promise<boolean> {
+  const cached = getMediaAssets().find((a) => a.id === input.id);
   const removed = deleteMediaAsset(input.id);
 
   if (isSupabaseConfigured()) {
     const supabase = await mediaSupabase();
+    const { data: row, error: readError } = await supabase
+      .from("cms_media")
+      .select("url")
+      .eq("id", input.id)
+      .maybeSingle();
+    if (readError) {
+      throw new Error(readError.message || "Failed to read media from database");
+    }
+
     const { error: dbError } = await supabase
       .from("cms_media")
       .delete()
@@ -376,8 +485,8 @@ export async function removeMediaAsset(input: {
       throw new Error(dbError.message || "Failed to delete media from database");
     }
 
-    const objectPath = input.url ? storagePathFromPublicUrl(input.url) : null;
-    if (objectPath?.startsWith("uploads/")) {
+    const objectPath = row?.url ? storagePathFromPublicUrl(row.url as string) : null;
+    if (objectPath && MEDIA_OBJECT_RE.test(objectPath)) {
       const { error: storageError } = await supabase.storage
         .from(MEDIA_BUCKET)
         .remove([objectPath]);
@@ -388,10 +497,10 @@ export async function removeMediaAsset(input: {
     return true;
   }
 
-  if (input.url?.startsWith("/uploads/")) {
+  if (cached?.url.startsWith("/uploads/")) {
     try {
       const { unlink } = await import("node:fs/promises");
-      await unlink(resolveLocalUploadPath(path.basename(input.url)));
+      await unlink(resolveLocalUploadPath(path.basename(cached.url)));
     } catch {
       // File may already be gone.
     }
