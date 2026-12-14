@@ -104,12 +104,12 @@ export function CategoryGrid() {
         <li>
           <Link
             href="/shop?available=quote"
-            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-3.5 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
+            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-3.5 text-oboya-blue-dark transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
           >
             <MessageSquareQuote className="size-7 shrink-0 sm:size-8" aria-hidden />
             <span className="min-w-0">
               <span className="block text-sm leading-snug font-semibold sm:text-base">{t("home.askForQuotation")}</span>
-              <span className="mt-1 block text-xs text-white/90">{t("home.askForQuotationHint")}</span>
+              <span className="mt-1 block text-xs text-oboya-blue-dark/90">{t("home.askForQuotationHint")}</span>
             </span>
           </Link>
         </li>

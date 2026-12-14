@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { fontVariables } from "@/lib/fonts";
 import { routing } from "@/i18n/routing";
@@ -99,6 +99,7 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const tCommon = await getTranslations("common");
   // `admin` (~half of each locale file) is served by AdminLocaleContext under
   // /admin; public client components never read it.
   const all = (await getMessages()) as Record<string, unknown>;
@@ -122,6 +123,12 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
           <AppProviders>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-oboya-blue-dark focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              {tCommon("skipToContent")}
+            </a>
             {children}
             <CookieConsentBanner />
           </AppProviders>

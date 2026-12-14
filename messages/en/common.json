@@ -1,6 +1,9 @@
 {
   "learnMore": "Learn More",
   "backHome": "Back to Home",
+  "skipToContent": "Skip to main content",
+  "breadcrumbHome": "Home",
+  "breadcrumbLabel": "Breadcrumb",
   "notFoundTitle": "Page not found",
   "notFoundDesc": "The page you are looking for does not exist.",
   "errorTitle": "Something went wrong",

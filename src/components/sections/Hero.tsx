@@ -99,7 +99,7 @@ export function Hero({
                 href={data.ctaPrimary.href || "/contact#contact-form"}
                 className={cn(
                   buttonVariants({ size: "cta-lg" }),
-                  "rounded-full bg-oboya-green font-semibold normal-case tracking-normal text-white hover:bg-oboya-green/90 sm:tracking-normal"
+                  "rounded-full bg-oboya-green font-semibold normal-case tracking-normal text-oboya-blue-dark hover:bg-oboya-green-light sm:tracking-normal"
                 )}
               >
                 {primaryLabel}
@@ -111,7 +111,7 @@ export function Hero({
                 href={data.ctaSecondary.href || "/solutions"}
                 className={cn(
                   buttonVariants({ size: "cta-lg" }),
-                  "rounded-full bg-white font-semibold normal-case tracking-normal text-oboya-green hover:bg-white/90 sm:tracking-normal"
+                  "rounded-full bg-white font-semibold normal-case tracking-normal text-oboya-blue-dark hover:bg-white/90 sm:tracking-normal"
                 )}
               >
                 {secondaryLabel}

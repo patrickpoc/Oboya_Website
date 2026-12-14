@@ -3,8 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { ShopPageContent } from "@/components/shop/ShopPageContent";
 import { ShopSeoListing } from "@/components/shop/seo/ShopSeoListing";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { siteConfig } from "@/constants/site";
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/shop/product-jsonld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd } from "@/lib/shop/product-jsonld";
+import { pickLocalized } from "@/lib/cms/utils";
+import { resolveVariantImage } from "@/lib/shop/color-variants";
+import type { ShopProduct } from "@/lib/shop/types";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { ShopCategory } from "@/lib/shop/types";
 
@@ -34,14 +38,23 @@ export async function ShopListingPage({ trail, ...listing }: Props) {
       ])
     : null;
 
+  const itemList = listing.items.length
+    ? buildItemListJsonLd(
+        listing.items.map((item) => {
+          const image = resolveVariantImage(item as unknown as ShopProduct, null);
+          return {
+            name: pickLocalized(item.name, listing.locale),
+            url: at(`/shop/products/${item.sku || item.id}`),
+            ...(image ? { image: image.startsWith("/") ? `${siteConfig.url}${image}` : image } : {}),
+          };
+        })
+      )
+    : null;
+
   return (
     <SiteLayout>
-      {breadcrumb ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }}
-        />
-      ) : null}
+      {itemList ? <JsonLd data={itemList} /> : null}
+      {breadcrumb ? <JsonLd data={breadcrumb} /> : null}
       <Suspense>
         <ShopPageContent heading={listing.heading} seo={<ShopSeoListing {...listing} />} />
       </Suspense>

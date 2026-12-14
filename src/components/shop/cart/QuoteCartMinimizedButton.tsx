@@ -38,7 +38,7 @@ export function QuoteCartMinimizedButton({
       className={cn(
         "fixed right-4 bottom-4 z-40 shadow-[0_8px_32px_rgb(1_32_63/22%)]",
         isMobile
-          ? "flex size-14 items-center justify-center rounded-full bg-oboya-green text-white lg:hidden"
+          ? "flex size-14 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark lg:hidden"
           : "hidden items-center gap-2 rounded-full border border-oboya-green/20 bg-white px-4 py-2.5 lg:flex",
         className
       )}

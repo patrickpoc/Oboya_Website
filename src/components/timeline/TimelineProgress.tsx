@@ -74,7 +74,7 @@ export function TimelineProgress({
             transform: "translate3d(-50%, -50%, 0)",
           }}
         >
-          <span className="block rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(77,175,78,0.4)] md:px-2.5 md:text-[11px]">
+          <span className="block rounded-full bg-oboya-blue px-2 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(77,175,78,0.4)] md:px-2.5 md:text-[11px]">
             {activeYear}
           </span>
         </div>

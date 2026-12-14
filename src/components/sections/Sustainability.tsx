@@ -68,7 +68,7 @@ export function Sustainability() {
             href="/sustainability"
             className={buttonVariants({
               size: "cta",
-              className: "bg-oboya-green text-white hover:bg-oboya-green/90",
+              className: "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
             })}
           >
             {t("cta")}

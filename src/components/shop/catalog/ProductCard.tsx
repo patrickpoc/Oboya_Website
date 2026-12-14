@@ -27,6 +27,7 @@ import { useProductDescription } from "@/lib/shop/use-product-description";
 import type { ShopProduct } from "@/lib/shop/types";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
+import { getIndicativePrice } from "@/lib/shop/indicative-price";
 import { PriceDisplay } from "@/components/shop/product/PriceDisplay";
 import { COMPARE_MAX, useCompare } from "@/lib/shop/compare";
 import { useFavorites } from "@/lib/shop/favorites";
@@ -68,7 +69,9 @@ function ProductCardComponent({
   const price = resolveVariantPrice(product, activeVariant, currency);
   const isQuote = getEffectiveSaleMode(product) === "quote";
   // On Demand takes precedence over the local price badge.
-  const localOnly = allCountries && !isQuote && price <= 0;
+  // Under All countries the price is indicative: the lowest public one, never for quote-only items.
+  const indicative = allCountries && !isQuote ? getIndicativePrice(product, currency) : null;
+  const localOnly = allCountries && !isQuote && indicative == null && price <= 0;
   const imageSrc = resolveVariantImage(product, activeVariant);
   const displaySku = resolveVariantSku(product, activeVariant);
   const displayMoq = resolveVariantMoq(product, activeVariant);
@@ -114,7 +117,7 @@ function ProductCardComponent({
   const badge = isOfferProduct(product)
     ? { label: t("card.badgeOffer"), className: "bg-oboya-orange text-white" }
     : isNewProduct(product)
-      ? { label: t("card.badgeNew"), className: "bg-oboya-green text-white" }
+      ? { label: t("card.badgeNew"), className: "bg-oboya-green text-oboya-blue-dark" }
       : isBestSeller
         ? { label: t("card.badgeBestSeller"), className: "bg-oboya-yellow-light text-oboya-blue-dark" }
         : null;
@@ -132,9 +135,14 @@ function ProductCardComponent({
       <span className="sr-only"> {t("selectCountryForPrice")}</span>
     </p>
   ) : (
-    <p className="flex flex-wrap items-baseline gap-x-1">
-      <PriceDisplay amount={price} currency={currency} size="sm" />
+    <p
+      title={indicative ? t("card.indicativeNote") : undefined}
+      className="flex flex-wrap items-baseline gap-x-1"
+    >
+      {indicative ? <span className="text-xs text-muted-foreground">{t("card.from")}</span> : null}
+      <PriceDisplay amount={indicative ?? price} currency={currency} size="sm" />
       <span className="text-xs text-muted-foreground">{t("card.perUnit")}</span>
+      {indicative ? <span className="sr-only">{t("card.indicativeNote")}</span> : null}
     </p>
   );
 
@@ -221,7 +229,7 @@ function ProductCardComponent({
         ) : null}
         <div className="mt-auto space-y-0.5 pt-1">
           {priceLine}
-          <p className="text-xs leading-snug text-oboya-green">{t("card.moqShort", { count: displayMoq })}</p>
+          <p className="text-xs leading-snug text-oboya-blue">{t("card.moqShort", { count: displayMoq })}</p>
           {packLine ? <p className="text-xs leading-snug text-muted-foreground">{packLine}</p> : null}
           <StockBadge status={product.stockStatus} isQuote={isQuote} />
         </div>
@@ -240,7 +248,7 @@ function ProductCardComponent({
             className={buttonVariants({
               size: "sm",
               className:
-                "h-auto min-h-11 w-full rounded-full bg-oboya-green px-2 py-1.5 text-xs leading-tight font-semibold whitespace-normal text-white hover:bg-oboya-green/90 sm:min-h-9 sm:px-2.5",
+                "h-auto min-h-11 w-full rounded-full bg-oboya-green px-2 py-1.5 text-xs leading-tight font-semibold whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90 sm:min-h-9 sm:px-2.5",
             })}
           >
             <span className="sm:hidden">{t("addToQuote")}</span>

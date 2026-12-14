@@ -40,50 +40,50 @@ export function CookieConsentBanner() {
   return (
     <div
       data-cookie-consent=""
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 border-t border-oboya-blue-dark/10 bg-white/75 p-4 shadow-[0_-8px_30px_rgba(1,32,63,0.08)] backdrop-blur-[2px] md:p-5"
+      role="region"
+      aria-label={t("title")}
+      className="fixed inset-x-3 bottom-3 z-50 flex max-h-[35svh] flex-col gap-2.5 overflow-y-auto rounded-2xl border border-oboya-blue-dark/10 bg-white p-3.5 shadow-[0_8px_30px_rgba(1,32,63,0.18)] md:right-auto md:bottom-4 md:left-4 md:max-h-none md:max-w-sm md:gap-3 md:p-4"
       onWheel={passWheelToPage}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-oboya-blue-dark">{t("title")}</p>
-          <p className="mt-1 text-sm leading-relaxed text-oboya-blue-dark">
-            {t.rich("body", {
-              accept: (chunks) => (
-                <span className="font-semibold text-oboya-blue-dark">{chunks}</span>
-              ),
-              privacyPolicy: (chunks) => (
-                <a
-                  href={`/${locale}/privacy`}
-                  className="pointer-events-auto font-medium text-oboya-blue-light underline-offset-2 hover:underline"
-                >
-                  {chunks}
-                </a>
-              ),
-            })}
-          </p>
-        </div>
-        <div className="pointer-events-auto flex shrink-0 gap-2" onWheel={passWheelToPage}>
-          <button
-            type="button"
-            className="rounded-full bg-oboya-blue-dark px-4 py-2 text-sm font-medium text-white"
-            onClick={() => {
-              acceptAllCookies();
-              setVisible(false);
-            }}
-          >
-            {t("accept")}
-          </button>
-          <button
-            type="button"
-            className="rounded-full border border-oboya-blue-dark/20 bg-white/50 px-4 py-2 text-sm font-medium text-oboya-blue-dark"
-            onClick={() => {
-              rejectOptionalCookies();
-              setVisible(false);
-            }}
-          >
-            {t("decline")}
-          </button>
-        </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-oboya-blue-dark">{t("title")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-oboya-blue-dark md:text-[0.8125rem]">
+          {t.rich("body", {
+            accept: (chunks) => (
+              <span className="font-semibold text-oboya-blue-dark">{chunks}</span>
+            ),
+            privacyPolicy: (chunks) => (
+              <a
+                href={`/${locale}/privacy`}
+                className="pointer-events-auto font-medium text-oboya-blue underline underline-offset-2"
+              >
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+      </div>
+      <div className="pointer-events-auto flex shrink-0 gap-2" onWheel={passWheelToPage}>
+        <button
+          type="button"
+          className="flex-1 rounded-full bg-oboya-blue-dark px-4 py-2 text-sm font-medium text-white"
+          onClick={() => {
+            acceptAllCookies();
+            setVisible(false);
+          }}
+        >
+          {t("accept")}
+        </button>
+        <button
+          type="button"
+          className="flex-1 rounded-full border border-oboya-blue-dark/20 bg-white px-4 py-2 text-sm font-medium text-oboya-blue-dark"
+          onClick={() => {
+            rejectOptionalCookies();
+            setVisible(false);
+          }}
+        >
+          {t("decline")}
+        </button>
       </div>
     </div>
   );

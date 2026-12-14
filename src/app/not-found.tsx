@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
@@ -7,6 +8,9 @@ import { NotFoundPage } from "@/components/ui/not-found-page";
 import { routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+
+// Static on purpose: reading the locale here (headers) turns statically rendered pages dynamic at runtime and 500s.
+export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
 export default async function GlobalNotFound() {
   const locale = routing.defaultLocale;

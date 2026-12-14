@@ -15,7 +15,9 @@
   --oboya-yellow-dark: #909b03;
   --oboya-orange: #ea5744;
 
-  /* Typography families — set by next/font in src/lib/fonts.ts
+  /* Typography families — @font-face from next/font in src/lib/fonts.ts
+     (both weight groups share these family names; :root:root outranks the
+     per-font variable classes next/font adds to <html>).
      Display: Neue Haas Grotesk Display (main titles)
      Body: Plus Jakarta Display (subtitles & body) */
   /* Type scale — brand reference: Title 64/72, Subtitle 48/56, Tags 32/40 */

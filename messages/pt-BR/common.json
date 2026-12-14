@@ -1,6 +1,9 @@
 {
   "learnMore": "Saiba Mais",
   "backHome": "Voltar ao Início",
+  "skipToContent": "Pular para o conteúdo principal",
+  "breadcrumbHome": "Início",
+  "breadcrumbLabel": "Trilha de navegação",
   "notFoundTitle": "Página não encontrada",
   "notFoundDesc": "A página que você procura não existe.",
   "errorTitle": "Algo deu errado",

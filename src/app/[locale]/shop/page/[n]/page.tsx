@@ -32,8 +32,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { locale, page } = await resolvePage(props);
   const t = await getTranslations({ locale, namespace: "shop" });
   return {
-    title: t("metaTitle"),
-    description: t("description"),
+    title: t("seo.pagedTitle", { title: t("seo.title"), page }),
+    description: t("seo.description"),
     alternates: shopAlternates(locale, "/shop", page),
   };
 }

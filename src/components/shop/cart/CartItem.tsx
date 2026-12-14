@@ -73,7 +73,7 @@ export function CartItemRow({
         {sample ? (
           <p className="text-[10px] font-semibold text-oboya-orange">{t("sampleBadge")}</p>
         ) : (
-          <p className="text-[10px] text-oboya-green">{t("moq", { count: moq })}</p>
+          <p className="text-[10px] text-oboya-blue">{t("moq", { count: moq })}</p>
         )}
         {unavailable ? (
           <p className="mt-1 text-xs font-medium text-oboya-orange">

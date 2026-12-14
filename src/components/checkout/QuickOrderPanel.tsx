@@ -80,7 +80,7 @@ export function QuickOrderPanel({ className }: { className?: string }) {
           {result ? (
             <div className="space-y-2 text-sm" aria-live="polite">
               {result.matched.length ? (
-                <p className="font-medium text-oboya-green">{t("matched", { count: result.matched.length })}</p>
+                <p className="font-medium text-oboya-blue">{t("matched", { count: result.matched.length })}</p>
               ) : null}
               {result.matched
                 .filter((line) => line.belowMoq)
@@ -97,7 +97,7 @@ export function QuickOrderPanel({ className }: { className?: string }) {
             </div>
           ) : null}
           {added ? (
-            <p className="text-sm font-medium text-oboya-green" role="status">
+            <p className="text-sm font-medium text-oboya-blue" role="status">
               {t("added")}
             </p>
           ) : null}
@@ -107,7 +107,7 @@ export function QuickOrderPanel({ className }: { className?: string }) {
             disabled={!result?.matched.length}
             className={buttonVariants({
               className:
-                "min-h-11 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90 sm:min-h-8",
+                "min-h-11 rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90 sm:min-h-8",
             })}
           >
             {t("add")}

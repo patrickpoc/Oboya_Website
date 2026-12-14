@@ -132,7 +132,7 @@ export function QuoteCart() {
                 }}
                 className={buttonVariants({
                   className:
-                    "mt-4 w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+                    "mt-4 w-full rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
                 })}
               >
                 {tCheckout("goToQuotation")}

@@ -69,7 +69,7 @@ export function FavoritesPageContent() {
                   <p className={`${BODY_CLASS} max-w-md text-oboya-blue-dark/70`}>{t("favorites.empty")}</p>
                   <Link
                     href="/shop"
-                    className={buttonVariants({ className: "mt-6 h-11 rounded-full bg-oboya-green px-6 text-white hover:bg-oboya-green/90" })}
+                    className={buttonVariants({ className: "mt-6 h-11 rounded-full bg-oboya-green px-6 text-oboya-blue-dark hover:bg-oboya-green/90" })}
                   >
                     {t("favorites.browse")}
                   </Link>

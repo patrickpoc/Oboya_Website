@@ -105,9 +105,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const t = await getTranslations({ locale: r.locale, namespace: "shop" });
   const name = r.subName ?? r.categoryName;
   const empty = paginateListing(r.products, { ...r.opts, page: 1 }).total === 0;
+  const total = paginateListing(r.products, { ...r.opts, page: 1 }).total;
+  const title = t("seo.categoryTitle", { category: name });
   return {
-    title: t("seo.categoryTitle", { category: name }),
-    description: t("seo.categoryDescription", { category: name }),
+    title: r.page > 1 ? t("seo.pagedTitle", { title, page: r.page }) : title,
+    description: t("seo.categoryDescription", { category: name, count: total }),
     alternates: shopAlternates(r.locale, r.basePath, r.page),
     ...(empty ? { robots: { index: false } } : {}),
   };

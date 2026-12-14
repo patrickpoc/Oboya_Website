@@ -96,9 +96,9 @@ export async function ShopSeoListing({
         </nav>
 
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-4 xl:gap-5">
-          {items.map((product) => (
+          {items.map((product, index) => (
             <li key={product.id} className="flex">
-              <SeoProductCard product={product} locale={locale} skuLabel={t("card.sku", { sku: product.sku || product.id })} />
+              <SeoProductCard priority={index < 4} product={product} locale={locale} skuLabel={t("card.sku", { sku: product.sku || product.id })} />
             </li>
           ))}
         </ul>

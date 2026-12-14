@@ -215,7 +215,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                     {t("itemsTitle")}
                   </h2>
                   {hasItems ? (
-                    <p className="shrink-0 text-sm text-oboya-blue-dark/60">
+                    <p className="shrink-0 text-sm text-oboya-blue-dark/75">
                       {t("itemCount", { count: lineItems.length })}
                     </p>
                   ) : null}
@@ -246,7 +246,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                     <h3 className="font-semibold text-oboya-blue-dark">
                       {pickLocalizedLabel(locale, t("emptyTitle"), settings.copy.emptyTitleI18n)}
                     </h3>
-                    <p className="mt-2 text-sm text-oboya-blue-dark/60">
+                    <p className="mt-2 text-sm text-oboya-blue-dark/75">
                       {pickLocalizedLabel(locale, t("emptyBody"), settings.copy.emptyBodyI18n)}
                     </p>
                     <Link
@@ -302,18 +302,18 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                   {settings.sections.freight ? (
                     <div className="flex justify-between gap-3">
                       <dt className="text-oboya-blue-dark/70">{t("freight")}</dt>
-                      <dd className="text-xs text-oboya-blue-dark/50">{t("atQuotation")}</dd>
+                      <dd className="text-xs text-oboya-blue-dark/75">{t("atQuotation")}</dd>
                     </div>
                   ) : null}
                   {settings.sections.coupon ? (
                     <div className="flex justify-between gap-3">
                       <dt className="text-oboya-blue-dark/70">{t("discounts")}</dt>
-                      <dd className="text-xs text-oboya-blue-dark/50">{t("atQuotation")}</dd>
+                      <dd className="text-xs text-oboya-blue-dark/75">{t("atQuotation")}</dd>
                     </div>
                   ) : null}
                   <div className="flex justify-between gap-3">
                     <dt className="text-oboya-blue-dark/70">{t("payment")}</dt>
-                    <dd className="text-xs text-oboya-blue-dark/50">{t("atQuotation")}</dd>
+                    <dd className="text-xs text-oboya-blue-dark/75">{t("atQuotation")}</dd>
                   </div>
                 </dl>
 
@@ -321,13 +321,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                   <div className="mt-4 border-t border-border/60 pt-4">
                     <div className="flex items-end justify-between gap-3">
                       <p className="min-w-0 leading-snug font-semibold text-oboya-blue-dark">{totalLabel}</p>
-                      <p className="shrink-0 text-2xl font-semibold text-oboya-green">{totalValue}</p>
+                      <p className="shrink-0 text-2xl font-semibold text-oboya-blue">{totalValue}</p>
                     </div>
                     <PendingItemsLine count={pendingCount} className="mt-1 text-right" />
                   </div>
                 ) : null}
                 {pricing === "estimated" ? (
-                  <p className="mt-2 text-xs text-oboya-blue-dark/50">{t("totalNote")}</p>
+                  <p className="mt-2 text-xs text-oboya-blue-dark/75">{t("totalNote")}</p>
                 ) : (
                   <PricingNotice pricing={pricing} className="mt-4" />
                 )}
@@ -360,22 +360,22 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                 >
                   {submitting ? t("submitting") : t("requestQuotation")}
                 </button>
-                <p className="mt-2 text-center text-xs text-oboya-blue-dark/60">{t("responseTime")}</p>
+                <p className="mt-2 text-center text-xs text-oboya-blue-dark/75">{t("responseTime")}</p>
                 {requireAccount && showForm && account.status === "signedOut" ? (
-                  <p className="mt-2 text-center text-xs text-oboya-blue-dark/60">{t("signInHint")}</p>
+                  <p className="mt-2 text-center text-xs text-oboya-blue-dark/75">{t("signInHint")}</p>
                 ) : null}
                 <Link
                   href="/shop"
                   className={buttonVariants({
                     variant: "outline",
                     className:
-                      "mt-3 h-auto min-h-12 w-full rounded-full border border-oboya-green px-5 py-2 leading-tight whitespace-normal text-oboya-green hover:bg-oboya-green/10 hover:text-oboya-green",
+                      "mt-3 h-auto min-h-12 w-full rounded-full border border-oboya-green px-5 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/10 hover:text-oboya-blue-dark",
                   })}
                 >
                   {t("continueShopping")}
                 </Link>
                 {settings.sections.trust ? (
-                  <p className="mt-4 flex items-start gap-2 text-xs text-oboya-blue-dark/60">
+                  <p className="mt-4 flex items-start gap-2 text-xs text-oboya-blue-dark/75">
                     <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                     <span>{pickLocalizedLabel(locale, t("trust"), settings.copy.trustI18n)}</span>
                   </p>

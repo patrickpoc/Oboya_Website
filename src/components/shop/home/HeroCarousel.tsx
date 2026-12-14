@@ -73,6 +73,14 @@ export function HeroCarousel() {
     });
   }
   const count = slides.length;
+  // Only the first slide, the current one and the next one render an image (no eager fetch of every slide).
+  const [visible, setVisible] = useState(true);
+  const [tabHidden, setTabHidden] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  // Slides already shown stay mounted so going back never re-fetches or flashes.
+  const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
+  if (!seen.has(index)) setSeen(new Set(seen).add(index));
+  const loaded = (i: number) => seen.has(i) || i === index || i === (index + 1) % count;
 
   const goTo = useCallback(
     (next: number) => {
@@ -87,11 +95,24 @@ export function HeroCarousel() {
   );
 
   useEffect(() => {
-    if (count < 2 || paused || userPaused) return;
+    const onVis = () => setTabHidden(document.hidden);
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    const el = rootRef.current;
+    const io = el ? new IntersectionObserver(([e]) => setVisible(e.isIntersecting)) : null;
+    if (el) io?.observe(el);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      io?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (count < 2 || paused || userPaused || tabHidden || !visible) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => goTo(index + 1), AUTO_MS);
     return () => window.clearTimeout(timer);
-  }, [count, paused, userPaused, index, goTo]);
+  }, [count, paused, userPaused, tabHidden, visible, index, goTo]);
 
   const onScroll = () => {
     const el = trackRef.current;
@@ -101,6 +122,7 @@ export function HeroCarousel() {
 
   return (
     <section
+      ref={rootRef}
       aria-roledescription="carousel"
       aria-label={t("home.heroEyebrow")}
       className="relative bg-oboya-blue-dark"
@@ -116,6 +138,7 @@ export function HeroCarousel() {
       >
         {slides.map((slide, i) => {
           const hasImage = Boolean(slide.imageUrl);
+          const showImage = hasImage && loaded(i);
           const primaryHref = slide.href || "/shop#best-sellers";
           return (
             <li
@@ -128,15 +151,17 @@ export function HeroCarousel() {
             >
               {hasImage ? (
                 <div className="absolute inset-0 lg:hidden">
-                  <Image
-                    src={slide.imageUrl}
+                  {showImage ? (
+                    <Image
+                      src={slide.imageUrl}
                     alt=""
                     fill
                     sizes="100vw"
                     className="object-cover opacity-50"
                     priority={i === 0}
                     unoptimized={needsUnoptimized(slide.imageUrl)}
-                  />
+                    />
+                  ) : null}
                 </div>
               ) : (
                 <div
@@ -160,7 +185,7 @@ export function HeroCarousel() {
                       tabIndex={i === index ? 0 : -1}
                       className={cn(
                         buttonVariants({ size: "lg" }),
-                        "min-h-11 bg-oboya-green text-white hover:bg-oboya-green/90"
+                        "min-h-11 bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90"
                       )}
                     >
                       {slide.cta}
@@ -188,15 +213,17 @@ export function HeroCarousel() {
                 </div>
                 {hasImage ? (
                   <div className="relative mx-auto hidden aspect-square w-full max-w-sm overflow-hidden rounded-full border-4 border-white/20 lg:block">
-                    <Image
-                      src={slide.imageUrl}
+                    {showImage ? (
+                      <Image
+                        src={slide.imageUrl}
                       alt=""
                       fill
                       sizes="384px"
                       className="object-cover"
                       priority={i === 0}
                       unoptimized={needsUnoptimized(slide.imageUrl)}
-                    />
+                      />
+                    ) : null}
                   </div>
                 ) : showcase.length > 0 ? (
                   <ul aria-hidden className="mx-auto grid w-full max-w-[14rem] grid-cols-2 gap-3 lg:max-w-md lg:mx-auto lg:gap-4">

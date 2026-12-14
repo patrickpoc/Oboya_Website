@@ -1,3 +1,4 @@
+import { siteConfig } from "@/constants/site";
 import { routing } from "@/i18n/routing";
 import { pagePath } from "@/lib/shop/category-routes";
 
@@ -9,6 +10,19 @@ export function shopAlternates(locale: string, path: string, page = 1) {
     languages: {
       ...Object.fromEntries(routing.locales.map((loc) => [loc, `/${loc}${full}`])),
       "x-default": `/${routing.defaultLocale}${full}`,
+    },
+  };
+}
+
+
+/** Absolute hreflang block (every locale + x-default) for a locale-less path, for sitemap entries. */
+export function sitemapAlternates(path: string): { languages: Record<string, string> } {
+  const suffix = path.replace(/^\/+/, "");
+  const at = (loc: string): string => `${siteConfig.url}/${loc}${suffix ? `/${suffix}` : ""}`;
+  return {
+    languages: {
+      ...Object.fromEntries(routing.locales.map((loc) => [loc, at(loc)])),
+      "x-default": at(routing.defaultLocale),
     },
   };
 }

@@ -12,11 +12,14 @@ export function SeoProductCard({
   locale,
   skuLabel,
   Heading = "h2",
+  priority = false,
 }: {
   product: CmsProduct;
   locale: string;
   skuLabel: string;
   Heading?: "h2" | "h3";
+  /** First visible row: preload for LCP. */
+  priority?: boolean;
 }) {
   const sku = product.sku || product.id;
   const href = `/shop/products/${sku}`;
@@ -30,6 +33,7 @@ export function SeoProductCard({
             src={image}
             alt=""
             fill
+            priority={priority}
             unoptimized={needsUnoptimized(image)}
             className="object-contain p-2"
             sizes="(max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"

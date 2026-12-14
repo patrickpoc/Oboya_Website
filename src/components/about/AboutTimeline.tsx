@@ -149,7 +149,7 @@ export function AboutTimeline({
               className="group relative z-20 flex items-center gap-2 px-1 font-body text-sm font-semibold text-white transition-colors hover:text-oboya-soft-white sm:gap-3 sm:px-2 sm:text-[1.125rem] md:px-3"
               aria-label={prevLabel}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-oboya-green text-white transition-colors group-hover:bg-oboya-green-light">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark transition-colors group-hover:bg-oboya-green-light">
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </span>
               <span className="max-[359px]:sr-only whitespace-nowrap">
@@ -180,7 +180,7 @@ export function AboutTimeline({
           <span className="max-[359px]:sr-only whitespace-nowrap">
             {nextLabel}
           </span>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-oboya-green text-white transition-colors group-hover:bg-oboya-green-light">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark transition-colors group-hover:bg-oboya-green-light">
             <ChevronRight className="h-4 w-4" aria-hidden />
           </span>
         </button>

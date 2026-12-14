@@ -15,7 +15,7 @@ const categories = [
       "Propagation systems, substrates, and packaging for commercial vegetable and herb production.",
     href: "/solutions?area=vegetables",
     icon: Sprout,
-    accent: "bg-oboya-green/10 text-oboya-green",
+    accent: "bg-oboya-green/10 text-oboya-blue",
   },
   {
     label: "Flowers & Ornamentals",
@@ -31,7 +31,7 @@ const categories = [
       "Specialized systems for berry cultivation, fruit packaging, and supply chain efficiency.",
     href: "/solutions?area=fruits",
     icon: Cherry,
-    accent: "bg-oboya-blue-light/10 text-oboya-blue-light",
+    accent: "bg-oboya-blue-light/10 text-oboya-blue",
   },
 ] as const;
 
@@ -78,7 +78,7 @@ export function BusinessCategories() {
                 </p>
                 <Link
                   href={category.href}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-oboya-green transition-colors hover:text-oboya-blue"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-oboya-blue transition-colors hover:text-oboya-blue"
                 >
                   Learn more
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />

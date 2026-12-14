@@ -64,7 +64,7 @@ export function CompareBar() {
       </span>
       <Link
         href="/shop/compare"
-        className="inline-flex h-11 shrink-0 items-center rounded-full bg-oboya-green px-4 text-sm font-semibold whitespace-nowrap text-white hover:bg-oboya-green/90 focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none"
+        className="inline-flex h-11 shrink-0 items-center rounded-full bg-oboya-green px-4 text-sm font-semibold whitespace-nowrap text-oboya-blue-dark hover:bg-oboya-green/90 focus-visible:ring-2 focus-visible:ring-oboya-blue/40 focus-visible:outline-none"
       >
         {t("compare.compareNow")}
       </Link>

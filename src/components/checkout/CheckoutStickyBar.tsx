@@ -64,7 +64,7 @@ export function CheckoutStickyBar({
               <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-oboya-blue-dark/55">
                 {totalLabel}
               </p>
-              <p className="truncate text-lg font-semibold leading-tight text-oboya-green">{total}</p>
+              <p className="truncate text-lg font-semibold leading-tight text-oboya-blue">{total}</p>
             </>
           ) : (
             <p className="truncate text-sm font-semibold text-oboya-blue-dark">{t("itemCount", { count: itemCount })}</p>

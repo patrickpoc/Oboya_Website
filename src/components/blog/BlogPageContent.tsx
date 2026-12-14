@@ -107,8 +107,8 @@ export function BlogPageContent({ posts, categories, locale, settings }: BlogPag
                   className={cn(
                     "rounded-full px-3.5 py-1.5 font-body text-[0.8125rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oboya-green md:text-sm",
                     isActive
-                      ? "bg-oboya-green text-white"
-                      : "bg-white text-oboya-green hover:bg-oboya-green/15"
+                      ? "bg-oboya-green text-oboya-blue-dark"
+                      : "bg-white text-oboya-blue hover:bg-oboya-green/20 hover:text-oboya-blue-dark"
                   )}
                 >
                   {filter.label}

@@ -173,7 +173,7 @@ export function QuoteCartSheet() {
                     }}
                     className={buttonVariants({
                       className:
-                        "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+                        "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
                     })}
                   >
                     {tCheckout("goToQuotation")}

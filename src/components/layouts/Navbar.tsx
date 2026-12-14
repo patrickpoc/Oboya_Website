@@ -18,10 +18,15 @@ import {
   useStoryExitHandoff,
 } from "@/components/layouts/navbar/useNavChrome";
 import { HeroMenuButton } from "@/components/layouts/navbar/MobileNav";
+import { InlineNavLinks } from "@/components/layouts/navbar/DesktopNav";
 
 /** Shared bar geometry so the menu button sits identically on every variant. */
 const NAV_BAR =
   "grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center px-[var(--nav-padding-x)] md:h-[4.5rem] md:px-8 lg:px-10";
+
+/** Solid bars at lg+: menu, logo, inline links, actions (logo no longer centered). */
+const NAV_BAR_INLINE = `${NAV_BAR} lg:grid-cols-[auto_auto_1fr_auto] lg:gap-x-6`;
+const LOGO_INLINE = "col-start-2 justify-self-center lg:justify-self-start";
 
 export type SiteHeaderData = Awaited<ReturnType<typeof readSiteHeader>>;
 
@@ -56,14 +61,11 @@ function ShopButton({
   return (
     <ChromeLink
       href={cta.href}
-      className={buttonVariants({
-        size: "cta",
-        variant,
-        className: cn(
-          "gap-1.5 max-lg:aspect-square max-lg:px-0 max-sm:h-10 max-sm:min-h-10 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
-          className,
-        ),
-      })}
+      className={cn(
+        buttonVariants({ size: "cta", variant }),
+        "gap-1.5 max-lg:aspect-square max-lg:px-0 max-sm:h-10 max-sm:min-h-10 max-sm:px-2 max-sm:text-[0.625rem] max-sm:tracking-[0.08em]",
+        className,
+      )}
     >
       <ShoppingCart className="size-4 shrink-0" aria-hidden />
       <span className="max-lg:sr-only">{cta.label}</span>
@@ -107,6 +109,7 @@ export function Navbar({
   const useLightChrome = isOverlay || isDarkSolid;
 
   const mainNavigation = getMainNavigation((key) => t(key));
+  const inlineItems = mainNavigation.filter((item) => item.href !== "/shop");
   const cta = header
     ? header.cta
     : { label: t("nav.contact"), shortLabel: t("footer.contact"), href: "/contact" };
@@ -142,7 +145,7 @@ export function Navbar({
       className="fixed inset-x-0 top-0 z-50 border-b border-oboya-blue-dark/8 bg-oboya-soft-white shadow-[var(--shadow-nav)]"
     >
       <nav
-        className={NAV_BAR}
+        className={NAV_BAR_INLINE}
         aria-label={t("nav.mainNav")}
       >
         <div className="flex items-center gap-5 justify-self-start xl:gap-8">
@@ -153,19 +156,18 @@ export function Navbar({
           src={logoSrc}
           variant="default"
           priority
-          className="col-start-2 justify-self-center"
+          className={LOGO_INLINE}
         />
 
-        <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
+        <InlineNavLinks items={inlineItems} />
+
+        <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3 lg:col-start-4">
           <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {shopSlot("bg-oboya-blue-dark text-white hover:bg-oboya-blue")}
+            {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
             {cta && (
               <ChromeLink
                 href={cta.href}
-                className={buttonVariants({
-                  size: "cta",
-                  className: "bg-oboya-blue-dark text-white hover:bg-oboya-blue",
-                })}
+                className={cn(buttonVariants({ size: "cta" }), "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
               >
                 {cta.label}
               </ChromeLink>
@@ -174,7 +176,7 @@ export function Navbar({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-            {shopSlot("bg-oboya-blue-dark text-white hover:bg-oboya-blue")}
+            {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
             {showLang && <LanguageSwitcher light={false} />}
           </div>
         </div>
@@ -326,7 +328,7 @@ export function Navbar({
       )}
     >
       <nav
-        className={NAV_BAR}
+        className={NAV_BAR_INLINE}
         aria-label={t("nav.mainNav")}
       >
         <div className="flex items-center gap-5 justify-self-start xl:gap-8">
@@ -337,18 +339,17 @@ export function Navbar({
           src={logoSrc}
           variant={useLightChrome ? "light" : "default"}
           priority
-          className="col-start-2 justify-self-center"
+          className={LOGO_INLINE}
         />
 
-        <div className="hidden items-center gap-5 justify-self-end lg:flex xl:gap-8">
-          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green/90")}
+        {isSolid && <InlineNavLinks items={inlineItems} light={useLightChrome} />}
+
+        <div className="hidden items-center gap-5 justify-self-end lg:col-start-4 lg:flex xl:gap-8">
+          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
           {cta && (
             <ChromeLink
               href={cta.href}
-              className={buttonVariants({
-                size: "cta",
-                className: "bg-oboya-green text-white hover:bg-oboya-green/90",
-              })}
+              className={cn(buttonVariants({ size: "cta" }), "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
             >
               {cta.label}
             </ChromeLink>
@@ -357,7 +358,7 @@ export function Navbar({
         </div>
 
         <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2 lg:hidden">
-          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green/90")}
+          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
           {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
       </nav>

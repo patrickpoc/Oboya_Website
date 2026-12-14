@@ -55,7 +55,7 @@ export function CheckoutSuccessDialog({
           <p className="mt-3 text-sm font-medium text-oboya-orange">{tCheckout("sampleNote")}</p>
         ) : null}
         <div className="mt-6 rounded-xl bg-oboya-soft-white px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-oboya-blue-dark/60">
+          <p className="text-xs uppercase tracking-wide text-oboya-blue-dark/75">
             {t("quoteSentReference")}
           </p>
           <p className="mt-1 font-mono text-lg font-semibold tracking-wide text-oboya-blue-dark">

@@ -42,17 +42,18 @@ type NetworkInformationLike = { saveData?: boolean; effectiveType?: string };
 function readPrefersReducedData() {
   const connection = (navigator as Navigator & { connection?: NetworkInformationLike })
     .connection;
-  if (!connection) return false;
   return (
-    Boolean(connection.saveData) ||
-    connection.effectiveType === "slow-2g" ||
-    connection.effectiveType === "2g"
+    Boolean(connection?.saveData) ||
+    connection?.effectiveType === "slow-2g" ||
+    connection?.effectiveType === "2g" ||
+    connection?.effectiveType === "3g" ||
+    window.matchMedia("(max-width: 767px)").matches
   );
 }
 
 const subscribeNoop = () => () => {};
 
-/** Data Saver or a 2G-class connection: show the poster image instead of video. */
+/** Mobile viewport, Data Saver or a 2G/3G connection: show the image instead of video. */
 function usePrefersReducedData() {
   return useSyncExternalStore(subscribeNoop, readPrefersReducedData, () => false);
 }
@@ -164,14 +165,15 @@ function HeroMediaInner({
   const [imageSettled, setImageSettled] = useState(false);
   const onImageSettled = useCallback(() => setImageSettled(true), []);
 
-  // Settled is tracked as state: the image may finish loading while video is
-  // still wanted, and wantsVideo can flip afterwards (failure, Data Saver).
+  // The hero image doubles as the video poster: release the intro gate as soon
+  // as it settles instead of waiting for play(); the video then fades in over it.
   useEffect(() => {
-    if (!wantsVideo && (imageSettled || !imageSrc)) notifyReady();
-  }, [wantsVideo, imageSettled, imageSrc, notifyReady]);
+    if (imageSettled || !imageSrc) notifyReady();
+  }, [imageSettled, imageSrc, notifyReady]);
 
   useEffect(() => {
-    if (!wantsVideo || !videoSrc) return;
+    // Poster first: don't compete with the hero image for bandwidth.
+    if (!wantsVideo || !videoSrc || !(imageSettled || !imageSrc)) return;
     const el = videoRef.current;
     if (!el) return;
 
@@ -195,16 +197,28 @@ function HeroMediaInner({
       }
     };
 
-    // Call play() right away: the element may have loaded with
-    // preload="metadata" (motion preference still unknown), and switching
-    // preload/autoPlay afterwards does not make the browser buffer, so
-    // waiting for canplay could hang forever. play() itself starts loading.
-    void finish();
+    // preload="none": play() itself starts loading. Defer it until the page
+    // has loaded and the browser is idle so the video never competes with LCP.
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => void finish(), { timeout: 3000 });
+      } else {
+        timer = setTimeout(() => void finish(), 2500);
+      }
+    };
+    const onLoad = () => schedule();
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", onLoad, { once: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("load", onLoad);
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+      if (timer) clearTimeout(timer);
     };
-  }, [wantsVideo, videoSrc, notifyReady]);
+  }, [wantsVideo, videoSrc, imageSettled, imageSrc, notifyReady]);
 
   const showImage =
     Boolean(imageSrc) &&
@@ -235,8 +249,7 @@ function HeroMediaInner({
           muted
           loop
           playsInline
-          autoPlay={motionKnown && !reducedMotion}
-          preload={motionKnown && !reducedMotion ? "auto" : "metadata"}
+          preload="none"
           aria-hidden
           tabIndex={-1}
           onPlay={() => setPlaying(true)}

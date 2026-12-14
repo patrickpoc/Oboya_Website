@@ -4,6 +4,7 @@
  */
 
 import { cache } from "react";
+import { slugify } from "@/lib/cms/slugify";
 import {
   normalizeFaqsPageSettings,
   type FaqsPageSettings,
@@ -174,8 +175,14 @@ export async function readAboutPage() {
   return { settings, order: getAboutRenderOrder(settings) };
 }
 
+/** Public URL slug: stored slugs like "Elite Blu" resolve as "elite-blu". */
+const withPublicSlug = <T extends { slug: string }>(c: T): T =>
+  slugify(c.slug) === c.slug ? c : { ...c, slug: slugify(c.slug) || c.slug };
+
 export async function readCaseStudies() {
-  return (await readCaseStudiesDurable()).filter((c) => c.status === "published");
+  return (await readCaseStudiesDurable())
+    .filter((c) => c.status === "published")
+    .map(withPublicSlug);
 }
 
 /** Per Solutions filter id: published featured case studies, ordered (raw localized fields). */
@@ -186,14 +193,25 @@ export async function readSolutionsFeaturedCaseStudies() {
     readSolutionsPageSettingsDurable(),
     readCaseStudiesDurable(),
   ]);
-  return resolveFeaturedCaseStudies(settings, studies);
+  return resolveFeaturedCaseStudies(settings, studies.map(withPublicSlug));
 }
 
-export const readCaseStudyBySlug = cache(async (slug: string) =>
-  (await readCaseStudiesDurable()).find(
-    (c) => c.slug === slug && c.status === "published"
-  )
-);
+export const readCaseStudyBySlug = cache(async (slug: string) => {
+  const decoded = safeDecode(slug);
+  const wanted = slugify(decoded) || decoded;
+  const found = (await readCaseStudiesDurable()).find(
+    (c) => c.status === "published" && (slugify(c.slug) || c.slug) === wanted
+  );
+  return found && withPublicSlug(found);
+});
+
+export function safeDecode(v: string) {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+}
 
 export function readSiteSettings() {
   return siteConfig;

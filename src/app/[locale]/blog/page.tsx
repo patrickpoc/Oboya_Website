@@ -1,5 +1,9 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbListJsonLd, buildItemListJsonLd } from "@/lib/seo/jsonld";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { BlogPageContent } from "@/components/blog/BlogPageContent";
 import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
@@ -15,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: pickLocalized(s.metaTitle, locale),
     description: pickLocalized(s.metaDescription, locale),
+    alternates: siteAlternates(locale, "blog"),
   };
 }
 
@@ -26,8 +31,24 @@ export default async function BlogIndexPage({ params }: Props) {
   const categories = await readBlogCategories();
   const settings = await readBlogPageSettings();
 
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: pickLocalized(settings.metaTitle, locale), path: `/${locale}/blog` },
+  ];
+
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={crumbs}>
+      <JsonLd
+        data={[
+          buildBreadcrumbListJsonLd(crumbs),
+          buildItemListJsonLd(
+            (posts.filter((p) => !isNewsPost(p, categories))).map((it) => ({
+              name: pickLocalized(it.title, locale),
+              path: `/${locale}/blog/${it.slug}`,
+            })),
+          ),
+        ]}
+      />
       <BlogPageContent posts={posts.filter((p) => !isNewsPost(p, categories))} categories={categories} locale={locale} settings={settings} />
     </SiteLayout>
   );

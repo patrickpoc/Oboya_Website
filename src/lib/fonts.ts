@@ -5,115 +5,72 @@ import localFont from "next/font/local";
  * - Main titles → Neue Haas Grotesk Display
  * - Subtitles & body → Plus Jakarta Display
  *
- * All font files from the brand zips live under src/fonts/.
- * CSS weights below map to the closest standard 100-step values.
- * (Thin files are kept on disk; XThin covers the 200 slot.)
+ * Files are Latin-subset WOFF2 (CJK uses Noto Sans SC). Only weights used by
+ * the site are shipped; thin weights and italics were unused (italics are
+ * synthesized from the roman faces, as before for Plus Jakarta).
+ *
+ * Each family is split in two @font-face groups sharing one family name:
+ * the critical weight is preloaded, the rest load on demand (preload: false),
+ * keeping the <head> at 4 font preloads (Black, Roman, Plus Jakarta 400 and 700).
  */
 
+
 export const neueHaasDisplay = localFont({
-  src: [
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayXXThin.ttf",
-      weight: "100",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayXXThinItalic.ttf",
-      weight: "100",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayXThin.ttf",
-      weight: "200",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayXThinItalic.ttf",
-      weight: "200",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayLight.ttf",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayLightItalic.ttf",
-      weight: "300",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayRoman.ttf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayRomanItalic.ttf",
-      weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayMediu.ttf",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayMediumItalic.ttf",
-      weight: "500",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayBold.ttf",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayBoldItalic.ttf",
-      weight: "700",
-      style: "italic",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayBlack.ttf",
-      weight: "900",
-      style: "normal",
-    },
-    {
-      path: "../fonts/neue-haas-display/NeueHaasDisplayBlackItalic.ttf",
-      weight: "900",
-      style: "italic",
-    },
-  ],
+  src: [{ path: "../fonts/neue-haas-display/NeueHaasDisplay-Black.woff2", weight: "900", style: "normal" }],
   variable: "--font-display",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
+  declarations: [{ prop: "font-family", value: "Neue Haas Display" }],
+});
+
+export const neueHaasDisplayRoman = localFont({
+  src: [{ path: "../fonts/neue-haas-display/NeueHaasDisplay-Roman.woff2", weight: "400", style: "normal" }],
+  variable: "--font-display-roman",
+  display: "swap",
+  adjustFontFallback: "Arial",
+  declarations: [{ prop: "font-family", value: "Neue Haas Display" }],
+});
+
+export const neueHaasDisplayExtra = localFont({
+  src: [
+    { path: "../fonts/neue-haas-display/NeueHaasDisplay-Light.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/neue-haas-display/NeueHaasDisplay-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/neue-haas-display/NeueHaasDisplay-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "font-family", value: "Neue Haas Display" }],
 });
 
 export const plusJakartaDisplay = localFont({
-  src: [
-    {
-      path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Light.otf",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Regular.otf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Medium.otf",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Bold.otf",
-      weight: "700",
-      style: "normal",
-    },
-  ],
+  src: [{ path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Regular.woff2", weight: "400", style: "normal" }],
   variable: "--font-body",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
+  declarations: [{ prop: "font-family", value: "Plus Jakarta Display" }],
 });
 
-export const fontVariables = `${neueHaasDisplay.variable} ${plusJakartaDisplay.variable}`;
+export const plusJakartaDisplayBold = localFont({
+  src: [{ path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Bold.woff2", weight: "700", style: "normal" }],
+  variable: "--font-body-bold",
+  display: "swap",
+  adjustFontFallback: "Arial",
+  declarations: [{ prop: "font-family", value: "Plus Jakarta Display" }],
+});
+
+export const plusJakartaDisplayExtra = localFont({
+  src: [
+    { path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Light.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/plus-jakarta-display/PlusJakartaDisplay-Medium.woff2", weight: "500", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "font-family", value: "Plus Jakarta Display" }],
+});
+
+export const fontVariables = [
+  neueHaasDisplay.variable,
+  plusJakartaDisplay.variable,
+  neueHaasDisplayRoman.variable,
+  plusJakartaDisplayBold.variable,
+].join(" ");

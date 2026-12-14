@@ -96,8 +96,8 @@ export function SolutionsCatalog({ categories, cards }: SolutionsCatalogProps) {
                   "rounded-full px-7 py-3.5 font-body text-base leading-6 transition-colors md:text-lg",
                   linkFocusClass,
                   isActive
-                    ? "bg-oboya-green text-white"
-                    : "bg-oboya-soft-white text-oboya-green hover:bg-oboya-green/10"
+                    ? "bg-oboya-blue text-white"
+                    : "bg-oboya-soft-white text-oboya-blue hover:bg-oboya-green/10"
                 )}
               >
                 {item.label}

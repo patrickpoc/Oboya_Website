@@ -42,7 +42,7 @@ export function CaseStudyProjectMeta({
   return (
     <>
       {metric ? (
-        <p className="mt-10 font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug text-oboya-green md:mt-12">
+        <p className="mt-10 font-display text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-snug text-oboya-blue md:mt-12">
           {metric}
         </p>
       ) : null}
@@ -58,7 +58,7 @@ export function CaseStudyProjectMeta({
               <dt className="font-body text-[0.9375rem] font-semibold text-oboya-blue-dark">
                 {item.label}:
               </dt>
-              <dd className="mt-1 font-body text-[0.9375rem] text-oboya-green">
+              <dd className="mt-1 font-body text-[0.9375rem] text-oboya-blue">
                 {item.value}
               </dd>
             </div>

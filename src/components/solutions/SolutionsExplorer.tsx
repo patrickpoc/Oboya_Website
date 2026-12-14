@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CircleCheck } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
@@ -47,21 +46,20 @@ export function SolutionsExplorer({
   const t = useTranslations("solutionsPage.explorer");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
-  const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   const crops = settings.crops;
   const banners = settings.banners;
 
   const [activeFilter, setActiveFilter] =
-    useState<SolutionsCropFilterId>(() => {
-      return cropFilterFromAreaParam(searchParams.get("area")) ?? "flowers";
-    });
+    useState<SolutionsCropFilterId>("all");
 
   useEffect(() => {
-    const mapped = cropFilterFromAreaParam(searchParams.get("area"));
+    const mapped = cropFilterFromAreaParam(
+      new URLSearchParams(window.location.search).get("area")
+    );
     if (mapped == null) return;
     startTransition(() => setActiveFilter(mapped));
-  }, [searchParams, startTransition]);
+  }, [startTransition]);
 
   const activeCrop: SolutionsPageCrop | undefined = useMemo(
     () => crops.find((crop) => crop.id === activeFilter) ?? crops[0],
@@ -117,8 +115,8 @@ export function SolutionsExplorer({
                   "rounded-full px-3.5 py-1.5 font-body text-[0.8125rem] font-medium transition-colors md:text-sm",
                   focusRing,
                   isActive
-                    ? "bg-oboya-green text-white"
-                    : "bg-oboya-soft-white text-oboya-green hover:bg-oboya-green/15"
+                    ? "bg-oboya-green text-oboya-blue-dark"
+                    : "bg-oboya-soft-white text-oboya-blue hover:bg-oboya-green/20 hover:text-oboya-blue-dark"
                 )}
               >
                 {pickLocalized(filter.label, locale)}
@@ -156,7 +154,7 @@ export function SolutionsExplorer({
             transition={{ duration: reduceMotion ? 0 : 0.3 }}
             className="mt-10"
           >
-            <h2 className="font-body text-sm font-semibold text-oboya-green md:text-base">
+            <h2 className="font-body text-sm font-semibold text-oboya-blue md:text-base">
               {labels.challengesTitle}
             </h2>
             <div className="mt-3 h-px w-full bg-oboya-green/50 md:mt-4" />
@@ -167,7 +165,7 @@ export function SolutionsExplorer({
                     aria-hidden="true"
                     size={20}
                     strokeWidth={1.5}
-                    className="mt-0.5 shrink-0 text-oboya-green"
+                    className="mt-0.5 shrink-0 text-oboya-blue"
                   />
                   <span className="font-body text-[0.9375rem] leading-snug text-oboya-blue-dark">
                     {text}

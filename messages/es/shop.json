@@ -286,7 +286,7 @@
         "text": "Verificado en origen antes del envío"
       },
       "clock": {
-        "title": "Cotización en 24 h",
+        "title": "Respuesta en 1 día hábil",
         "text": "Precio y plazo informados en la cotización"
       },
       "headset": {
@@ -304,6 +304,8 @@
     "perUnit": "/ unidad",
     "moqShort": "Pedido mín. {count, plural, one {# unidad} other {# unidades}}",
     "askForQuotation": "Solicitar cotización",
+    "from": "Desde",
+    "indicativeNote": "Precio indicativo. Precio final y plazo confirmados en su cotización.",
     "addToQuoteList": "Añadir a la Lista de Cotización",
     "addFavorite": "Añadir {name} a favoritos",
     "removeFavorite": "Quitar {name} de favoritos",
@@ -322,8 +324,11 @@
     "prev": "Página anterior",
     "next": "Página siguiente",
     "pageOf": "Página {page} de {total}",
-    "categoryTitle": "{category}",
-    "categoryDescription": "Explore {category} de Oboya Horticulture y solicite una cotización comercial.",
+    "title": "Insumos de horticultura al por mayor: macetas, bandejas y soluciones de cultivo",
+    "description": "Explore el catálogo mayorista de Oboya con macetas, bandejas, etiquetas e insumos de cultivo. Solicite una cotización comercial; nuestro equipo responde en 1 día hábil.",
+    "categoryTitle": "{category} — insumos de horticultura al por mayor",
+    "categoryDescription": "{count, plural, one {# producto} other {# productos}} en {category} de Oboya Horticulture. Solicite una cotización comercial y nuestro equipo responde en 1 día hábil.",
+    "pagedTitle": "{title} — página {page}",
     "breadcrumbHome": "Inicio"
   },
   "pdp": {
@@ -334,8 +339,10 @@
     "optionsChip": "{count, plural, one {# opción} other {# opciones}}",
     "keySpecs": "Especificaciones principales",
     "benefits": "Por qué este producto",
-    "defaultBenefits": "Precio directo de fábrica, calidad verificada en origen\nSoporte posventa de nuestro equipo comercial\nCotización respondida en 24 horas",
+    "defaultBenefits": "Precio directo de fábrica, calidad verificada en origen\nSoporte posventa de nuestro equipo comercial\nCotización respondida en 1 día hábil",
     "estimatedPriceVariant": "Precio estimado · {variant}",
+    "indicativeFrom": "Desde",
+    "indicativeDisclaimer": "Indicativo — precio final en su cotización.",
     "estimatedPriceNote": "Precio estimado. El valor final se confirma en la cotización.",
     "perUnit": "/ unidad",
     "quantity": "Cantidad",
@@ -347,6 +354,7 @@
     "priceRow": "Precio",
     "leadTimeRow": "Plazo de entrega",
     "sharedInQuote": "Se informa en la cotización",
+    "leadTimeNote": "El plazo de entrega y el precio final se confirman en su cotización.",
     "soldBy": "Vendido por",
     "seller": "Oboya Horticulture",
     "tabs": {

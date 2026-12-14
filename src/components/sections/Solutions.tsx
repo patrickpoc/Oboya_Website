@@ -57,7 +57,7 @@ export function Solutions() {
                   href={solution.href}
                   className="group flex h-full flex-col rounded-2xl border border-border/60 bg-oboya-soft-white p-8 transition-all hover:border-oboya-green/30 hover:shadow-[var(--shadow-subtle)]"
                 >
-                  <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-oboya-green/10 text-oboya-green transition-colors group-hover:bg-oboya-green group-hover:text-white">
+                  <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-oboya-green/10 text-oboya-green transition-colors group-hover:bg-oboya-green group-hover:text-oboya-blue-dark">
                     <Icon className="size-5" />
                   </div>
                   <h3 className="mb-2 text-lg font-semibold text-oboya-blue-dark">
@@ -66,7 +66,7 @@ export function Solutions() {
                   <p className="mb-4 flex-1 text-sm leading-relaxed text-oboya-blue-dark">
                     {solution.description}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-oboya-green">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-oboya-blue">
                     {t("explore")}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </span>

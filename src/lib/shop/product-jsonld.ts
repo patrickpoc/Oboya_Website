@@ -1,4 +1,4 @@
-import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
+import { listPublicPrices } from "@/lib/shop/indicative-price";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 
 const AVAILABILITY = {
@@ -7,22 +7,22 @@ const AVAILABILITY = {
   on_request: "https://schema.org/BackOrder",
 } as const;
 
-/** Lowest positive public price, preferring USD. Quote-only products never expose one. */
-function publicPrice(product: CmsProduct): { price: number; currency: string } | null {
-  if (getEffectiveSaleMode(product) === "quote") return null;
-  const entries = Object.entries(product.prices ?? {}).filter(
-    ([, value]) => typeof value === "number" && value > 0
-  ) as [string, number][];
-  if (entries.length === 0) return null;
-  const [currency, price] = entries.find(([code]) => code === "USD") ?? entries[0];
-  return { price, currency };
+/** Public prices in USD (else the first currency with one), base + variants. Quote-only products never expose any. */
+function publicPrices(product: CmsProduct): { prices: number[]; currency: string } | null {
+  const currencies = ["USD", ...Object.keys(product.prices ?? {})];
+  for (const currency of currencies) {
+    const prices = listPublicPrices(product, currency);
+    if (prices.length) return { prices, currency };
+  }
+  return null;
 }
 
 export function buildProductJsonLd(
   product: CmsProduct,
   opts: { url: string; name: string; description?: string; images: string[]; brand: string }
 ) {
-  const money = publicPrice(product);
+  const money = publicPrices(product);
+  const availability = AVAILABILITY[product.stockStatus] ?? AVAILABILITY.on_request;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -34,13 +34,24 @@ export function buildProductJsonLd(
     brand: { "@type": "Brand", name: opts.brand },
     ...(money
       ? {
-          offers: {
-            "@type": "Offer",
-            url: opts.url,
-            price: money.price,
-            priceCurrency: money.currency,
-            availability: AVAILABILITY[product.stockStatus] ?? AVAILABILITY.on_request,
-          },
+          offers:
+            new Set(money.prices).size > 1
+              ? {
+                  "@type": "AggregateOffer",
+                  url: opts.url,
+                  lowPrice: Math.min(...money.prices),
+                  highPrice: Math.max(...money.prices),
+                  offerCount: money.prices.length,
+                  priceCurrency: money.currency,
+                  availability,
+                }
+              : {
+                  "@type": "Offer",
+                  url: opts.url,
+                  price: money.prices[0],
+                  priceCurrency: money.currency,
+                  availability,
+                },
         }
       : {}),
   };
@@ -59,7 +70,19 @@ export function buildBreadcrumbJsonLd(items: { name: string; url: string }[]) {
   };
 }
 
-/** Safe for `<script type="application/ld+json">`: escapes `<` so content cannot close the tag. */
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+export function buildItemListJsonLd(items: { name: string; url: string; image?: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: item.url,
+      name: item.name,
+      ...(item.image ? { image: item.image } : {}),
+    })),
+  };
 }
+
+export { serializeJsonLd } from "@/lib/seo/jsonld";

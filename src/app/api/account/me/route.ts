@@ -14,6 +14,8 @@ export async function GET() {
   if (!isSupabaseConfigured()) return accountFail("unavailable", 503);
   const auth = await requireCustomerApi();
   const authFlags = getAccountAuthFlags();
+  // Anonymous visitors are the normal case on every shop page: answer 200 (no console 401) with public flags only.
+  if (!auth.ok && auth.status === 401) return accountJson({ signedIn: false, authFlags });
   if (!auth.ok) return accountFail(auth.error, auth.status, { authFlags });
 
   const supabase = await createClient();

@@ -1,6 +1,9 @@
 {
   "learnMore": "了解更多",
   "backHome": "返回首页",
+  "skipToContent": "跳到主要内容",
+  "breadcrumbHome": "首页",
+  "breadcrumbLabel": "面包屑导航",
   "notFoundTitle": "页面未找到",
   "notFoundDesc": "您访问的页面不存在。",
   "errorTitle": "出了点问题",

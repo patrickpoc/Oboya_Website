@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { SolutionsHero } from "@/components/solutions/SolutionsHero";
 import { SolutionsExplorer } from "@/components/solutions/SolutionsExplorer";
 import { SolutionsCta } from "@/components/solutions/SolutionsCta";
@@ -57,7 +56,6 @@ export async function SolutionsPageContent() {
         headline={pickLocalized(settings.hero.headline, locale)}
         body={pickLocalized(settings.hero.body, locale)}
       />
-      <Suspense fallback={null}>
         <SolutionsExplorer
           settings={settings}
           relatedByFilter={relatedByFilter}
@@ -67,7 +65,6 @@ export async function SolutionsPageContent() {
             challengesTitle: text("challengesLabel", "explorer.challengesTitle"),
           }}
         />
-      </Suspense>
       <SolutionsCta
         title={pickLocalized(settings.cta.title, locale)}
         description={pickLocalized(settings.cta.description, locale)}

@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/ui/container";
 import NextLink from "next/link";
@@ -22,11 +22,12 @@ const LINK_CLASS =
 
 export async function Footer() {
   const locale = await getLocale();
+  const tFooter = await getTranslations("footer");
   const [f, header] = await Promise.all([readSiteFooter(locale), readSiteHeader(locale)]);
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative z-20 bg-oboya-soft-white pt-12 pb-8 md:pt-20 md:pb-10">
+    <footer aria-label={tFooter("landmarkLabel")} className="relative z-20 bg-oboya-soft-white pt-12 pb-8 md:pt-20 md:pb-10">
       <Container>
         <div className={`grid gap-8 sm:grid-cols-2 md:gap-12 ${GRID_COLS[Math.min(8, Math.max(2, f.columns.length + 3))]} lg:gap-10`}>
           <div className="lg:col-span-2">
@@ -115,7 +116,7 @@ export async function Footer() {
               <li key={link.id}>
                 <ChromeLink
                   href={link.href}
-                  className="inline-flex min-h-11 items-center text-xs text-oboya-green transition-colors hover:text-oboya-blue"
+                  className="inline-flex min-h-11 items-center text-xs text-oboya-blue transition-colors hover:text-oboya-blue"
                 >
                   {link.label}
                 </ChromeLink>
@@ -125,7 +126,7 @@ export async function Footer() {
               <li>
                 <CookieSettingsButton
                   label={f.cookieSettings}
-                  className="inline-flex min-h-11 items-center text-xs text-oboya-green transition-colors hover:text-oboya-blue"
+                  className="inline-flex min-h-11 items-center text-xs text-oboya-blue transition-colors hover:text-oboya-blue"
                 />
               </li>
             )}

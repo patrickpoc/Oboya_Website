@@ -72,14 +72,14 @@ function ContactBlock({ contact }: { contact: LegalContact }) {
           {row.label === "Website" ? (
             <a
               href={row.value}
-              className="text-oboya-blue-light underline-offset-2 hover:underline"
+              className="text-oboya-blue underline-offset-2 hover:underline"
             >
               {row.value.replace(/^https?:\/\//, "")}
             </a>
           ) : row.label === "Legal Contact" ? (
             <a
               href={`mailto:${row.value}`}
-              className="text-oboya-blue-light underline-offset-2 hover:underline"
+              className="text-oboya-blue underline-offset-2 hover:underline"
             >
               {row.value}
             </a>

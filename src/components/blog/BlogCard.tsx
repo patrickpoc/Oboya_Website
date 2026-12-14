@@ -47,7 +47,7 @@ export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <p className="flex items-center justify-between gap-2 text-sm text-oboya-blue-light">
+          <p className="flex items-center justify-between gap-2 text-sm text-oboya-blue">
             <span>{categoryLabel}</span>
             {externalHref && sourceName && (
               <span className="rounded-full bg-oboya-blue/10 px-2.5 py-0.5 text-xs font-medium text-oboya-blue">
@@ -64,7 +64,7 @@ export function BlogCard({ slug, title, categoryLabel, date, image, basePath = "
             </time>
             <span
               aria-hidden
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-green text-oboya-green transition-colors group-hover:bg-oboya-green group-hover:text-white"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-green text-oboya-green transition-colors group-hover:bg-oboya-green group-hover:text-oboya-blue-dark"
             >
               {externalHref ? <ExternalLink className="size-4" /> : <ChevronRight className="size-4" />}
             </span>

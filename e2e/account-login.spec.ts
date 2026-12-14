@@ -15,7 +15,7 @@ async function noPageOverflow(page: Page) {
 async function openGate(page: Page, locale = "en", flags = { password: false, google: false, microsoft: false }) {
   await page.addInitScript((c) => localStorage.setItem("oboya-shop-quote", JSON.stringify(c)), cart);
   await page.route("**/api/account/me", (route) =>
-    route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: flags } })
+    route.fulfill({ json: { signedIn: false, authFlags: flags } })
   );
   await page.route("**/api/account/auth/flags", (route) => route.fulfill({ json: flags }));
   await page.goto(`/${locale}/checkout`, { waitUntil: "domcontentloaded" });

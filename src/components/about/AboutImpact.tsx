@@ -41,7 +41,7 @@ export function AboutImpact({ data, labels, locale }: AboutImpactProps) {
           className="mx-auto mb-12 max-w-3xl text-center md:mb-16"
         >
           {eyebrow ? (
-            <p className="font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-green md:text-sm">
+            <p className="font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-blue md:text-sm">
               {eyebrow}
             </p>
           ) : null}

@@ -245,7 +245,7 @@ export function OpeningsBoard({ openings, c }: { openings: PublicJobOpening[]; c
             ) : null}
             <Link
               href="/work/apply"
-              className="inline-flex min-h-11 items-center rounded-full bg-oboya-green px-6 text-sm font-semibold text-white hover:bg-oboya-green/90"
+              className="inline-flex min-h-11 items-center rounded-full bg-oboya-green px-6 text-sm font-semibold text-oboya-blue-dark hover:bg-oboya-green/90"
             >
               {x.emptyTalentPoolCta}
             </Link>

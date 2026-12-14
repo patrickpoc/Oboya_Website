@@ -39,6 +39,7 @@ import {
 import { useProductDescription } from "@/lib/shop/use-product-description";
 import { useProductName } from "@/lib/shop/use-product-name";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
+import { getIndicativePrice } from "@/lib/shop/indicative-price";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { LocalPriceBadge } from "@/components/shop/product/LocalPriceBadge";
 import { categoryRoutePath } from "@/lib/shop/category-routes";
@@ -145,7 +146,9 @@ export function ProductDetailView({
     ? resolveVariantPrice(product, activeVariant, currency)
     : 0;
   const isQuote = getEffectiveSaleMode(product) === "quote";
-  const localOnly = isAllCountries && price <= 0 && !isQuote;
+  const indicative =
+    isAllCountries && !isQuote && currency ? getIndicativePrice(product, currency) : null;
+  const localOnly = isAllCountries && !isQuote && indicative == null && price <= 0;
   const displaySku = resolveVariantSku(product, activeVariant);
   const displayMoq = resolveVariantMoq(product, activeVariant);
   const descriptionHtml = getDescriptionHtml(product.description);
@@ -252,7 +255,7 @@ export function ProductDetailView({
           onClick={addToQuote}
           className={buttonVariants({
             className:
-              "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+              "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
           })}
         >
           {t("pdp.addToQuoteList")}
@@ -325,7 +328,7 @@ export function ProductDetailView({
         <div className="min-w-0">
           <div className="flex min-h-4 flex-wrap items-center gap-2">
             {categoryLabel ? (
-              <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
+              <p className="text-xs font-medium uppercase tracking-wide text-oboya-blue">
                 {categoryLabel}
               </p>
             ) : null}
@@ -335,7 +338,7 @@ export function ProductDetailView({
               </span>
             ) : null}
             {isNewProduct(product) ? (
-              <span className="rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-semibold text-white">
+              <span className="rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-semibold text-oboya-blue-dark">
                 {t("card.badgeNew")}
               </span>
             ) : null}
@@ -386,7 +389,7 @@ export function ProductDetailView({
                 }
                 className={cn(
                   iconButton,
-                  compared && "border-oboya-green bg-oboya-green text-white",
+                  compared && "border-oboya-green bg-oboya-green text-oboya-blue-dark",
                 )}
               >
                 <GitCompare aria-hidden className="size-5" />
@@ -409,7 +412,7 @@ export function ProductDetailView({
             </p>
           ) : null}
           <p className="mt-4">
-            <span className="inline-flex items-center rounded-full bg-oboya-green/10 px-3 py-1 text-sm font-medium text-oboya-green">
+            <span className="inline-flex items-center rounded-full bg-oboya-green px-3 py-1 text-sm font-medium text-oboya-blue-dark">
               {variants.length > 0 && hasColorVariants(product)
                 ? t("pdp.optionsChip", { count: variants.length })
                 : t("pdp.moqChip", { count: displayMoq })}
@@ -482,13 +485,18 @@ export function ProductDetailView({
           ) : showPrice && currency ? (
             <>
               <p className="flex items-baseline gap-1">
-                <PriceDisplay amount={price} currency={currency} size="lg" />
+                {indicative ? (
+                  <span className="text-sm text-muted-foreground">{t("pdp.indicativeFrom")}</span>
+                ) : null}
+                <PriceDisplay amount={indicative ?? price} currency={currency} size="lg" />
                 <span className="text-sm text-muted-foreground">
                   {t("pdp.perUnit")}
                 </span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {variantName
+                {indicative
+                  ? t("pdp.indicativeDisclaimer")
+                  : variantName
                   ? t("pdp.estimatedPriceVariant", { variant: variantName })
                   : t("pdp.estimatedPriceNote")}
               </p>
@@ -532,7 +540,7 @@ export function ProductDetailView({
           ) : (
             <p className="mt-4 flex justify-between gap-3 rounded-lg bg-oboya-green/10 px-3 py-2 text-sm">
               <span className="text-oboya-blue-dark">{t("pdp.moqRow")}</span>
-              <span className="font-semibold text-oboya-green">
+              <span className="font-semibold text-oboya-blue">
                 {displayMoq}
               </span>
             </p>
@@ -540,7 +548,9 @@ export function ProductDetailView({
 
           {actions}
 
-          <p className="mt-4 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs text-muted-foreground">{t("pdp.leadTimeNote")}</p>
+
+          <p className="mt-2 text-xs text-muted-foreground">
             {t("pdp.soldBy")}{" "}
             <span className="font-medium text-oboya-blue-dark">
               {t("pdp.seller")}
@@ -568,12 +578,10 @@ export function ProductDetailView({
                   {t("pdp.onDemand")}
                 </p>
               ) : showPrice && currency ? (
-                <PriceDisplay
-                  amount={price}
-                  currency={currency}
-                  size="sm"
-                  className="text-lg"
-                />
+                <div className="flex items-baseline gap-1.5">
+                  {indicative ? <span className="text-xs text-muted-foreground">{t("pdp.indicativeFrom")}</span> : null}
+                  <PriceDisplay amount={indicative ?? price} currency={currency} size="sm" className="text-lg" />
+                </div>
               ) : localOnly ? (
                 <p className="line-clamp-2 text-xs leading-snug font-semibold text-oboya-blue-dark">
                   {t("localPriceOnly")}
@@ -586,7 +594,7 @@ export function ProductDetailView({
                 onClick={addToQuote}
                 className={buttonVariants({
                   className:
-                    "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-green px-4 py-1.5 text-sm leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+                    "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-green px-4 py-1.5 text-sm leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
                 })}
               >
                 {t("pdp.addToQuoteList")}

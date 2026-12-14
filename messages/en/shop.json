@@ -286,7 +286,7 @@
         "text": "Checked at origin before shipping"
       },
       "clock": {
-        "title": "Quote within 24h",
+        "title": "Reply within 1 business day",
         "text": "Price and lead time shared in the quote"
       },
       "headset": {
@@ -304,6 +304,8 @@
     "perUnit": "/ unit",
     "moqShort": "MOQ {count, plural, one {# unit} other {# units}}",
     "askForQuotation": "Ask for quotation",
+    "from": "From",
+    "indicativeNote": "Indicative price. Final price and lead time are confirmed in your quotation.",
     "addToQuoteList": "Add to Quotation List",
     "addFavorite": "Add {name} to favorites",
     "removeFavorite": "Remove {name} from favorites",
@@ -322,8 +324,11 @@
     "prev": "Previous page",
     "next": "Next page",
     "pageOf": "Page {page} of {total}",
-    "categoryTitle": "{category}",
-    "categoryDescription": "Browse {category} from Oboya Horticulture and request a commercial quotation.",
+    "title": "Wholesale horticulture supplies: pots, trays and growing solutions",
+    "description": "Browse Oboya's wholesale catalog of pots, trays, plant labels and growing supplies. Request a commercial quotation; our team replies within 1 business day.",
+    "categoryTitle": "{category} — wholesale horticulture supplies",
+    "categoryDescription": "{count, plural, one {# product} other {# products}} in {category} from Oboya Horticulture. Request a commercial quotation and our team replies within 1 business day.",
+    "pagedTitle": "{title} — page {page}",
     "breadcrumbHome": "Home"
   },
   "pdp": {
@@ -334,8 +339,10 @@
     "optionsChip": "{count, plural, one {# option} other {# options}}",
     "keySpecs": "Key specifications",
     "benefits": "Why this product",
-    "defaultBenefits": "Factory-direct pricing, quality checked at origin\nAfter-sales support from our sales team\nQuote answered within 24 hours",
+    "defaultBenefits": "Factory-direct pricing, quality checked at origin\nAfter-sales support from our sales team\nQuote answered within 1 business day",
     "estimatedPriceVariant": "Estimated price · {variant}",
+    "indicativeFrom": "From",
+    "indicativeDisclaimer": "Indicative — final price in your quotation.",
     "estimatedPriceNote": "Estimated price. Final value confirmed in the quote.",
     "perUnit": "/ unit",
     "quantity": "Quantity",
@@ -347,6 +354,7 @@
     "priceRow": "Price",
     "leadTimeRow": "Lead time",
     "sharedInQuote": "Shared in the quote",
+    "leadTimeNote": "Lead time and final price are confirmed in your quotation.",
     "soldBy": "Sold by",
     "seller": "Oboya Horticulture",
     "tabs": {

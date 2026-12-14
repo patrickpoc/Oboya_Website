@@ -26,7 +26,7 @@ export function SectionTitle({
       )}
     >
       {eyebrow && (
-        <p className="text-sm font-medium tracking-[0.2em] text-oboya-green uppercase">
+        <p className="text-sm font-medium tracking-[0.2em] text-oboya-blue uppercase">
           {eyebrow}
         </p>
       )}

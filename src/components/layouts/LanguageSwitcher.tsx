@@ -83,7 +83,7 @@ function LanguageMenu({
             className={cn(
               "w-full px-4 py-2.5 text-left text-sm transition-colors hover:bg-oboya-soft-white",
               loc === locale
-                ? "font-semibold text-oboya-green"
+                ? "font-semibold text-oboya-blue"
                 : "text-oboya-blue-dark"
             )}
           >

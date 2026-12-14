@@ -14,7 +14,8 @@ import { siteConfig } from "@/constants/site";
 import { readMarketplaceFilters } from "@/lib/cms/server/marketplace-config.server";
 import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
-import { buildBreadcrumbJsonLd, buildProductJsonLd, serializeJsonLd } from "@/lib/shop/product-jsonld";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/lib/shop/product-jsonld";
 import { shopAlternates } from "@/lib/shop/seo";
 import { remapProductId } from "@/lib/shop/product-id-remap";
 
@@ -119,7 +120,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <Suspense>
         <ShopHeader />
         <ProductDetailView product={toPublicProduct(product)} />

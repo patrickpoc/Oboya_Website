@@ -1,5 +1,8 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { SolutionsPageContent } from "@/components/solutions/SolutionsPageContent";
@@ -24,11 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: collapse(pickLocalized(hero.body, locale)),
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((loc) => [loc, `/${loc}/solutions`])
-      ),
-    },
+    alternates: siteAlternates(locale, "solutions"),
     openGraph: {
       title: `${title} | ${siteConfig.name}`,
       description: collapse(pickLocalized(hero.headline, locale)),
@@ -39,12 +38,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SolutionsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "solutionsPage" });
+
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: t("metaTitle"), path: `/${locale}/solutions` },
+  ];
 
   return (
-    <SiteLayout>
-      <Suspense fallback={null}>
-        <SolutionsPageContent />
-      </Suspense>
+    <SiteLayout breadcrumbs={crumbs}>
+      <JsonLd
+        data={buildBreadcrumbListJsonLd(crumbs)}
+      />
+      <SolutionsPageContent />
     </SiteLayout>
   );
 }

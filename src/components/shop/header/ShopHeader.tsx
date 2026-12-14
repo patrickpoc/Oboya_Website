@@ -220,7 +220,7 @@ export function ShopHeader({ showHome = true }: ShopHeaderProps = {}) {
                     <SlidersHorizontal className="size-4" aria-hidden />
                     {t("filters")}
                     {activeFilterCount > 0 ? (
-                      <span className="rounded-full bg-oboya-green px-1.5 text-[10px] font-semibold text-white">
+                      <span className="rounded-full bg-oboya-green px-1.5 text-[10px] font-semibold text-oboya-blue-dark">
                         {activeFilterCount}
                       </span>
                     ) : null}

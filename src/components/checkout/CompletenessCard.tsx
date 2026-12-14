@@ -136,7 +136,7 @@ export function CompletenessCard({
           {t("complete.goToCompany")}
         </Link>
       )}
-      {needsLight && rest.length > 0 && <p className="mt-1 text-xs text-oboya-blue-dark/60">{t("complete.afterSave")}</p>}
+      {needsLight && rest.length > 0 && <p className="mt-1 text-xs text-oboya-blue-dark/75">{t("complete.afterSave")}</p>}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/cms/slugify";
 import { revalidatePath } from "next/cache";
 import { locales } from "@/i18n/routing";
 import { DEFER_REVALIDATE_HEADER } from "@/lib/cms/revalidate-headers";
@@ -53,7 +54,9 @@ export function revalidateCaseStudyPages(slug?: string) {
   forEachLocale((locale) => {
     revalidatePath(`/${locale}/case-studies`);
     if (slug) {
-      revalidatePath(`/${locale}/case-studies/${slug}`);
+      for (const s of new Set([slug, slugify(slug)])) {
+        if (s) revalidatePath(`/${locale}/case-studies/${s}`);
+      }
     }
   });
 }

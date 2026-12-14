@@ -39,6 +39,7 @@ async function load(force = false) {
       if (res.status === 401 || res.status === 403 || res.status === 503) return set({ status: "signedOut" });
       if (!res.ok) return set(state.status === "loading" ? { status: "signedOut" } : state);
       const d = await res.json();
+      if (d?.signedIn === false) return set({ status: "signedOut" });
       set({
         status: "signedIn",
         name: d.profile?.fullName ?? null,

@@ -80,7 +80,7 @@ export async function ShopHomeSeo({ locale, products, categories, featured, hero
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href={slide?.href.trim() || "/shop#best-sellers"}
-                  className={cn(buttonVariants({ size: "lg" }), "min-h-11 bg-oboya-green text-white hover:bg-oboya-green/90")}
+                  className={cn(buttonVariants({ size: "lg" }), "min-h-11 bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90")}
                 >
                   {pick(t("home.heroPrimary"), slide?.ctaLabelI18n)}
                 </Link>

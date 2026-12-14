@@ -128,7 +128,7 @@ export function RelatedProductsCarousel({
           {embedded && categoryHref && categoryLabel ? (
             <Link
               href={categoryHref}
-              className="inline-flex min-h-11 items-center text-sm text-oboya-green hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-oboya-blue hover:underline"
             >
               {t("pdp.seeAllIn", { category: categoryLabel })}
             </Link>

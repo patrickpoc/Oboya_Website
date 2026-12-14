@@ -30,7 +30,7 @@ test.describe("checkout account step on submit (mocked /api/account/me)", () => 
   test("signed out: submit opens the login dialog and keeps the cart", async ({ page }) => {
     await seedCart(page);
     await page.route("**/api/account/me", (route) =>
-      route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: NO_FLAGS } })
+      route.fulfill({ json: { signedIn: false, authFlags: NO_FLAGS } })
     );
     await openAndSubmit(page);
     const dialog = page.getByRole("dialog");

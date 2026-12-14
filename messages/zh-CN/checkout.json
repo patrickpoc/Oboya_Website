@@ -102,7 +102,7 @@
     },
     "dateInPast": "期望日期不能早于今天。"
   },
-  "responseTime": "我们的区域团队将在 24 个工作小时内回复。",
+  "responseTime": "我们的区域团队将在 1 个工作日内回复。",
   "sampleNote": "您的申请包含样品。我们的团队将确认样品供应情况。",
   "quickOrder": {
     "open": "快速下单",

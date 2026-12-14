@@ -57,7 +57,7 @@ export function BlogPostContent({
             <ArrowLeft className="size-4" />
             {backLabel}
           </Link>
-          <p className="mt-8 text-xs font-semibold tracking-[0.14em] text-oboya-green uppercase">
+          <p className="mt-8 text-xs font-semibold tracking-[0.14em] text-oboya-blue uppercase">
             {categoryLabel}
           </p>
           <h1 className={cn(TITLE_CLASS, "mt-4 max-w-4xl text-balance")}>
@@ -92,7 +92,7 @@ export function BlogPostContent({
 
           {safeBody ? (
             <div
-              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light [&_img]:rounded-xl`}
+              className={`${BODY_CLASS} rich-text-content mt-10 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue [&_img]:rounded-xl`}
               dangerouslySetInnerHTML={{ __html: safeBody }}
             />
           ) : (

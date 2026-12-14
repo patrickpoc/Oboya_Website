@@ -68,7 +68,7 @@ export function OboyaTerraPageContent({
                 aria-hidden="true"
                 size={20}
                 strokeWidth={1.5}
-                className="mt-0.5 shrink-0 text-oboya-green"
+                className="mt-0.5 shrink-0 text-oboya-blue"
               />
               <span className="font-body text-[0.9375rem] leading-snug text-oboya-blue-dark">
                 {text}
@@ -127,7 +127,7 @@ export function OboyaTerraPageContent({
         <div className="mt-10 flex justify-center px-6">
           <Link
             href={exploreHref}
-            className="inline-flex items-center rounded-full border border-oboya-green px-7 py-2.5 font-body text-sm font-semibold text-oboya-green transition-colors hover:bg-oboya-green hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
+            className="inline-flex items-center rounded-full border border-oboya-green px-7 py-2.5 font-body text-sm font-semibold text-oboya-green transition-colors hover:bg-oboya-green hover:text-oboya-blue-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
           >
             {content.explore.cta}
           </Link>

@@ -286,7 +286,7 @@
         "text": "Verificado na origem antes do envio"
       },
       "clock": {
-        "title": "Cotação em até 24h",
+        "title": "Resposta em até 1 dia útil",
         "text": "Preço e prazo informados na cotação"
       },
       "headset": {
@@ -304,6 +304,8 @@
     "perUnit": "/ unidade",
     "moqShort": "Pedido mín. {count, plural, one {# unidade} other {# unidades}}",
     "askForQuotation": "Solicitar cotação",
+    "from": "A partir de",
+    "indicativeNote": "Preço indicativo. Preço final e prazo confirmados na sua cotação.",
     "addToQuoteList": "Adicionar à Lista de Cotação",
     "addFavorite": "Adicionar {name} aos favoritos",
     "removeFavorite": "Remover {name} dos favoritos",
@@ -322,8 +324,11 @@
     "prev": "Página anterior",
     "next": "Próxima página",
     "pageOf": "Página {page} de {total}",
-    "categoryTitle": "{category}",
-    "categoryDescription": "Veja {category} da Oboya Horticulture e solicite uma cotação comercial.",
+    "title": "Insumos de horticultura no atacado: vasos, bandejas e soluções de cultivo",
+    "description": "Veja o catálogo atacadista da Oboya com vasos, bandejas, etiquetas e insumos de cultivo. Solicite uma cotação comercial; nossa equipe responde em até 1 dia útil.",
+    "categoryTitle": "{category} — insumos de horticultura no atacado",
+    "categoryDescription": "{count, plural, one {# produto} other {# produtos}} em {category} da Oboya Horticulture. Solicite uma cotação comercial e nossa equipe responde em até 1 dia útil.",
+    "pagedTitle": "{title} — página {page}",
     "breadcrumbHome": "Início"
   },
   "pdp": {
@@ -334,8 +339,10 @@
     "optionsChip": "{count, plural, one {# opção} other {# opções}}",
     "keySpecs": "Principais especificações",
     "benefits": "Por que este produto",
-    "defaultBenefits": "Preço direto da fábrica, qualidade conferida na origem\nSuporte pós-venda do nosso time comercial\nCotação respondida em até 24 horas",
+    "defaultBenefits": "Preço direto da fábrica, qualidade conferida na origem\nSuporte pós-venda do nosso time comercial\nCotação respondida em até 1 dia útil",
     "estimatedPriceVariant": "Preço estimado · {variant}",
+    "indicativeFrom": "A partir de",
+    "indicativeDisclaimer": "Indicativo — preço final na sua cotação.",
     "estimatedPriceNote": "Preço estimado. Valor final confirmado na cotação.",
     "perUnit": "/ unidade",
     "quantity": "Quantidade",
@@ -347,6 +354,7 @@
     "priceRow": "Preço",
     "leadTimeRow": "Prazo de entrega",
     "sharedInQuote": "Informado na cotação",
+    "leadTimeNote": "Prazo de entrega e preço final são confirmados na sua cotação.",
     "soldBy": "Vendido por",
     "seller": "Oboya Horticulture",
     "tabs": {

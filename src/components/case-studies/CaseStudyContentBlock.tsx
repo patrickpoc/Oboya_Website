@@ -82,7 +82,7 @@ export function CaseStudyContentBlock({
         </h3>
         <div className="mt-3 h-0.5 w-10 bg-oboya-orange sm:w-12" aria-hidden />
         {metric ? (
-          <p className="mt-3 font-display text-[1.0625rem] font-semibold leading-snug text-oboya-green">
+          <p className="mt-3 font-display text-[1.0625rem] font-semibold leading-snug text-oboya-blue">
             {metric}
           </p>
         ) : null}
@@ -136,7 +136,7 @@ export function CaseStudyContentBlock({
         >
           <span
             aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-white"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-oboya-blue-dark"
           >
             <ArrowRight className="size-3.5" />
           </span>

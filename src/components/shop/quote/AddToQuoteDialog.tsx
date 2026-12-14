@@ -141,7 +141,7 @@ export function AddToQuoteDialog() {
                 {t(product && getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}: {getVariantDisplayName(activeVariant, locale)}
               </p>
             ) : null}
-            <p className="mt-2 text-xs font-medium text-oboya-green">
+            <p className="mt-2 text-xs font-medium text-oboya-blue">
               {t("moq", { count: moq })}
             </p>
             {isQuote ? (
@@ -232,7 +232,7 @@ export function AddToQuoteDialog() {
             disabled={isAllCountries && !picked}
             className={buttonVariants({
               className:
-                "min-h-11 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90 sm:min-h-8",
+                "min-h-11 rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90 sm:min-h-8",
             })}
           >
             {t("confirmAddToQuote")}

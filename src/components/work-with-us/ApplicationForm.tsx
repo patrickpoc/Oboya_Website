@@ -602,7 +602,7 @@ export function ApplicationForm({ opening, c }: { opening: { slug: string; title
           <div className="flex flex-col gap-3">
             <p className="text-xs leading-relaxed text-oboya-blue-dark">
               {t("fields.privacyNotice")}{" "}
-              <Link href="/privacy#recruitment" className="text-oboya-blue-light underline-offset-2 hover:underline">
+              <Link href="/privacy#recruitment" className="text-oboya-blue underline-offset-2 hover:underline">
                 {t("fields.privacyLink")}
               </Link>
             </p>
