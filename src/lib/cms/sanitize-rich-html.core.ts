@@ -36,6 +36,13 @@ export interface DisplayOptions {
 const DATA_WIDTH = /^\d{1,4}(?:\.\d{1,2})?$/;
 const DISPLAY_IMG_CLASS = "product-description-image";
 
+/** Remote allowlisted hosts, or local paths without "?" (local patterns reject query strings). */
+export function canOptimizeSrc(src: string): boolean {
+  const value = src.trim();
+  if (!value || !isAllowlistedImageSrc(value)) return false;
+  return !(value.startsWith("/") && value.includes("?"));
+}
+
 /** Display-mode img: rebuilt from a fixed set of parsed attributes (never string-rewritten). */
 function displayImg(attribs: Record<string, string>, index: number, opts: DisplayOptions) {
   const out: Record<string, string> = { src: attribs.src ?? "", alt: attribs.alt ?? "" };
@@ -53,10 +60,12 @@ function displayImg(attribs: Record<string, string>, index: number, opts: Displa
   out.tabindex = "0";
   if (!out.alt.trim()) out["aria-label"] = opts.expandLabel;
   if (index > 1) out.loading = "lazy";
-  // Serve CMS originals (often 300-600 kB JPEGs) through the image optimizer. A single
-  // 1x candidate keeps the intrinsic size (the optimizer never enlarges), so the
-  // fit logic and layout are unchanged; `src` stays the original as the fallback.
-  if (out.src && isAllowlistedImageSrc(out.src)) {
+  // Serve CMS originals (often 300-600 kB JPEGs) through the image optimizer, but only
+  // for sources it accepts: remote hosts in next.config `images.remotePatterns` (Supabase
+  // storage, unsplash) or local paths without a query string. Anything else keeps its plain
+  // `src`. A single 1x candidate keeps the intrinsic size (the optimizer never enlarges), so
+  // layout is unchanged; `src` stays the original as the fallback.
+  if (out.src && canOptimizeSrc(out.src)) {
     out.srcset = `/_next/image?url=${encodeURIComponent(out.src)}&w=1920&q=75 1x`;
   }
   out.decoding = "async";
