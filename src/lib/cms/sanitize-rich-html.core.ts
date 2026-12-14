@@ -8,6 +8,7 @@ import {
   postProcessSanitizedHtml,
   stripHtmlToPlainText,
 } from "@/lib/cms/sanitize-rich-html.shared";
+import { isAllowlistedImageSrc } from "@/lib/shop/image-host";
 
 /**
  * Shared rich-HTML sanitizer for server and client.
@@ -52,6 +53,13 @@ function displayImg(attribs: Record<string, string>, index: number, opts: Displa
   out.tabindex = "0";
   if (!out.alt.trim()) out["aria-label"] = opts.expandLabel;
   if (index > 1) out.loading = "lazy";
+  // Serve CMS originals (often 300-600 kB JPEGs) through the image optimizer. A single
+  // 1x candidate keeps the intrinsic size (the optimizer never enlarges), so the
+  // fit logic and layout are unchanged; `src` stays the original as the fallback.
+  if (out.src && isAllowlistedImageSrc(out.src)) {
+    out.srcset = `/_next/image?url=${encodeURIComponent(out.src)}&w=1920&q=75 1x`;
+  }
+  out.decoding = "async";
   return out;
 }
 
@@ -65,7 +73,7 @@ export function sanitizeRichHtml(html: string, display?: DisplayOptions): string
     allowedAttributes: {
       a: ["href", "title", "target", "rel", "class"],
       img: display
-        ? ["src", "alt", "title", "class", "data-align", "loading", "style", "role", "tabindex", "data-fixed-width", "aria-label"]
+        ? ["src", "srcset", "decoding", "alt", "title", "class", "data-align", "loading", "style", "role", "tabindex", "data-fixed-width", "aria-label"]
         : ["src", "alt", "title", "class", "data-align", "loading", "width", "height", "style", "data-width"],
       p: ["class", "style"],
       h2: ["class", "style"],

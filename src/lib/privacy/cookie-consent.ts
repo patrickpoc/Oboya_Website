@@ -107,3 +107,15 @@ export function openCookieSettings() {
 export function hasAnalyticsConsent(consent: CookieConsent | null): boolean {
   return consent?.analytics === true;
 }
+
+/**
+ * The banner is server-rendered so it paints with the page (it is often the mobile LCP).
+ * This inline script hides it before first paint for visitors who already have a consent cookie;
+ * CookieConsentBanner removes the style again whenever the banner must show.
+ */
+export const COOKIE_CONSENT_HIDE_STYLE_ID = "cookie-consent-hide";
+export const COOKIE_CONSENT_PREPAINT_SCRIPT = `try{if(document.cookie.indexOf(${JSON.stringify(
+  `${COOKIE_CONSENT_COOKIE}=`
+)})!==-1){var s=document.createElement("style");s.id=${JSON.stringify(
+  COOKIE_CONSENT_HIDE_STYLE_ID
+)};s.textContent="[data-cookie-consent]{display:none!important}";document.head.appendChild(s)}}catch(e){}`;

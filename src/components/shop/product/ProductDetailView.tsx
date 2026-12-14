@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { GitCompare, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -62,6 +62,16 @@ import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 import { buttonVariants } from "@/components/ui/button";
 import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
+/**
+ * Reports `?variant=` from its own Suspense boundary so the useSearchParams CSR bailout
+ * never swallows the server-rendered PDP (the product block is the mobile LCP).
+ */
+function VariantParamBridge({ onChange }: { onChange: (variant: string | null) => void }) {
+  const variant = useSearchParams().get("variant");
+  useEffect(() => onChange(variant), [variant, onChange]);
+  return null;
+}
+
 interface ProductDetailViewProps {
   product: CmsProduct;
 }
@@ -70,7 +80,8 @@ export function ProductDetailView({
   product: initialProduct,
 }: ProductDetailViewProps) {
   const t = useTranslations("shop");
-  const searchParams = useSearchParams();
+  // undefined until VariantParamBridge has read the address bar after hydration.
+  const [variantParam, setVariantParam] = useState<string | null | undefined>(undefined);
   const {
     displayCurrency: currency,
     isAllCountries,
@@ -116,13 +127,13 @@ export function ProductDetailView({
 
   const variants = useMemo(() => getDisplayColorVariants(product), [product]);
   const featuredVariantId = getFeaturedColorVariantId(product);
-  const initialVariantId = searchParams.get("variant") || featuredVariantId;
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-    initialVariantId,
+    featuredVariantId,
   );
 
   useEffect(() => {
-    const fromUrl = searchParams.get("variant");
+    if (variantParam === undefined) return;
+    const fromUrl = variantParam;
     if (fromUrl && variants.some((variant) => variant.id === fromUrl)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- follow ?variant= on client-side navigation
       setSelectedVariantId(fromUrl);
@@ -131,7 +142,7 @@ export function ProductDetailView({
     if (!fromUrl && hasColorVariants(product)) {
       setSelectedVariantId(featuredVariantId);
     }
-  }, [featuredVariantId, product, searchParams, variants]);
+  }, [featuredVariantId, product, variantParam, variants]);
 
   const activeVariant = getActiveVariant(product, selectedVariantId);
   const name = getProductName(product);
@@ -283,6 +294,9 @@ export function ProductDetailView({
         showActionBar ? "pb-24" : "pb-6",
       )}
     >
+      <Suspense fallback={null}>
+        <VariantParamBridge onChange={setVariantParam} />
+      </Suspense>
       <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-4 md:mb-5">
         <ol className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground sm:text-sm">
           <li>

@@ -3,11 +3,16 @@
 import { useEffect, useState, type WheelEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  COOKIE_CONSENT_HIDE_STYLE_ID,
   COOKIE_CONSENT_OPEN_EVENT,
   acceptAllCookies,
   readCookieConsent,
   rejectOptionalCookies,
 } from "@/lib/privacy/cookie-consent";
+
+function showPrepaintHidden() {
+  document.getElementById(COOKIE_CONSENT_HIDE_STYLE_ID)?.remove();
+}
 
 function passWheelToPage(event: WheelEvent<HTMLElement>) {
   if (event.ctrlKey) return;
@@ -17,17 +22,21 @@ function passWheelToPage(event: WheelEvent<HTMLElement>) {
 export function CookieConsentBanner() {
   const t = useTranslations("cookies");
   const locale = useLocale();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const stored = readCookieConsent();
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      if (stored === null) showPrepaintHidden();
       setVisible(stored === null);
     });
 
-    const open = () => setVisible(true);
+    const open = () => {
+      showPrepaintHidden();
+      setVisible(true);
+    };
     window.addEventListener(COOKIE_CONSENT_OPEN_EVENT, open);
     return () => {
       cancelled = true;

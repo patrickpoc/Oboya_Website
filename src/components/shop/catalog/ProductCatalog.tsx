@@ -94,12 +94,13 @@ export function ProductCatalog({ onBackToHome }: { onBackToHome?: () => void }) 
 
       {viewMode === "grid" ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-4 xl:gap-5">
-          {displayedProducts.map((product) => (
+          {displayedProducts.map((product, index) => (
             <ProductCard
               key={product.id}
               product={product}
               currency={currency}
               allCountries={isAllCountries}
+              eager={index < 2}
               viewMode="grid"
               onAddToQuote={
                 rfqEnabled

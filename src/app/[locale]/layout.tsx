@@ -8,11 +8,9 @@ import { siteConfig } from "@/constants/site";
 import { cn } from "@/lib/utils";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ConditionalAnalytics } from "@/components/privacy/ConditionalAnalytics";
+import { ChineseFonts } from "@/components/layout/ChineseFonts";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
-import "@fontsource/noto-sans-sc/400.css";
-import "@fontsource/noto-sans-sc/500.css";
-import "@fontsource/noto-sans-sc/600.css";
-import "@fontsource/noto-sans-sc/700.css";
+import { COOKIE_CONSENT_PREPAINT_SCRIPT } from "@/lib/privacy/cookie-consent";
 import "../globals.css";
 
 /**
@@ -121,6 +119,8 @@ export default async function LocaleLayout({
           locale === "zh-CN" && "font-chinese"
         )}
       >
+        <script dangerouslySetInnerHTML={{ __html: COOKIE_CONSENT_PREPAINT_SCRIPT }} />
+        {locale === "zh-CN" ? <ChineseFonts /> : null}
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
           <AppProviders>
             <a

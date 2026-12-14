@@ -42,6 +42,8 @@ interface ProductCardProps {
   viewMode?: "grid" | "list";
   onAddToQuote?: (variantId?: string | null) => void;
   isBestSeller?: boolean;
+  /** Above-the-fold card (first grid row): load eagerly at high priority, it is usually the LCP. */
+  eager?: boolean;
 }
 
 function ProductCardComponent({
@@ -51,6 +53,7 @@ function ProductCardComponent({
   viewMode = "grid",
   onAddToQuote,
   isBestSeller = false,
+  eager = false,
 }: ProductCardProps) {
   const t = useTranslations("shop");
   const locale = useLocale();
@@ -170,6 +173,7 @@ function ProductCardComponent({
             alt=""
             fill
             unoptimized={needsUnoptimized(imageSrc)}
+            {...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
             className="object-contain p-2 transition-opacity duration-200 group-hover:opacity-95"
             sizes={
               list
