@@ -117,7 +117,7 @@ export function QuoteModal() {
 
   return (
     <Dialog open={isQuoteModalOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+      <DialogContent overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm" className="z-[121] max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("requestQuotation")}</DialogTitle>
           <DialogDescription>

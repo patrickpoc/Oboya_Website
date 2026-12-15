@@ -144,6 +144,15 @@ export function ProductDetailView({
     }
   }, [featuredVariantId, product, variantParam, variants]);
 
+  // Keep the choice linkable: ?variant= follows the selection (omitted for the featured one).
+  const selectVariant = (id: string | null) => {
+    setSelectedVariantId(id);
+    const url = new URL(window.location.href);
+    if (id && id !== featuredVariantId) url.searchParams.set("variant", id);
+    else url.searchParams.delete("variant");
+    window.history.replaceState(window.history.state, "", url);
+  };
+
   const activeVariant = getActiveVariant(product, selectedVariantId);
   const name = getProductName(product);
   const category = categories.find((item) => item.id === product.categoryId);
@@ -490,7 +499,7 @@ export function ProductDetailView({
               product={product}
               variants={variants}
               selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
-              onSelect={setSelectedVariantId}
+              onSelect={selectVariant}
               label={t("variationLabel")}
             />
           ) : null}

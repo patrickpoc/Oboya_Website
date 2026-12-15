@@ -36,8 +36,8 @@ export function CaseStudyPerspective({
 
         <figure className="relative mx-auto mt-10 max-w-4xl bg-oboya-blue px-8 py-10 shadow-[0_18px_50px_-28px_rgba(1,32,63,0.55)] md:mt-14 md:px-14 md:py-14">
           <blockquote className="relative">
-            <p className={`${BODY_CLASS} text-white/95 italic`}>
-              <span className="whitespace-nowrap">
+            <p className={`${BODY_CLASS} text-white/95 italic [overflow-wrap:anywhere]`}>
+              <span className={single ? undefined : "whitespace-nowrap"}>
                 <span
                   aria-hidden
                   className="mr-0.5 align-baseline font-display text-[1.6em] leading-none text-oboya-blue-light/70 not-italic"
@@ -47,7 +47,7 @@ export function CaseStudyPerspective({
                 {firstWord}
               </span>
               {middle}
-              <span className="whitespace-nowrap">
+              <span className={single ? undefined : "whitespace-nowrap"}>
                 {last}
                 <span
                   aria-hidden

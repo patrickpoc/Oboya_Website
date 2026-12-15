@@ -32,3 +32,34 @@ export function useShopActionBarVar(heightPx: number, active = true) {
     };
   }, [heightPx, active]);
 }
+
+/** Height of the cookie banner plus its bottom gap (px) as `--cookie-banner-h` on <html>; 0 once dismissed. */
+export const COOKIE_BANNER_VAR = "--cookie-banner-h";
+
+export function useCookieBannerOffsetVar() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let resizeObserver: ResizeObserver | null = null;
+    const apply = (el: Element | null) => {
+      const h = el ? Math.round(el.getBoundingClientRect().height) + 12 : 0;
+      root.style.setProperty(COOKIE_BANNER_VAR, `${h}px`);
+    };
+    const sync = () => {
+      const el = document.querySelector("[data-cookie-consent]");
+      resizeObserver?.disconnect();
+      if (el) {
+        resizeObserver = new ResizeObserver(() => apply(el));
+        resizeObserver.observe(el);
+      }
+      apply(el);
+    };
+    sync();
+    const mutation = new MutationObserver(sync);
+    mutation.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mutation.disconnect();
+      resizeObserver?.disconnect();
+      root.style.removeProperty(COOKIE_BANNER_VAR);
+    };
+  }, []);
+}

@@ -75,7 +75,7 @@ export function CookieConsentBanner() {
       <div className="pointer-events-auto flex shrink-0 gap-2" onWheel={passWheelToPage}>
         <button
           type="button"
-          className="flex-1 rounded-full bg-oboya-blue-dark px-4 py-1 text-xs font-medium md:py-2 md:text-sm text-white"
+          className="min-h-11 flex-1 rounded-full md:min-h-0 bg-oboya-blue-dark px-4 py-1 text-xs font-medium md:py-2 md:text-sm text-white"
           onClick={() => {
             acceptAllCookies();
             setVisible(false);
@@ -85,7 +85,7 @@ export function CookieConsentBanner() {
         </button>
         <button
           type="button"
-          className="flex-1 rounded-full border border-oboya-blue-dark/20 bg-white px-4 py-1 text-xs font-medium md:py-2 md:text-sm text-oboya-blue-dark"
+          className="min-h-11 flex-1 rounded-full md:min-h-0 border border-oboya-blue-dark/20 bg-white px-4 py-1 text-xs font-medium md:py-2 md:text-sm text-oboya-blue-dark"
           onClick={() => {
             rejectOptionalCookies();
             setVisible(false);

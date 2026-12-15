@@ -6,11 +6,11 @@ import { listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 import { isExternalPost } from "@/lib/cms/news-external";
 import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
 import { sitemapAlternates } from "@/lib/shop/seo";
-import { categoryRoutePath } from "@/lib/shop/category-routes";
+import { categoryRoutePath, pagePath } from "@/lib/shop/category-routes";
 import { readMarketplaceFilters } from "@/lib/cms/server/marketplace-config.server";
 import { toPublicProduct } from "@/lib/cms/server/public-product";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
-import { paginateListing } from "@/lib/shop/catalog-server";
+import { listingTotalPages, paginateListing } from "@/lib/shop/catalog-server";
 import {
   readBlogCategories,
   readBlogPosts,
@@ -128,6 +128,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
+  // Paginated listings (`/page/N`, N >= 2) are self-canonical, so they are indexable.
+  const pagedBases = [
+    { base: "/shop", pages: listingTotalPages(publicProducts) },
+    ...categories.flatMap((category) => [
+      { base: categoryRoutePath(category), pages: listingTotalPages(publicProducts, { categoryId: category.id }) },
+      ...category.subcategories.map((sub) => ({
+        base: categoryRoutePath(category, sub),
+        pages: listingTotalPages(publicProducts, { categoryId: category.id, subcategoryId: sub.id }),
+      })),
+    ]),
+  ];
+  const pagedEntries = pagedBases.flatMap(({ base, pages }) =>
+    Array.from({ length: pages - 1 }, (_, i) => pagePath(base, i + 2)).flatMap((path) =>
+      routing.locales.map((locale) => ({
+        url: `${baseUrl}/${locale}${path}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+        alternates: sitemapAlternates(path),
+      })),
+    ),
+  );
+
   const openings = await listPublicOpenings("en");
   const workEntries = routing.locales.flatMap((locale) => [
     {
@@ -150,6 +172,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...workEntries,
     ...shopIndexEntries,
     ...categoryEntries,
+    ...pagedEntries,
     ...productEntries,
     ...blogEntries,
     ...caseStudyEntries,

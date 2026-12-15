@@ -472,6 +472,7 @@ export function ContactPageContent({
                     <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
+                        name="privacyAccepted"
                         required
                         checked={privacyAccepted}
                         onChange={(event) => setPrivacyAccepted(event.target.checked)}
@@ -482,6 +483,7 @@ export function ContactPageContent({
                     <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
+                        name="marketingOptIn"
                         checked={marketingOptIn}
                         onChange={(event) => setMarketingOptIn(event.target.checked)}
                         className="mt-0.5 size-4 accent-oboya-blue-dark"

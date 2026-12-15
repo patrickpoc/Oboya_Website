@@ -4,6 +4,7 @@ import { CompareBar } from "@/components/shop/compare/CompareBar";
 import { ProductDrawer } from "@/components/shop/drawers/ProductDrawer";
 import { QuoteCart } from "@/components/shop/cart/QuoteCart";
 import { QuoteCartFab, QuoteCartSheet } from "@/components/shop/cart/QuoteCartSheet";
+import { QuoteAddedToast } from "@/components/shop/cart/QuoteAddedToast";
 import { AddToQuoteDialog } from "@/components/shop/quote/AddToQuoteDialog";
 import { useShop } from "@/contexts/ShopContext";
 
@@ -22,6 +23,7 @@ export function ShopOverlays() {
           <QuoteCartFab />
           <QuoteCartSheet />
           <AddToQuoteDialog />
+          <QuoteAddedToast />
         </>
       ) : null}
     </>

@@ -39,7 +39,7 @@ export function CheckoutSuccessDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="gap-0 rounded-2xl bg-white p-8 text-center sm:max-w-md">
+      <DialogContent overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm" className="z-[121] gap-0 rounded-2xl bg-white p-8 text-center sm:max-w-md">
         <CheckCircle2 className="mx-auto size-14 text-oboya-green" aria-hidden />
         <DialogTitle className="mt-4 font-display text-xl font-semibold text-oboya-blue-dark">
           {confirmationMessage?.trim() || t("quoteSentTitle")}

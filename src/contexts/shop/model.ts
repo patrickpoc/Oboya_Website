@@ -108,6 +108,9 @@ export interface ShopContextValue extends ShopState {
   }>;
 }
 
+/** Fired on window after an item is added to the quote list. */
+export const QUOTE_ITEM_ADDED_EVENT = "shop:quote-item-added";
+
 export function sameCartLine(
   item: CartItem,
   productId: string,
@@ -139,23 +142,30 @@ export function replaceListingQuery(query: string) {
   // Client filtering shows the whole catalog: the /page/N segment no longer applies.
   let pathname = window.location.pathname.replace(/\/page\/\d+\/?$/, "");
   const route = parseCategoryRoutePath(pathname);
+  let push = false;
   if (route) {
     const params = new URLSearchParams(query);
-    const same =
-      params.get("category") === route.category &&
-      (params.get("subcategory") ?? undefined) === route.subcategory;
-    if (same) {
+    const cat = params.get("category");
+    const subs = (params.get("subcategory") ?? "").split(",").filter(Boolean);
+    const same = cat === route.category && (subs[0] ?? undefined) === route.subcategory && subs.length <= 1;
+    if (cat && subs.length <= 1) {
+      // Category/subcategory changes move to the clean path route and push history (Back returns).
+      const base = `/shop/c/${encodeURIComponent(cat)}${subs[0] ? `/${encodeURIComponent(subs[0])}` : ""}`;
+      pathname = pathname.replace(/\/shop\/c\/.*$/, base);
+      push = !same;
       params.delete("category");
       params.delete("subcategory");
       query = params.toString();
     } else {
       pathname = pathname.replace(/\/shop\/c\/.*$/, "/shop");
+      push = true;
     }
   }
   const nextUrl = query ? `${pathname}?${query}` : pathname;
   const current = `${window.location.pathname}${window.location.search}`;
   if (current === nextUrl) return;
-  window.history.replaceState(window.history.state, "", nextUrl);
+  if (push) window.history.pushState(window.history.state, "", nextUrl);
+  else window.history.replaceState(window.history.state, "", nextUrl);
 }
 
 export function catalogTaxonomy(): ShopFilterTaxonomy {

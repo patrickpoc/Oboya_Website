@@ -10,7 +10,11 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const { text } = resolveCareersView(await readCareersPageSettings(), locale);
-  return { title: text.metaTalentPoolTitle, robots: { index: false, follow: true } };
+  return {
+    title: text.metaTalentPoolTitle,
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/${locale}/work` },
+  };
 }
 
 export default async function TalentPoolPage({ params }: Props) {

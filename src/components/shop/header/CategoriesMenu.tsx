@@ -135,7 +135,6 @@ export function CategoriesPopover({
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-haspopup="true"
         onClick={() => {
           if (openedByHover.current) {
             openedByHover.current = false;
@@ -165,6 +164,8 @@ export function CategoriesPopover({
       {open && active ? (
         <div
           id={panelId}
+          role="region"
+          aria-label={t("header.allCategories")}
           className={cn("absolute top-full left-0 z-50 mt-2 grid grid-cols-[16rem_1fr]", fullWidth ? "right-0" : "w-[min(58rem,calc(100vw-3rem))]", " overflow-hidden rounded-2xl border border-border bg-white shadow-xl")}
         >
           <ul className="max-h-[70vh] overflow-y-auto border-r border-border bg-oboya-soft-white/60 py-2">

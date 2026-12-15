@@ -12,7 +12,7 @@ import { CheckoutSuccessDialog } from "@/components/checkout/CheckoutSuccessDial
 import { CheckoutUpsell } from "@/components/checkout/CheckoutUpsell";
 import { CompletenessCard } from "@/components/checkout/CompletenessCard";
 import { QuickOrderPanel } from "@/components/checkout/QuickOrderPanel";
-import { RfqDetailsForm, type RfqFormState } from "@/components/checkout/RfqDetailsForm";
+import { PRIVACY_CHECKBOX_ID, RfqDetailsForm, type RfqFormState } from "@/components/checkout/RfqDetailsForm";
 import { useCheckoutAccount } from "@/components/checkout/useCheckoutAccount";
 import { AddToQuoteDialog } from "@/components/shop/quote/AddToQuoteDialog";
 import { PendingItemsLine, PricingNotice } from "@/components/shop/cart/QuotePricingNotice";
@@ -89,6 +89,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const requireAccount = shopConfig.rfq.requireAccount === true;
   const { account, refresh: refreshAccount } = useCheckoutAccount(requireAccount);
   const [step, setStep] = useState<Step>("idle");
+  const [privacyError, setPrivacyError] = useState(false);
   const [accountNotice, setAccountNotice] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
@@ -139,6 +140,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (!form.privacyAccepted) {
+      setPrivacyError(true);
+      document.getElementById(PRIVACY_CHECKBOX_ID)?.focus();
+      return;
+    }
     if (requireAccount) void continueWithAccount();
     else void doSubmit();
   };
@@ -271,7 +277,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                     className="mt-4"
                     onSubmit={handleSubmit}
                   >
-                    <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} dateError={dateError} />
+                    <RfqDetailsForm form={form} onChange={setForm} accountMode={requireAccount} dateError={dateError} privacyError={privacyError && !form.privacyAccepted} />
                     {!requireAccount ? (
                       <div className="mt-3 empty:hidden">
                         <Turnstile action="rfq" onToken={setCaptchaToken} resetKey={captchaKey} errorText={tAccount("login.captchaFailed")} />

@@ -164,24 +164,17 @@ export function Navbar({
 
         <InlineNavLinks items={inlineItems} />
 
-        <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3 lg:col-start-4">
-          <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-            {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
-            {cta && (
-              <ChromeLink
-                href={cta.href}
-                className={cn(buttonVariants({ size: "cta" }), "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
-              >
-                {cta.label}
-              </ChromeLink>
-            )}
-            {showLang && <LanguageSwitcher light={false} />}
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-            {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
-            {showLang && <LanguageSwitcher light={false} />}
-          </div>
+        <div className="flex items-center justify-end gap-1 justify-self-end sm:gap-2 lg:col-start-4 lg:gap-5 xl:gap-8">
+          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
+          {cta && (
+            <ChromeLink
+              href={cta.href}
+              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light lg:inline-flex")}
+            >
+              {cta.label}
+            </ChromeLink>
+          )}
+          {showLang && <LanguageSwitcher light={false} />}
         </div>
       </nav>
     </motion.header>
@@ -216,29 +209,22 @@ export function Navbar({
                   className="col-start-2 justify-self-center"
                 />
 
-                <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
-                  <div className="hidden items-center gap-5 lg:flex xl:gap-8">
-                    {shopSlot(SHOP_LIGHT, "outline")}
-                    {cta && (
-                      <ChromeLink
-                        href={cta.href}
-                        className={buttonVariants({
-                          size: "cta",
-                          variant: "outline",
-                          className:
-                            "border-white bg-transparent text-white hover:bg-white/10 hover:text-white",
-                        })}
-                      >
-                        {cta.label}
-                      </ChromeLink>
-                    )}
-                    {showLang && <LanguageSwitcher light />}
-                  </div>
-
-                  <div className="flex items-center gap-1 sm:gap-2 lg:hidden">
-                    {shopSlot(SHOP_LIGHT, "outline")}
-                    {showLang && <LanguageSwitcher light />}
-                  </div>
+                <div className="flex items-center justify-end gap-1 justify-self-end sm:gap-2 lg:gap-5 xl:gap-8">
+                  {shopSlot(SHOP_LIGHT, "outline")}
+                  {cta && (
+                    <ChromeLink
+                      href={cta.href}
+                      className={buttonVariants({
+                        size: "cta",
+                        variant: "outline",
+                        className:
+                          "hidden border-white bg-transparent text-white hover:bg-white/10 hover:text-white lg:inline-flex",
+                      })}
+                    >
+                      {cta.label}
+                    </ChromeLink>
+                  )}
+                  {showLang && <LanguageSwitcher light />}
                 </div>
               </nav>
             </motion.header>
@@ -362,21 +348,16 @@ export function Navbar({
 
         {isSolid && <InlineNavLinks items={inlineItems} light={useLightChrome} />}
 
-        <div className="hidden items-center gap-5 justify-self-end lg:col-start-4 lg:flex xl:gap-8">
+        <div className="col-start-3 flex items-center justify-end gap-1 justify-self-end sm:gap-2 lg:col-start-4 lg:gap-5 xl:gap-8">
           {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
           {cta && (
             <ChromeLink
               href={cta.href}
-              className={cn(buttonVariants({ size: "cta" }), "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
+              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light lg:inline-flex")}
             >
               {cta.label}
             </ChromeLink>
           )}
-          {showLang && <LanguageSwitcher light={useLightChrome} />}
-        </div>
-
-        <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2 lg:hidden">
-          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
           {showLang && <LanguageSwitcher light={useLightChrome} />}
         </div>
       </nav>

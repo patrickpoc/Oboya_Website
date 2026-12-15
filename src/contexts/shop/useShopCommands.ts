@@ -27,7 +27,7 @@ import type {
 import { EMPTY_SHOP_FILTERS } from "@/lib/shop/types";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { remapProductId } from "@/lib/shop/product-id-remap";
-import { sameCartLine } from "@/contexts/shop/model";
+import { QUOTE_ITEM_ADDED_EVENT, sameCartLine } from "@/contexts/shop/model";
 
 export function useShopCommands({
   setState,
@@ -213,9 +213,8 @@ export function useShopCommands({
       });
 
       window.setTimeout(() => {
-        setState((prev) =>
-          prev.countryCode ? { ...prev, isCartOpen: true } : prev
-        );
+        // The quote panel stays closed; the shop shows a toast with a "view" action.
+        window.dispatchEvent(new CustomEvent(QUOTE_ITEM_ADDED_EVENT));
       }, 80);
     },
     [getProductByIdFromState]

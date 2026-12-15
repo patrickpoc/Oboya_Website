@@ -61,6 +61,26 @@ export function SolutionsExplorer({
     startTransition(() => setActiveFilter(mapped));
   }, [startTransition]);
 
+  // Back/forward restores the filter from ?area=.
+  useEffect(() => {
+    const onPop = () =>
+      setActiveFilter(
+        cropFilterFromAreaParam(
+          new URLSearchParams(window.location.search).get("area")
+        ) ?? "all"
+      );
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const selectFilter = (id: SolutionsCropFilterId) => {
+    startTransition(() => setActiveFilter(id));
+    const url = new URL(window.location.href);
+    if (id === "all") url.searchParams.delete("area");
+    else url.searchParams.set("area", id);
+    window.history.pushState(null, "", url);
+  };
+
   const activeCrop: SolutionsPageCrop | undefined = useMemo(
     () => crops.find((crop) => crop.id === activeFilter) ?? crops[0],
     [activeFilter, crops]
@@ -105,11 +125,7 @@ export function SolutionsExplorer({
               <button
                 key={filter.id}
                 type="button"
-                onClick={() =>
-                  startTransition(() =>
-                    setActiveFilter(filter.id as SolutionsCropFilterId)
-                  )
-                }
+                onClick={() => selectFilter(filter.id as SolutionsCropFilterId)}
                 aria-pressed={isActive}
                 className={cn(
                   "rounded-full px-3.5 py-1.5 font-body text-[0.8125rem] font-medium transition-colors md:text-sm",

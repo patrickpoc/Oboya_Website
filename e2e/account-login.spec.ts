@@ -19,7 +19,7 @@ async function openGate(page: Page, locale = "en", flags = { password: false, go
   );
   await page.route("**/api/account/auth/flags", (route) => route.fulfill({ json: flags }));
   await page.goto(`/${locale}/checkout`, { waitUntil: "domcontentloaded" });
-  await page.locator("input[type=checkbox][required]").check();
+  await page.locator("#checkout-privacy-accept").check();
   await page.getByRole("button", { name: /Request Quotation|Solicitar Cotação|Solicitar Cotización|申请报价/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   const email = page.locator("[role='dialog'] input[autocomplete='email'], [role='dialog'] input[type='email']").first();

@@ -38,6 +38,8 @@ const TEXT_FIELDS: Array<{
   { key: "email", formKey: "email", labelKey: "email", inputType: "email" },
 ];
 
+export const PRIVACY_CHECKBOX_ID = "checkout-privacy-accept";
+
 const fieldClass = "h-11 w-full rounded-lg border border-border px-3 text-base sm:h-10 sm:text-sm";
 
 function composePhone(dial: string, local: string) {
@@ -51,6 +53,7 @@ export function RfqDetailsForm({
   onChange,
   accountMode = false,
   dateError = false,
+  privacyError = false,
 }: {
   form: RfqFormState;
   onChange: (next: RfqFormState) => void;
@@ -58,6 +61,8 @@ export function RfqDetailsForm({
   accountMode?: boolean;
   /** Server rejected the desired delivery date as being in the past. */
   dateError?: boolean;
+  /** Submit was attempted without the privacy consent. */
+  privacyError?: boolean;
 }) {
   const t = useTranslations("shop");
   const tCheckout = useTranslations("checkout");
@@ -301,14 +306,22 @@ export function RfqDetailsForm({
         </p>
         <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
           <input
+            id={PRIVACY_CHECKBOX_ID}
             type="checkbox"
-            required
+            aria-required="true"
+            aria-invalid={privacyError || undefined}
+            aria-describedby={privacyError ? "checkout-privacy-error" : undefined}
             checked={form.privacyAccepted}
             onChange={(event) => onChange({ ...form, privacyAccepted: event.target.checked })}
             className="mt-0.5 size-5 shrink-0 accent-oboya-blue-dark sm:size-4"
           />
           <span>{t("privacyAccept")}</span>
         </label>
+        {privacyError ? (
+          <p id="checkout-privacy-error" role="alert" className="text-xs font-medium text-oboya-orange">
+            {t("privacyRequired")}
+          </p>
+        ) : null}
         <label className="flex items-start gap-2 text-xs text-oboya-blue-dark/80">
           <input
             type="checkbox"

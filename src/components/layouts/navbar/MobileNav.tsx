@@ -72,9 +72,17 @@ export function MobileNavSheetContent({
     { label: t("nav.joinUs"), href: "/work" },
     { label: t("nav.contactUs"), href: "/contact" },
   ];
-  const drawerItems = menuLinks
+  const baseItems = menuLinks
     ? menuLinks.map((l) => ({ ...l, children: byHref(l.href)?.children }))
     : defaultItems;
+  // Always expose FAQ + Shop in the drawer, even when the CMS menu omits them.
+  const drawerItems = [
+    ...baseItems,
+    ...[
+      { label: t("nav.faqs"), href: "/faqs" },
+      { label: t("nav.shop"), href: "/shop" },
+    ].filter((extra) => !baseItems.some((i) => i.href === extra.href)),
+  ];
 
   return (
     <SheetContent

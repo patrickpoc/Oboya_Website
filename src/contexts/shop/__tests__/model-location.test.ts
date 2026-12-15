@@ -3,8 +3,9 @@ import { currentLocationQuery, replaceListingQuery } from "@/contexts/shop/model
 
 function stubWindow(pathname: string, search = "") {
   const replaceState = vi.fn();
-  vi.stubGlobal("window", { location: { pathname, search }, history: { state: null, replaceState } });
-  return replaceState;
+  const pushState = vi.fn();
+  vi.stubGlobal("window", { location: { pathname, search }, history: { state: null, replaceState, pushState } });
+  return Object.assign(replaceState, { pushState });
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -36,10 +37,16 @@ describe("replaceListingQuery", () => {
     replaceListingQuery("q=x");
     expect(spy2).toHaveBeenCalledWith(null, "", "/en/shop/page/3".replace("/page/3", "") + "?q=x");
   });
-  it("returns to /shop when filters leave the category", () => {
+  it("pushes the clean path route when the category changes", () => {
     const spy = stubWindow("/en/shop/c/flowers");
-    replaceListingQuery("category=pots");
-    expect(spy).toHaveBeenCalledWith(null, "", "/en/shop?category=pots");
+    replaceListingQuery("category=pots&subcategory=big&sort=price");
+    expect(spy.pushState).toHaveBeenCalledWith(null, "", "/en/shop/c/pots/big?sort=price");
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it("pushes /shop when the category filter is cleared", () => {
+    const spy = stubWindow("/en/shop/c/flowers");
+    replaceListingQuery("q=a");
+    expect(spy.pushState).toHaveBeenCalledWith(null, "", "/en/shop?q=a");
   });
   it("does nothing when the URL is unchanged", () => {
     const spy = stubWindow("/en/shop", "?q=a");
