@@ -151,7 +151,7 @@ export function RfqSuccess({
         onClick={onClose}
         className={buttonVariants({
           className:
-            "mt-6 rounded-full bg-oboya-green px-6 text-white hover:bg-oboya-green/90",
+            "mt-6 rounded-full bg-oboya-green px-6 text-oboya-blue-dark hover:bg-oboya-green/90",
         })}
       >
         {t("continueBrowsing")}

@@ -19,6 +19,7 @@ import type {
 import { EMPTY_SHOP_FILTERS } from "@/lib/shop/types";
 import type { QuotePricing } from "@/lib/shop/quote-pricing";
 import { ALL_COUNTRIES, isExplicitAll } from "@/lib/shop/market";
+import { parseCategoryRoutePath } from "@/lib/shop/category-routes";
 import { remapCartLine } from "@/lib/shop/product-id-remap";
 
 export const STORAGE_KEY = "oboya-shop-quote";
@@ -67,7 +68,9 @@ export interface ShopContextValue extends ShopState {
   setFilters: (filters: ShopFilters) => void;
   updateFilters: (patch: Partial<ShopFilters>) => void;
   clearFilters: () => void;
-  addItem: (productId: string, quantity?: number, variantId?: string | null) => void;
+  addItem: (productId: string, quantity?: number, variantId?: string | null, sample?: boolean) => void;
+  /** Marks/unmarks a line as a sample request (quantity is re-clamped to the new bounds). */
+  setItemSample: (productId: string, sample: boolean, variantId?: string | null) => void;
   updateQuantity: (
     productId: string,
     quantity: number,
@@ -92,6 +95,7 @@ export interface ShopContextValue extends ShopState {
     variantId: string | null;
     variantName: string | null;
     quantity: number;
+    sample: boolean;
     saleMode: SaleMode;
     /** Stock product without a price in the current currency (cannot be quoted). */
     unavailable: boolean;
@@ -104,6 +108,9 @@ export interface ShopContextValue extends ShopState {
   }>;
 }
 
+/** Fired on window after an item is added to the quote list. */
+export const QUOTE_ITEM_ADDED_EVENT = "shop:quote-item-added";
+
 export function sameCartLine(
   item: CartItem,
   productId: string,
@@ -115,20 +122,50 @@ export function sameCartLine(
   );
 }
 
+/** Listing query of the address bar; a `/shop/c/<category>/<sub>` path counts as category params. */
 export function currentLocationQuery() {
-  return window.location.search.startsWith("?")
-    ? window.location.search.slice(1)
-    : window.location.search;
+  const params = new URLSearchParams(window.location.search);
+  const route = parseCategoryRoutePath(window.location.pathname);
+  if (route) {
+    if (!params.has("category")) params.set("category", route.category);
+    if (route.subcategory && !params.has("subcategory")) params.set("subcategory", route.subcategory);
+  }
+  return params.toString();
 }
 
-/** Keep the listing query in the address bar without a Next/next-intl navigation. */
+/**
+ * Keep the listing query in the address bar without a Next/next-intl navigation.
+ * On a category route the path already carries category/subcategory; if the filters moved
+ * away from it the address returns to `/shop?...` so reloads match the state.
+ */
 export function replaceListingQuery(query: string) {
-  const nextUrl = query
-    ? `${window.location.pathname}?${query}`
-    : window.location.pathname;
+  // Client filtering shows the whole catalog: the /page/N segment no longer applies.
+  let pathname = window.location.pathname.replace(/\/page\/\d+\/?$/, "");
+  const route = parseCategoryRoutePath(pathname);
+  let push = false;
+  if (route) {
+    const params = new URLSearchParams(query);
+    const cat = params.get("category");
+    const subs = (params.get("subcategory") ?? "").split(",").filter(Boolean);
+    const same = cat === route.category && (subs[0] ?? undefined) === route.subcategory && subs.length <= 1;
+    if (cat && subs.length <= 1) {
+      // Category/subcategory changes move to the clean path route and push history (Back returns).
+      const base = `/shop/c/${encodeURIComponent(cat)}${subs[0] ? `/${encodeURIComponent(subs[0])}` : ""}`;
+      pathname = pathname.replace(/\/shop\/c\/.*$/, base);
+      push = !same;
+      params.delete("category");
+      params.delete("subcategory");
+      query = params.toString();
+    } else {
+      pathname = pathname.replace(/\/shop\/c\/.*$/, "/shop");
+      push = true;
+    }
+  }
+  const nextUrl = query ? `${pathname}?${query}` : pathname;
   const current = `${window.location.pathname}${window.location.search}`;
   if (current === nextUrl) return;
-  window.history.replaceState(window.history.state, "", nextUrl);
+  if (push) window.history.pushState(window.history.state, "", nextUrl);
+  else window.history.replaceState(window.history.state, "", nextUrl);
 }
 
 export function catalogTaxonomy(): ShopFilterTaxonomy {
@@ -157,7 +194,7 @@ export function sanitizeCartItems(items: unknown): CartItem[] {
         variantId,
         quantity: clampQuantity(quantity, 1),
       });
-      return remapped;
+      return row.sample === true ? { ...remapped, sample: true } : remapped;
     })
     .filter(Boolean) as CartItem[];
 }

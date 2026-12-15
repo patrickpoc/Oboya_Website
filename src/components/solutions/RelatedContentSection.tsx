@@ -44,7 +44,7 @@ export function RelatedContentSection({
       className={cn("bg-white py-[clamp(2.5rem,5vw,4.5rem)]", className)}
     >
       <Container>
-        <h2 id="related-content-heading" className="font-body text-base font-semibold text-oboya-green">
+        <h2 id="related-content-heading" className="font-body text-base font-semibold text-oboya-blue">
           {title}
         </h2>
         <div className="mt-4 h-px w-full bg-oboya-green-light/70" aria-hidden />
@@ -77,9 +77,9 @@ export function RelatedContentSection({
                       <div className="absolute inset-0 bg-gradient-to-br from-oboya-blue-dark/20 to-oboya-green/20" />
                     )}
                     <div className="absolute left-3 right-3 top-3 flex flex-wrap items-start gap-2 [&>span]:whitespace-nowrap">
-                      <span className={`${tagClass} uppercase text-oboya-green`}>{item.kindLabel}</span>
+                      <span className={`${tagClass} uppercase text-oboya-blue`}>{item.kindLabel}</span>
                       {item.category ? (
-                        <span className={`${tagClass} text-oboya-blue-light`}>{item.category}</span>
+                        <span className={`${tagClass} text-oboya-blue`}>{item.category}</span>
                       ) : null}
                     </div>
                   </div>

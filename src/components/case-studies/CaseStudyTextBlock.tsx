@@ -28,7 +28,7 @@ export function CaseStudyTextBlock({
 
   return (
     <div className={className}>
-      <h2 className="font-body text-sm font-semibold tracking-[0.04em] text-oboya-green">
+      <h2 className="font-body text-sm font-semibold tracking-[0.04em] text-oboya-blue">
         {label}
       </h2>
       {html ? (

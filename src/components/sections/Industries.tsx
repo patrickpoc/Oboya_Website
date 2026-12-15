@@ -48,7 +48,7 @@ export function Industries() {
                 <p className="mb-4 flex-1 text-sm leading-relaxed text-oboya-blue-dark">
                   {industry.description}
                 </p>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-oboya-green">
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-oboya-blue">
                   {t("discover")}
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>

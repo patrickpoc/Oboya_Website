@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { fontVariables } from "@/lib/fonts";
 import { routing } from "@/i18n/routing";
@@ -8,11 +8,9 @@ import { siteConfig } from "@/constants/site";
 import { cn } from "@/lib/utils";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ConditionalAnalytics } from "@/components/privacy/ConditionalAnalytics";
+import { ChineseFonts } from "@/components/layout/ChineseFonts";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
-import "@fontsource/noto-sans-sc/400.css";
-import "@fontsource/noto-sans-sc/500.css";
-import "@fontsource/noto-sans-sc/600.css";
-import "@fontsource/noto-sans-sc/700.css";
+import { COOKIE_CONSENT_PREPAINT_SCRIPT } from "@/lib/privacy/cookie-consent";
 import "../globals.css";
 
 /**
@@ -26,6 +24,19 @@ export const revalidate = 86400;
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+/** Namespaces read only by Server Components (verified: no client useTranslations). */
+const SERVER_ONLY_NAMESPACES = new Set([
+  "admin",
+  "emails",
+  "metadata",
+  "aboutPage",
+  "aboutV2",
+  "legalPage",
+  "companyOverview",
+  "innovationPage",
+  "homeCta",
+]);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -47,6 +58,22 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/site.webmanifest",
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: "/assets/homepage/hero-vineyard.jpg",
+        width: 1024,
+        height: 640,
+        alt: siteConfig.name,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/assets/homepage/hero-vineyard.jpg"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -70,10 +97,13 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const tCommon = await getTranslations("common");
   // `admin` (~half of each locale file) is served by AdminLocaleContext under
   // /admin; public client components never read it.
-  const messages = { ...(await getMessages()) };
-  delete messages.admin;
+  const all = (await getMessages()) as Record<string, unknown>;
+  const messages = Object.fromEntries(
+    Object.entries(all).filter(([ns]) => !SERVER_ONLY_NAMESPACES.has(ns)),
+  );
 
   return (
     <html
@@ -89,8 +119,16 @@ export default async function LocaleLayout({
           locale === "zh-CN" && "font-chinese"
         )}
       >
+        <script dangerouslySetInnerHTML={{ __html: COOKIE_CONSENT_PREPAINT_SCRIPT }} />
+        {locale === "zh-CN" ? <ChineseFonts /> : null}
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
           <AppProviders>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-oboya-blue-dark focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              {tCommon("skipToContent")}
+            </a>
             {children}
             <CookieConsentBanner />
           </AppProviders>

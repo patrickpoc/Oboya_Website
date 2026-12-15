@@ -37,7 +37,7 @@ export function MarketingConsent({ granted, since, version }: { granted: boolean
       </label>
       <p className="text-xs text-oboya-blue-dark/60">{granted && since && version ? t("since", { date: since, version }) : t("off")}</p>
       <div aria-live="polite" role="status" className="min-h-5 text-sm">
-        {msg && <p className={msg.kind === "ok" ? "font-medium text-oboya-green" : "font-medium text-oboya-orange"}>{msg.text}</p>}
+        {msg && <p className={msg.kind === "ok" ? "font-medium text-oboya-blue" : "font-medium text-oboya-orange"}>{msg.text}</p>}
       </div>
       <Button type="button" disabled={busy || value === granted} onClick={() => void save()} className={`${PRIMARY_BTN} w-full sm:w-auto`}>
         {busy ? t("saving") : t("save")}

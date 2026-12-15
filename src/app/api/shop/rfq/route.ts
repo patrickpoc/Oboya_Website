@@ -16,7 +16,8 @@ import {
   readMarketplaceShopConfig,
 } from "@/lib/cms/server/marketplace-config.server";
 import { readMapLocations } from "@/lib/map-locations.server";
-import { clampQuantity, getProductMoq, MAX_QUANTITY } from "@/lib/shop/quantity";
+import { clampQuantity, getProductMoq, MAX_QUANTITY, SAMPLE_MAX_QUANTITY } from "@/lib/shop/quantity";
+import { composeRfqMessage, parseDelivery, summarizeRfqExtras } from "@/lib/shop/checkout/delivery";
 import {
   getActiveVariant,
   getVariantDisplayName,
@@ -140,6 +141,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Message is too long" }, { status: 400 });
     }
 
+    const deliveryParsed = parseDelivery(body);
+    if (!deliveryParsed.success) {
+      const dateInvalid = deliveryParsed.error.issues.some((issue) => issue.path[0] === "desiredDate");
+      return NextResponse.json(
+        { error: dateInvalid ? "date_in_past" : "Invalid delivery details" },
+        { status: 400 }
+      );
+    }
+    const delivery = deliveryParsed.data;
+
     if (!items.length) {
       return NextResponse.json(
         { error: "At least one product is required" },
@@ -220,11 +231,13 @@ export async function POST(request: Request) {
       sku: string;
       name: string;
       quantity: number;
+      sample: boolean;
       saleMode: SaleMode;
       unitPrice: number | null;
       lineTotal: number | null;
     }> = [];
 
+    const sampleKeys = new Set<string>();
     for (const rawItem of items) {
       const item = (rawItem ?? {}) as Record<string, unknown>;
       const productId = asString(item.productId);
@@ -275,14 +288,30 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
-      const unitPrice = isQuoteLine ? null : resolvedPrice;
+      const sample = item.sample === true;
+      if (sample) {
+        const key = `${product.id}::${displayVariant?.id ?? ""}`;
+        if (sampleKeys.has(key)) {
+          return NextResponse.json({ error: `Duplicate sample line for ${product.sku}` }, { status: 400 });
+        }
+        sampleKeys.add(key);
+      }
+      // Samples are free and never priced or counted in totals.
+      const unitPrice = isQuoteLine || sample ? null : resolvedPrice;
 
-      const moq = getProductMoq(product);
+      // Samples ignore MOQ and stock-based pricing limits but are capped small.
+      const moq = sample ? 1 : getProductMoq(product);
       const requestedQty = Number(item.quantity);
       const quantity = clampQuantity(requestedQty, moq);
       if (!Number.isFinite(requestedQty) || requestedQty < moq) {
         return NextResponse.json(
           { error: `Quantity below MOQ for ${product.sku}` },
+          { status: 400 }
+        );
+      }
+      if (sample && quantity > SAMPLE_MAX_QUANTITY) {
+        return NextResponse.json(
+          { error: `Sample quantity too large for ${product.sku}` },
           { status: 400 }
         );
       }
@@ -319,6 +348,7 @@ export async function POST(request: Request) {
             ? `${name} (${variantName})`
             : name,
         quantity,
+        sample,
         saleMode,
         unitPrice,
         lineTotal: unitPrice === null ? null : unitPrice * quantity,
@@ -327,6 +357,12 @@ export async function POST(request: Request) {
 
     const { pricedTotal: estimatedTotal, pendingCount, pricing } =
       summarizeQuoteLines(validatedItems);
+    // New fields ride in the existing payload JSON and are summarized into the message staff already read.
+    const extrasSummary = summarizeRfqExtras(
+      delivery,
+      validatedItems.filter((line) => line.sample)
+    );
+    const fullMessage = composeRfqMessage(message, extrasSummary);
     const submissionData = {
       company,
       contactName,
@@ -334,7 +370,9 @@ export async function POST(request: Request) {
       phone,
       country: country || market.name,
       countryCode,
-      message,
+      message: fullMessage,
+      delivery,
+      hasSamples: validatedItems.some((line) => line.sample),
       currency,
       officeId,
       items: validatedItems,
@@ -369,7 +407,7 @@ export async function POST(request: Request) {
             contact: { name: contactName, email, phone },
             billing_address: pickAddress(snapshot.addresses, "billing"),
             shipping_address: pickAddress(snapshot.addresses, "shipping"),
-            notes: message,
+            notes: fullMessage,
             submission_data: { ...submissionData, customerId: customer.user.id, companyId: snapshot.company!.id },
             items: validatedItems.map((item) => ({
               sku: item.sku,
@@ -382,6 +420,7 @@ export async function POST(request: Request) {
                 variantId: item.variantId,
                 variantColor: item.variantColor,
                 saleMode: item.saleMode,
+                sample: item.sample,
                 image: item.image,
               },
             })),

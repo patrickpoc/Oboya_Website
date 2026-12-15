@@ -42,7 +42,7 @@ export function ShareButtons({ url, c }: { url: string; c: CareersView }) {
         {copied ? t.shareCopied : ""}
       </p>
       {copied ? (
-        <p className="mt-2 text-xs text-oboya-green" aria-hidden>
+        <p className="mt-2 text-xs text-oboya-blue" aria-hidden>
           {t.shareCopied}
         </p>
       ) : null}

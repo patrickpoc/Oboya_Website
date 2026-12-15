@@ -35,7 +35,7 @@ export function CallToAction() {
               className={buttonVariants({
                 size: "cta-lg",
                 className:
-                  "bg-oboya-green text-white hover:bg-oboya-green/90",
+                  "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
               })}
             >
               {t("primary")}

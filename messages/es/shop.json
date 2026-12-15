@@ -29,6 +29,7 @@
   "privacyNotice": "Usamos esta información para preparar una cotización (LGPD art. 7 V/IX — trámites precontractuales e interés legítimo).",
   "privacyLink": "Política de Privacidad",
   "privacyAccept": "He leído el aviso de privacidad y acepto el tratamiento de mis datos para esta solicitud de cotización.",
+  "privacyRequired": "Acepta el aviso de privacidad para enviar tu solicitud.",
   "marketingOptIn": "Deseo recibir novedades de productos por correo electrónico (opcional).",
   "askForQuotation": "Solicitar cotización",
   "contactSales": "Contactar al equipo comercial local",
@@ -117,6 +118,7 @@
   "requestQuotation": "Solicitar cotización",
   "quoteList": "Lista de cotización",
   "viewQuoteList": "Ver Lista de Cotización",
+  "quoteAddedToast": "Añadido a tu lista de cotización.",
   "minimizeQuoteList": "Minimizar lista de cotización",
   "expandQuoteList": "Abrir lista de cotización",
   "items": "artículos",
@@ -173,7 +175,11 @@
   "stock": {
     "in_stock": "En stock",
     "limited": "Limitado",
-    "on_request": "Bajo pedido"
+    "on_request": "Bajo pedido",
+    "limitedStock": "Stock limitado",
+    "stockOnRequest": "Stock bajo consulta",
+    "availableIn": "Disponible en {country}",
+    "notAvailableIn": "No disponible en {country}"
   },
   "metaTitle": "Tienda",
   "quoteSentTitle": "¡Solicitud de cotización enviada!",
@@ -282,7 +288,7 @@
         "text": "Verificado en origen antes del envío"
       },
       "clock": {
-        "title": "Cotización en 24 h",
+        "title": "Respuesta en 1 día hábil",
         "text": "Precio y plazo informados en la cotización"
       },
       "headset": {
@@ -300,6 +306,8 @@
     "perUnit": "/ unidad",
     "moqShort": "Pedido mín. {count, plural, one {# unidad} other {# unidades}}",
     "askForQuotation": "Solicitar cotización",
+    "from": "Desde",
+    "indicativeNote": "Precio indicativo. Precio final y plazo confirmados en su cotización.",
     "addToQuoteList": "Añadir a la Lista de Cotización",
     "addFavorite": "Añadir {name} a favoritos",
     "removeFavorite": "Quitar {name} de favoritos",
@@ -307,7 +315,23 @@
     "addCompare": "Añadir {name} a la comparación",
     "removeCompare": "Quitar {name} de la comparación",
     "compareFull": "Puedes comparar hasta {max} productos. Quita uno para añadir otro.",
-    "viewProduct": "Ver {name}"
+    "viewProduct": "Ver {name}",
+    "perCase": "{count}/caja",
+    "casesPerPallet": "{count} cajas/palé"
+  },
+  "seo": {
+    "h1": "Productos e insumos para horticultura",
+    "categories": "Categorías",
+    "pagination": "Paginación",
+    "prev": "Página anterior",
+    "next": "Página siguiente",
+    "pageOf": "Página {page} de {total}",
+    "title": "Insumos de horticultura al por mayor: macetas, bandejas y soluciones de cultivo",
+    "description": "Explore el catálogo mayorista de Oboya con macetas, bandejas, etiquetas e insumos de cultivo. Solicite una cotización comercial; nuestro equipo responde en 1 día hábil.",
+    "categoryTitle": "{category} — insumos de horticultura al por mayor",
+    "categoryDescription": "{count, plural, one {# producto} other {# productos}} en {category} de Oboya Horticulture. Solicite una cotización comercial y nuestro equipo responde en 1 día hábil.",
+    "pagedTitle": "{title} — página {page}",
+    "breadcrumbHome": "Inicio"
   },
   "pdp": {
     "breadcrumbLabel": "Ruta de navegación",
@@ -317,8 +341,10 @@
     "optionsChip": "{count, plural, one {# opción} other {# opciones}}",
     "keySpecs": "Especificaciones principales",
     "benefits": "Por qué este producto",
-    "defaultBenefits": "Precio directo de fábrica, calidad verificada en origen\nSoporte posventa de nuestro equipo comercial\nCotización respondida en 24 horas",
+    "defaultBenefits": "Precio directo de fábrica, calidad verificada en origen\nSoporte posventa de nuestro equipo comercial\nCotización respondida en 1 día hábil",
     "estimatedPriceVariant": "Precio estimado · {variant}",
+    "indicativeFrom": "Desde",
+    "indicativeDisclaimer": "Indicativo — precio final en su cotización.",
     "estimatedPriceNote": "Precio estimado. El valor final se confirma en la cotización.",
     "perUnit": "/ unidad",
     "quantity": "Cantidad",
@@ -330,6 +356,7 @@
     "priceRow": "Precio",
     "leadTimeRow": "Plazo de entrega",
     "sharedInQuote": "Se informa en la cotización",
+    "leadTimeNote": "El plazo de entrega y el precio final se confirman en su cotización.",
     "soldBy": "Vendido por",
     "seller": "Oboya Horticulture",
     "tabs": {
@@ -343,7 +370,21 @@
     "noDescription": "Aún no hay descripción disponible para este producto.",
     "noSpecs": "Aún no se han publicado especificaciones para este producto.",
     "stickyBarLabel": "Acciones del producto",
-    "selectVariantHint": "Selecciona una variación para ver el precio"
+    "selectVariantHint": "Selecciona una variación para ver el precio",
+    "logistics": {
+      "title": "Embalaje y Logística",
+      "unitsPerCase": "Unidades por caja",
+      "casesPerPallet": "Cajas por palé",
+      "caseSize": "Tamaño de la caja",
+      "caseWeight": "Peso de la caja",
+      "caseVolume": "Volumen de la caja",
+      "palletType": "Tipo de palé",
+      "palletSize": "Tamaño del palé",
+      "palletWeight": "Peso del palé",
+      "palletVolume": "Volumen del palé",
+      "hsCode": "Código HS",
+      "origin": "Origen"
+    }
   },
   "favorites": {
     "title": "Favoritos",
@@ -380,5 +421,29 @@
     "viewProduct": "Ver Producto",
     "rowShortDescription": "Descripción corta",
     "rowFullDescription": "Descripción completa"
+  },
+  "sampleBadge": "Solicitud de Muestra",
+  "requestSample": "Solicitar Muestra",
+  "sampleHint": "Las muestras ignoran el MOQ (hasta {max} unidades) y se cotizan por separado.",
+  "catalogExport": {
+    "button": "Descargar catálogo",
+    "format_pdf": "PDF",
+    "format_csv": "CSV",
+    "format_xlsx": "Excel (.xlsx)",
+    "title": "Catálogo de productos Oboya",
+    "generated": "Generado el {date}",
+    "count": "{count, plural, one {# artículo} other {# artículos}}",
+    "print": "Imprimir / Guardar como PDF",
+    "columns": {
+      "sku": "SKU",
+      "name": "Producto",
+      "variant": "Variación",
+      "category": "Categoría",
+      "subcategory": "Subcategoría",
+      "moq": "MOQ",
+      "saleMode": "Modo de venta",
+      "specs": "Especificaciones principales",
+      "logistics": "Embalaje y logística"
+    }
   }
 }

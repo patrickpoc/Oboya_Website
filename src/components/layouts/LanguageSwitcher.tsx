@@ -83,7 +83,7 @@ function LanguageMenu({
             className={cn(
               "w-full px-4 py-2.5 text-left text-sm transition-colors hover:bg-oboya-soft-white",
               loc === locale
-                ? "font-semibold text-oboya-green"
+                ? "font-semibold text-oboya-blue"
                 : "text-oboya-blue-dark"
             )}
           >
@@ -148,6 +148,7 @@ export function LanguageSwitcherMobile({
         onClick={toggle}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-label={`${t("language")}: ${localeLabels[locale]}`}
         className={cn(
           "flex h-11 w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-white px-3.5 text-left text-sm text-oboya-blue-dark shadow-sm transition-colors",
           "hover:bg-oboya-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oboya-blue/30",

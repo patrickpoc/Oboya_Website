@@ -84,7 +84,7 @@ export function ContactTeam({ team, view }: { team: ContactPerson[]; view: Conta
                 ) : (
                   <span
                     aria-hidden
-                    className="text-2xl font-semibold text-oboya-green"
+                    className="text-2xl font-semibold text-oboya-blue"
                   >
                     {initials(person.name)}
                   </span>
@@ -93,7 +93,7 @@ export function ContactTeam({ team, view }: { team: ContactPerson[]; view: Conta
               <span className="block h-4 w-6 overflow-hidden rounded-[2px]">
                 <CountryFlag code={person.countryCode} />
               </span>
-              <p className="font-bold text-oboya-green">{person.name}</p>
+              <p className="font-bold text-oboya-blue">{person.name}</p>
               <a
                 href={`mailto:${person.email}`}
                 className="break-all text-sm text-oboya-blue-dark hover:underline"

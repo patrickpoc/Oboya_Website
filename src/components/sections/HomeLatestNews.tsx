@@ -55,7 +55,7 @@ export function HomeLatestNews({
           className="mb-7 md:mb-9"
         >
           <div className="mb-6 flex flex-col gap-3">
-            <p className="text-sm font-medium tracking-wide text-oboya-green">
+            <p className="text-sm font-medium tracking-wide text-oboya-blue">
               {toBlogLabel(pickLocalized(data.eyebrow, locale))}
             </p>
             <div className="h-px w-full bg-oboya-blue-dark/15" aria-hidden />
@@ -113,7 +113,7 @@ export function HomeLatestNews({
         >
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 rounded-full border border-oboya-blue-dark/25 bg-white px-5 py-2.5 text-sm font-semibold text-oboya-blue-dark transition-colors hover:border-oboya-green hover:bg-oboya-green hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-oboya-blue-dark/25 bg-white px-5 py-2.5 text-sm font-semibold text-oboya-blue-dark transition-colors hover:border-oboya-green hover:bg-oboya-green hover:text-oboya-blue-dark"
           >
             {t("seeMore")}
             <ArrowRight className="size-4" />

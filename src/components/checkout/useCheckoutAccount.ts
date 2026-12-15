@@ -20,7 +20,9 @@ export function useCheckoutAccount(enabled: boolean) {
     try {
       const res = await fetch("/api/account/me", { cache: "no-store", credentials: "same-origin" });
       const d = await res.json().catch(() => ({}));
-      if (res.ok) {
+      if (res.ok && d.signedIn === false) {
+        return { status: "signedOut", flags: d.authFlags ?? NO_FLAGS };
+      } else if (res.ok) {
         return {
           status: "ready",
           completeness: d.completeness as Completeness,

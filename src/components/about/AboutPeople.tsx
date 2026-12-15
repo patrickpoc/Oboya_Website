@@ -42,7 +42,7 @@ export function AboutPeople({ data, locale }: AboutPeopleProps) {
           >
             <motion.p
               variants={fadeInUp}
-              className="font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-green md:text-sm"
+              className="font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-blue md:text-sm"
             >
               {pickLocalized(data.eyebrow, locale)}
             </motion.p>

@@ -22,7 +22,7 @@ async function openAndSubmit(page: Page) {
   await expect(page.getByText("Demo pot").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sign in to send your request" })).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("checkbox").first().check();
+  await page.locator("#checkout-privacy-accept").check();
   await page.getByRole("button", { name: "Request Quotation" }).click();
 }
 
@@ -30,7 +30,7 @@ test.describe("checkout account step on submit (mocked /api/account/me)", () => 
   test("signed out: submit opens the login dialog and keeps the cart", async ({ page }) => {
     await seedCart(page);
     await page.route("**/api/account/me", (route) =>
-      route.fulfill({ status: 401, json: { error: "unauthorized", authFlags: NO_FLAGS } })
+      route.fulfill({ json: { signedIn: false, authFlags: NO_FLAGS } })
     );
     await openAndSubmit(page);
     const dialog = page.getByRole("dialog");

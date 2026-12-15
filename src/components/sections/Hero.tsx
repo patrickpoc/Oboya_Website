@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
-import { fadeInUp, staggerContainer } from "@/lib/animations";
+import { fadeInUp, liftInUp, staggerContainer } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { HomepageSettings } from "@/lib/cms/repositories/homepage-repository";
 import { pickLocalized } from "@/lib/cms/utils";
@@ -67,7 +67,7 @@ export function Hero({
             className="flex w-full max-w-4xl flex-col items-center"
           >
             <motion.h1
-              variants={fadeInUp}
+              variants={liftInUp}
               className="font-display text-[clamp(2rem,6.5vw,4.5rem)] leading-[1.05] font-black tracking-[-0.02em] text-white text-balance"
             >
               {title}
@@ -75,7 +75,7 @@ export function Hero({
 
             {description ? (
               <motion.p
-                variants={fadeInUp}
+                variants={liftInUp}
                 className="mt-5 max-w-3xl whitespace-pre-line text-center font-body text-[clamp(0.95rem,1.6vw,1.125rem)] leading-relaxed font-normal text-white/95 md:mt-6"
               >
                 {description}
@@ -99,7 +99,7 @@ export function Hero({
                 href={data.ctaPrimary.href || "/contact#contact-form"}
                 className={cn(
                   buttonVariants({ size: "cta-lg" }),
-                  "rounded-full bg-oboya-green font-semibold normal-case tracking-normal text-white hover:bg-oboya-green/90 sm:tracking-normal"
+                  "rounded-full bg-oboya-green font-semibold normal-case tracking-normal text-oboya-blue-dark hover:bg-oboya-green-light sm:tracking-normal"
                 )}
               >
                 {primaryLabel}
@@ -111,7 +111,7 @@ export function Hero({
                 href={data.ctaSecondary.href || "/solutions"}
                 className={cn(
                   buttonVariants({ size: "cta-lg" }),
-                  "rounded-full bg-white font-semibold normal-case tracking-normal text-oboya-green hover:bg-white/90 sm:tracking-normal"
+                  "rounded-full bg-white font-semibold normal-case tracking-normal text-oboya-blue-dark hover:bg-white/90 sm:tracking-normal"
                 )}
               >
                 {secondaryLabel}

@@ -1,6 +1,10 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import { TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
@@ -10,7 +14,6 @@ import { OpeningsBoard, OpeningsList } from "@/components/work-with-us/OpeningsB
 import { Container } from "@/components/ui/container";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
 import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
-import { routing } from "@/i18n/routing";
 import { listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 
 export const revalidate = 3600;
@@ -25,10 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: {
-      canonical: `/${locale}/work`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/work`])),
-    },
+    alternates: siteAlternates(locale, "work"),
     openGraph: { title, description, url: `/${locale}/work`, type: "website" },
   };
 }
@@ -39,8 +39,16 @@ export default async function WorkPage({ params }: Props) {
   const [openings, settings] = await Promise.all([listPublicOpenings(locale), readCareersPageSettings()]);
   const c = resolveCareersView(settings, locale, await readCareersOptions());
 
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: c.text.metaListTitle, path: `/${locale}/work` },
+  ];
+
   return (
-    <SiteLayout navbarSolidTone="dark">
+    <SiteLayout navbarSolidTone="dark" breadcrumbs={crumbs} breadcrumbVariant="dark">
+      <JsonLd
+        data={buildBreadcrumbListJsonLd(crumbs)}
+      />
       <CareersHero c={c} />
       <CareersAbout c={c} />
       <section className="relative z-10 -mt-12 pb-20 md:pb-28 lg:-mt-40" aria-labelledby="openings-title">

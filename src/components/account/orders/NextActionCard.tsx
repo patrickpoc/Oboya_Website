@@ -89,7 +89,7 @@ export function NextActionCard({ order, onTransition, barOnly = false }: Props) 
   const buttons = (
     <>
       {actions.includes("accept") ? (
-        <Button type="button" onClick={() => openDialog("accept")} className="h-11 flex-1 rounded-full bg-oboya-green px-5 text-white hover:bg-oboya-green-light sm:flex-none">
+        <Button type="button" onClick={() => openDialog("accept")} className="h-11 flex-1 rounded-full bg-oboya-green px-5 text-oboya-blue-dark hover:bg-oboya-green-light sm:flex-none">
           {t("accept")}
         </Button>
       ) : null}
@@ -140,7 +140,7 @@ export function NextActionCard({ order, onTransition, barOnly = false }: Props) 
             type="button"
             onClick={() => void submit()}
             disabled={busy}
-            className={cn("h-11 rounded-full px-5 text-white", dialog === "accept" ? "bg-oboya-green hover:bg-oboya-green-light" : "bg-oboya-blue hover:bg-oboya-blue-dark")}
+            className={cn("h-11 rounded-full px-5", dialog === "accept" ? "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light" : "bg-oboya-blue text-white hover:bg-oboya-blue-dark")}
           >
             {busy ? tOrder(`${dialogCopy}.working`) : tOrder(`${dialogCopy}.confirm`)}
           </Button>

@@ -10,6 +10,7 @@ import {
   mobileFadeTransition,
 } from "@/components/shop/cart/quote-cart-transitions";
 import { cn } from "@/lib/utils";
+import { useCookieBannerOffsetVar } from "@/lib/shop/use-bottom-overlays";
 
 interface QuoteCartMinimizedButtonProps {
   itemCount: number;
@@ -26,6 +27,7 @@ export function QuoteCartMinimizedButton({
 }: QuoteCartMinimizedButtonProps) {
   const t = useTranslations("shop");
   const isMobile = variant === "mobile";
+  useCookieBannerOffsetVar();
 
   return (
     <motion.button
@@ -34,11 +36,11 @@ export function QuoteCartMinimizedButton({
       {...(isMobile ? mobileFabMotion : desktopChipMotion)}
       transition={isMobile ? mobileFadeTransition : desktopChipTransition}
       aria-label={t("expandQuoteList")}
-      style={isMobile ? { bottom: "calc(var(--shop-action-bar, 0px) + 1rem)" } : undefined}
+      style={isMobile ? { bottom: "calc(var(--shop-action-bar, 0px) + var(--cookie-banner-h, 0px) + 1rem)" } : undefined}
       className={cn(
         "fixed right-4 bottom-4 z-40 shadow-[0_8px_32px_rgb(1_32_63/22%)]",
         isMobile
-          ? "flex size-14 items-center justify-center rounded-full bg-oboya-green text-white lg:hidden"
+          ? "flex size-14 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark lg:hidden"
           : "hidden items-center gap-2 rounded-full border border-oboya-green/20 bg-white px-4 py-2.5 lg:flex",
         className
       )}

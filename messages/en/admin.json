@@ -561,11 +561,96 @@
           "default_swatch_label": {
             "meaning": "1-2 letters for the base option when the product uses variation swatches. Blank uses the first characters of its English name.",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "Length in cm of one unit. Decimal point or comma. Blank leaves it empty.",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "Width in cm of one unit. Decimal point or comma. Blank leaves it empty.",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "Height in cm of one unit. Decimal point or comma. Blank leaves it empty.",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "Gross weight in kg of one unit (with packaging). Decimal point or comma. Blank leaves it empty.",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "Net weight in kg of one unit (product only, not above gross). Decimal point or comma. Blank leaves it empty.",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "Length in cm of one case / package. Decimal point or comma. Blank leaves it empty.",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "Width in cm of one case / package. Decimal point or comma. Blank leaves it empty.",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "Height in cm of one case / package. Decimal point or comma. Blank leaves it empty.",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "Gross weight in kg of one case / package (with packaging). Decimal point or comma. Blank leaves it empty.",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "Net weight in kg of one case / package (product only, not above gross). Decimal point or comma. Blank leaves it empty.",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "Number of units inside one case. Whole number, 1 or more. Blank leaves it empty.",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "Length in cm of one full pallet. Decimal point or comma. Blank leaves it empty.",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "Width in cm of one full pallet. Decimal point or comma. Blank leaves it empty.",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "Height in cm of one full pallet. Decimal point or comma. Blank leaves it empty.",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "Gross weight in kg of one full pallet (with packaging). Decimal point or comma. Blank leaves it empty.",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "Net weight in kg of one full pallet (product only, not above gross). Decimal point or comma. Blank leaves it empty.",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "Number of cases on one pallet. Whole number, 1 or more. Blank leaves it empty.",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "Pallet type as free text (up to 60 characters). Blank leaves it empty.",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "yes or no: whether the loaded pallet can be stacked. Blank leaves it empty.",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "HS / NCM tariff code: 4 to 10 digits, dots allowed. Blank leaves it empty.",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "Country of origin as a 2-letter ISO code. Blank leaves it empty.",
+            "example": "BR"
           }
         }
       },
       "colExtras": "Related, videos, description",
-      "extrasSummary": "{related} related · {videos} videos"
+      "extrasSummary": "{related} related · {videos} videos",
+      "logisticsFilled": "Logistics filled"
     },
     "bulkUpdate": {
       "title": "Bulk Update",
@@ -679,6 +764,31 @@
       "preview": "Preview",
       "previewHint": "Approximate storefront rendering.",
       "imagesTitle": "Images",
+      "logistics": {
+        "title": "Logistics",
+        "description": "Dimensions, weights and packing data used for freight calculation. Leave blank what you do not know.",
+        "unit": "Per unit",
+        "unitHint": "One sellable unit.",
+        "case": "Per package / case",
+        "caseHint": "Shipping carton or case.",
+        "pallet": "Per pallet",
+        "palletHint": "Full pallet, including the pallet itself.",
+        "lengthCm": "Length (cm)",
+        "widthCm": "Width (cm)",
+        "heightCm": "Height (cm)",
+        "grossKg": "Gross weight (kg)",
+        "netKg": "Net weight (kg)",
+        "volume": "Volume (calculated)",
+        "unitsPerCase": "Units per case",
+        "casesPerPallet": "Cases per pallet",
+        "palletType": "Pallet type",
+        "palletTypePlaceholder": "e.g. PBR, EUR, Euro 1",
+        "stackable": "Stackable",
+        "hsCode": "HS / NCM code",
+        "originIso": "Country of origin (ISO, e.g. BR)",
+        "overridesTitle": "SKU overrides",
+        "overridesHint": "Only fill what differs for a color/variation; empty fields use the product values."
+      },
       "videosTitle": "Videos",
       "videosHint": "Up to {max} videos, shown after the images in the shop gallery. Add a YouTube or Vimeo link, upload a file or pick one from the media library.",
       "videoLinkPlaceholder": "YouTube or Vimeo link",
@@ -1204,6 +1314,90 @@
           "default_swatch_label": {
             "meaning": "Parent rows only. 1-2 letters for the base option in variation mode. Blank uses the first characters of its English name.",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "Length in cm of one unit. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "Width in cm of one unit. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "Height in cm of one unit. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "Gross weight in kg of one unit (with packaging). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "Net weight in kg of one unit (product only, not above gross). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "Length in cm of one case / package. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "Width in cm of one case / package. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "Height in cm of one case / package. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "Gross weight in kg of one case / package (with packaging). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "Net weight in kg of one case / package (product only, not above gross). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "Number of units inside one case. Whole number, 1 or more. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "Length in cm of one full pallet. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "Width in cm of one full pallet. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "Height in cm of one full pallet. Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "Gross weight in kg of one full pallet (with packaging). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "Net weight in kg of one full pallet (product only, not above gross). Decimal point or comma. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "Number of cases on one pallet. Whole number, 1 or more. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "Pallet type as free text (up to 60 characters). Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "yes or no: whether the loaded pallet can be stacked. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "HS / NCM tariff code: 4 to 10 digits, dots allowed. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "Country of origin as a 2-letter ISO code. Blank keeps the current value; on a color row it sets that color's override.",
+            "example": "BR"
           }
         }
       },
@@ -1219,6 +1413,7 @@
       "relatedPlaceholder": "SKU-1; SKU-2",
       "unknownSkus": "Unknown SKU(s): {skus}",
       "videoPlaceholder": "YouTube/Vimeo or https:// file; …",
+      "logisticsReadOnly": "Read-only here. Edit logistics in the product editor or the spreadsheet.",
       "swatchColor": "Color",
       "swatchVariation": "Variation",
       "listModeLabel": "How to change the list",
@@ -3598,6 +3793,12 @@
     "field_marketingOptIn": "Marketing opt-in",
     "homeSection": "Shop home",
     "homeHint": "Hero slides, trust strip and default benefit bullets shown on the shop home and product pages.",
+    "catalogDownloadSection": "Catalog download",
+    "catalogDownloadHint": "Lets visitors download the public catalog (published products only, no prices). Everything is off by default.",
+    "catalogDownloadEnabled": "Enable catalog download",
+    "catalogDownloadFormat_pdf": "PDF (print-ready page)",
+    "catalogDownloadFormat_csv": "CSV",
+    "catalogDownloadFormat_xlsx": "Excel (.xlsx)",
     "quickLinksSection": "Header quick links",
     "quickLinksHint": "Optional shortcut links in the shop header. All are off by default.",
     "quickLinkOffers": "Offers",

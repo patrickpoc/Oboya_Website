@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { ChromeLink } from "@/components/layouts/ChromeLink";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types";
@@ -87,5 +87,42 @@ export function NavDropdown({
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Desktop (lg+) inline links for the solid header bar. Shop/Contact stay as the bar's buttons. */
+export function InlineNavLinks({
+  items,
+  light = false,
+  className,
+}: {
+  items: NavItem[];
+  light?: boolean;
+  className?: string;
+}) {
+  const pathname = usePathname();
+  return (
+    <ul className={cn("hidden min-w-0 items-center gap-4 overflow-hidden px-1 py-2 lg:flex xl:gap-7", className)}>
+      {items.map((item, i) => {
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <li key={item.href} className={cn("shrink-0", i >= 3 && "hidden xl:block")}>
+            <ChromeLink
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "whitespace-nowrap text-[0.8125rem] font-medium transition-colors xl:text-sm",
+                light
+                  ? "text-white/90 hover:text-white"
+                  : "text-oboya-blue-dark hover:text-oboya-blue",
+                active && "underline decoration-2 underline-offset-8"
+              )}
+            >
+              {item.label}
+            </ChromeLink>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

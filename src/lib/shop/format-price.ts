@@ -21,10 +21,11 @@ const SHOP_PRICE_MAX_DECIMALS = 3;
 const SHOP_PRICE_MIN_DECIMALS = 2;
 
 /**
- * Show 3 decimal places only when the thousandths digit is non-zero.
- * e.g. 2.930 → 2 digits, 2.876 → 3 digits.
+ * Sub-unit prices (< 1) keep a third decimal when the thousandths digit is non-zero;
+ * from 1 up, 2 decimals, so "R$ 3,781" is never read as three thousand.
  */
 function getShopFractionDigits(amount: number): number {
+  if (Math.abs(amount) >= 1) return SHOP_PRICE_MIN_DECIMALS;
   const scaled = Math.round(Math.abs(amount) * 10 ** SHOP_PRICE_MAX_DECIMALS);
   return scaled % 10 === 0 ? SHOP_PRICE_MIN_DECIMALS : SHOP_PRICE_MAX_DECIMALS;
 }

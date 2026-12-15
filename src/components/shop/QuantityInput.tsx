@@ -13,6 +13,8 @@ interface QuantityInputProps {
   value: number;
   onChange: (value: number) => void;
   moq?: number;
+  /** Upper bound (defaults to the global maximum). */
+  max?: number;
   size?: "sm" | "md";
   showQuickIncrements?: boolean;
   id?: string;
@@ -23,6 +25,7 @@ export function QuantityInput({
   value,
   onChange,
   moq = 1,
+  max,
   size = "md",
   showQuickIncrements = false,
   id,
@@ -38,13 +41,13 @@ export function QuantityInput({
 
   const commitDraft = (raw: string) => {
     const parsed = Number.parseInt(raw, 10);
-    const next = clampQuantity(Number.isNaN(parsed) ? moq : parsed, moq);
+    const next = clampQuantity(Number.isNaN(parsed) ? moq : parsed, moq, max);
     onChange(next);
     setDraft(String(next));
   };
 
   const adjust = (delta: number) => {
-    onChange(clampQuantity(value + delta, moq));
+    onChange(clampQuantity(value + delta, moq, max));
   };
 
   const buttonSize =
@@ -76,7 +79,7 @@ export function QuantityInput({
           type="number"
           inputMode="numeric"
           min={moq}
-          max={999999}
+          max={max ?? 999999}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={() => commitDraft(draft)}

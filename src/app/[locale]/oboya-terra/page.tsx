@@ -1,4 +1,8 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OboyaTerraPageContent } from "@/components/oboya-terra/OboyaTerraPageContent";
@@ -29,10 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: {
-      canonical: `/${locale}/${PATH}`,
-      languages: Object.fromEntries(routing.locales.map((loc) => [loc, `/${loc}/${PATH}`])),
-    },
+    alternates: siteAlternates(locale, PATH),
     openGraph: { title: `${title} | ${siteConfig.name}`, description },
   };
 }
@@ -71,6 +72,7 @@ export default async function OboyaTerraPage({ params }: Props) {
       readCaseStudy: label("readCaseStudy"),
     },
   });
+  const terraTitle = localizeOboyaTerraPage(settings, locale).metaTitle;
   const blocks = settings.blocks.map((block) => ({
     id: block.id,
     title: pickLocalized(block.title, locale),
@@ -79,8 +81,16 @@ export default async function OboyaTerraPage({ params }: Props) {
     href: oboyaTerraShopHref(block.shop),
   }));
 
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: terraTitle, path: `/${locale}/oboya-terra` },
+  ];
+
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={crumbs}>
+      <JsonLd
+        data={buildBreadcrumbListJsonLd(crumbs)}
+      />
       <OboyaTerraPageContent content={localizeOboyaTerraPage(settings, locale)} blocks={blocks} exploreHref={oboyaTerraShopHref(settings.exploreShop)}
         related={
           <RelatedContentSection

@@ -128,7 +128,7 @@ export function TimelineYearsRail({
                     className={cn(
                       "mt-1.5 whitespace-nowrap font-display text-xs font-semibold tabular-nums tracking-wide transition-all duration-300 ease-out md:text-xs",
                       isActive
-                        ? "rounded-full bg-oboya-green px-2.5 py-0.5 text-xs font-bold text-white shadow-[0_2px_10px_rgba(77,175,78,0.4)] md:text-[11px]"
+                        ? "rounded-full bg-oboya-blue px-2.5 py-0.5 text-xs font-bold text-white shadow-[0_2px_10px_rgba(77,175,78,0.4)] md:text-[11px]"
                         : isPast
                           ? "text-white/55"
                           : "text-white/35 group-hover:text-white/60"

@@ -1,4 +1,8 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { setRequestLocale } from "next-intl/server";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { InnovationPageContent } from "@/components/innovation/InnovationPageContent";
@@ -23,12 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: {
-      canonical: `/${locale}/${PATH}`,
-      languages: Object.fromEntries(
-        routing.locales.map((loc) => [loc, `/${loc}/${PATH}`])
-      ),
-    },
+    alternates: siteAlternates(locale, PATH),
     openGraph: { title: `${title} | ${siteConfig.name}`, description },
   };
 }
@@ -38,8 +37,16 @@ export default async function InnovationPage({ params }: Props) {
   setRequestLocale(locale);
   const content = await readInnovationPage(locale);
 
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: content.metaTitle, path: `/${locale}/innovation-with-purpose` },
+  ];
+
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={crumbs}>
+      <JsonLd
+        data={buildBreadcrumbListJsonLd(crumbs)}
+      />
       <InnovationPageContent content={content} />
     </SiteLayout>
   );

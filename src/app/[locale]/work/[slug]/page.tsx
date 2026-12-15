@@ -5,6 +5,7 @@ import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { OpeningDetail } from "@/components/work-with-us/OpeningDetail";
 import { resolveCareersView } from "@/components/work-with-us/careers-view.server";
 import { readCareersOptions, readCareersPageSettings } from "@/lib/cms/readers";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { routing } from "@/i18n/routing";
 import { getPublicOpeningBySlug, listPublicOpenings } from "@/lib/cms/server/careers-public.server";
 
@@ -28,10 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: opening.title,
     description,
-    alternates: {
-      canonical: `/${locale}/work/${slug}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/work/${slug}`])),
-    },
+    alternates: siteAlternates(locale, `work/${slug}`),
     openGraph: { title: opening.title, description, url: `/${locale}/work/${slug}`, type: "website" },
   };
 }

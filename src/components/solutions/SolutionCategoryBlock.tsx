@@ -119,7 +119,7 @@ export function SolutionCategoryBlock({
           >
             <span
               aria-hidden
-              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-white"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-oboya-blue-dark/35 text-oboya-blue-dark transition-colors group-hover:border-oboya-green group-hover:bg-oboya-green group-hover:text-oboya-blue-dark"
             >
               <ArrowRight className="size-3.5" />
             </span>

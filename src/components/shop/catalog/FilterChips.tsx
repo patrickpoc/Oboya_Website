@@ -173,7 +173,7 @@ export function FilterChips() {
       <button
         type="button"
         onClick={clearFilters}
-        className="text-xs font-medium text-oboya-green hover:underline"
+        className="text-xs font-medium text-oboya-blue hover:underline"
       >
         {t("clearFilters")}
       </button>

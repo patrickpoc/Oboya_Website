@@ -107,3 +107,23 @@ export function openCookieSettings() {
 export function hasAnalyticsConsent(consent: CookieConsent | null): boolean {
   return consent?.analytics === true;
 }
+
+/**
+ * The banner is server-rendered so it paints with the page (it is often the mobile LCP).
+ * This inline script hides it before first paint for visitors who already have a consent cookie;
+ * CookieConsentBanner removes the style again whenever the banner must show.
+ */
+export const COOKIE_CONSENT_HIDE_STYLE_ID = "cookie-consent-hide";
+export const COOKIE_CONSENT_PREPAINT_SCRIPT = `try{if(/(^|; )${COOKIE_CONSENT_COOKIE}=/.test(document.cookie)){var s=document.createElement("style");s.id=${JSON.stringify(
+  COOKIE_CONSENT_HIDE_STYLE_ID
+)};s.textContent="[data-cookie-consent]{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
+
+/**
+ * CSP note: this is an inline script. If a `script-src` CSP is ever added, it must either
+ * allow this script's hash (`'sha256-<await cookieConsentPrepaintScriptHash()>'`) or use a nonce.
+ */
+export async function cookieConsentPrepaintScriptHash(): Promise<string> {
+  const data = new TextEncoder().encode(COOKIE_CONSENT_PREPAINT_SCRIPT);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
+}

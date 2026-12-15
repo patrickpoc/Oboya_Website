@@ -5,6 +5,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root:root {
+  --font-display: "Neue Haas Display", "neueHaasDisplay Fallback", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Display", "plusJakartaDisplay Fallback", system-ui, sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -101,6 +106,13 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* Consistent keyboard focus: blue ring + white halo reads on light and dark. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--oboya-blue);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.85);
   }
 
   html {

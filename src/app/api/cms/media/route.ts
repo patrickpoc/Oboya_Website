@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  completeSignedUpload,
   createSignedMediaUpload,
+  MediaConflictError,
   MediaImageError,
   mediaKind,
   maxBytesForKind,
-  registerMediaAsset,
   removeMediaAsset,
   storeMediaLocally,
   storeMediaViaSupabaseServer,
@@ -113,14 +114,13 @@ export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-    const url = searchParams.get("url") ?? undefined;
 
     if (!id) {
       return NextResponse.json({ error: "Asset id is required" }, { status: 400 });
     }
 
     const name = getMediaAssets().find((a) => a.id === id)?.name;
-    const removed = await removeMediaAsset({ id, url });
+    const removed = await removeMediaAsset({ id });
     await auditChange({
       user: auth.user,
       module: "media",
@@ -128,7 +128,6 @@ export async function DELETE(request: Request) {
       entityId: id,
       label: name ?? id,
       action: "delete",
-      details: url ? `Deleted ${url.slice(0, 200)}` : undefined,
     });
     return NextResponse.json({ ok: true, removed });
   } catch (error) {
@@ -183,18 +182,17 @@ export async function POST(request: Request) {
       }
 
       if (body.action === "complete") {
-        if (!body.id || !body.url || !body.type || !body.mimeType) {
+        if (!body.id || !body.url || !body.type) {
           return NextResponse.json(
             { error: "Missing upload metadata." },
             { status: 400 }
           );
         }
-        const asset = await registerMediaAsset({
+        const asset = await completeSignedUpload({
           id: body.id,
           name: body.name || body.id,
           url: body.url,
           type: body.type,
-          mimeType: body.mimeType,
           size: Number(body.size) || 0,
           folder: body.folder,
         });
@@ -380,6 +378,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, asset });
   } catch (error) {
     if (error instanceof CmsReadError) return readFailureResponse(error);
+    if (error instanceof MediaConflictError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     if (error instanceof MediaImageError) {
       return NextResponse.json({ error: error.message }, { status: 422 });
     }

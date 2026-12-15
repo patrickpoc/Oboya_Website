@@ -282,7 +282,7 @@ export function HomeEcosystemSection({
                       className={cn(
                         "flex min-h-11 max-w-full items-center gap-2 rounded-full p-1 text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
                         isActive
-                          ? "bg-oboya-blue-light pr-4 shadow-[0_0_24px_color-mix(in_srgb,var(--oboya-blue-light)_50%,transparent)]"
+                          ? "bg-oboya-blue-light pr-4 text-oboya-blue-dark shadow-[0_0_24px_color-mix(in_srgb,var(--oboya-blue-light)_50%,transparent)]"
                           : "bg-oboya-blue",
                       )}
                     >
@@ -453,7 +453,7 @@ export function HomeEcosystemSection({
                       className={cn(
                         "absolute left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.5em] w-max cursor-pointer rounded-l-full rounded-tr-full rounded-br-[4px] py-[3px] pl-[3px] pr-[0.8em] text-[length:var(--eco-fs)] leading-[1.15] font-semibold text-white transition-colors duration-500",
                         isActive
-                          ? "bg-oboya-blue-light shadow-[0_0_28px_color-mix(in_srgb,var(--oboya-blue-light)_55%,transparent)]"
+                          ? "bg-oboya-blue-light text-oboya-blue-dark shadow-[0_0_28px_color-mix(in_srgb,var(--oboya-blue-light)_55%,transparent)]"
                           : "bg-oboya-blue @max-[430px]:pr-[3px]",
                       )}
                       initial={{ rotate: -angle, opacity: visible ? 1 : 0 }}

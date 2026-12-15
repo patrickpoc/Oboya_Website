@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useShop } from "@/contexts/ShopContext";
 import { useProductName } from "@/lib/shop/use-product-name";
 import { isGlobalMarket } from "@/lib/shop/global-market";
-import { getProductMoq } from "@/lib/shop/quantity";
+import { getProductMoq, SAMPLE_MAX_QUANTITY } from "@/lib/shop/quantity";
 import {
   getActiveVariant,
   getVariantDisplayName,
@@ -50,6 +50,7 @@ export function AddToQuoteDialog() {
   const getProductName = useProductName();
   const [quantity, setQuantity] = useState(1);
   const [pickedCode, setPickedCode] = useState("");
+  const [sample, setSample] = useState(false);
 
   const product = addToQuoteProductId
     ? getProductById(addToQuoteProductId)
@@ -66,6 +67,7 @@ export function AddToQuoteDialog() {
     queueMicrotask(() => {
       setQuantity(getProductMoq(nextProduct, addToQuoteVariantId));
       setPickedCode("");
+      setSample(false);
     });
   }, [addToQuoteProductId, addToQuoteVariantId, getProductById]);
 
@@ -105,7 +107,7 @@ export function AddToQuoteDialog() {
     closeAddToQuoteDialog();
     // Let Base UI release scroll lock before cart sheet acquires it.
     window.setTimeout(() => {
-      addItem(productId, qty, variantId);
+      addItem(productId, qty, variantId, sample);
     }, 0);
   };
 
@@ -114,7 +116,7 @@ export function AddToQuoteDialog() {
       open={Boolean(addToQuoteProductId)}
       onOpenChange={(open) => !open && closeAddToQuoteDialog()}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-md">
+      <DialogContent overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm" className="z-[121] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("addToQuoteDialogTitle")}</DialogTitle>
           <DialogDescription>{t("addToQuoteDialogDescription")}</DialogDescription>
@@ -139,7 +141,7 @@ export function AddToQuoteDialog() {
                 {t(product && getVariantOptionKind(product) === "variation" ? "variationLabel" : "colorLabel")}: {getVariantDisplayName(activeVariant, locale)}
               </p>
             ) : null}
-            <p className="mt-2 text-xs font-medium text-oboya-green">
+            <p className="mt-2 text-xs font-medium text-oboya-blue">
               {t("moq", { count: moq })}
             </p>
             {isQuote ? (
@@ -188,9 +190,27 @@ export function AddToQuoteDialog() {
             id="quote-quantity"
             value={quantity}
             onChange={setQuantity}
-            moq={moq}
-            showQuickIncrements
+            moq={sample ? 1 : moq}
+            max={sample ? SAMPLE_MAX_QUANTITY : undefined}
+            showQuickIncrements={!sample}
           />
+          <label className="flex min-h-11 items-start gap-2 text-sm text-oboya-blue-dark sm:min-h-0">
+            <input
+              type="checkbox"
+              checked={sample}
+              onChange={(event) => {
+                setSample(event.target.checked);
+                setQuantity(event.target.checked ? 1 : moq);
+              }}
+              className="mt-0.5 size-5 shrink-0 accent-oboya-blue-dark sm:size-4"
+            />
+            <span>
+              {t("requestSample")}
+              <span className="block text-xs text-muted-foreground">
+                {t("sampleHint", { max: SAMPLE_MAX_QUANTITY })}
+              </span>
+            </span>
+          </label>
           {quoteCurrency && !isQuote && quantity > 0 && (
             <p className="text-xs text-muted-foreground">
               {t("lineTotal")}: {formatShopPrice(unitPrice * quantity, quoteCurrency)}
@@ -212,7 +232,7 @@ export function AddToQuoteDialog() {
             disabled={isAllCountries && !picked}
             className={buttonVariants({
               className:
-                "min-h-11 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90 sm:min-h-8",
+                "min-h-11 rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90 sm:min-h-8",
             })}
           >
             {t("confirmAddToQuote")}

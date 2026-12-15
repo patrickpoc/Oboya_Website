@@ -98,7 +98,7 @@ export function ColorSwatchGroup({
       getVariantDisplayName(variant, locale) ||
       (swatch.kind === "label" ? swatch.label : "");
     const priceLabel =
-      currency && typeof variant.prices[currency] === "number"
+      currency && (variant.prices[currency] ?? 0) > 0
         ? formatShopPrice(variant.prices[currency] ?? 0, currency)
         : null;
     const ariaLabel = priceLabel ? `${label} — ${priceLabel}` : label;

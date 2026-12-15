@@ -84,5 +84,35 @@
       "generic": "No pudimos guardar tus datos. Inténtalo de nuevo."
     }
   },
-  "passwordLink": "Crea una Contraseña para Iniciar Sesión Más Rápido"
+  "passwordLink": "Crea una Contraseña para Iniciar Sesión Más Rápido",
+  "delivery": {
+    "title": "Datos de Entrega (Opcional)",
+    "country": "País de Destino",
+    "port": "Puerto o Ciudad de Destino",
+    "date": "Fecha de Entrega Deseada",
+    "incoterm": "Incoterm",
+    "incotermPlaceholder": "Seleccione un Incoterm",
+    "incoterms": {
+      "EXW": "EXW - Ex Works",
+      "FOB": "FOB - Free on Board",
+      "CIF": "CIF - Cost, Insurance and Freight",
+      "DAP": "DAP - Delivered at Place",
+      "DDP": "DDP - Delivered Duty Paid",
+      "NOT_SURE": "No Estoy Seguro"
+    },
+    "dateInPast": "La fecha deseada no puede estar en el pasado."
+  },
+  "responseTime": "Nuestro equipo regional responde en 1 día hábil.",
+  "sampleNote": "Su solicitud incluye muestras. Nuestro equipo confirmará la disponibilidad.",
+  "quickOrder": {
+    "open": "Pedido Rápido",
+    "title": "Pedido Rápido por SKU",
+    "hint": "Pegue una línea por producto: SKU, cantidad.",
+    "placeholder": "SKU-001, 500\nSKU-002, 1200",
+    "matched": "{count, plural, one {# producto encontrado} other {# productos encontrados}}",
+    "belowMoq": "{sku}: el pedido mínimo es {moq}; la cantidad se ajustará al MOQ.",
+    "unmatched": "{count, plural, one {# SKU no encontrado:} other {# SKU no encontrados:}}",
+    "add": "Añadir a la Lista de Cotización",
+    "added": "Añadido a su lista de cotización."
+  }
 }

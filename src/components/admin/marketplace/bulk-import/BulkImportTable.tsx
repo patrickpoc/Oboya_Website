@@ -30,6 +30,7 @@ import type {
 } from "@/lib/cms/bulk-import/types";
 import type { CmsStatus } from "@/lib/cms/types";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
+import { isLogisticsEmpty } from "@/lib/shop/product-logistics";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -50,6 +51,7 @@ const EXTRA_FIELDS: ImportEditableField[] = [
   "relatedProductIds",
   "videos",
   "defaultSwatchLabel",
+  "logistics",
 ];
 
 const TH =
@@ -413,6 +415,7 @@ export function BulkImportTable({
                         videos: product.videos?.length ?? 0,
                       })}
                     </p>
+                    {isLogisticsEmpty(product.logistics) ? null : <p>{t("logisticsFilled")}</p>}
                     {EXTRA_FIELDS.flatMap((field) =>
                       issuesForImportProduct(issues, row.productId, field)
                     ).map((issue) => (

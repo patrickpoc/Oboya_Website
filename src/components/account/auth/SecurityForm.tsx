@@ -50,7 +50,7 @@ export function SecurityForm() {
         <p className="text-xs text-oboya-blue-dark/60">{t("password.hint", { min: PASSWORD_MIN_LENGTH })}</p>
       </div>
       {error && <p role="alert" className="text-sm font-medium text-oboya-orange">{error}</p>}
-      {saved && <p role="status" className="text-sm font-medium text-oboya-green">{t("security.saved")}</p>}
+      {saved && <p role="status" className="text-sm font-medium text-oboya-blue">{t("security.saved")}</p>}
       <Button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-oboya-blue text-white hover:bg-oboya-blue/90">
         {busy ? t("security.saving") : t("security.save")}
       </Button>

@@ -33,7 +33,7 @@ export function AboutVision({ data, locale }: AboutVisionProps) {
         <div className="flex items-center bg-oboya-soft-white lg:col-span-7">
           <Container className="py-[clamp(3rem,7vw,6rem)] lg:max-w-none lg:pl-[max(var(--container-padding),calc((100vw-var(--container-max))/2+var(--container-padding)))] lg:pr-12">
             {eyebrow ? (
-              <p className="mb-4 font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-green md:text-sm">
+              <p className="mb-4 font-body text-[0.8125rem] font-medium tracking-[0.04em] text-oboya-blue md:text-sm">
                 {eyebrow}
               </p>
             ) : null}

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { GitCompare, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PackagingLogistics } from "@/components/shop/product/PackagingLogistics";
+import { StockBadge, MarketAvailability } from "@/components/shop/product/StockBadge";
+import { isLogisticsEmpty } from "@/lib/shop/product-logistics";
+import { prioritizePackagingSpecs, resolveLogistics } from "@/lib/shop/logistics-display";
 import { Link } from "@/i18n/navigation";
 import { ProductColorThumbnailPicker } from "@/components/shop/product/ProductColorThumbnailPicker";
 import { ProductDescriptionContent } from "@/components/shop/product/ProductDescriptionContent";
@@ -35,9 +39,10 @@ import {
 import { useProductDescription } from "@/lib/shop/use-product-description";
 import { useProductName } from "@/lib/shop/use-product-name";
 import { RfqBadge } from "@/components/shop/product/RfqBadge";
+import { getIndicativePrice } from "@/lib/shop/indicative-price";
 import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { LocalPriceBadge } from "@/components/shop/product/LocalPriceBadge";
-import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { COMPARE_MAX, useCompare } from "@/lib/shop/compare";
 import { useFavorites } from "@/lib/shop/favorites";
 import { RecentlyViewed } from "@/components/shop/home/RecentlyViewed";
@@ -57,6 +62,16 @@ import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 import { buttonVariants } from "@/components/ui/button";
 import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 
+/**
+ * Reports `?variant=` from its own Suspense boundary so the useSearchParams CSR bailout
+ * never swallows the server-rendered PDP (the product block is the mobile LCP).
+ */
+function VariantParamBridge({ onChange }: { onChange: (variant: string | null) => void }) {
+  const variant = useSearchParams().get("variant");
+  useEffect(() => onChange(variant), [variant, onChange]);
+  return null;
+}
+
 interface ProductDetailViewProps {
   product: CmsProduct;
 }
@@ -65,7 +80,8 @@ export function ProductDetailView({
   product: initialProduct,
 }: ProductDetailViewProps) {
   const t = useTranslations("shop");
-  const searchParams = useSearchParams();
+  // undefined until VariantParamBridge has read the address bar after hydration.
+  const [variantParam, setVariantParam] = useState<string | null | undefined>(undefined);
   const {
     displayCurrency: currency,
     isAllCountries,
@@ -111,13 +127,13 @@ export function ProductDetailView({
 
   const variants = useMemo(() => getDisplayColorVariants(product), [product]);
   const featuredVariantId = getFeaturedColorVariantId(product);
-  const initialVariantId = searchParams.get("variant") || featuredVariantId;
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-    initialVariantId,
+    featuredVariantId,
   );
 
   useEffect(() => {
-    const fromUrl = searchParams.get("variant");
+    if (variantParam === undefined) return;
+    const fromUrl = variantParam;
     if (fromUrl && variants.some((variant) => variant.id === fromUrl)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- follow ?variant= on client-side navigation
       setSelectedVariantId(fromUrl);
@@ -126,7 +142,16 @@ export function ProductDetailView({
     if (!fromUrl && hasColorVariants(product)) {
       setSelectedVariantId(featuredVariantId);
     }
-  }, [featuredVariantId, product, searchParams, variants]);
+  }, [featuredVariantId, product, variantParam, variants]);
+
+  // Keep the choice linkable: ?variant= follows the selection (omitted for the featured one).
+  const selectVariant = (id: string | null) => {
+    setSelectedVariantId(id);
+    const url = new URL(window.location.href);
+    if (id && id !== featuredVariantId) url.searchParams.set("variant", id);
+    else url.searchParams.delete("variant");
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   const activeVariant = getActiveVariant(product, selectedVariantId);
   const name = getProductName(product);
@@ -135,13 +160,15 @@ export function ProductDetailView({
     ? pickLocalizedLabel(locale, category.name, category.nameI18n)
     : "";
   const categoryHref = category
-    ? `/shop?category=${encodeURIComponent(entityPublicKey(category))}`
+    ? categoryRoutePath(category)
     : "/shop";
   const price = currency
     ? resolveVariantPrice(product, activeVariant, currency)
     : 0;
   const isQuote = getEffectiveSaleMode(product) === "quote";
-  const localOnly = isAllCountries && price <= 0 && !isQuote;
+  const indicative =
+    isAllCountries && !isQuote && currency ? getIndicativePrice(product, currency) : null;
+  const localOnly = isAllCountries && !isQuote && indicative == null && price <= 0;
   const displaySku = resolveVariantSku(product, activeVariant);
   const displayMoq = resolveVariantMoq(product, activeVariant);
   const descriptionHtml = getDescriptionHtml(product.description);
@@ -166,6 +193,12 @@ export function ProductDetailView({
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+  const logistics = resolveLogistics(product, activeVariant);
+  const hasLogistics = !isLogisticsEmpty(logistics);
+  const prioritized = useMemo(
+    () => (hasLogistics ? { specs: product.specs, highlighted: 0 } : prioritizePackagingSpecs(product.specs)),
+    [hasLogistics, product.specs],
+  );
   const keySpecs = product.specs.slice(0, 5);
 
   const galleryImages = useMemo(() => {
@@ -203,7 +236,7 @@ export function ProductDetailView({
     tabs.push({
       id: "specifications",
       label: t("pdp.tabs.specifications"),
-      content: <SpecificationTable specs={product.specs} />,
+      content: <SpecificationTable specs={prioritized.specs} highlightCount={prioritized.highlighted} />,
     });
   }
   if (product.documents.length > 0) {
@@ -242,7 +275,7 @@ export function ProductDetailView({
           onClick={addToQuote}
           className={buttonVariants({
             className:
-              "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+              "h-auto min-h-11 w-full rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
           })}
         >
           {t("pdp.addToQuoteList")}
@@ -270,39 +303,9 @@ export function ProductDetailView({
         showActionBar ? "pb-24" : "pb-6",
       )}
     >
-      <nav aria-label={t("pdp.breadcrumbLabel")} className="mb-4 md:mb-5">
-        <ol className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground sm:text-sm">
-          <li>
-            <Link
-              href="/shop"
-              className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
-            >
-              {t("pdp.breadcrumbShop")}
-            </Link>
-          </li>
-          {category ? (
-            <>
-              <li aria-hidden>›</li>
-              <li>
-                <Link
-                  href={categoryHref}
-                  className="inline-flex min-h-8 items-center hover:text-oboya-blue hover:underline"
-                >
-                  {categoryLabel}
-                </Link>
-              </li>
-            </>
-          ) : null}
-          <li aria-hidden>›</li>
-          <li
-            aria-current="page"
-            className="min-w-0 truncate font-medium text-oboya-blue-dark"
-          >
-            {name}
-          </li>
-        </ol>
-      </nav>
-
+      <Suspense fallback={null}>
+        <VariantParamBridge onChange={setVariantParam} />
+      </Suspense>
       <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_20rem] lg:gap-10">
         <div className="min-w-0">
           <ProductGallery
@@ -313,9 +316,9 @@ export function ProductDetailView({
         </div>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-4 flex-wrap items-center gap-2">
             {categoryLabel ? (
-              <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
+              <p className="text-xs font-medium uppercase tracking-wide text-oboya-blue">
                 {categoryLabel}
               </p>
             ) : null}
@@ -325,7 +328,7 @@ export function ProductDetailView({
               </span>
             ) : null}
             {isNewProduct(product) ? (
-              <span className="rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-semibold text-white">
+              <span className="rounded-full bg-oboya-green px-2 py-0.5 text-[10px] font-semibold text-oboya-blue-dark">
                 {t("card.badgeNew")}
               </span>
             ) : null}
@@ -376,7 +379,7 @@ export function ProductDetailView({
                 }
                 className={cn(
                   iconButton,
-                  compared && "border-oboya-green bg-oboya-green text-white",
+                  compared && "border-oboya-green bg-oboya-green text-oboya-blue-dark",
                 )}
               >
                 <GitCompare aria-hidden className="size-5" />
@@ -399,12 +402,14 @@ export function ProductDetailView({
             </p>
           ) : null}
           <p className="mt-4">
-            <span className="inline-flex items-center rounded-full bg-oboya-green/10 px-3 py-1 text-sm font-medium text-oboya-green">
+            <span className="inline-flex items-center rounded-full bg-oboya-green px-3 py-1 text-sm font-medium text-oboya-blue-dark">
               {variants.length > 0 && hasColorVariants(product)
                 ? t("pdp.optionsChip", { count: variants.length })
                 : t("pdp.moqChip", { count: displayMoq })}
             </span>
           </p>
+
+          {hasLogistics ? <PackagingLogistics logistics={logistics} className="mt-6" /> : null}
 
           {keySpecs.length > 0 ? (
             <div className="mt-6">
@@ -449,6 +454,10 @@ export function ProductDetailView({
           aria-label={t("pdp.stickyBarLabel")}
           className="min-w-0 rounded-2xl border border-border/70 bg-white p-4 sm:p-5 md:col-span-2 lg:sticky lg:top-44 lg:col-span-1"
         >
+          <div className="mb-3 flex min-h-5 flex-wrap items-center gap-2">
+            <StockBadge status={product.stockStatus} isQuote={isQuote} />
+            <MarketAvailability product={product} />
+          </div>
           {isQuote ? (
             <>
               <RfqBadge />
@@ -466,13 +475,18 @@ export function ProductDetailView({
           ) : showPrice && currency ? (
             <>
               <p className="flex items-baseline gap-1">
-                <PriceDisplay amount={price} currency={currency} size="lg" />
+                {indicative ? (
+                  <span className="text-sm text-muted-foreground">{t("pdp.indicativeFrom")}</span>
+                ) : null}
+                <PriceDisplay amount={indicative ?? price} currency={currency} size="lg" />
                 <span className="text-sm text-muted-foreground">
                   {t("pdp.perUnit")}
                 </span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {variantName
+                {indicative
+                  ? t("pdp.indicativeDisclaimer")
+                  : variantName
                   ? t("pdp.estimatedPriceVariant", { variant: variantName })
                   : t("pdp.estimatedPriceNote")}
               </p>
@@ -485,7 +499,7 @@ export function ProductDetailView({
               product={product}
               variants={variants}
               selectedId={activeVariant?.id ?? DEFAULT_COLOR_VARIANT_ID}
-              onSelect={setSelectedVariantId}
+              onSelect={selectVariant}
               label={t("variationLabel")}
             />
           ) : null}
@@ -516,7 +530,7 @@ export function ProductDetailView({
           ) : (
             <p className="mt-4 flex justify-between gap-3 rounded-lg bg-oboya-green/10 px-3 py-2 text-sm">
               <span className="text-oboya-blue-dark">{t("pdp.moqRow")}</span>
-              <span className="font-semibold text-oboya-green">
+              <span className="font-semibold text-oboya-blue">
                 {displayMoq}
               </span>
             </p>
@@ -524,7 +538,9 @@ export function ProductDetailView({
 
           {actions}
 
-          <p className="mt-4 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs text-muted-foreground">{t("pdp.leadTimeNote")}</p>
+
+          <p className="mt-2 text-xs text-muted-foreground">
             {t("pdp.soldBy")}{" "}
             <span className="font-medium text-oboya-blue-dark">
               {t("pdp.seller")}
@@ -552,12 +568,10 @@ export function ProductDetailView({
                   {t("pdp.onDemand")}
                 </p>
               ) : showPrice && currency ? (
-                <PriceDisplay
-                  amount={price}
-                  currency={currency}
-                  size="sm"
-                  className="text-lg"
-                />
+                <div className="flex items-baseline gap-1.5">
+                  {indicative ? <span className="text-xs text-muted-foreground">{t("pdp.indicativeFrom")}</span> : null}
+                  <PriceDisplay amount={indicative ?? price} currency={currency} size="sm" className="text-lg" />
+                </div>
               ) : localOnly ? (
                 <p className="line-clamp-2 text-xs leading-snug font-semibold text-oboya-blue-dark">
                   {t("localPriceOnly")}
@@ -570,7 +584,7 @@ export function ProductDetailView({
                 onClick={addToQuote}
                 className={buttonVariants({
                   className:
-                    "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-green px-4 py-1.5 text-sm leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+                    "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-green px-4 py-1.5 text-sm leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
                 })}
               >
                 {t("pdp.addToQuoteList")}

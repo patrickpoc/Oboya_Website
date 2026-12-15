@@ -78,6 +78,7 @@ export function defaultTrustItems(): ShopConfigTrustItem[] {
 }
 
 export const DEFAULT_SHOP_CONFIG: ShopConfig = {
+  catalogDownload: { enabled: false, pdf: false, csv: false, xlsx: false },
   header: { quickLinks: { offers: false, bestSellers: false, quote: false } },
   catalog: {
     defaultViewMode: "grid",
@@ -318,7 +319,14 @@ export function normalizeShopConfig(
       }
     : { ...emptyBanner(), enabled: false };
 
+  const downloadRaw = asRecord(root.catalogDownload);
   return {
+    catalogDownload: {
+      enabled: downloadRaw.enabled === true,
+      pdf: downloadRaw.pdf === true,
+      csv: downloadRaw.csv === true,
+      xlsx: downloadRaw.xlsx === true,
+    },
     header: {
       quickLinks: {
         offers: quickRaw.offers === true,

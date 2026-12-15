@@ -25,6 +25,14 @@ describe("GET /api/account/me", () => {
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ error: "no_profile", authFlags: { password: true } });
   });
+  it("200 signedIn:false with public flags only for anonymous visitors", async () => {
+    dal = { ok: false, status: 401, error: "auth_required" };
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json).toMatchObject({ signedIn: false, authFlags: { password: true } });
+    expect(Object.keys(json).sort()).toEqual(["authFlags", "signedIn"]);
+  });
   it("returns profile, completeness and no-store", async () => {
     dal = { ok: true, user: { id: "u1", email: "a@b.co" }, profile: { countryCode: "BR", fullName: "A", phoneE164: null } };
     const res = await GET();

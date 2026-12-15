@@ -1,3 +1,4 @@
+import { homeCrumbLabel } from "@/lib/seo/home-label";
 import { BODY_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
@@ -7,11 +8,15 @@ import { isNewsPost } from "@/lib/cms/repositories/blog-categories-repository";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { SiteLayout } from "@/components/layouts/SiteLayout";
 import { Container } from "@/components/ui/container";
 import { readBlogCategories, readBlogPostBySlug, readBlogPosts } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
 import { isExternalPost } from "@/lib/cms/news-external";
+import { pickDescription } from "@/lib/seo/describe";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildArticleJsonLd, buildBreadcrumbListJsonLd } from "@/lib/seo/jsonld";
 import { routing } from "@/i18n/routing";
 import { sanitizeRichHtml } from "@/lib/cms/sanitize-rich-html.server";
 
@@ -34,11 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: str(seo?.title?.[loc]) || pickLocalized(post.title, locale),
-    description:
+    description: pickDescription(
       str(seo?.description?.[loc]) || pickLocalized(post.excerpt, locale),
-    alternates: {
-      canonical: `/${locale}/${isNewsPost(post, await readBlogCategories()) ? "news" : "blog"}/${slug}`,
-    },
+      str(seo?.title?.[loc]) || pickLocalized(post.title, locale),
+      pickLocalized(post.excerpt, locale),
+      pickLocalized(post.body, locale),
+    ),
+    alternates: siteAlternates(locale, `${isNewsPost(post, await readBlogCategories()) ? "news" : "blog"}/${slug}`),
   };
 }
 
@@ -68,8 +75,29 @@ export default async function NewsArticlePage({ params }: Props) {
   const excerpt = pickLocalized(post.excerpt, locale);
   const body = sanitizeRichHtml(pickLocalized(post.body, locale));
 
+  const crumbs = [
+    { name: await homeCrumbLabel(locale), path: `/${locale}` },
+    { name: t("title"), path: `/${locale}/news` },
+    { name: title, path: `/${locale}/news/${slug}` },
+  ];
+
   return (
-    <SiteLayout>
+    <SiteLayout breadcrumbs={crumbs}>
+      <JsonLd
+        data={[
+          buildBreadcrumbListJsonLd(crumbs),
+          buildArticleJsonLd({
+            type: "NewsArticle",
+            headline: title,
+            description: pickDescription(excerpt, title, excerpt, body),
+            path: `/${locale}/news/${slug}`,
+            image: post.featuredImage,
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt,
+            locale,
+          }),
+        ]}
+      />
       <section className="bg-oboya-blue-dark text-white">
         <Container className="py-12 md:py-16 lg:py-20">
           <p className="text-xs font-semibold tracking-[0.14em] text-oboya-blue uppercase">

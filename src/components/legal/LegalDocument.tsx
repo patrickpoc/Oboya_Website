@@ -1,5 +1,6 @@
 import { BODY_CLASS } from "@/components/ui/typography";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
 import { PageIntroBanner } from "@/components/ui/PageIntroBanner";
 
@@ -70,16 +71,20 @@ function ContactBlock({ contact }: { contact: LegalContact }) {
         <p key={row.label} className="mt-1">
           {row.label}:{" "}
           {row.label === "Website" ? (
-            <a
-              href={row.value}
-              className="text-oboya-blue-light underline-offset-2 hover:underline"
-            >
-              {row.value.replace(/^https?:\/\//, "")}
-            </a>
+            (() => {
+              const own = /^https?:\/\/(www\.)?oboya-horticulture\.com\/?$/.test(row.value);
+              const label = row.value.replace(/^https?:\/\//, "");
+              const cls = "text-oboya-blue underline-offset-2 hover:underline";
+              return own ? (
+                <Link href="/" className={cls}>{label}</Link>
+              ) : (
+                <a href={row.value} className={cls}>{label}</a>
+              );
+            })()
           ) : row.label === "Legal Contact" ? (
             <a
               href={`mailto:${row.value}`}
-              className="text-oboya-blue-light underline-offset-2 hover:underline"
+              className="text-oboya-blue underline-offset-2 hover:underline"
             >
               {row.value}
             </a>

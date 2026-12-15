@@ -15,6 +15,7 @@ import type {
   BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
 import { imageUrlProblem } from "@/lib/cms/bulk-import/images";
+import { validateLogistics } from "@/lib/shop/product-logistics";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN } from "@/lib/shop/boost";
 import { isValidVariationLabel, validateColorVariants } from "@/lib/shop/color-variants";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
@@ -433,6 +434,11 @@ function validateContentFields(
         "Use YouTube/Vimeo links or https:// video files from the media library."
       );
     }
+  }
+
+  if (changed.has("logistics")) {
+    const error = validateLogistics(product.logistics);
+    if (error) pushIssue(issues, row, "logistics", "blocked", error, "Fix the logistics values.");
   }
 
   if (

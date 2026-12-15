@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useShop } from "@/contexts/ShopContext";
 import { cn } from "@/lib/utils";
+import { needsUnoptimized } from "@/lib/shop/image-host";
 import type { ProductColorVariant, ShopProduct } from "@/lib/shop/types";
 import {
   getSwatchPresentation,
@@ -134,7 +135,7 @@ export function ProductColorThumbnailPicker({
                   src={imageSrc}
                   alt={name}
                   fill
-                  unoptimized
+                  unoptimized={needsUnoptimized(imageSrc)}
                   className="object-cover"
                   sizes="84px"
                 />

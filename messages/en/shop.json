@@ -29,6 +29,7 @@
   "privacyNotice": "We use this information to prepare a quotation (LGPD Art. 7 V/IX — pre-contractual steps and legitimate interest).",
   "privacyLink": "Privacy Policy",
   "privacyAccept": "I have read the privacy notice and agree to the processing of my data for this quotation request.",
+  "privacyRequired": "Please accept the privacy notice to send your request.",
   "marketingOptIn": "I would like to receive occasional product updates by email (optional).",
   "askForQuotation": "Ask for Quotation",
   "contactSales": "Contact Local Sales Team",
@@ -117,6 +118,7 @@
   "requestQuotation": "Request Quotation",
   "quoteList": "Quote list",
   "viewQuoteList": "View Quote List",
+  "quoteAddedToast": "Added to your quote list.",
   "minimizeQuoteList": "Minimize quote list",
   "expandQuoteList": "Expand quote list",
   "items": "items",
@@ -173,7 +175,11 @@
   "stock": {
     "in_stock": "In stock",
     "limited": "Limited",
-    "on_request": "On request"
+    "on_request": "On request",
+    "limitedStock": "Limited stock",
+    "stockOnRequest": "Stock on request",
+    "availableIn": "Available in {country}",
+    "notAvailableIn": "Not available in {country}"
   },
   "metaTitle": "Shop",
   "quoteSentTitle": "Quotation request sent!",
@@ -282,7 +288,7 @@
         "text": "Checked at origin before shipping"
       },
       "clock": {
-        "title": "Quote within 24h",
+        "title": "Reply within 1 business day",
         "text": "Price and lead time shared in the quote"
       },
       "headset": {
@@ -300,6 +306,8 @@
     "perUnit": "/ unit",
     "moqShort": "MOQ {count, plural, one {# unit} other {# units}}",
     "askForQuotation": "Ask for quotation",
+    "from": "From",
+    "indicativeNote": "Indicative price. Final price and lead time are confirmed in your quotation.",
     "addToQuoteList": "Add to Quotation List",
     "addFavorite": "Add {name} to favorites",
     "removeFavorite": "Remove {name} from favorites",
@@ -307,7 +315,23 @@
     "addCompare": "Add {name} to compare",
     "removeCompare": "Remove {name} from compare",
     "compareFull": "You can compare up to {max} products. Remove one to add another.",
-    "viewProduct": "View {name}"
+    "viewProduct": "View {name}",
+    "perCase": "{count}/case",
+    "casesPerPallet": "{count} cases/pallet"
+  },
+  "seo": {
+    "h1": "Horticulture products and supplies",
+    "categories": "Categories",
+    "pagination": "Pagination",
+    "prev": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {total}",
+    "title": "Wholesale horticulture supplies: pots, trays and growing solutions",
+    "description": "Browse Oboya's wholesale catalog of pots, trays, plant labels and growing supplies. Request a commercial quotation; our team replies within 1 business day.",
+    "categoryTitle": "{category} — wholesale horticulture supplies",
+    "categoryDescription": "{count, plural, one {# product} other {# products}} in {category} from Oboya Horticulture. Request a commercial quotation and our team replies within 1 business day.",
+    "pagedTitle": "{title} — page {page}",
+    "breadcrumbHome": "Home"
   },
   "pdp": {
     "breadcrumbLabel": "Breadcrumb",
@@ -317,8 +341,10 @@
     "optionsChip": "{count, plural, one {# option} other {# options}}",
     "keySpecs": "Key specifications",
     "benefits": "Why this product",
-    "defaultBenefits": "Factory-direct pricing, quality checked at origin\nAfter-sales support from our sales team\nQuote answered within 24 hours",
+    "defaultBenefits": "Factory-direct pricing, quality checked at origin\nAfter-sales support from our sales team\nQuote answered within 1 business day",
     "estimatedPriceVariant": "Estimated price · {variant}",
+    "indicativeFrom": "From",
+    "indicativeDisclaimer": "Indicative — final price in your quotation.",
     "estimatedPriceNote": "Estimated price. Final value confirmed in the quote.",
     "perUnit": "/ unit",
     "quantity": "Quantity",
@@ -330,6 +356,7 @@
     "priceRow": "Price",
     "leadTimeRow": "Lead time",
     "sharedInQuote": "Shared in the quote",
+    "leadTimeNote": "Lead time and final price are confirmed in your quotation.",
     "soldBy": "Sold by",
     "seller": "Oboya Horticulture",
     "tabs": {
@@ -343,7 +370,21 @@
     "noDescription": "No description available for this product yet.",
     "noSpecs": "No specifications have been published for this product yet.",
     "stickyBarLabel": "Product actions",
-    "selectVariantHint": "Select a variation to see its price"
+    "selectVariantHint": "Select a variation to see its price",
+    "logistics": {
+      "title": "Packaging & Logistics",
+      "unitsPerCase": "Units per case",
+      "casesPerPallet": "Cases per pallet",
+      "caseSize": "Case size",
+      "caseWeight": "Case weight",
+      "caseVolume": "Case volume",
+      "palletType": "Pallet type",
+      "palletSize": "Pallet size",
+      "palletWeight": "Pallet weight",
+      "palletVolume": "Pallet volume",
+      "hsCode": "HS code",
+      "origin": "Origin"
+    }
   },
   "favorites": {
     "title": "Favorites",
@@ -380,5 +421,29 @@
     "viewProduct": "View Product",
     "rowShortDescription": "Short description",
     "rowFullDescription": "Full description"
+  },
+  "sampleBadge": "Sample Request",
+  "requestSample": "Request Sample",
+  "sampleHint": "Samples ignore the MOQ (up to {max} units) and are quoted separately.",
+  "catalogExport": {
+    "button": "Download catalog",
+    "format_pdf": "PDF",
+    "format_csv": "CSV",
+    "format_xlsx": "Excel (.xlsx)",
+    "title": "Oboya product catalog",
+    "generated": "Generated on {date}",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "print": "Print / Save as PDF",
+    "columns": {
+      "sku": "SKU",
+      "name": "Product",
+      "variant": "Variation",
+      "category": "Category",
+      "subcategory": "Subcategory",
+      "moq": "MOQ",
+      "saleMode": "Sale mode",
+      "specs": "Key specifications",
+      "logistics": "Packaging & logistics"
+    }
   }
 }

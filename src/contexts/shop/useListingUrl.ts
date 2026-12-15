@@ -100,7 +100,7 @@ export function useListingHydration({
   isReady: boolean;
   isShopListingRoute: boolean;
   router: { replace: (href: string) => void };
-  searchParams: { toString: () => string };
+  searchParams: string;
   catalogReady: boolean;
   marketReady: boolean;
   savedMarketRef: MutableRefObject<Pick<ShopState, "countryCode" | "currency"> | null>;

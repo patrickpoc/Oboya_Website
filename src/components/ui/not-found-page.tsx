@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Empty,
@@ -12,9 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const DECORATIVE_IMAGE = {
-  src: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=80&w=400&auto=format&fit=crop",
-  fallback: "OB",
-  alt: "Greenhouse plants",
+  src: "/assets/homepage/greenhouse-technology.webp",
 } as const;
 
 export interface NotFoundPageProps {
@@ -36,16 +34,20 @@ export function NotFoundPage({
     <Empty className={cn("w-full max-w-lg border-none", className)}>
       <EmptyHeader>
         <EmptyMedia>
-          <Avatar className="size-28 ring-4 ring-background md:size-32">
-            <AvatarImage src={DECORATIVE_IMAGE.src} alt={DECORATIVE_IMAGE.alt} />
-            <AvatarFallback>{DECORATIVE_IMAGE.fallback}</AvatarFallback>
-          </Avatar>
+          <Image
+            src={DECORATIVE_IMAGE.src}
+            alt=""
+            width={128}
+            height={128}
+            sizes="128px"
+            className="size-28 rounded-full object-cover ring-4 ring-background md:size-32"
+          />
         </EmptyMedia>
-        <p className="text-sm font-medium tracking-[0.2em] text-oboya-green uppercase">
+        <p className="text-sm font-medium tracking-[0.2em] text-oboya-blue uppercase">
           404
         </p>
         <EmptyTitle className="font-display text-2xl font-semibold text-oboya-blue-dark md:text-3xl">
-          {title}
+          <h1 className="font-semibold">{title}</h1>
         </EmptyTitle>
         <EmptyDescription className="max-w-md">{description}</EmptyDescription>
       </EmptyHeader>
@@ -54,7 +56,7 @@ export function NotFoundPage({
           href={homeHref}
           className={buttonVariants({
             size: "cta",
-            className: "bg-oboya-green text-white hover:bg-oboya-green/90",
+            className: "bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
           })}
         >
           {backHomeLabel}

@@ -42,7 +42,7 @@ export function OfficeCard() {
                 <CountryFlag code={office.flag} className="h-full w-full" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-medium tracking-[0.15em] text-oboya-green uppercase">
+                <p className="text-xs font-medium tracking-[0.15em] text-oboya-blue uppercase">
                   {t("officeCardEyebrow")}
                 </p>
                 <h2 className="mt-1 font-display text-lg font-semibold text-oboya-blue-dark">
@@ -88,7 +88,7 @@ export function OfficeCard() {
               className={buttonVariants({
                 size: "cta",
                 className:
-                  "shrink-0 bg-oboya-green text-white hover:bg-oboya-green/90",
+                  "shrink-0 bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
               })}
             >
               {t("contactSales")}

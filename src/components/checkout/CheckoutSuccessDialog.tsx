@@ -17,6 +17,7 @@ export function CheckoutSuccessDialog({
   confirmationMessage,
   pricing,
   orderId,
+  hasSamples = false,
   onClose,
 }: {
   referenceId: string | null;
@@ -24,6 +25,8 @@ export function CheckoutSuccessDialog({
   pricing?: QuotePricing;
   /** When set (signed-in flow), links to the order tracking page. */
   orderId?: string | null;
+  /** The request included sample items. */
+  hasSamples?: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("shop");
@@ -36,7 +39,7 @@ export function CheckoutSuccessDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="gap-0 rounded-2xl bg-white p-8 text-center sm:max-w-md">
+      <DialogContent overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm" className="z-[121] gap-0 rounded-2xl bg-white p-8 text-center sm:max-w-md">
         <CheckCircle2 className="mx-auto size-14 text-oboya-green" aria-hidden />
         <DialogTitle className="mt-4 font-display text-xl font-semibold text-oboya-blue-dark">
           {confirmationMessage?.trim() || t("quoteSentTitle")}
@@ -48,8 +51,11 @@ export function CheckoutSuccessDialog({
               ? t("quoteSentBodyQuoteOnly")
               : t("quoteSentBody")}
         </DialogDescription>
+        {hasSamples ? (
+          <p className="mt-3 text-sm font-medium text-oboya-orange">{tCheckout("sampleNote")}</p>
+        ) : null}
         <div className="mt-6 rounded-xl bg-oboya-soft-white px-4 py-3">
-          <p className="text-xs uppercase tracking-wide text-oboya-blue-dark/60">
+          <p className="text-xs uppercase tracking-wide text-oboya-blue-dark/75">
             {t("quoteSentReference")}
           </p>
           <p className="mt-1 font-mono text-lg font-semibold tracking-wide text-oboya-blue-dark">

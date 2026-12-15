@@ -84,7 +84,7 @@ export async function reconcileDescriptionImages(params: {
   for (const asset of descriptionAssets) {
     if (!removedNormalized.has(normalizeUrl(asset.url))) continue;
     try {
-      await removeMediaAsset({ id: asset.id, url: asset.url });
+      await removeMediaAsset({ id: asset.id });
     } catch (error) {
       console.error("Failed to remove orphaned description image:", asset.url, error);
     }

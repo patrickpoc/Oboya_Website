@@ -9,7 +9,7 @@ export function OpeningRichSection({ id, title, html }: { id: string; title: str
         {title}
       </h2>
       <div
-        className={`${BODY_CLASS} rich-text-content mt-3 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue-light`}
+        className={`${BODY_CLASS} rich-text-content mt-3 max-w-none text-oboya-blue-dark [&_a]:text-oboya-blue`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </section>

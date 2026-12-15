@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: opening ? fill(text.metaApplyTitle, { title: opening.title }) : text.metaListTitle,
     robots: { index: false, follow: true },
+    alternates: { canonical: `/${locale}/work/${slug}` },
   };
 }
 

@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/middleware";
 import { isCustomerPath, refreshCustomerSession } from "@/lib/supabase/customer-session";
 import { isHostedRuntime } from "@/lib/security/runtime";
+import { legacyCategoryRedirect, pageParamRedirect } from "@/lib/shop/listing-redirects";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
@@ -46,6 +47,18 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/admin")) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
+
+  // Malformed %-escapes in a shop path would otherwise 500 inside the router.
+  if (pathname.includes("/shop/")) {
+    try {
+      decodeURIComponent(pathname);
+    } catch {
+      return new NextResponse("Not found", { status: 404 });
+    }
+  }
+
+  const legacy = legacyCategoryRedirect(request) ?? pageParamRedirect(request);
+  if (legacy) return legacy;
 
   const response = withSecureLocaleCookie(request, intlMiddleware(request));
   if (isSupabaseConfigured() && isCustomerPath(pathname)) {

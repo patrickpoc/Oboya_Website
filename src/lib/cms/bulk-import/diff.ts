@@ -10,6 +10,7 @@ import type {
 } from "@/lib/cms/bulk-import/types";
 import { IMPORT_EDITABLE_FIELDS } from "@/lib/cms/bulk-import/types";
 import { applyTaxonomyPatch } from "@/lib/cms/bulk-update/diff";
+import { logisticsFingerprint } from "@/lib/shop/product-logistics";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 
 function sameOrdered(a: string[] | undefined, b: string[] | undefined): boolean {
@@ -88,6 +89,11 @@ export function getImportChangedFields(
         break;
       case "defaultSwatchLabel":
         if ((original.defaultSwatchLabel ?? "") !== (pending.defaultSwatchLabel ?? "")) {
+          changed.push(field);
+        }
+        break;
+      case "logistics":
+        if (logisticsFingerprint(original.logistics) !== logisticsFingerprint(pending.logistics)) {
           changed.push(field);
         }
         break;

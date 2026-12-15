@@ -95,7 +95,7 @@ export function RegionFilter({
                 "rounded-md border px-3 py-1.5 font-body text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
                 tone === "blue" ? "focus-visible:outline-oboya-blue" : "focus-visible:outline-oboya-green",
                 active
-                  ? tone === "blue" ? "border-oboya-blue bg-oboya-blue text-white" : "border-oboya-green bg-oboya-green text-white"
+                  ? "border-oboya-green bg-oboya-green text-oboya-blue-dark"
                   : "border-oboya-blue-dark/20 bg-transparent text-oboya-blue-dark hover:border-oboya-blue-dark/50"
               )}
             >

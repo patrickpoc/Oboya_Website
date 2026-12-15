@@ -85,7 +85,7 @@ function ContactLinks({
         <a
           href={toTelHref(phone)}
           className={cn(
-            "flex items-center gap-1.5 text-xs font-medium text-oboya-green hover:underline",
+            "flex items-center gap-1.5 text-xs font-medium text-oboya-blue hover:underline",
             !compact && "sm:justify-end"
           )}
         >

@@ -129,7 +129,7 @@ export function FilterSidebar({ className }: { className?: string }) {
           <button
             type="button"
             onClick={clearFilters}
-            className="text-xs text-oboya-green hover:underline"
+            className="text-xs text-oboya-blue hover:underline"
           >
             {t("clearFilters")}
           </button>
@@ -363,7 +363,7 @@ export function FilterDrawer() {
             onClick={handleClose}
             className={buttonVariants({
               className:
-                "h-auto min-h-11 min-w-0 flex-1 rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-green/90",
+                "h-auto min-h-11 min-w-0 flex-1 rounded-full bg-oboya-green px-4 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-green/90",
             })}
           >
             <Check className="size-4" aria-hidden />

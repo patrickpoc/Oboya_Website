@@ -36,7 +36,7 @@ export function ExportData() {
       <h2 id="priv-export" className="text-base font-semibold text-oboya-blue-dark">{t("title")}</h2>
       <p className="text-sm text-oboya-blue-dark/70">{t("lead")}</p>
       <div aria-live="polite" role="status" className="min-h-5 text-sm">
-        {msg && <p className={msg.kind === "ok" ? "font-medium text-oboya-green" : "font-medium text-oboya-orange"}>{msg.text}</p>}
+        {msg && <p className={msg.kind === "ok" ? "font-medium text-oboya-blue" : "font-medium text-oboya-orange"}>{msg.text}</p>}
       </div>
       <Button type="button" disabled={busy} onClick={() => void download()} className={`${PRIMARY_BTN} w-full sm:w-auto`}>
         {busy ? t("preparing") : t("button")}

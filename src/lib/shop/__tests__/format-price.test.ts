@@ -20,4 +20,9 @@ describe("formatShopPrice", () => {
   it("treats a missing currency as USD", () => {
     expect(formatShopPrice(10, null)).toBe(formatShopPrice(10, "USD"));
   });
+
+  it("keeps sub-cent precision only below one unit", () => {
+    expect(formatShopPrice(3.781, "BRL")).toMatch(/3,78$/);
+    expect(formatShopPrice(0.876, "USD")).toMatch(/0\.876$/);
+  });
 });

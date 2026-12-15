@@ -36,6 +36,7 @@ export function createEmptyImportProduct(seed?: {
     subcategoryIds: [],
     videos: [],
     relatedFilters: null,
+    logistics: {},
     defaultColor: "",
     defaultColorName: { en: "", "pt-BR": "", es: "", "zh-CN": "" },
     colorVariants: [],

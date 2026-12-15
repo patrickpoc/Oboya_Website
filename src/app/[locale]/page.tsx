@@ -5,10 +5,12 @@ import { HomePageBackdrop } from "@/components/sections/HomePageBackdrop";
 import { HomeCta } from "@/components/sections/HomeCta";
 import { HomePageContent } from "@/components/sections/HomePageContent";
 import { Partners } from "@/components/sections/Partners";
-import { routing } from "@/i18n/routing";
 import { readHomepageSettings, readSiteHeader } from "@/lib/cms/readers";
 import { pickLocalized } from "@/lib/cms/utils";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/seo/jsonld";
 import type { Metadata } from "next";
+import { siteAlternates } from "@/lib/seo/alternates";
 import { setRequestLocale } from "next-intl/server";
 
 type Props = {
@@ -24,11 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       absolute: pickLocalized(meta.title, locale),
     },
     description: pickLocalized(meta.description, locale),
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((loc) => [loc, `/${loc}`])
-      ),
-    },
+    alternates: siteAlternates(locale),
   };
 }
 
@@ -57,8 +55,9 @@ export default async function Home({ params }: Props) {
 
   return (
     <HomeIntroGate waitForHero={waitForHero}>
+      <JsonLd data={[buildOrganizationJsonLd(), buildWebSiteJsonLd(locale)]} />
       <Navbar header={header} transparent variant="minimal" />
-      <main>
+      <main id="main">
         <HomePageBackdrop
           enabled={homepage.sections.hero.enabled}
           mediaType={homepage.hero.mediaType ?? "image"}

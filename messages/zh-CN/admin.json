@@ -561,11 +561,96 @@
           "default_swatch_label": {
             "meaning": "当产品使用变体色板时,基础选项显示的 1-2 个字母。留空则使用其英文名称的前几个字符。",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "单件的长度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "单件的宽度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "单件的高度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "单件的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则不填写。",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "单件的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则不填写。",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "每箱 / 每包装的长度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "每箱 / 每包装的宽度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "每箱 / 每包装的高度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "每箱 / 每包装的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则不填写。",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "每箱 / 每包装的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则不填写。",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "每箱内的单位数量。整数，至少为 1。留空则不填写。",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "整托盘的长度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "整托盘的宽度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "整托盘的高度，单位 cm。可使用小数点或逗号。留空则不填写。",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "整托盘的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则不填写。",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "整托盘的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则不填写。",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "每托盘的箱数。整数，至少为 1。留空则不填写。",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "托盘类型，自由文本（最多 60 个字符）。留空则不填写。",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "yes 或 no：装载后的托盘是否可堆叠。留空则不填写。",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "HS / NCM 税则编码：4 至 10 位数字，可含点。留空则不填写。",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "原产国，2 位 ISO 代码。留空则不填写。",
+            "example": "BR"
           }
         }
       },
       "colExtras": "相关产品、视频、描述",
-      "extrasSummary": "{related} 个相关产品 · {videos} 个视频"
+      "extrasSummary": "{related} 个相关产品 · {videos} 个视频",
+      "logisticsFilled": "已填写物流信息"
     },
     "bulkUpdate": {
       "title": "批量更新",
@@ -679,6 +764,31 @@
       "preview": "预览",
       "previewHint": "店面近似渲染。",
       "imagesTitle": "图片",
+      "logistics": {
+        "title": "物流信息",
+        "description": "用于运费计算的尺寸、重量和包装数据。不清楚的可留空。",
+        "unit": "单件",
+        "unitHint": "一个可售单位。",
+        "case": "每包装 / 每箱",
+        "caseHint": "运输纸箱或包装。",
+        "pallet": "每托盘",
+        "palletHint": "整托盘，含托盘本身。",
+        "lengthCm": "长 (cm)",
+        "widthCm": "宽 (cm)",
+        "heightCm": "高 (cm)",
+        "grossKg": "毛重 (kg)",
+        "netKg": "净重 (kg)",
+        "volume": "体积（自动计算）",
+        "unitsPerCase": "每箱数量",
+        "casesPerPallet": "每托盘箱数",
+        "palletType": "托盘类型",
+        "palletTypePlaceholder": "例如 PBR、EUR、Euro 1",
+        "stackable": "可堆叠",
+        "hsCode": "HS / NCM 编码",
+        "originIso": "原产国（ISO，例如 BR）",
+        "overridesTitle": "SKU 例外设置",
+        "overridesHint": "仅填写某颜色/规格不同的内容；留空则使用产品的值。"
+      },
       "videosTitle": "视频",
       "videosHint": "最多 {max} 个视频,显示在商店图库的图片之后。可添加 YouTube 或 Vimeo 链接、上传文件,或从媒体库中选择。",
       "videoLinkPlaceholder": "YouTube 或 Vimeo 链接",
@@ -1204,6 +1314,90 @@
           "default_swatch_label": {
             "meaning": "仅限父级行。variation 模式下基础选项的 1-2 个字母。留空则使用其英文名称的前几个字符。",
             "example": "P"
+          },
+          "unit_length_cm": {
+            "meaning": "单件的长度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "30"
+          },
+          "unit_width_cm": {
+            "meaning": "单件的宽度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "20"
+          },
+          "unit_height_cm": {
+            "meaning": "单件的高度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "10"
+          },
+          "unit_gross_kg": {
+            "meaning": "单件的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1.2"
+          },
+          "unit_net_kg": {
+            "meaning": "单件的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1"
+          },
+          "case_length_cm": {
+            "meaning": "每箱 / 每包装的长度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "30"
+          },
+          "case_width_cm": {
+            "meaning": "每箱 / 每包装的宽度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "20"
+          },
+          "case_height_cm": {
+            "meaning": "每箱 / 每包装的高度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "10"
+          },
+          "case_gross_kg": {
+            "meaning": "每箱 / 每包装的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1.2"
+          },
+          "case_net_kg": {
+            "meaning": "每箱 / 每包装的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1"
+          },
+          "units_per_case": {
+            "meaning": "每箱内的单位数量。整数，至少为 1。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "12"
+          },
+          "pallet_length_cm": {
+            "meaning": "整托盘的长度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "30"
+          },
+          "pallet_width_cm": {
+            "meaning": "整托盘的宽度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "20"
+          },
+          "pallet_height_cm": {
+            "meaning": "整托盘的高度，单位 cm。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "10"
+          },
+          "pallet_gross_kg": {
+            "meaning": "整托盘的毛重，单位 kg（含包装）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1.2"
+          },
+          "pallet_net_kg": {
+            "meaning": "整托盘的净重，单位 kg（仅产品，不得超过毛重）。可使用小数点或逗号。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "1"
+          },
+          "cases_per_pallet": {
+            "meaning": "每托盘的箱数。整数，至少为 1。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "40"
+          },
+          "pallet_type": {
+            "meaning": "托盘类型，自由文本（最多 60 个字符）。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "PBR"
+          },
+          "pallet_stackable": {
+            "meaning": "yes 或 no：装载后的托盘是否可堆叠。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "yes"
+          },
+          "hs_code": {
+            "meaning": "HS / NCM 税则编码：4 至 10 位数字，可含点。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "3917.40.00"
+          },
+          "origin_iso": {
+            "meaning": "原产国，2 位 ISO 代码。留空则保留当前值；在颜色行上则设置该颜色的例外值。",
+            "example": "BR"
           }
         }
       },
@@ -1219,6 +1413,7 @@
       "relatedPlaceholder": "SKU-1; SKU-2",
       "unknownSkus": "未知 SKU:{skus}",
       "videoPlaceholder": "YouTube/Vimeo 或 https:// 文件;…",
+      "logisticsReadOnly": "此处只读。请在产品编辑器或电子表格中编辑物流信息。",
       "swatchColor": "颜色",
       "swatchVariation": "变体",
       "listModeLabel": "如何更改列表",
@@ -3598,6 +3793,12 @@
     "field_marketingOptIn": "营销订阅",
     "homeSection": "店铺首页",
     "homeHint": "在店铺首页和产品页显示的主视觉轮播、信任栏和默认优势要点。",
+    "catalogDownloadSection": "目录下载",
+    "catalogDownloadHint": "允许访客下载公开目录(仅已发布产品,不含价格)。默认全部关闭。",
+    "catalogDownloadEnabled": "启用目录下载",
+    "catalogDownloadFormat_pdf": "PDF(可直接打印的页面)",
+    "catalogDownloadFormat_csv": "CSV",
+    "catalogDownloadFormat_xlsx": "Excel (.xlsx)",
     "quickLinksSection": "页眉快捷链接",
     "quickLinksHint": "店铺页眉中的可选快捷链接，默认全部关闭。",
     "quickLinkOffers": "优惠",

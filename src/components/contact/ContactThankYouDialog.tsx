@@ -65,14 +65,14 @@ export function ContactThankYouDialog({
           />
           <span
             aria-hidden
-            className="absolute bottom-6 left-6 flex size-11 items-center justify-center rounded-full bg-oboya-green text-white ring-4 ring-white/20 sm:bottom-8 sm:left-8"
+            className="absolute bottom-6 left-6 flex size-11 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark ring-4 ring-white/20 sm:bottom-8 sm:left-8"
           >
             <Check className="size-5" strokeWidth={2.5} />
           </span>
         </div>
 
         <div className="flex flex-col justify-center gap-5 px-6 py-8 sm:px-10 sm:py-12 md:px-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-green">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-blue">
             {t.thanksEyebrow}
           </p>
           <DialogTitle className="font-display text-[length:clamp(1.5rem,2.6vw,2rem)] font-light leading-[1.2] text-oboya-blue-dark">

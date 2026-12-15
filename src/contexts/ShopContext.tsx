@@ -3,13 +3,16 @@
 import {
   createContext,
   useCallback,
+  Suspense,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { parseCategoryRoutePath } from "@/lib/shop/category-routes";
 import { getShopCatalog } from "@/lib/shop/catalog";
 import { countActiveFilters, filterProducts, sortProducts } from "@/lib/shop/filters";
 import {
@@ -43,10 +46,17 @@ const ShopContext = createContext<ShopContextValue | null>(null);
 
 export type { ShopContextValue } from "@/contexts/shop/model";
 
+/** Isolated so its CSR bailout never wraps the page tree (keeps notFound/redirect status codes). */
+function SearchParamsBridge({ onChange }: { onChange: (q: string) => void }) {
+  const q = useSearchParams().toString();
+  useEffect(() => onChange(q), [q, onChange]);
+  return null;
+}
+
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [searchKey, setSearchKey] = useState("");
   const locale = useLocale();
   const [state, setState] = useState<ShopState>(defaultState);
   const [addToQuoteProductId, setAddToQuoteProductId] = useState<string | null>(
@@ -57,7 +67,10 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   );
   const [isReady, setIsReady] = useState(false);
   const isShopListingRoute =
-    pathname === "/shop" || pathname.endsWith("/shop");
+    pathname === "/shop" ||
+    pathname.endsWith("/shop") ||
+    /\/shop\/page\/\d+$/.test(pathname) ||
+    parseCategoryRoutePath(pathname) !== null;
   const isCheckoutRoute =
     pathname === "/checkout" || pathname.endsWith("/checkout");
   /** Catalog + cart overlays: listing, PDP, cart, and the quotation page. */
@@ -88,7 +101,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     isReady,
     isShopListingRoute,
     router,
-    searchParams,
+    searchParams: searchKey,
     catalogReady,
     marketReady: catalogReady && countriesLoaded,
     savedMarketRef,
@@ -205,6 +218,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
           variantId: item.variantId ?? null,
           variantName: colorLabel,
           quantity: item.quantity,
+          sample: item.sample === true,
           saleMode,
           unavailable,
           unitPrice,
@@ -289,6 +303,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       clearFilters: commands.clearFilters,
       addItem: commands.addItem,
       updateQuantity: commands.updateQuantity,
+      setItemSample: commands.setItemSample,
       removeItem: commands.removeItem,
       clearCart: commands.clearCart,
       setCartOpen: commands.setCartOpen,
@@ -331,7 +346,14 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
+  return (
+    <ShopContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <SearchParamsBridge onChange={setSearchKey} />
+      </Suspense>
+      {children}
+    </ShopContext.Provider>
+  );
 }
 
 export function useShop() {

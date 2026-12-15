@@ -117,7 +117,7 @@ export function QuoteModal() {
 
   return (
     <Dialog open={isQuoteModalOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+      <DialogContent overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm" className="z-[121] max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("requestQuotation")}</DialogTitle>
           <DialogDescription>
@@ -235,7 +235,7 @@ export function QuoteModal() {
                     {t("privacyNotice")}{" "}
                     <Link
                       href="/privacy"
-                      className="text-oboya-blue-light underline-offset-2 hover:underline"
+                      className="text-oboya-blue underline-offset-2 hover:underline"
                     >
                       {t("privacyLink")}
                     </Link>
@@ -284,7 +284,7 @@ export function QuoteModal() {
                       }
                       className={buttonVariants({
                         className:
-                          "flex-1 rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+                          "flex-1 rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
                       })}
                     >
                       {rfqStatus === "submitting"

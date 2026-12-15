@@ -1,14 +1,17 @@
 "use client";
 
 import { Container } from "@/components/ui/container";
-import { BestSellers } from "@/components/shop/home/BestSellers";
+import dynamic from "next/dynamic";
 import { CategoryGrid } from "@/components/shop/home/CategoryGrid";
 import { DepartmentStrip } from "@/components/shop/home/DepartmentStrip";
 import { HeroCarousel } from "@/components/shop/home/HeroCarousel";
-import { OffersStrip } from "@/components/shop/home/OffersStrip";
-import { PickedForYou } from "@/components/shop/home/PickedForYou";
-import { RecentlyViewed } from "@/components/shop/home/RecentlyViewed";
 import { TrustStrip } from "@/components/shop/home/TrustStrip";
+
+// Product carousels sit below the fold: split them out of the initial bundle.
+const BestSellers = dynamic(() => import("@/components/shop/home/BestSellers").then((m) => m.BestSellers));
+const OffersStrip = dynamic(() => import("@/components/shop/home/OffersStrip").then((m) => m.OffersStrip));
+const RecentlyViewed = dynamic(() => import("@/components/shop/home/RecentlyViewed").then((m) => m.RecentlyViewed));
+const PickedForYou = dynamic(() => import("@/components/shop/home/PickedForYou").then((m) => m.PickedForYou));
 
 function Band({ children }: { children: React.ReactNode }) {
   return (

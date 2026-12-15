@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { AdminIntlProvider } from "@/contexts/AdminLocaleContext";
 import { ConditionalAnalytics } from "@/components/privacy/ConditionalAnalytics";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import { COOKIE_CONSENT_PREPAINT_SCRIPT } from "@/lib/privacy/cookie-consent";
 
 export const metadata: Metadata = {
   title: {
@@ -24,6 +25,7 @@ export default function AdminLayout({
   return (
     <html lang="en" className={cn(fontVariables, "h-full scroll-smooth")}>
       <body className="min-h-full bg-background font-body text-foreground antialiased">
+        <script dangerouslySetInnerHTML={{ __html: COOKIE_CONSENT_PREPAINT_SCRIPT }} />
         <AdminIntlProvider>
           {children}
           <CookieConsentBanner />

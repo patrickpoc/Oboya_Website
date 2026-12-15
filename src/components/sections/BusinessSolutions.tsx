@@ -43,6 +43,11 @@ interface BusinessSolutionsProps {
   animationsEnabled?: boolean;
 }
 
+/** Non-link stand-in for decorative clone slots (keeps layout, drops the duplicate crawlable link). */
+function CloneLink({ href: _href, ...props }: React.ComponentProps<typeof Link>) {
+  return <span {...(props as React.HTMLAttributes<HTMLSpanElement>)} />;
+}
+
 /** Card carousel: active card centred with a light-blue label, driven only by prev/next. */
 export function BusinessSolutions({
   data,
@@ -96,6 +101,16 @@ export function BusinessSolutions({
   const title = data.title ? pickLocalized(data.title, locale).trim() : "";
 
   const track = Array.from({ length: REACH * 2 + 1 }, (_, k) => pos - REACH + k);
+  // Slots repeating an item already rendered closer to the centre are decorative clones.
+  const seen = new Set<number>();
+  const cloneSlots = new Set<number>();
+  [...track]
+    .sort((a, b) => Math.abs(a - pos) - Math.abs(b - pos))
+    .forEach((n) => {
+      const idx = wrap(n, count);
+      if (seen.has(idx)) cloneSlots.add(n);
+      else seen.add(idx);
+    });
   const cardW = cardWidthFor(width || 360);
   const cardH = cardW * (8 / 7);
   // Extra spacing so the enlarged active card never touches its neighbours.
@@ -168,7 +183,9 @@ export function BusinessSolutions({
             const item = items[wrap(n, count)];
             const s = n - pos;
             const isActive = s === 0;
-            const visible = Math.abs(s) <= VISIBLE;
+            const clone = cloneSlots.has(n);
+            const visible = Math.abs(s) <= VISIBLE && !clone;
+            const LinkTag = clone ? CloneLink : Link;
             const title = pickLocalized(item.title, locale);
             const description = pickLocalized(item.description, locale);
             const cta =
@@ -198,6 +215,8 @@ export function BusinessSolutions({
                 transition={spring}
                 aria-current={isActive ? "true" : undefined}
                 aria-hidden={!visible || undefined}
+                inert={clone || undefined}
+                data-nosnippet={clone ? "" : undefined}
               >
                 {item.image ? (
                   <Image
@@ -219,17 +238,18 @@ export function BusinessSolutions({
                   <p className="mt-3 text-[clamp(0.9rem,1.05vw,1.0625rem)] leading-snug sm:mt-4">
                     {description}
                   </p>
-                  <Link
+                  <LinkTag
                     href={href}
-                    tabIndex={isActive ? 0 : -1}
+                    tabIndex={isActive && !clone ? 0 : -1}
                     className={cn(
                       "mt-5 inline-flex items-center text-base font-medium text-white sm:mt-6",
                       !isActive && "pointer-events-none",
                     )}
                   >
                     <span className="underline decoration-2 underline-offset-4">{cta}</span>
+                    <span className="sr-only">: {title}</span>
                     <ArrowRight className="ml-5 size-5" aria-hidden />
-                  </Link>
+                  </LinkTag>
                 </div>
               </motion.li>
             );

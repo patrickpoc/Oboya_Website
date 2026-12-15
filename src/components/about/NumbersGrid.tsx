@@ -47,7 +47,7 @@ export function NumbersGrid({
         return (
           <li
             key={stat.id}
-            className="relative flex min-h-52 flex-col items-center justify-center gap-3 rounded-2xl bg-oboya-soft-white px-5 py-8 text-oboya-green md:min-h-56"
+            className="relative flex min-h-52 flex-col items-center justify-center gap-3 rounded-2xl bg-oboya-soft-white px-5 py-8 text-oboya-blue md:min-h-56"
           >
             <span
               aria-hidden

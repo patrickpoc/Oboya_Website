@@ -138,7 +138,7 @@ export function ComparePageContent() {
                   </p>
                   <Link
                     href="/shop?all=1"
-                    className={buttonVariants({ className: "mt-6 h-11 rounded-full bg-oboya-green px-6 text-white hover:bg-oboya-green/90" })}
+                    className={buttonVariants({ className: "mt-6 h-11 rounded-full bg-oboya-green px-6 text-oboya-blue-dark hover:bg-oboya-green/90" })}
                   >
                     {t("compare.browse")}
                   </Link>

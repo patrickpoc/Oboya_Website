@@ -217,7 +217,7 @@ export function ContactPageContent({
                   href={siteConfig.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-oboya-green transition-opacity hover:opacity-80"
+                  className="text-oboya-blue transition-opacity hover:opacity-80"
                   aria-label={view.text.linkedinLabel}
                 >
                   <LinkedInIcon className="size-5" />
@@ -226,7 +226,7 @@ export function ContactPageContent({
                   href={siteConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-oboya-green transition-opacity hover:opacity-80"
+                  className="text-oboya-blue transition-opacity hover:opacity-80"
                   aria-label={view.text.instagramLabel}
                 >
                   <InstagramIcon className="size-5" />
@@ -255,13 +255,13 @@ export function ContactPageContent({
                     />
                     <span
                       aria-hidden
-                      className="absolute bottom-5 left-6 flex size-10 items-center justify-center rounded-full bg-oboya-green text-white sm:left-10"
+                      className="absolute bottom-5 left-6 flex size-10 items-center justify-center rounded-full bg-oboya-green text-oboya-blue-dark sm:left-10"
                     >
                       <Check className="size-5" strokeWidth={2.5} />
                     </span>
                   </div>
                   <div className="flex flex-col gap-5 px-6 py-8 text-oboya-blue-dark sm:px-10 sm:py-10">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-green">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oboya-blue">
                       {view.text.sentEyebrow}
                     </p>
                     <h3 className="font-display text-[length:clamp(1.5rem,2.4vw,1.875rem)] font-light leading-[1.2]">
@@ -462,7 +462,7 @@ export function ContactPageContent({
                         link: (chunks) => (
                           <Link
                             href="/privacy"
-                            className="text-oboya-blue-light underline-offset-2 hover:underline"
+                            className="text-oboya-blue underline-offset-2 hover:underline"
                           >
                             {chunks}
                           </Link>
@@ -472,6 +472,7 @@ export function ContactPageContent({
                     <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
+                        name="privacyAccepted"
                         required
                         checked={privacyAccepted}
                         onChange={(event) => setPrivacyAccepted(event.target.checked)}
@@ -482,6 +483,7 @@ export function ContactPageContent({
                     <label className="flex items-start gap-2 text-xs text-oboya-blue-dark">
                       <input
                         type="checkbox"
+                        name="marketingOptIn"
                         checked={marketingOptIn}
                         onChange={(event) => setMarketingOptIn(event.target.checked)}
                         className="mt-0.5 size-4 accent-oboya-blue-dark"

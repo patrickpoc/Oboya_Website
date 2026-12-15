@@ -136,6 +136,7 @@ export function ProductGallery({ images, alt, videos }: ProductGalleryProps) {
             src={src}
             alt={alt}
             fill
+            priority
             unoptimized={needsUnoptimized(src)}
             sizes="(max-width: 640px) 100vw, 36rem"
             className="object-contain object-center will-change-transform"
@@ -174,7 +175,7 @@ export function ProductGallery({ images, alt, videos }: ProductGalleryProps) {
             className={cn(
               "absolute right-2.5 bottom-2.5 z-10 inline-flex size-9 items-center justify-center rounded-full border shadow-sm transition-colors",
               zoomOn
-                ? "border-oboya-green bg-oboya-green text-white"
+                ? "border-oboya-green bg-oboya-green text-oboya-blue-dark"
                 : "border-border/70 bg-white/95 text-oboya-blue-dark hover:border-oboya-green/50 hover:text-oboya-green",
             )}
           >

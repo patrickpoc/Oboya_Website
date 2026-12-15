@@ -22,6 +22,15 @@ export const fadeInUp: Variants = {
   },
 };
 
+/** Like `fadeInUp` without the opacity fade: keeps above-the-fold LCP text painted from SSR. */
+export const liftInUp: Variants = {
+  hidden: { y: 14 },
+  visible: {
+    y: 0,
+    transition: { duration: 0.8, ease: easeOutSmooth },
+  },
+};
+
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
   visible: {

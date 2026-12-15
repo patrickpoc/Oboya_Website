@@ -24,7 +24,8 @@ import type {
   BulkWorkspaceRow,
 } from "@/lib/cms/bulk-update/types";
 import { parsePriceInput, type PriceCurrencyHint } from "@/lib/cms/parse-price";
-import { LIST_COLUMN_NOTES } from "@/lib/cms/spreadsheet-instructions";
+import { logisticsFromCells, validateLogistics } from "@/lib/shop/product-logistics";
+import { LIST_COLUMN_NOTES, LOGISTICS_COLUMN_NOTE } from "@/lib/cms/spreadsheet-instructions";
 import { normalizeTaxonomy } from "@/lib/shop/product-taxonomy";
 import { parseVideoUrl } from "@/lib/shop/product-videos";
 import {
@@ -193,6 +194,28 @@ function parseOptionalPrice(
   return num;
 }
 
+/** Logistics cells of a row (blank = keep), or undefined when none/invalid (error pushed). */
+function parseLogisticsCells(
+  cells: Partial<Record<string, string>>,
+  rowNumber: number,
+  sku: string,
+  errors: SpreadsheetImportError[]
+): Record<string, unknown> | undefined {
+  const raw = logisticsFromCells(cells);
+  if (Object.keys(raw).length === 0) return undefined;
+  const error = validateLogistics(raw);
+  if (error) {
+    errors.push({
+      row: rowNumber,
+      sku,
+      message: error,
+      suggestedAction: "Fix the logistics columns (cm / kg, whole units, ISO country, HS code).",
+    });
+    return undefined;
+  }
+  return raw;
+}
+
 function parseRowToPatch(
   cells: Partial<Record<BulkSpreadsheetHeader, string>>,
   catalog: BulkUpdateCatalog,
@@ -310,6 +333,9 @@ function parseRowToPatch(
 
     const defaultSwatchLabel = cells["default_swatch_label"]?.trim();
     if (defaultSwatchLabel) patch.defaultSwatchLabel = defaultSwatchLabel;
+
+    const logistics = parseLogisticsCells(cells, rowNumber, sku, errors);
+    if (logistics) patch.logistics = logistics;
 
     const multiMaps: Array<{
       header: BulkSpreadsheetHeader;
@@ -569,6 +595,9 @@ function parseRowToPatch(
     }
     const swatchLabel = cells["swatch_label"]?.trim();
     if (swatchLabel) patch.variantSwatchLabel = swatchLabel;
+
+    const variantLogistics = parseLogisticsCells(cells, rowNumber, sku, errors);
+    if (variantLogistics) patch.variantLogistics = variantLogistics;
 
     const sortRaw = cells["Sort order"]?.trim();
     if (sortRaw) {
@@ -871,6 +900,17 @@ const TEMPLATE_SAMPLE: Partial<Record<BulkSpreadsheetHeader, string>> = {
   related_skus: "SKU-002;SKU-003",
   video_urls: "https://www.youtube.com/watch?v=dQw4w9WgXcQ;https://vimeo.com/76979871",
   default_swatch_label: "P",
+  unit_length_cm: "30",
+  unit_width_cm: "20",
+  unit_height_cm: "10",
+  unit_gross_kg: "1.2",
+  unit_net_kg: "1",
+  units_per_case: "12",
+  cases_per_pallet: "40",
+  pallet_type: "PBR",
+  pallet_stackable: "yes",
+  hs_code: "3917.40.00",
+  origin_iso: "BR",
 };
 
 /** Sample color row: shows the color-only columns. */
@@ -908,6 +948,7 @@ export function buildTemplateWorkbook(): ArrayBuffer {
     "Two rows for the same parent merge into one pending document; same-field conflicts warn.",
     "Limit: 30 products / color groups (not each color row).",
     "The old Brand column is ignored if present.",
+    LOGISTICS_COLUMN_NOTE,
     ...LIST_COLUMN_NOTES,
   ];
 

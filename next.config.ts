@@ -37,6 +37,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/products/:path*",
+        destination: "/en/shop",
+        permanent: true,
+      },
+      {
+        source: `/${localePattern}/products/:path*`,
+        destination: "/:locale/shop",
+        permanent: true,
+      },
+      {
         source: `/${localePattern}/work-with-us`,
         destination: "/:locale/work",
         permanent: true,

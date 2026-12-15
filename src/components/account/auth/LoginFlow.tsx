@@ -99,7 +99,7 @@ export function LoginFlow({
     if (isNew || (flags.password && !hasPassword)) return setup();
     // Returning customer: only send to setup while the registration is still incomplete.
     const me = await fetch("/api/account/me", { cache: "no-store", credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    return me?.completeness?.complete === false ? setup() : finish();
+    return me?.signedIn !== false && me?.completeness?.complete === false ? setup() : finish();
   }
 
   async function signIn() {
@@ -251,7 +251,7 @@ export function LoginFlow({
     </div>
   );
   const privacy = (
-    <p className="text-xs text-oboya-blue-dark/60">
+    <p className="text-xs text-oboya-blue-dark/75">
       {t("login.privacy")}{" "}
       <Link href="/privacy" className="underline">{t("login.privacyLink")}</Link>
     </p>
@@ -286,7 +286,7 @@ export function LoginFlow({
           <Button type="button" variant="outline" className={BTN2} onClick={() => goto("start", "create")}>{t("login.createAccount")}</Button>
           {(flags.google || flags.microsoft) && (
             <>
-              <p className="text-center text-xs text-oboya-blue-dark/60">{t("login.or")}</p>
+              <p className="text-center text-xs text-oboya-blue-dark/75">{t("login.or")}</p>
               <OAuthButtons flags={flags} next={next} />
             </>
           )}
@@ -308,7 +308,7 @@ export function LoginFlow({
             <div className="space-y-1.5">
               <Label htmlFor="acc-country">{t("login.country")}</Label>
               <CountryCombobox id="acc-country" value={country} onChange={setCountry} label={t("login.country")} />
-              <p className="text-xs text-oboya-blue-dark/60">{t("login.countryHint")}</p>
+              <p className="text-xs text-oboya-blue-dark/75">{t("login.countryHint")}</p>
             </div>
           )}
           {emailField}
@@ -317,7 +317,7 @@ export function LoginFlow({
           <Button type="submit" disabled={busy} className={BTN}>{busy ? t("login.sending") : t("login.sendCode")}</Button>
           {!flags.password && (flags.google || flags.microsoft) && (
             <>
-              <p className="text-center text-xs text-oboya-blue-dark/60">{t("login.or")}</p>
+              <p className="text-center text-xs text-oboya-blue-dark/75">{t("login.or")}</p>
               <OAuthButtons flags={flags} next={next} />
             </>
           )}
@@ -345,7 +345,7 @@ export function LoginFlow({
             <button type="button" onClick={() => { goto("start"); setCode(""); }} className="min-h-11 text-sm text-oboya-blue underline">
               {t("login.edit")}
             </button>
-            <button type="button" onClick={() => void resend()} disabled={cooldown > 0 || busy} className="min-h-11 text-sm text-oboya-blue underline disabled:text-oboya-blue-dark/50 disabled:no-underline">
+            <button type="button" onClick={() => void resend()} disabled={cooldown > 0 || busy} className="min-h-11 text-sm text-oboya-blue underline disabled:text-oboya-blue-dark/75 disabled:no-underline">
               {cooldown > 0 ? t("login.resendIn", { seconds: cooldown }) : t("login.resend")}
             </button>
           </div>
@@ -357,9 +357,9 @@ export function LoginFlow({
           <H className={`${TITLE_CLASS} text-center text-oboya-blue-dark`}>{t("login.newPassword.resetTitle")}</H>
           <p className={`${LEAD_CLASS} text-center text-oboya-blue-dark/80`}>{t("login.newPassword.lead")}</p>
           <PasswordField id="acc-new-password" label={t("login.password")} value={password} onChange={setPassword} autoComplete="new-password" autoFocus>
-            <p className="text-xs text-oboya-blue-dark/60">{t("password.hint", { min: PASSWORD_MIN_LENGTH })}</p>
+            <p className="text-xs text-oboya-blue-dark/75">{t("password.hint", { min: PASSWORD_MIN_LENGTH })}</p>
             {password && (
-              <p role="status" className={`text-xs font-medium ${strength === "short" ? "text-oboya-orange" : "text-oboya-green"}`}>
+              <p role="status" className={`text-xs font-medium ${strength === "short" ? "text-oboya-orange" : "text-oboya-blue"}`}>
                 {t(`login.newPassword.strength.${strength}`, { min: PASSWORD_MIN_LENGTH })}
               </p>
             )}

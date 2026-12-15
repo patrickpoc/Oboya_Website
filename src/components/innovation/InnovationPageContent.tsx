@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { InnovationPageContent as InnovationData } from "@/lib/cms/repositories/innovation-page-repository";
 
 const H2_CLASS =
-  cn(TITLE_CLASS, "text-center text-oboya-green text-balance");
+  cn(TITLE_CLASS, "text-center text-oboya-blue text-balance");
 
 function Reveal({ className, children }: { className?: string; children: React.ReactNode }) {
   const reduce = useReducedMotion();
@@ -112,7 +112,7 @@ export function InnovationPageContent({ content: c }: { content: InnovationData 
                 </p>
                 <Link
                   href={item.href}
-                  className="mt-4 inline-flex items-center gap-1.5 self-start font-body text-sm font-medium text-oboya-green underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
+                  className="mt-4 inline-flex items-center gap-1.5 self-start font-body text-sm font-medium text-oboya-blue underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oboya-green"
                 >
                   {c.featuredLearnMore}
                   <ArrowRight className="size-4" aria-hidden />

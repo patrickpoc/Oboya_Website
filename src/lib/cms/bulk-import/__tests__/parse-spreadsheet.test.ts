@@ -163,3 +163,24 @@ describe("boost column", () => {
     expect(buildImportTemplateRows().headers).toContain("boost");
   });
 });
+
+describe("import: logistics columns", () => {
+  it("maps cells to product.logistics and flags invalid values", () => {
+    const ok = build(sheet([["sku", "name_en", "unit_length_cm", "case_gross_kg", "units_per_case", "origin_iso"], ["L-1", "Pot", "30", "2,5", "12", "br"]]).records);
+    expect(ok.errors).toEqual([]);
+    const product = ok.rows[0].pending;
+    expect(product.logistics).toEqual({
+      unit: { lengthCm: 30 },
+      case: { grossWeightKg: 2.5, unitsPerCase: 12 },
+      countryOfOrigin: "BR",
+    });
+    expect(ok.rows[0].changedFields).toContain("logistics");
+    const bad = build(sheet([["sku", "name_en", "unit_length_cm"], ["L-2", "Pot", "-1"]]).records);
+    expect(bad.errors.length).toBe(1);
+    expect(bad.rows[0].pending.logistics).toEqual({});
+  });
+  it("lists the columns in the template", () => {
+    expect(buildImportTemplateRows().headers).toContain("pallet_type");
+  });
+});
+

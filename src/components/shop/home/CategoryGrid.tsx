@@ -10,7 +10,7 @@ import { useMarketProducts } from "@/components/shop/home/useHomeProducts";
 import { TITLE_CLASS } from "@/components/ui/typography";
 import { useShop } from "@/contexts/ShopContext";
 import { categoriesWithProducts, categoryCoverImage } from "@/lib/shop/category-media";
-import { entityPublicKey } from "@/lib/shop/filter-groups";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { needsUnoptimized } from "@/lib/shop/image-host";
 import { pickLocalizedLabel } from "@/lib/shop/localized-label";
 
@@ -48,7 +48,7 @@ export function CategoryGrid() {
           return (
             <li key={category.id}>
               <Link
-                href={`/shop?category=${encodeURIComponent(entityPublicKey(category))}`}
+                href={categoryRoutePath(category)}
                 className={`group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-md ${FOCUS}`}
               >
                 <div className="relative aspect-[4/3] bg-oboya-soft-white">
@@ -104,12 +104,12 @@ export function CategoryGrid() {
         <li>
           <Link
             href="/shop?available=quote"
-            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-3.5 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
+            className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-oboya-green p-3.5 text-oboya-blue-dark transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-start sm:p-4 ${FOCUS}`}
           >
             <MessageSquareQuote className="size-7 shrink-0 sm:size-8" aria-hidden />
             <span className="min-w-0">
               <span className="block text-sm leading-snug font-semibold sm:text-base">{t("home.askForQuotation")}</span>
-              <span className="mt-1 block text-xs text-white/90">{t("home.askForQuotationHint")}</span>
+              <span className="mt-1 block text-xs text-oboya-blue-dark/90">{t("home.askForQuotationHint")}</span>
             </span>
           </Link>
         </li>

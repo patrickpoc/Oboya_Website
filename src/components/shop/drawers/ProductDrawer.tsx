@@ -134,7 +134,7 @@ export function ProductDrawer() {
               <ProductGallery images={product.images} alt={name} videos={product.videos} />
 
               <div className="mt-5">
-                <p className="text-xs font-medium uppercase tracking-wide text-oboya-green">
+                <p className="text-xs font-medium uppercase tracking-wide text-oboya-blue">
                   {category
                     ? pickLocalizedLabel(locale, category.name, category.nameI18n)
                     : null}
@@ -169,7 +169,7 @@ export function ProductDrawer() {
                     </p>
                   </>
                 )}
-                <p className="mt-1 text-xs font-medium text-oboya-green">
+                <p className="mt-1 text-xs font-medium text-oboya-blue">
                   {t("moq", { count: product.moq })}
                 </p>
               </div>
@@ -217,7 +217,7 @@ export function ProductDrawer() {
                   onClick={handleAdd}
                   className={buttonVariants({
                     className:
-                      "w-full rounded-full bg-oboya-green text-white hover:bg-oboya-green/90",
+                      "w-full rounded-full bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green/90",
                   })}
                 >
                   {t("addToQuote")}

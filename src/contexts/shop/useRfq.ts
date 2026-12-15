@@ -10,6 +10,13 @@ import { collectLeadContext } from "@/lib/forms/lead-context";
 import { getRfqMarket } from "@/lib/shop/market";
 import type { ShopContextValue } from "@/contexts/shop/model";
 
+/** Server rejected desiredDate (in the past); the form shows an inline field error. */
+export class RfqDateError extends Error {
+  constructor() {
+    super("date_in_past");
+  }
+}
+
 export function useRfq({
   setState,
   shopConfigRef,
@@ -77,6 +84,7 @@ export function useRfq({
           variantId: item.variantId,
           variantName: item.variantName,
           quantity: item.quantity,
+          sample: item.sample || undefined,
           saleMode: item.saleMode,
           unitPrice: item.unitPrice,
         })),
@@ -95,6 +103,7 @@ export function useRfq({
           error?: string;
         };
         if (!response.ok) {
+          if (result.error === "date_in_past") throw new RfqDateError();
           throw new Error(result.error ?? "Failed to submit RFQ");
         }
         const referenceId = result.referenceId ?? `QT-${Date.now()}`;
@@ -107,7 +116,11 @@ export function useRfq({
           isQuoteModalOpen: false,
         }));
         return referenceId;
-      } catch {
+      } catch (error) {
+        if (error instanceof RfqDateError) {
+          setState((prev) => ({ ...prev, rfqStatus: "idle" }));
+          throw error;
+        }
         setState((prev) => ({ ...prev, rfqStatus: "error" }));
         throw new Error("Failed to submit RFQ");
       }

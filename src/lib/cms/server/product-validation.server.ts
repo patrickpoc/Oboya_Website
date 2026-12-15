@@ -3,6 +3,7 @@ import "server-only";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { checkProductTaxonomy, truncateId } from "@/lib/cms/product-taxonomy-validation";
 import { checkRelatedProducts } from "@/lib/cms/related-products-validation";
+import { validateLogistics } from "@/lib/shop/product-logistics";
 import { validateProductVideos } from "@/lib/cms/product-videos-validation";
 import { readMarketplaceFiltersStrict } from "@/lib/cms/server/marketplace-config.server";
 import { readProductSkuIndex } from "@/lib/cms/server/products.server";
@@ -90,6 +91,11 @@ export async function validateProductWrite<T extends CmsProduct>(
   if (filtersError) return { product: related.product, error: filtersError, field: "relatedFilters" };
   const videosError = validateProductVideos(related.product.videos);
   if (videosError) return { product: related.product, error: videosError, field: "videos" };
+  const logisticsError =
+    validateLogistics(related.product.logistics) ??
+    (Array.isArray(related.product.colorVariants) ? related.product.colorVariants : []).map((v) => validateLogistics(v?.logistics)).find(Boolean) ??
+    null;
+  if (logisticsError) return { product: related.product, error: logisticsError, field: "logistics" };
   return { product: related.product };
 }
 

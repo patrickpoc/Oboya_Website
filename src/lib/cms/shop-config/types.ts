@@ -59,7 +59,12 @@ export type ShopConfigTrustItem = {
 export const SHOP_HOME_MAX_BANNERS = 6;
 export const SHOP_HOME_MAX_TRUST_ITEMS = 4;
 
+export const CATALOG_DOWNLOAD_FORMATS = ["pdf", "csv", "xlsx"] as const;
+export type CatalogDownloadFormat = (typeof CATALOG_DOWNLOAD_FORMATS)[number];
+
 export type ShopConfig = {
+  /** Public catalog download: master switch + one switch per format. All off by default. */
+  catalogDownload: { enabled: boolean } & Record<CatalogDownloadFormat, boolean>;
   header: {
     /** Optional shop header shortcut links; all off by default. */
     quickLinks: { offers: boolean; bestSellers: boolean; quote: boolean };

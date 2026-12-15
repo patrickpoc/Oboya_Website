@@ -1,3 +1,5 @@
+import { LOGISTICS_COLUMNS } from "@/lib/shop/product-logistics";
+
 export const BULK_FIELD_LABELS: Record<string, string> = {
   moq: "MOQ",
   categoryId: "Category",
@@ -28,6 +30,8 @@ export const BULK_FIELD_LABELS: Record<string, string> = {
   relatedProductIds: "Related SKUs",
   videos: "Video URLs",
   defaultSwatchLabel: "Default swatch label",
+  logistics: "Logistics",
+  variantLogistics: "Variant logistics",
   variantSwatchType: "Swatch type",
   variantSwatchLabel: "Swatch label",
   defaultColor: "Default color",
@@ -94,6 +98,7 @@ export const BULK_SPREADSHEET_HEADERS = [
   "swatch_type",
   "swatch_label",
   "default_swatch_label",
+  ...LOGISTICS_COLUMNS,
 ] as const;
 
 /**

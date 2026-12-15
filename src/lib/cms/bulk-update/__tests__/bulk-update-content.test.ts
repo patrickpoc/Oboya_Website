@@ -270,3 +270,42 @@ describe("bulk update: write payload and template", () => {
     expect(colorSample[headers.indexOf("swatch_type")]).toBe("variation");
   });
 });
+
+describe("bulk update: logistics columns", () => {
+  it("merges parent and color-row cells and detects the change", () => {
+    const result = merge([
+      ["SKU", "unit_length_cm", "unit_width_cm", "unit_height_cm", "units_per_case", "hs_code"],
+      ["A-1", "30", "20", "10", "12", "3917.40.00"],
+      ["A-1-RED", "31", "", "", "", ""],
+    ]);
+    expect(result.errors).toEqual([]);
+    const parent = parentOf(result);
+    expect(parent.pending.logistics).toEqual({
+      unit: { lengthCm: 30, widthCm: 20, heightCm: 10 },
+      case: { unitsPerCase: 12 },
+      hsCode: "3917.40.00",
+    });
+    expect(parent.changedFields).toContain("logistics");
+    const child = result.rows.find((row) => row.kind === "variant")!;
+    expect(child.pending.colorVariants[0].logistics).toEqual({ unit: { lengthCm: 31 } });
+    expect(child.changedFields).toContain("variantLogistics");
+  });
+
+  it("reports invalid cells and keeps the product untouched", () => {
+    const { records } = sheet([["SKU", "unit_length_cm", "origin_iso"], ["B-2", "-4", "BRA"]]);
+    const result = mergeSpreadsheetIntoWorkspace({
+      records,
+      productsBySku: new Map(products.map((p) => [p.sku.toLowerCase(), p])),
+      existingRows: [],
+      catalog,
+      products,
+    });
+    expect(result.errors.length).toBeGreaterThan(0);
+    expect(result.rows.find((row) => row.kind === "parent")!.pending.logistics).toEqual({});
+  });
+
+  it("advertises the logistics columns in the template", () => {
+    expect(buildTemplateRows().headers).toEqual(expect.arrayContaining(["unit_length_cm", "pallet_stackable", "hs_code", "origin_iso"]));
+  });
+});
+

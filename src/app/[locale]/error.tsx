@@ -17,7 +17,7 @@ export default function LocaleError({
   return (
     <>
       <Navbar transparent={false} solidTone="light" />
-      <main className="min-h-screen pt-16 md:pt-20">
+      <main id="main" className="min-h-screen pt-16 md:pt-20">
       <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-20">
         <NotFoundPage
           title={t("errorTitle")}

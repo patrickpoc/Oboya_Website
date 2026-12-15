@@ -15,7 +15,8 @@ import { buildProductRefs, resolveRelatedSkus, splitList } from "@/lib/cms/bulk-
 import { parseVideoUrl } from "@/lib/shop/product-videos";
 import type { ProductVideo } from "@/lib/shop/types";
 import { PRODUCT_BOOST_MAX, PRODUCT_BOOST_MIN, parseBoostInput } from "@/lib/shop/boost";
-import { LIST_COLUMN_NOTES } from "@/lib/cms/spreadsheet-instructions";
+import { LOGISTICS_COLUMNS, logisticsFromCells, normalizeLogistics, validateLogistics } from "@/lib/shop/product-logistics";
+import { LIST_COLUMN_NOTES, LOGISTICS_COLUMN_NOTE } from "@/lib/cms/spreadsheet-instructions";
 import { parsePriceInput, type PriceCurrencyHint } from "@/lib/cms/parse-price";
 
 export const IMPORT_SPREADSHEET_HEADERS = [
@@ -50,6 +51,7 @@ export const IMPORT_SPREADSHEET_HEADERS = [
   "video_urls",
   "swatch_type",
   "default_swatch_label",
+  ...LOGISTICS_COLUMNS,
 ] as const;
 
 export type ImportSpreadsheetHeader = (typeof IMPORT_SPREADSHEET_HEADERS)[number];
@@ -399,10 +401,22 @@ function rowToProduct(
     });
   }
 
+  const logisticsRaw = logisticsFromCells(cells);
+  const logisticsError = validateLogistics(logisticsRaw);
+  if (logisticsError) {
+    errors.push({
+      row: rowNumber,
+      sku,
+      message: logisticsError,
+      suggestedAction: "Fix the logistics columns (cm / kg, whole units, ISO country, HS code).",
+    });
+  }
+
   return {
     ...base,
     id,
     sku,
+    logistics: logisticsError ? {} : normalizeLogistics(logisticsRaw),
     categoryIds: categoryIds.length > 0 ? categoryIds : base.categoryIds,
     subcategoryIds: subcategoryIds.length > 0 ? subcategoryIds : base.subcategoryIds,
     relatedProductIds,
@@ -514,7 +528,8 @@ const TEMPLATE_SAMPLE: Record<ImportSpreadsheetHeader, string> = {
   video_urls: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   swatch_type: "",
   default_swatch_label: "",
-};
+  ...Object.fromEntries(LOGISTICS_COLUMNS.map((c) => [c, ""])),
+} as Record<ImportSpreadsheetHeader, string>;
 
 export function buildImportTemplateRows(): { headers: string[]; sample: string[] } {
   const headers = [...IMPORT_SPREADSHEET_HEADERS];
@@ -527,6 +542,7 @@ export function buildImportTemplateWorkbook(): XLSX.WorkBook {
     "One product per row. sku is required and at least one name_* column must be filled.",
     "categoryId and subcategoryId accept an id or exact name. Several values are separated by ; and the FIRST one is the primary (example: Irrigation;Greenhouse). Subcategories must belong to the row's categories.",
     "swatch_type (color or variation) only applies to colors; imported products have no colors yet, so set it later in Bulk Update. default_swatch_label is 1-2 letters for the base option in variation mode.",
+    LOGISTICS_COLUMN_NOTE,
     ...LIST_COLUMN_NOTES,
   ];
   const workbook = XLSX.utils.book_new();

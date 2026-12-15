@@ -1,3 +1,4 @@
+import { isLogisticsEmpty, normalizeLogistics } from "@/lib/shop/product-logistics";
 import type {
   CurrencyCode,
   ProductColorVariant,
@@ -153,6 +154,7 @@ export function normalizeColorVariants(
           ? row.sortOrder
           : index;
       const swatchLabel = normalizeSwatchLabel(row.swatchLabel);
+      const logistics = normalizeLogistics(row.logistics);
       return {
         id,
         name: name || nameI18n.en || "",
@@ -164,6 +166,7 @@ export function normalizeColorVariants(
         prices,
         sortOrder,
         ...(swatchType ? { swatchType, swatchLabel } : {}),
+        ...(isLogisticsEmpty(logistics) ? {} : { logistics }),
       } satisfies ProductColorVariant;
     })
     .filter(Boolean)

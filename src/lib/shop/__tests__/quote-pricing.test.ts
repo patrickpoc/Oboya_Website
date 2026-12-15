@@ -16,6 +16,12 @@ describe("summarizeQuoteLines", () => {
       pricing: "mixed",
     });
   });
+  it("ignores sample lines", () => {
+    expect(
+      summarizeQuoteLines([{ lineTotal: 10 }, { lineTotal: 99, sample: true }, { lineTotal: null, sample: true }])
+    ).toEqual({ pricedTotal: 10, pendingCount: 0, pricing: "estimated" });
+    expect(summarizeQuoteLines([{ lineTotal: null, sample: true }]).pricing).toBe("quote_only");
+  });
   it("quote_only when all lines are pending", () => {
     expect(summarizeQuoteLines([{ lineTotal: null }])).toMatchObject({
       pricedTotal: 0,

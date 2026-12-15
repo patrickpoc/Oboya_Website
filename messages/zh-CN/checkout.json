@@ -84,5 +84,35 @@
       "generic": "无法保存您的信息，请重试。"
     }
   },
-  "passwordLink": "创建密码，更快登录"
+  "passwordLink": "创建密码，更快登录",
+  "delivery": {
+    "title": "交付信息(选填)",
+    "country": "目的国家",
+    "port": "目的港或城市",
+    "date": "期望交付日期",
+    "incoterm": "贸易术语",
+    "incotermPlaceholder": "选择贸易术语",
+    "incoterms": {
+      "EXW": "EXW - 工厂交货",
+      "FOB": "FOB - 船上交货",
+      "CIF": "CIF - 成本、保险加运费",
+      "DAP": "DAP - 目的地交货",
+      "DDP": "DDP - 完税后交货",
+      "NOT_SURE": "不确定"
+    },
+    "dateInPast": "期望日期不能早于今天。"
+  },
+  "responseTime": "我们的区域团队将在 1 个工作日内回复。",
+  "sampleNote": "您的申请包含样品。我们的团队将确认样品供应情况。",
+  "quickOrder": {
+    "open": "快速下单",
+    "title": "按 SKU 快速下单",
+    "hint": "每个产品一行:SKU, 数量。",
+    "placeholder": "SKU-001, 500\nSKU-002, 1200",
+    "matched": "{count, plural, other {已匹配 # 个产品}}",
+    "belowMoq": "{sku}:最小起订量为 {moq};数量将调整为最小起订量。",
+    "unmatched": "{count, plural, other {未找到 # 个 SKU:}}",
+    "add": "添加到报价清单",
+    "added": "已添加到您的报价清单。"
+  }
 }
