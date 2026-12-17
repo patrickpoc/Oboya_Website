@@ -55,6 +55,7 @@ export async function SolutionsPageContent() {
       <SolutionsHero
         headline={pickLocalized(settings.hero.headline, locale)}
         body={pickLocalized(settings.hero.body, locale)}
+        image={settings.hero.image || undefined}
       />
         <SolutionsExplorer
           settings={settings}

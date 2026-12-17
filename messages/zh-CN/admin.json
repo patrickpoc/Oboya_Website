@@ -3584,6 +3584,8 @@
         "textsItem": "解决方案页面文案",
         "textsHint": "解决方案页面的标签（作物筛选和相关版块）。卡片标签也用于 Oboya Terra。",
         "ctaImage": "背景图片",
+        "heroImage": "主图",
+        "heroImageHint": "留空则使用默认图片。",
         "caseStudies": "精选案例研究",
         "insights": "相关洞察（博客与新闻）",
         "insightsHint": "最多 {max} 个。手动选择优先；剩余位置自动填入标记该作物的最新已发布文章。",

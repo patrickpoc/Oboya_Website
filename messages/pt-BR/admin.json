@@ -3584,6 +3584,8 @@
         "textsItem": "Textos da página Soluções",
         "textsHint": "Rótulos da página Soluções (filtros de cultura e seção relacionada). Os rótulos dos cards também são usados no Oboya Terra.",
         "ctaImage": "Imagem de fundo",
+        "heroImage": "Imagem principal",
+        "heroImageHint": "Deixe vazio para usar a imagem padrão.",
         "caseStudies": "Estudos de caso em destaque",
         "insights": "Insights relacionados (blog e notícias)",
         "insightsHint": "Até {max}. Suas escolhas vêm primeiro; vagas livres são preenchidas com os posts publicados mais recentes marcados com esta cultura.",

@@ -3584,6 +3584,8 @@
         "textsItem": "Textos de la página Soluciones",
         "textsHint": "Etiquetas de la página Soluciones (filtros de cultivo y sección relacionada). Las etiquetas de las tarjetas también se usan en Oboya Terra.",
         "ctaImage": "Imagen de fondo",
+        "heroImage": "Imagen principal",
+        "heroImageHint": "Déjalo vacío para usar la imagen predeterminada.",
         "caseStudies": "Casos de estudio destacados",
         "insights": "Insights relacionados (blog y noticias)",
         "insightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes etiquetadas con este cultivo.",

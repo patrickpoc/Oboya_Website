@@ -165,11 +165,11 @@ export function Navbar({
         <InlineNavLinks items={inlineItems} />
 
         <div className="flex items-center justify-end gap-1 justify-self-end sm:gap-2 lg:col-start-4 lg:gap-5 xl:gap-8">
-          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
+          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green-light")}
           {cta && (
             <ChromeLink
               href={cta.href}
-              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light lg:inline-flex")}
+              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-white hover:bg-oboya-green-light lg:inline-flex")}
             >
               {cta.label}
             </ChromeLink>
@@ -349,11 +349,11 @@ export function Navbar({
         {isSolid && <InlineNavLinks items={inlineItems} light={useLightChrome} />}
 
         <div className="col-start-3 flex items-center justify-end gap-1 justify-self-end sm:gap-2 lg:col-start-4 lg:gap-5 xl:gap-8">
-          {shopSlot("bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light")}
+          {shopSlot("bg-oboya-green text-white hover:bg-oboya-green-light")}
           {cta && (
             <ChromeLink
               href={cta.href}
-              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-oboya-blue-dark hover:bg-oboya-green-light lg:inline-flex")}
+              className={cn(buttonVariants({ size: "cta" }), "hidden bg-oboya-green text-white hover:bg-oboya-green-light lg:inline-flex")}
             >
               {cta.label}
             </ChromeLink>
