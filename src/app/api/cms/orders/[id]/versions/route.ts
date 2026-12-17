@@ -1,3 +1,4 @@
+import { redactPayment } from "@/lib/cms/orders/redact";
 import { PDF_MAX_BYTES, parsePublishPayload, validatePdf } from "@/lib/cms/orders/validation";
 import { getAdminOrder, publishQuoteVersion } from "@/lib/cms/server/orders.server";
 import { badRequest, customerRoute, json } from "@/lib/cms/server/customers-route.server";
@@ -36,5 +37,5 @@ export const POST = customerRoute("edit", async ({ params, request, user }) => {
     if (problem) return badRequest(problem);
     pdf = { bytes };
   }
-  return json({ ok: true, order: await publishQuoteVersion(params.id, parsed.value, pdf, user) }, { status: 201 });
+  return json({ ok: true, order: redactPayment(await publishQuoteVersion(params.id, parsed.value, pdf, user), user) }, { status: 201 });
 });

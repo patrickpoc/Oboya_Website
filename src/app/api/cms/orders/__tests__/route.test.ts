@@ -31,6 +31,7 @@ vi.mock("@/lib/cms/server/orders.server", () => ({
   assignOrder: h.assignOrder,
   markOrderRead: vi.fn(),
   listAssignees: vi.fn(async () => []),
+  listPaymentAccountOptions: vi.fn(async () => []),
   countOrdersNeedingAction: vi.fn(async () => 2),
 }));
 

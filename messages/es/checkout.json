@@ -114,5 +114,79 @@
     "unmatched": "{count, plural, one {# SKU no encontrado:} other {# SKU no encontrados:}}",
     "add": "Añadir a la Lista de Cotización",
     "added": "Añadido a su lista de cotización."
+  },
+  "pay": {
+    "payNow": "Pagar ahora",
+    "testBadge": "Modo de prueba",
+    "testTitle": "Tienda en período de pruebas",
+    "testBody": "Tienda en período de pruebas: esta compra NO será procesada ni cobrada, y no se enviará ningún pedido. Para comprar de verdad, envíe una solicitud de cotización o contacte con ventas.",
+    "testCancel": "Cancelar",
+    "testContinue": "Continuar de todos modos (prueba)",
+    "redirecting": "Redirigiendo al pago seguro…",
+    "orRequestQuote": "O solicite una cotización, sin necesidad de pagar.",
+    "freightNote": "El flete se coordina con usted después del pedido.",
+    "installments": "Tarjetas: hasta 12 cuotas (el comprador paga los intereses).",
+    "methods": "Pague con tarjeta de crédito, Pix o boleto.",
+    "securedBy": "El pago se procesa en la página segura de Mercado Pago.",
+    "signInHint": "Inicie sesión para pagar en línea.",
+    "unavailable": {
+      "quote_in_cart": "Pago no disponible porque el carrito contiene un producto solo bajo cotización",
+      "sample_in_cart": "Pago no disponible porque el carrito contiene una muestra",
+      "unpriced_line": "Pago no disponible porque un producto del carrito no tiene precio",
+      "market_not_supported": "El pago en línea aún no está disponible en su país",
+      "currency_mismatch": "Pago no disponible en la moneda seleccionada",
+      "mixed_accounts": "Pago no disponible para esta combinación de productos",
+      "disabled": "El pago en línea no está disponible por el momento"
+    },
+    "errors": {
+      "generic": "No pudimos iniciar el pago. Inténtelo de nuevo.",
+      "gateway": "El proveedor de pagos no está disponible en este momento. Su pedido está guardado y puede intentarlo de nuevo desde su página.",
+      "stock": "Uno de los productos ya no está disponible en la cantidad solicitada.",
+      "rate": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+      "profile": "Complete los datos de su cuenta para pagar en línea.",
+      "inProgress": "Su pago ya se está preparando. Inténtelo de nuevo en un momento.",
+      "tooManyAttempts": "Tiene demasiados intentos de pago abiertos para este pedido. Finalícelos o espere a que venzan e inténtelo de nuevo.",
+      "alreadyPaid": "Este pedido ya fue pagado."
+    }
+  },
+  "return": {
+    "metaTitle": "Estado del pago",
+    "title": "Estado del pago",
+    "reference": "Pedido {reference}",
+    "total": "Total {total}",
+    "processing": "Confirmando su pago…",
+    "processingSlow": "Está tardando más de lo esperado. Le enviaremos un correo en cuanto se confirme el pago.",
+    "signIn": "Inicie sesión para ver el estado de su pago.",
+    "notFound": "No pudimos encontrar este pago.",
+    "approved": {
+      "title": "Pago aprobado",
+      "body": "¡Gracias! Su pago fue confirmado y su pedido se está procesando. El flete se coordina con usted después del pedido.",
+      "cta": "Ver pedido"
+    },
+    "pending": {
+      "title": "Esperando su pago",
+      "body": "Su pedido queda reservado hasta que se confirme el pago. Le avisaremos por correo cuando llegue.",
+      "pix": "Pague el Pix antes de que venza. Esta página se actualiza automáticamente cuando se confirme el pago.",
+      "boleto": "Pague el boleto en su banco o aplicación. La confirmación puede tardar hasta 3 días hábiles. Esta página se actualiza automáticamente.",
+      "cta": "Abrir instrucciones de pago"
+    },
+    "failed": {
+      "title": "Pago no completado",
+      "body": "El pago fue rechazado y no se le cobró. Puede intentarlo de nuevo con otro método.",
+      "retry": "Reintentar"
+    },
+    "expired": {
+      "title": "Pago vencido",
+      "body": "El plazo del pago ha terminado. Su pedido está guardado y puede intentarlo de nuevo.",
+      "retry": "Reintentar"
+    },
+    "refunded": {
+      "title": "Pago reembolsado",
+      "body": "Este pago fue reembolsado o está en revisión. Contáctenos si tiene preguntas.",
+      "cta": "Ver pedido"
+    },
+    "retryFailed": "No pudimos reiniciar el pago. Inténtelo de nuevo.",
+    "orders": "Mis pedidos",
+    "continue": "Continuar con el pago"
   }
 }

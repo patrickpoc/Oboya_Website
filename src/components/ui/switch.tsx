@@ -5,12 +5,14 @@ function Switch({
   onCheckedChange,
   className,
   id,
+  disabled,
   "aria-labelledby": labelledBy,
 }: {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   className?: string;
   id?: string;
+  disabled?: boolean;
   "aria-labelledby"?: string;
 }) {
   return (
@@ -18,11 +20,12 @@ function Switch({
       type="button"
       role="switch"
       id={id}
+      disabled={disabled}
       aria-labelledby={labelledBy}
       aria-checked={checked}
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(
-        "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
+        "peer inline-flex h-5 w-9 shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 items-center rounded-full border-2 border-transparent transition-colors",
         checked ? "bg-oboya-green" : "bg-input",
         className
       )}

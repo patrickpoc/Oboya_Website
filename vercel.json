@@ -35,6 +35,18 @@
     {
       "path": "/api/cron/purge-email-outbox",
       "schedule": "40 4 * * *"
+    },
+    {
+      "path": "/api/cron/integration-outbox",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/purge-payment-webhooks",
+      "schedule": "50 4 * * *"
+    },
+    {
+      "path": "/api/cron/payments-reconcile",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

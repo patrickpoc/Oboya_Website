@@ -14,11 +14,11 @@ export type OrderListFilter = "all" | "open" | "action" | "closed";
 export const ORDER_LIST_FILTERS: OrderListFilter[] = ["all", "open", "action", "closed"];
 export const isOrderListFilter = (v: unknown): v is OrderListFilter => ORDER_LIST_FILTERS.includes(v as OrderListFilter);
 
-const OPEN: OrderStatus[] = ["submitted", "under_review", "quoted", "revision_requested", "accepted", "in_production", "shipped"];
+const OPEN: OrderStatus[] = ["submitted", "under_review", "quoted", "revision_requested", "accepted", "in_production", "shipped", "awaiting_payment", "paid"];
 const CLOSED: OrderStatus[] = ["declined", "expired", "cancelled", "delivered", "closed"];
 export function statusesForFilter(filter: OrderListFilter): OrderStatus[] | null {
   if (filter === "open") return OPEN;
   if (filter === "closed") return CLOSED;
-  if (filter === "action") return ["quoted"];
+  if (filter === "action") return ["quoted", "awaiting_payment"];
   return null;
 }

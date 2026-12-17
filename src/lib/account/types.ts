@@ -1,4 +1,5 @@
 /** Shared account types. Mirrors supabase/migrations/202612090*_customer_*.sql. */
+import type { OrderPayment } from "@/lib/account/payment";
 
 export type AccountType = "company" | "individual";
 export type CompanyMemberRole = "owner" | "admin" | "buyer" | "viewer";
@@ -7,7 +8,7 @@ export type AddressKind = "billing" | "shipping" | "both";
 
 export const ORDER_STATUSES = [
   "submitted", "under_review", "quoted", "revision_requested", "accepted", "declined",
-  "expired", "cancelled", "in_production", "shipped", "delivered", "closed",
+  "expired", "cancelled", "in_production", "shipped", "delivered", "closed", "awaiting_payment", "paid",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
@@ -173,6 +174,8 @@ export type OrderDetail = OrderSummary & {
   versions: QuoteVersion[];
   events: OrderEvent[];
   messages: OrderMessage[];
+  /** Online payment data (null for plain quote requests). */
+  payment: OrderPayment | null;
   /** Caller may act (role >= buyer). */
   canAct: boolean;
 };

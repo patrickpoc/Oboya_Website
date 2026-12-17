@@ -247,7 +247,8 @@
     "approvalsMine": "我的申请",
     "accessApprovals": "审批流程",
     "contactPage": "联系页面",
-    "careersOptions": "筛选与选项"
+    "careersOptions": "筛选与选项",
+    "gateways": "支付网关"
   },
   "filters": {
     "title": "筛选",
@@ -4255,7 +4256,9 @@
       "action": "需处理",
       "mine": "分配给我",
       "open": "进行中",
-      "quoted": "等待客户"
+      "quoted": "等待客户",
+      "paid": "已付款订单",
+      "awaitingPayment": "待付款"
     },
     "filters": {
       "status": "状态",
@@ -4266,7 +4269,13 @@
       "unassigned": "未分配",
       "country": "国家/地区",
       "from": "从",
-      "to": "至"
+      "to": "至",
+      "kind": "类型",
+      "kindRfq": "询价请求",
+      "kindPaid": "已付款订单",
+      "paymentStatus": "付款",
+      "gateway": "支付网关",
+      "account": "收款账户"
     },
     "columns": {
       "reference": "编号",
@@ -4274,7 +4283,10 @@
       "status": "状态",
       "assignee": "负责人",
       "validity": "报价有效期",
-      "updated": "更新时间"
+      "updated": "更新时间",
+      "total": "合计",
+      "payment": "付款",
+      "gateway": "支付网关"
     },
     "items": "{count, plural, other {# 件商品}}",
     "needsAction": "需处理",
@@ -4330,7 +4342,19 @@
       "quote_published": "报价已发布",
       "accept": "报价已接受",
       "decline": "报价已拒绝",
-      "request_revision": "已申请修改"
+      "request_revision": "已申请修改",
+      "refund": "已退款",
+      "refund_failed": "退款失败",
+      "payment_resync": "付款已重新同步",
+      "outbox_resend": "CRM 推送已重新排队",
+      "payment_approved": "付款已批准",
+      "payment_rejected": "付款被拒绝",
+      "payment_expired": "付款已过期",
+      "payment_cancelled": "付款已取消",
+      "payment_refunded": "付款已退款",
+      "payment_partially_refunded": "付款已部分退款",
+      "payment_charged_back": "拒付",
+      "oversold": "超卖：库存不足"
     },
     "detail": {
       "back": "返回订单",
@@ -4379,6 +4403,114 @@
       "marked": "已标记为已读",
       "staff": "Oboya",
       "customer": "客户"
+    },
+    "export": {
+      "button": "导出",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "json": "JSON",
+      "selected": "导出已选的 {count} 项",
+      "filtered": "导出筛选结果",
+      "select": "选择订单",
+      "done": "导出已下载",
+      "failed": "导出失败",
+      "sensitive": "包含联系信息和完整税号(已审计)"
+    },
+    "gateways": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "paymentStatus_": {
+      "none": "无付款",
+      "pending": "待处理",
+      "paid": "已付款",
+      "failed": "失败",
+      "expired": "已过期",
+      "cancelled": "已取消",
+      "refunded": "已退款",
+      "partially_refunded": "部分退款",
+      "charged_back": "拒付",
+      "in_mediation": "调解中"
+    },
+    "attemptStatus_": {
+      "created": "已创建",
+      "redirected": "已跳转",
+      "pending": "待处理",
+      "approved": "已批准",
+      "rejected": "已拒绝",
+      "expired": "已过期",
+      "cancelled": "已取消",
+      "refunded": "已退款",
+      "partially_refunded": "部分退款",
+      "charged_back": "拒付",
+      "in_mediation": "调解中"
+    },
+    "payment": {
+      "title": "付款",
+      "attempt": "第 {no} 次尝试",
+      "gateway": "支付网关",
+      "account": "收款账户",
+      "taxId": "税号",
+      "preferenceId": "Preference ID",
+      "sessionId": "Session ID",
+      "paymentId": "付款 ID",
+      "method": "付款方式",
+      "installments": "分期",
+      "gross": "总额",
+      "fee": "手续费",
+      "net": "净额",
+      "refunded": "已退款",
+      "releaseDate": "资金到账日",
+      "stock": "库存",
+      "providerStatus": "网关状态",
+      "createdAt": "创建时间",
+      "approvedAt": "批准时间",
+      "stockState": {
+        "none": "未预留",
+        "reserved": "已预留",
+        "committed": "已扣减",
+        "released": "已释放",
+        "returned": "已退回"
+      },
+      "flags": {
+        "duplicatePayment": "重复付款",
+        "needsStaffAction": "需要员工处理"
+      },
+      "mixedCart": {
+        "title": "混合购物车（内部）",
+        "body": "全部付款已进入 {account}。按法律实体划分的分摊如下，用于公司间结算："
+      },
+      "refund": "退款",
+      "refundPrompt": "退款金额（最多 {max}）。全额退款将退回整笔付款并取消订单。",
+      "refundReason": "原因（可选）",
+      "refundConfirm": "通过网关退款 {amount}？此操作无法撤销。",
+      "refundDone": "退款已提交",
+      "refundFailed": "操作失败",
+      "refunds": "退款记录",
+      "noRefunds": "暂无退款。",
+      "resync": "重新同步",
+      "resyncDone": "付款已重新同步",
+      "outbox": "CRM / ERP 推送记录",
+      "noOutbox": "暂无推送。",
+      "outboxAttempts": "{count, plural, other {# 次尝试}}",
+      "resend": "重新推送到 CRM",
+      "resendDone": "已排队等待重新推送",
+      "errors": {
+        "unsupported_gateway": "此网关不支持",
+        "not_refundable": "此付款无法退款",
+        "no_payment_id": "该付款尚无网关 ID",
+        "amount_exceeds_remaining": "金额无效：超过剩余可退款金额",
+        "credentials_missing": "缺少网关凭证",
+        "gateway_rejected": "网关拒绝了该请求",
+        "gateway_unavailable": "网关不可用，请重试",
+        "amount_mismatch": "网关金额与本次尝试不一致",
+        "attempt_mismatch": "网关付款属于另一次尝试",
+        "external_reference_mismatch": "网关参考号与订单不一致",
+        "currency_mismatch": "网关币种与本次尝试不一致",
+        "not_resendable": "只能重新发送失败的投递",
+        "request_id_conflict": "请求重复,请刷新后重试",
+        "refund_record_failed": "退款已发送但无法记录,请重新同步付款"
+      }
     }
   },
   "customers": {
@@ -4648,7 +4780,9 @@
           "in_production": "生产中",
           "shipped": "已发货",
           "delivered": "已送达",
-          "closed": "已关闭"
+          "closed": "已关闭",
+          "awaiting_payment": "待付款",
+          "paid": "已付款"
         }
       },
       "history": {
@@ -4716,6 +4850,122 @@
       "rfc": "RFC",
       "vat": "增值税号 (VAT)",
       "tax_id": "税号"
+    }
+  },
+  "payments": {
+    "title": "支付网关",
+    "description": "收款账户、凭证状态、Webhook 以及在线付款的 SKU 路由。凭证以服务器环境变量设置，此处不会显示。",
+    "groups": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "countries": {
+      "AR": "阿根廷",
+      "BR": "巴西",
+      "CL": "智利",
+      "CO": "哥伦比亚",
+      "MX": "墨西哥",
+      "PE": "秘鲁",
+      "UY": "乌拉圭",
+      "US": "美国"
+    },
+    "card": {
+      "enabled": "已启用",
+      "environment": "环境",
+      "test": "测试",
+      "live": "正式",
+      "modeTest": "测试模式",
+      "modeLive": "正式(真实扣款)",
+      "testBanner": "测试中:客户会看到本次购买不会被处理的提示。",
+      "confirmLiveTitle": "切换到正式模式?",
+      "confirmLiveBody": "将产生真实扣款。继续之前,请确认已在 Vercel 环境变量中配置正式环境凭据。",
+      "confirmLiveAction": "切换到正式",
+      "confirmTestTitle": "切换回测试模式?",
+      "confirmTestBody": "不会产生真实扣款,客户会看到本次购买不会被处理的提示。",
+      "confirmTestAction": "切换到测试",
+      "cancel": "取消",
+      "credentials": "凭证",
+      "configured": "已配置",
+      "missing": "缺失",
+      "accessToken": "Access token",
+      "webhookSecret": "Webhook 密钥",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlUnavailable": "请设置 APP_BASE_URL（https）以获取 Webhook URL",
+      "copy": "复制",
+      "copied": "已复制",
+      "lastWebhook": "最近一次 Webhook",
+      "never": "从未",
+      "healthCheck": "健康检查",
+      "checking": "检查中...",
+      "healthOk": "凭证已验证",
+      "healthFailed": "检查失败：{error}",
+      "methods": "支持的方式",
+      "noMethods": "运行健康检查以加载支持的方式",
+      "descriptor": "账单显示名称",
+      "descriptorHint": "买家信用卡账单上最多显示 13 个字符",
+      "installments": "最大分期数",
+      "excludedTypes": "排除的付款类型",
+      "boletoDays": "Boleto 到期天数",
+      "pixMinutes": "Pix 有效期（分钟）",
+      "legalEntity": "法律实体",
+      "taxId": "税号 (CNPJ)",
+      "currency": "币种",
+      "default": "默认账户",
+      "makeDefault": "设为默认",
+      "mixedCart": "混合购物车账户",
+      "makeMixedCart": "设为混合购物车账户",
+      "defaultHint": "接收所有 SKU 无规则、或规则指向已停用账户的订单。",
+      "mixedCartHint": "当购物车混合了不同账户的 SKU 时，接收整笔付款。",
+      "save": "保存更改",
+      "saved": "设置已保存",
+      "types": {
+        "credit_card": "信用卡",
+        "debit_card": "借记卡",
+        "ticket": "Boleto",
+        "bank_transfer": "Pix / 银行转账",
+        "atm": "ATM",
+        "account_money": "Mercado Pago 余额",
+        "prepaid_card": "预付卡"
+      }
+    },
+    "routes": {
+      "title": "按 SKU 划分的收款账户",
+      "description": "每个 SKU 将付款到下方账户。没有规则的 SKU 进入该市场的默认账户；规则指向已停用或无凭证账户时，将回退到默认账户（所属方的份额仍记录在订单中）。混合账户的购物车将付款到混合购物车账户。",
+      "search": "搜索 SKU、产品或账户",
+      "add": "添加规则",
+      "sku": "SKU",
+      "product": "产品",
+      "variant": "变体",
+      "account": "账户",
+      "priority": "优先级",
+      "notes": "备注",
+      "type": "匹配方式",
+      "typeAuto": "SKU（父级或变体）",
+      "typeProduct": "产品 ID",
+      "value": "SKU 或产品 ID",
+      "bulk": "批量导入",
+      "bulkHint": "粘贴 SKU，以换行、逗号或分号分隔",
+      "bulkSubmit": "导入",
+      "inactive": "账户未启用：回退到默认账户",
+      "delete": "删除",
+      "confirmDelete": "移除此规则？",
+      "empty": "暂无 SKU 规则。所有 SKU 都进入默认账户。",
+      "saved": "{count, plural, other {已保存 # 条规则}}",
+      "rejected": "未保存（{count}）：{details}",
+      "reasons": {
+        "unknown_sku": "未知 SKU",
+        "unknown_product": "未知产品",
+        "wrong_type": "匹配类型错误"
+      },
+      "counter": "{count, plural, other {已路由 # 个 SKU}}"
+    },
+    "errors": {
+      "forbidden": "您无权访问支付网关。",
+      "loadFailed": "无法加载支付网关",
+      "saveFailed": "无法保存更改",
+      "healthFailed": "健康检查请求失败",
+      "routeFailed": "无法保存规则",
+      "defaultMustMove": "请先将另一个账户设为默认"
     }
   }
 }

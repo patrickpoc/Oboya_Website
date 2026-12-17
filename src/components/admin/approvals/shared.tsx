@@ -19,6 +19,7 @@ export const MODULE_NAV_KEYS: Partial<Record<CmsModule, string>> = {
   users: "users",
   settings: "settings",
   audit_logs: "auditLogs",
+  payments: "gateways",
   analytics: "analytics",
 };
 

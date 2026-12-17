@@ -2,6 +2,7 @@ import type { EmailPriority, EmailTemplate, OutboxRow } from "./types";
 
 export const TEMPLATE_PRIORITY: Record<EmailTemplate, EmailPriority> = {
   deleted: 1, exported: 1,
+  paymentReceived: 1, paymentPending: 2, paymentFailed: 2,
   rfqReceived: 2, quoted: 2, accepted: 2, invite: 2,
   staff_rfq_received: 2, staff_customer_action: 2,
   message: 3, digest: 3, staff_message: 3,

@@ -5,6 +5,7 @@ import type {
   OrderDetail, OrderEvent, OrderItem, OrderMessage, OrderStatus, OrderSummary, QuoteLine, QuoteVersion, ReorderResult,
 } from "@/lib/account/types";
 import { isOrderStatus, isUuid, normalizeOrderSearch, statusesForFilter, type OrderListFilter } from "@/lib/account/orders.shared";
+import type { PaymentAttemptSummary } from "@/lib/account/payment";
 import { readProducts } from "@/lib/cms/server/products.server";
 import { sortedColorVariants } from "@/lib/shop/color-variants";
 import { clampQuantity, getProductMoq, MAX_QUANTITY } from "@/lib/shop/quantity";
@@ -100,7 +101,7 @@ export function mapMessage(r: Row): OrderMessage {
   };
 }
 
-const ORDER_COLS = "id,reference,status,company_id,country_code,currency,notes,assignee_name,current_quote_version,quote_valid_until,accepted_at,closed_at,created_at,updated_at";
+const ORDER_COLS = "id,payment_status,payment_gateway,total_amount,paid_at,reference,status,company_id,country_code,currency,notes,assignee_name,current_quote_version,quote_valid_until,accepted_at,closed_at,created_at,updated_at";
 
 async function unreadByOrder(db: SupabaseClient, orderIds: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
@@ -141,14 +142,31 @@ export async function loadOrderDetail(idOrReference: string, userId: string): Pr
   if (!order) return null;
   const o = order as Row;
   const id = o.id as string;
-  const [items, versions, events, messages, member] = await Promise.all([
+  const [items, versions, events, messages, member, attempts] = await Promise.all([
     db.from("customer_order_items").select("id,position,sku,name,quantity,unit,unit_price,currency,meta").eq("order_id", id).order("position"),
     db.from("customer_quote_versions").select("id,version,status,currency,lines,total,customer_note,valid_until,document_path,published_by_label,published_at")
       .eq("order_id", id).neq("status", "draft").order("version", { ascending: false }),
     db.from("customer_order_events").select("id,kind,from_status,to_status,actor_type,actor_label,meta,created_at").eq("order_id", id).order("created_at"),
     db.from("customer_order_messages").select("id,author_type,author_label,body,read_by_customer_at,created_at").eq("order_id", id).order("created_at"),
     db.from("company_members").select("role").eq("company_id", o.company_id as string).eq("user_id", userId).eq("status", "active").maybeSingle(),
+    // Column-level grant: members only read the safe subset (no fees, payer or provider ids).
+    db.from("payment_attempts").select("id,attempt_no,status,payment_type,payment_method_id,amount,currency,expires_at,approved_at")
+      .eq("order_id", id).order("attempt_no", { ascending: false }).limit(10),
   ]);
+  const attemptRows = (attempts.data ?? []) as Row[];
+  const payment: OrderDetail["payment"] = str(o.payment_status) && o.payment_status !== "none" || attemptRows.length
+    ? {
+        status: str(o.payment_status) ?? "none",
+        gateway: str(o.payment_gateway),
+        amount: num(o.total_amount) ?? num(attemptRows[0]?.amount),
+        currency: str(o.currency),
+        paidAt: str(o.paid_at),
+        attempts: attemptRows.map((a): PaymentAttemptSummary => ({
+          id: a.id as string, attemptNo: num(a.attempt_no) ?? 0, status: a.status as string, paymentType: str(a.payment_type),
+          paymentMethodId: str(a.payment_method_id), expiresAt: str(a.expires_at), approvedAt: str(a.approved_at),
+        })),
+      }
+    : null;
   const msgs = ((messages.data ?? []) as Row[]).map(mapMessage);
   const unread = msgs.filter((m) => m.authorType === "staff" && !m.readByCustomerAt).length;
   const role = (member.data?.role as string | undefined) ?? null;
@@ -163,6 +181,7 @@ export async function loadOrderDetail(idOrReference: string, userId: string): Pr
     versions: ((versions.data ?? []) as Row[]).map(mapVersion),
     events: ((events.data ?? []) as Row[]).map(mapEvent),
     messages: msgs,
+    payment,
     canAct: role === "owner" || role === "admin" || role === "buyer",
   };
 }

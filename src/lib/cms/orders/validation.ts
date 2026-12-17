@@ -21,6 +21,13 @@ export type OrderListQuery = {
   /** "" | "unassigned" | "me" | staff user id */
   assignee: string;
   country: string;
+  /** "" | rfq | purchase */
+  kind: string;
+  paymentStatus: string;
+  /** Gateway name (mercadopago | stripe). */
+  gateway: string;
+  /** Receiving account id. */
+  account: string;
   from: string;
   to: string;
   sort: OrderSort;
@@ -30,10 +37,15 @@ export type OrderListQuery = {
 };
 
 export const DEFAULT_ORDER_QUERY: OrderListQuery = {
-  q: "", status: "", assignee: "", country: "", from: "", to: "",
+  q: "", status: "", assignee: "", country: "", kind: "", paymentStatus: "", gateway: "", account: "", from: "", to: "",
   sort: "created", dir: "desc", page: 1, limit: DEFAULT_CUSTOMER_PAGE_SIZE,
 };
-export const ORDER_FILTER_KEYS = ["q", "status", "assignee", "country", "from", "to"] as const;
+export const ORDER_FILTER_KEYS = ["q", "status", "assignee", "country", "kind", "paymentStatus", "gateway", "account", "from", "to"] as const;
+
+export const PAYMENT_STATUSES = [
+  "none", "pending", "paid", "failed", "expired", "cancelled", "refunded", "partially_refunded", "charged_back", "in_mediation",
+] as const;
+export const PAYMENT_GATEWAYS = ["mercadopago", "stripe"] as const;
 
 const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
@@ -51,6 +63,10 @@ export function parseOrderListQuery(params: URLSearchParams | Record<string, str
     status: oneOf(get("status"), ["", "open", "action", ...ORDER_STATUSES] as const, ""),
     assignee: assignee === "unassigned" || assignee === "me" || isUuid(assignee) ? assignee : "",
     country: /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : "",
+    kind: oneOf(get("kind"), ["", "rfq", "purchase"] as const, ""),
+    paymentStatus: oneOf(get("paymentStatus"), ["", ...PAYMENT_STATUSES] as const, ""),
+    gateway: oneOf(get("gateway"), ["", ...PAYMENT_GATEWAYS] as const, ""),
+    account: isUuid(get("account") ?? "") ? (get("account") as string) : "",
     from: isIsoDate(from) ? from : "",
     to: isIsoDate(to) ? to : "",
     sort: oneOf(get("sort"), ORDER_SORTS, DEFAULT_ORDER_QUERY.sort),

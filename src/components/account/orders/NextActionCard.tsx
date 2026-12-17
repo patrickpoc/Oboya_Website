@@ -31,6 +31,8 @@ function copyFor(status: OrderStatus): { title: string; body: string; icon: type
     case "revision_requested": return { title: "revisionTitle", body: "revisionBody", icon: Clock, tone: "border-oboya-blue/30 bg-oboya-blue/5" };
     case "accepted": case "in_production": case "shipped": case "delivered":
       return { title: "acceptedTitle", body: "acceptedBody", icon: CheckCircle2, tone: "border-oboya-green/40 bg-oboya-green/5" };
+    case "awaiting_payment": return { title: "awaitingPaymentTitle", body: "awaitingPaymentBody", icon: Clock, tone: "border-oboya-orange/50 bg-oboya-orange/5" };
+    case "paid": return { title: "paidTitle", body: "paidBody", icon: CheckCircle2, tone: "border-oboya-green/40 bg-oboya-green/5" };
     case "expired": return { title: "expiredTitle", body: "expiredBody", icon: AlertTriangle, tone: "border-oboya-yellow-dark/30 bg-oboya-yellow-light/20" };
     default: return { title: "closedTitle", body: "closedBody", icon: CheckCircle2, tone: "border-border/60 bg-white" };
   }

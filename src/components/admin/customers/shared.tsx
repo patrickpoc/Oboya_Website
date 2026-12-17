@@ -113,6 +113,8 @@ export function CustomerStatusPill({ row, size }: { row: Pick<AdminCustomerRow, 
 
 const ORDER_TONE: Record<OrderStatus, PillTone> = {
   submitted: "brand",
+  awaiting_payment: "warning",
+  paid: "success",
   under_review: "info",
   quoted: "highlight",
   revision_requested: "warning",

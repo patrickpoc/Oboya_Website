@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertCircle, ChevronLeft, ChevronRight, ClipboardList, MessageSquare } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, ClipboardList, Download, MessageSquare } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import { Can } from "@/components/admin/permissions/Can";
@@ -11,18 +12,20 @@ import { EmptyState, ErrorState, FilterBar, FilterSelect, SearchInput, TableSkel
 import { OrderStatusPill, apiJson, cardClass, useFormatters } from "@/components/admin/customers/shared";
 import { SavedViewsBar, type BuiltinView } from "@/components/admin/saved-views/SavedViewsBar";
 import { Button } from "@/components/ui/button";
+import { formatShopPrice } from "@/lib/shop/format-price";
+import { downloadExport } from "./download";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdmin } from "@/contexts/AdminContext";
 import { ORDER_STATUSES } from "@/lib/account/types";
 import type { AdminOrderRow } from "@/lib/cms/orders/types";
 import {
-  DEFAULT_ORDER_QUERY, parseOrderListQuery, pickOrderFilters, type OrderListQuery,
+  DEFAULT_ORDER_QUERY, PAYMENT_GATEWAYS, PAYMENT_STATUSES, parseOrderListQuery, pickOrderFilters, type OrderListQuery,
 } from "@/lib/cms/orders/validation";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 
 const URL_DEFAULTS = {
-  q: "", status: "", assignee: "", country: "", from: "", to: "",
+  q: "", status: "", assignee: "", country: "", kind: "", paymentStatus: "", gateway: "", account: "", from: "", to: "",
   sort: DEFAULT_ORDER_QUERY.sort as string, dir: DEFAULT_ORDER_QUERY.dir as string, page: "1",
 };
 const BUILTIN: { id: string; filters: Record<string, string> }[] = [
@@ -31,6 +34,8 @@ const BUILTIN: { id: string; filters: Record<string, string> }[] = [
   { id: "mine", filters: { assignee: "me" } },
   { id: "open", filters: { status: "open" } },
   { id: "quoted", filters: { status: "quoted" } },
+  { id: "paid", filters: { kind: "purchase", paymentStatus: "paid" } },
+  { id: "awaitingPayment", filters: { kind: "purchase", status: "awaiting_payment" } },
 ];
 const sameFilters = (a: Record<string, unknown>, b: Partial<OrderListQuery>) =>
   JSON.stringify(pickOrderFilters(a as Partial<OrderListQuery>)) === JSON.stringify(pickOrderFilters(b));
@@ -51,6 +56,10 @@ export function OrdersList() {
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [search, setSearch] = useState(query.q);
+  const [accounts, setAccounts] = useState<{ id: string; slug: string; label: string }[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+  const [sensitive, setSensitive] = useState(false);
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
   const [selectedView, setSelectedView] = useState<{ id: string; filters: Record<string, unknown> } | null>(null);
 
@@ -80,8 +89,8 @@ export function OrdersList() {
     const controller = new AbortController();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on query change; loading flag is set before awaiting the API
     setLoading(true);
-    apiJson<{ items: AdminOrderRow[]; total: number }>(`/api/cms/orders?${qs}`, { signal: controller.signal })
-      .then((d) => { setRows(d.items); setTotal(d.total); setError(null); })
+    apiJson<{ items: AdminOrderRow[]; total: number; accounts: { id: string; slug: string; label: string }[] }>(`/api/cms/orders?${qs}`, { signal: controller.signal })
+      .then((d) => { setRows(d.items); setTotal(d.total); setAccounts(d.accounts ?? []); setSelected(new Set()); setError(null); })
       .catch((err: unknown) => {
         if ((err as { name?: string }).name === "AbortError") return;
         setError(err instanceof Error ? err.message : t("loadFailed"));
@@ -110,7 +119,22 @@ export function OrdersList() {
   };
 
   const countries = useMemo(() => WORLD_COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })), []);
-  const hasFilters = Boolean(query.q || query.status || query.assignee || query.country || query.from || query.to);
+  const hasFilters = Boolean(query.q || query.status || query.assignee || query.country || query.kind || query.paymentStatus || query.gateway || query.account || query.from || query.to);
+  const showPayment = rows.some((r) => r.kind === "purchase");
+  const tPay = useTranslations("admin.orders.paymentStatus_");
+  const toggle = (id: string) => setSelected((prev) => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next; });
+  const runExport = async (format: "csv" | "xlsx" | "json") => {
+    setExporting(true);
+    try {
+      const scope = selected.size > 0 ? `ids=${[...selected].join(",")}` : qs;
+      await downloadExport(`/api/cms/orders/export?format=${format}${sensitive ? "&sensitive=1" : ""}${scope ? `&${scope}` : ""}`);
+      toast.success(t("export.done"));
+    } catch (err) {
+      toast.error(err instanceof Error ? `${t("export.failed")}: ${err.message}` : t("export.failed"));
+    } finally {
+      setExporting(false);
+    }
+  };
   const lastPage = Math.max(1, Math.ceil(total / query.limit));
   const from = total === 0 ? 0 : (query.page - 1) * query.limit + 1;
   const to = Math.min(total, query.page * query.limit);
@@ -133,7 +157,27 @@ export function OrdersList() {
 
   return (
     <Can module="customers" action="view" fallback={<AccessDenied />}>
-      <AdminPageHeader title={t("title")} description={t("description")} />
+      <AdminPageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <Can module="payments" action="edit">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("export.button")}>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <Download className="size-3.5" /> {selected.size > 0 ? t("export.selected", { count: selected.size }) : t("export.filtered")}
+              </span>
+              <label className="flex items-center gap-1 text-xs text-muted-foreground">
+                <input type="checkbox" checked={sensitive} onChange={(e) => setSensitive(e.target.checked)} /> {t("export.sensitive")}
+              </label>
+              {(["csv", "xlsx", "json"] as const).map((f) => (
+                <Button key={f} variant="outline" size="sm" disabled={exporting} className="h-8 rounded-full text-xs uppercase" onClick={() => void runExport(f)}>
+                  {t(`export.${f}`)}
+                </Button>
+              ))}
+            </div>
+          </Can>
+        }
+      />
       <div className="space-y-3">
         <SavedViewsBar
           scope="orders"
@@ -165,6 +209,30 @@ export function OrdersList() {
                 { value: "unassigned", label: t("filters.unassigned") },
                 ...staff.map((u) => ({ value: u.id, label: u.name })),
               ]}
+            />
+            <FilterSelect
+              label={t("filters.kind")}
+              value={query.kind}
+              onChange={(kind) => setFilters({ kind, page: "1" })}
+              options={[{ value: "rfq", label: t("filters.kindRfq") }, { value: "purchase", label: t("filters.kindPaid") }]}
+            />
+            <FilterSelect
+              label={t("filters.paymentStatus")}
+              value={query.paymentStatus}
+              onChange={(paymentStatus) => setFilters({ paymentStatus, page: "1" })}
+              options={PAYMENT_STATUSES.map((p) => ({ value: p, label: tPay(p) }))}
+            />
+            <FilterSelect
+              label={t("filters.gateway")}
+              value={query.gateway}
+              onChange={(gateway) => setFilters({ gateway, page: "1" })}
+              options={PAYMENT_GATEWAYS.map((g) => ({ value: g, label: t(`gateways.${g}`) }))}
+            />
+            <FilterSelect
+              label={t("filters.account")}
+              value={query.account}
+              onChange={(account) => setFilters({ account, page: "1" })}
+              options={accounts.map((a) => ({ value: a.id, label: a.label }))}
             />
             <FilterSelect label={t("filters.country")} value={query.country} onChange={(country) => setFilters({ country, page: "1" })} options={countries} />
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -215,14 +283,21 @@ export function OrdersList() {
               <Table className="text-sm">
                 <TableHeader className="bg-oboya-soft-white/60">
                   <TableRow>
+                    <TableHead className="w-8"><span className="sr-only">{t("export.select")}</span></TableHead>
                     {(["reference", "company", "status", "assignee", "validity", "updated"] as const).map((c) => (
                       <TableHead key={c} className="text-[11px] uppercase tracking-wide">{t(`columns.${c}`)}</TableHead>
                     ))}
+                    {showPayment ? (["total", "payment", "gateway"] as const).map((c) => (
+                      <TableHead key={c} className="text-[11px] uppercase tracking-wide">{t(`columns.${c}`)}</TableHead>
+                    )) : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((row) => (
                     <TableRow key={row.id} className="hover:bg-oboya-soft-white/50">
+                      <TableCell className="py-2">
+                        <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} aria-label={t("export.select")} className="size-4 accent-[var(--oboya-blue)]" />
+                      </TableCell>
                       <TableCell className="py-2">
                         <Link href={`/admin/orders/${row.id}`} className="font-mono text-xs font-medium text-oboya-blue-dark hover:text-oboya-blue-light hover:underline">
                           {row.reference}
@@ -246,6 +321,19 @@ export function OrdersList() {
                         {row.quoteValidUntil ? `v${row.currentQuoteVersion} · ${date(row.quoteValidUntil)}` : <span className="text-muted-foreground">—</span>}
                       </TableCell>
                       <TableCell className="py-2 text-xs text-muted-foreground">{relative(row.updatedAt)}</TableCell>
+                      {showPayment ? (
+                        <>
+                          <TableCell className="py-2 text-xs tabular-nums">
+                            {row.totalAmount === null ? <span className="text-muted-foreground">—</span> : formatShopPrice(row.totalAmount, row.currency)}
+                          </TableCell>
+                          <TableCell className="py-2 text-xs">
+                            {row.kind === "purchase" ? tPay(row.paymentStatus as "none") : <span className="text-muted-foreground">—</span>}
+                          </TableCell>
+                          <TableCell className="py-2 text-xs">
+                            {row.gateway ? <>{t(`gateways.${row.gateway as "mercadopago"}`)}<p className="text-muted-foreground">{row.accountLabel}</p></> : <span className="text-muted-foreground">—</span>}
+                          </TableCell>
+                        </>
+                      ) : null}
                     </TableRow>
                   ))}
                 </TableBody>

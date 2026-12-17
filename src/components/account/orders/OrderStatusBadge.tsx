@@ -1,5 +1,5 @@
 import {
-  AlertCircle, CheckCircle2, CircleDashed, Clock, FileText, PackageCheck, RefreshCw, Truck, XCircle, Factory, Archive,
+  AlertCircle, CheckCircle2, CircleDashed, Clock, FileText, PackageCheck, RefreshCw, Truck, XCircle, Factory, Archive, Wallet, BadgeCheck,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentType } from "react";
@@ -18,6 +18,8 @@ const STYLE: Record<OrderStatus, { icon: ComponentType<{ className?: string }>; 
   in_production: { icon: Factory, className: "bg-oboya-green/15 text-oboya-green" },
   shipped: { icon: Truck, className: "bg-oboya-green/15 text-oboya-green" },
   delivered: { icon: PackageCheck, className: "bg-oboya-green/15 text-oboya-green" },
+  awaiting_payment: { icon: Wallet, className: "bg-oboya-orange/15 text-oboya-orange" },
+  paid: { icon: BadgeCheck, className: "bg-oboya-green/15 text-oboya-green" },
   closed: { icon: Archive, className: "bg-oboya-blue-dark/10 text-oboya-blue-dark" },
 };
 

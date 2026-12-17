@@ -17,7 +17,7 @@ describe("orders.shared", () => {
   });
   it("maps list filters to status sets", () => {
     expect(statusesForFilter("all")).toBeNull();
-    expect(statusesForFilter("action")).toEqual(["quoted"]);
+    expect(statusesForFilter("action")).toEqual(["quoted", "awaiting_payment"]);
     expect(statusesForFilter("open")).toContain("submitted");
     expect(statusesForFilter("closed")).toContain("expired");
     expect(isOrderListFilter("open")).toBe(true);

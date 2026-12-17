@@ -114,5 +114,79 @@
     "unmatched": "{count, plural, other {未找到 # 个 SKU:}}",
     "add": "添加到报价清单",
     "added": "已添加到您的报价清单。"
+  },
+  "pay": {
+    "payNow": "立即付款",
+    "testBadge": "测试模式",
+    "testTitle": "商店处于测试期",
+    "testBody": "商店处于测试期:本次购买不会被处理或扣款,也不会提交订单。如需真实购买,请提交询价或联系销售团队。",
+    "testCancel": "取消",
+    "testContinue": "仍然继续(测试)",
+    "redirecting": "正在跳转到安全付款页面…",
+    "orRequestQuote": "或者改为申请报价，无需付款。",
+    "freightNote": "运费将在下单后与您协商。",
+    "installments": "银行卡：最多 12 期分期（利息由买家承担）。",
+    "methods": "可使用信用卡、Pix 或 Boleto 付款。",
+    "securedBy": "付款将在 Mercado Pago 的安全页面处理。",
+    "signInHint": "请登录后在线付款。",
+    "unavailable": {
+      "quote_in_cart": "无法付款：购物车中包含仅限询价的产品",
+      "sample_in_cart": "无法付款：购物车中包含样品",
+      "unpriced_line": "无法付款：购物车中有产品未标价",
+      "market_not_supported": "您所在的国家/地区暂不支持在线付款",
+      "currency_mismatch": "所选币种暂不支持付款",
+      "mixed_accounts": "此产品组合暂不支持付款",
+      "disabled": "在线付款目前不可用"
+    },
+    "errors": {
+      "generic": "无法发起付款，请重试。",
+      "gateway": "支付服务商目前不可用。您的订单已保存，可稍后在订单页面重试。",
+      "stock": "其中一件产品已无法满足所需数量。",
+      "rate": "尝试次数过多，请等待几分钟后重试。",
+      "profile": "请完善您的账户资料以进行在线付款。",
+      "inProgress": "您的付款正在准备中，请稍后重试。",
+      "tooManyAttempts": "此订单有过多未完成的付款尝试。请完成或等待其过期后再试。",
+      "alreadyPaid": "此订单已付款。"
+    }
+  },
+  "return": {
+    "metaTitle": "付款状态",
+    "title": "付款状态",
+    "reference": "订单 {reference}",
+    "total": "合计 {total}",
+    "processing": "正在确认您的付款…",
+    "processingSlow": "耗时比预期更长。付款一经确认，我们会立即发邮件通知您。",
+    "signIn": "请登录以查看付款状态。",
+    "notFound": "未找到此付款。",
+    "approved": {
+      "title": "付款已批准",
+      "body": "谢谢！您的付款已确认，订单正在处理中。运费将在下单后与您协商。",
+      "cta": "查看订单"
+    },
+    "pending": {
+      "title": "等待您的付款",
+      "body": "在付款确认之前，您的订单将为您保留。付款到账后我们会发邮件通知您。",
+      "pix": "请在 Pix 过期前完成支付。付款确认后，本页面会自动更新。",
+      "boleto": "请通过银行或应用支付 Boleto。确认最长可能需要 3 个工作日。本页面会自动更新。",
+      "cta": "打开付款说明"
+    },
+    "failed": {
+      "title": "付款未完成",
+      "body": "付款被拒绝，您未被扣款。您可以换一种付款方式重试。",
+      "retry": "重试"
+    },
+    "expired": {
+      "title": "付款已过期",
+      "body": "付款时限已过。您的订单已保存，可以再次尝试。",
+      "retry": "重试"
+    },
+    "refunded": {
+      "title": "付款已退款",
+      "body": "此付款已退款或正在审核中。如有疑问，请联系我们。",
+      "cta": "查看订单"
+    },
+    "retryFailed": "无法重新发起付款，请重试。",
+    "orders": "我的订单",
+    "continue": "继续付款"
   }
 }

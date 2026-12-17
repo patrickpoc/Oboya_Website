@@ -80,5 +80,20 @@
     "subject": "New customer message on {reference}",
     "intro": "A customer sent a new message on request {reference}.",
     "cta": "Open in Admin"
+  },
+  "paymentPending": {
+    "subject": "Payment pending for order {reference}",
+    "intro": "Your order {reference} is waiting for payment confirmation. For Pix or boleto, complete the payment before it expires. We will email you as soon as it is confirmed.",
+    "cta": "View order"
+  },
+  "paymentReceived": {
+    "subject": "Payment received for order {reference}",
+    "intro": "We received your payment for order {reference}. Thank you! Shipping is arranged with you after the order.",
+    "cta": "View order"
+  },
+  "paymentFailed": {
+    "subject": "Payment not completed for order {reference}",
+    "intro": "The payment for order {reference} was not completed. You can try again from your order page.",
+    "cta": "Try again"
   }
 }

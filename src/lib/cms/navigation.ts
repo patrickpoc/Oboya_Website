@@ -233,6 +233,7 @@ export const adminNavigation: AdminNavItem[] = [
       { labelKey: "socialNetworks", label: "Social Networks", href: "/admin/settings/social" },
       { labelKey: "privacySettings", label: "Privacy", href: "/admin/settings/privacy" },
       { labelKey: "integrations", label: "Integrations", href: "/admin/settings/integrations" },
+      { labelKey: "gateways", label: "Gateways", href: "/admin/settings/gateways", module: "payments" },
       { labelKey: "emailTemplates", label: "Email Templates", href: "/admin/settings/email-templates" },
       { labelKey: "emailOutbox", label: "Email outbox", href: "/admin/settings/email-outbox" },
       { labelKey: "analytics", label: "Analytics", href: "/admin/settings/analytics" },
