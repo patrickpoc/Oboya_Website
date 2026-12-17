@@ -4965,6 +4965,7 @@
       "saveFailed": "Could not save changes",
       "healthFailed": "Health check request failed",
       "routeFailed": "Could not save the rule",
+      "deleteFailed": "Could not delete the rule",
       "defaultMustMove": "Make another account the default first"
     }
   }

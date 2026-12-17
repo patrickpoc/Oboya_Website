@@ -24,7 +24,7 @@ export function paymentsRoute(
     const auth = await cmsGuard("payments", action);
     if ("response" in auth) return auth.response;
     if (request.method !== "GET" && !isSameOrigin(request)) return json({ error: "Forbidden" }, { status: 403 });
-    const params = ctx ? await ctx.params : {};
+    const params: Record<string, string> = (ctx ? await ctx.params : null) ?? {};
     if (Object.values(params).some((v) => !isUuid(v))) return json({ error: "Not found" }, { status: 404 });
     if (!isServiceRoleConfigured()) return json({ error: "Service unavailable" }, { status: 503 });
     try {
@@ -40,7 +40,11 @@ export function paymentsRoute(
 /** Export downloads: no cross-site navigation / fetch (Sec-Fetch-Site same-origin or none) and 20 exports per user per 10 minutes. */
 export async function exportGuard(request: Request, user: CmsUser): Promise<Response | null> {
   const site = request.headers.get("sec-fetch-site");
-  if (site !== "same-origin" && site !== "none") return json({ error: "Forbidden" }, { status: 403 });
+  const origin = request.headers.get("origin") ?? request.headers.get("referer");
+  let sameOrigin = false;
+  try { sameOrigin = !!origin && new URL(origin).origin === new URL(request.url).origin; } catch { /* malformed */ }
+  const ok = site ? site === "same-origin" || site === "none" : sameOrigin;
+  if (!ok) return json({ error: "Forbidden" }, { status: 403 });
   if (await authRateLimited("orders-export", user.id, 20, 10 * 60_000)) return json({ error: "Too many exports, try again later" }, { status: 429 });
   return null;
 }

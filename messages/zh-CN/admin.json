@@ -4965,7 +4965,8 @@
       "saveFailed": "无法保存更改",
       "healthFailed": "健康检查请求失败",
       "routeFailed": "无法保存规则",
-      "defaultMustMove": "请先将另一个账户设为默认"
+      "defaultMustMove": "请先将另一个账户设为默认",
+      "deleteFailed": "无法删除该规则"
     }
   }
 }

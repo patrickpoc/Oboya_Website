@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { Can } from "@/components/admin/permissions/Can";
+import { usePermission } from "@/contexts/AdminContext";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import { GatewayAccountCard } from "./GatewayAccountCard";
 import { SkuRoutesTable } from "./SkuRoutesTable";
@@ -12,6 +13,7 @@ import type { GatewayAccount, SkuRoute } from "./types";
 
 export function GatewaysPage() {
   const t = useTranslations("admin.payments");
+  const canView = usePermission("payments", "view");
   const [accounts, setAccounts] = useState<GatewayAccount[]>([]);
   const [routes, setRoutes] = useState<SkuRoute[]>([]);
 
@@ -19,6 +21,7 @@ export function GatewaysPage() {
   const load = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
+    if (!canView) return;
     Promise.all([
       fetch("/api/cms/payments/gateways", { cache: "no-store" }),
       fetch("/api/cms/payments/routes", { cache: "no-store" }),
@@ -29,7 +32,7 @@ export function GatewaysPage() {
         setRoutes(((await r.json()) as { routes: SkuRoute[] }).routes);
       })
       .catch(() => toast.error(t("errors.loadFailed")));
-  }, [tick, t]);
+  }, [tick, t, canView]);
 
   const groups = (["mercadopago", "stripe"] as const)
     .map((gateway) => ({ gateway, items: accounts.filter((a) => a.gateway === gateway) }))

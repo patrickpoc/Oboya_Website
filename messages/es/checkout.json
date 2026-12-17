@@ -187,6 +187,9 @@
     },
     "retryFailed": "No pudimos reiniciar el pago. Inténtelo de nuevo.",
     "orders": "Mis pedidos",
-    "continue": "Continuar con el pago"
+    "continue": "Continuar con el pago",
+    "forbidden": "Este pago pertenece a otra cuenta. Inicie sesión con la cuenta que realizó el pedido.",
+    "loadError": "No pudimos cargar el estado de su pago. Revise su conexión e inténtelo de nuevo.",
+    "reload": "Intentar de nuevo"
   }
 }

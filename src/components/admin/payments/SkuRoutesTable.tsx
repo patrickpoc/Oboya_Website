@@ -48,7 +48,7 @@ export function SkuRoutesTable({ accounts, routes, onChanged }: { accounts: Gate
   const remove = async (id: string) => {
     if (!window.confirm(t("confirmDelete"))) return;
     const res = await sendJson(`/api/cms/payments/routes/${id}`, "DELETE");
-    if (!res.ok) toast.error(t("delete"));
+    if (!res.ok) toast.error(tErr("deleteFailed"));
     await onChanged();
   };
 

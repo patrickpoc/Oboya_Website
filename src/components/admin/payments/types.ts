@@ -15,9 +15,13 @@ export type SkuRoute = {
 };
 
 export async function sendJson(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, {
-    method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  return { ok: res.ok, status: res.status, data };
+  try {
+    const res = await fetch(url, {
+      method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 0, data: { error: "network" } as Record<string, unknown> };
+  }
 }

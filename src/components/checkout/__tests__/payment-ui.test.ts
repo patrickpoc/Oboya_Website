@@ -73,3 +73,20 @@ describe("idempotency key lifecycle", () => {
     expect(errorKey(429, undefined)).toBe("rate");
   });
 });
+
+import { classifyPayResponse } from "@/components/checkout/payment-ui";
+
+describe("classifyPayResponse", () => {
+  it("redirects only to https urls", () => {
+    expect(classifyPayResponse(200, { redirectUrl: "https://www.mercadopago.com.br/x" })).toEqual({ kind: "redirect", url: "https://www.mercadopago.com.br/x" });
+    expect(classifyPayResponse(200, { redirectUrl: "https://evil.test/x" }).kind).toBe("error");
+    expect(classifyPayResponse(200, { redirectUrl: "http://www.mercadopago.com.br/x" }).kind).toBe("error");
+  });
+  it("maps 409 test_confirmation_required to the confirm step", () => {
+    expect(classifyPayResponse(409, { error: "test_confirmation_required" })).toEqual({ kind: "testConfirm" });
+  });
+  it("maps errors and key retention", () => {
+    expect(classifyPayResponse(409, { error: "insufficient_stock" })).toEqual({ kind: "error", key: "stock", keepKey: false });
+    expect(classifyPayResponse(429, {})).toEqual({ kind: "error", key: "rate", keepKey: true });
+  });
+});

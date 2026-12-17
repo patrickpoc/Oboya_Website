@@ -187,6 +187,9 @@
     },
     "continue": "Continue payment",
     "retryFailed": "We could not restart the payment. Please try again.",
-    "orders": "My orders"
+    "orders": "My orders",
+    "forbidden": "This payment belongs to another account. Sign in with the account that placed the order.",
+    "loadError": "We could not load your payment status. Check your connection and try again.",
+    "reload": "Try again"
   }
 }

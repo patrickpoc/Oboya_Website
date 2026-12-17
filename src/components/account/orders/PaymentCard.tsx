@@ -1,11 +1,11 @@
 "use client";
 
 import { CreditCard, Loader2 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAccountFormat } from "@/components/account/use-account-format";
-import { errorKey, keepKeyAfterFailure, resolveIntentKey, type IntentKey, type PayErrorKey } from "@/components/checkout/payment-ui";
+import { PaymentTestDialog } from "@/components/checkout/PaymentTestDialog";
+import { useRetryPayment } from "@/components/checkout/useRetryPayment";
 import { Button } from "@/components/ui/button";
 import { latestAttempt, methodKind, paymentAction, paymentReference } from "@/lib/account/payment";
 import type { OrderDetail } from "@/lib/account/types";
@@ -18,12 +18,9 @@ const KNOWN_STATES = ["none", "pending", "paid", "failed", "expired", "cancelled
  */
 export function PaymentCard({ order }: { order: OrderDetail }) {
   const t = useTranslations("account.order.payment");
-  const locale = useLocale();
   const { date, money } = useAccountFormat();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<PayErrorKey | null>(null);
-  const keyRef = useRef<IntentKey>(null);
   const payment = order.payment;
+  const { busy, error, testOpen, closeTest, retry, confirm } = useRetryPayment(order.id, payment?.currency ?? order.currency);
   if (!payment) return null;
 
   const last = latestAttempt(payment.attempts);
@@ -31,33 +28,6 @@ export function PaymentCard({ order }: { order: OrderDetail }) {
   const action = paymentAction(order.status, payment.attempts);
   const state = KNOWN_STATES.includes(payment.status) ? payment.status : "none";
   const currency = payment.currency ?? order.currency;
-
-  async function retry() {
-    if (!currency || busy) return;
-    setBusy(true);
-    // One key per order retry intent; kept across double clicks and transient errors, dropped after a definitive failure.
-    const intent = resolveIntentKey(keyRef.current, `${order.id}|${currency}`);
-    keyRef.current = intent;
-    setError(null);
-    try {
-      const res = await fetch("/api/shop/payments/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": intent.key },
-        credentials: "same-origin",
-        body: JSON.stringify({ orderId: order.id, currency, locale }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { redirectUrl?: string; error?: string };
-      if (res.ok && typeof data.redirectUrl === "string" && data.redirectUrl.startsWith("https://")) {
-        window.location.assign(data.redirectUrl);
-        return;
-      }
-      if (!keepKeyAfterFailure(res.status, data.error)) keyRef.current = null;
-      setError(errorKey(res.status, data.error));
-    } catch {
-      setError("generic");
-    }
-    setBusy(false);
-  }
 
   const rows: [string, string][] = [
     [t("status"), t(`states.${state}`)],
@@ -85,7 +55,7 @@ export function PaymentCard({ order }: { order: OrderDetail }) {
         <div className="mt-4 space-y-2">
           <p className="text-sm text-oboya-blue-dark/80">{action.kind === "retry" ? t("retryHint") : t("pendingHint")}</p>
           {action.kind === "retry" ? (
-            <Button type="button" onClick={retry} disabled={busy} className="h-11 w-full rounded-full bg-oboya-green px-5 text-oboya-blue-dark hover:bg-oboya-green-light sm:w-auto">
+            <Button type="button" onClick={() => void retry()} disabled={busy} className="h-11 w-full rounded-full bg-oboya-green px-5 text-oboya-blue-dark hover:bg-oboya-green-light sm:w-auto">
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {busy ? t("working") : last ? t("retry") : t("payNow")}
             </Button>
@@ -100,6 +70,7 @@ export function PaymentCard({ order }: { order: OrderDetail }) {
           <p role="alert" className="text-sm text-oboya-orange empty:hidden">{error ? t(`errors.${error}`) : null}</p>
         </div>
       ) : null}
+      <PaymentTestDialog open={testOpen} onCancel={closeTest} onConfirm={() => void confirm()} />
     </section>
   );
 }

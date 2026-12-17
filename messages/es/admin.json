@@ -4965,7 +4965,8 @@
       "saveFailed": "No se pudieron guardar los cambios",
       "healthFailed": "Falló la solicitud de verificación de estado",
       "routeFailed": "No se pudo guardar la regla",
-      "defaultMustMove": "Primero establezca otra cuenta como predeterminada"
+      "defaultMustMove": "Primero establezca otra cuenta como predeterminada",
+      "deleteFailed": "No se pudo eliminar la regla"
     }
   }
 }
