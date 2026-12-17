@@ -76,4 +76,10 @@ describe("solutions page copy upgrades", () => {
     const kept = normalizeSolutionsPageSettings({ cta: { description: en("My own text.") } });
     expect(kept.cta.description.en).toBe("My own text.");
   });
+
+  it("normalizes the hero image (trimmed, empty by default)", () => {
+    expect(normalizeSolutionsPageSettings({}).hero.image).toBe("");
+    expect(normalizeSolutionsPageSettings({ hero: { image: 5 } }).hero.image).toBe("");
+    expect(normalizeSolutionsPageSettings({ hero: { image: "  /uploads/h.jpg " } }).hero.image).toBe("/uploads/h.jpg");
+  });
 });

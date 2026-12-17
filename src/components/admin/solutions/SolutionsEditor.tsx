@@ -371,6 +371,15 @@ export function SolutionsEditor({
                   value={settings.hero.body}
                   onChange={(body) => onChange({ ...settings, hero: { ...settings.hero, body } })}
                 />
+                <div className="space-y-1">
+                  <ImageField
+                    label={t("related.heroImage")}
+                    value={settings.hero.image}
+                    onChange={(image) => onChange({ ...settings, hero: { ...settings.hero, image } })}
+                    optional
+                  />
+                  <p className="text-xs text-muted-foreground">{t("related.heroImageHint")}</p>
+                </div>
               </>
             ) : null}
 

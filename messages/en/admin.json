@@ -3608,6 +3608,8 @@
           "machinery-automation": "Machinery & Automation"
         },
         "ctaImage": "Background image",
+        "heroImage": "Hero image",
+        "heroImageHint": "Leave empty to use the default image.",
         "caseStudies": "Featured case studies",
         "insights": "Related insights (blog & news)",
         "insightsHint": "Up to {max}. Your picks come first; free slots auto-fill with the newest published posts tagged with this crop.",

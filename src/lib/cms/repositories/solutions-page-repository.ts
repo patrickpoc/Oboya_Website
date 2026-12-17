@@ -88,6 +88,8 @@ export interface SolutionsPageSettings {
   hero: {
     headline: LocalizedString;
     body: LocalizedString;
+    /** Background image of the /solutions hero; empty = built-in default. */
+    image: string;
   };
   crops: SolutionsPageCrop[];
   banners: SolutionsPageBanner[];
@@ -366,6 +368,7 @@ function defaultBanners(): SolutionsPageBanner[] {
 export function createDefaultSolutionsPageSettings(): SolutionsPageSettings {
   return {
     hero: {
+      image: "",
       headline: L(
         "Solutions for Every Stage of Horticulture",
         "Soluções para cada etapa da horticultura",
@@ -670,6 +673,7 @@ const banners =
 
   return {
     hero: {
+      image: typeof hero.image === "string" ? hero.image.trim().slice(0, 2000) : "",
       headline: normalizeLocalized(hero.headline, defaults.hero.headline),
       // Older defaults (single line; "different operational realities" without "and") get the current one.
       body:
