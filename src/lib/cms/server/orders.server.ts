@@ -15,6 +15,7 @@ import { notifyQuoted, notifyStatus } from "@/lib/cms/server/order-notify.server
 import { readMarketplaceShopConfig } from "@/lib/cms/server/marketplace-config.server";
 import { listCmsUsersDurable } from "@/lib/cms/server/users.server";
 import type { CmsUser } from "@/lib/cms/types";
+import { getOrderPayment } from "@/lib/cms/orders/payments.server";
 import { scheduleOrderStatusSync } from "@/lib/crm/order-status.server";
 import { createServiceClient } from "@/lib/supabase/admin";
 
@@ -33,9 +34,12 @@ function fail(error: { message: string } | null): void {
 }
 
 const LIST_COLUMNS =
-  "id, reference, status, company_id, country_code, currency, assignee_id, assignee_name, needs_staff_action, quote_valid_until, current_quote_version, created_at, updated_at, company:customer_companies(legal_name, trade_name)";
+  "id, reference, status, kind, payment_status, total_amount, company_id, country_code, currency, assignee_id, assignee_name, needs_staff_action, quote_valid_until, current_quote_version, created_at, updated_at, company:customer_companies(legal_name, trade_name)";
 
-function toRow(r: Row, itemCount: number, unread: number): AdminOrderRow {
+type PaymentBrief = { gateway: string | null; accountSlug: string | null; accountLabel: string | null };
+const NO_PAYMENT: PaymentBrief = { gateway: null, accountSlug: null, accountLabel: null };
+
+function toRow(r: Row, itemCount: number, unread: number, pay: PaymentBrief = NO_PAYMENT): AdminOrderRow {
   const company = (r.company ?? {}) as { legal_name?: string; trade_name?: string | null };
   return {
     id: r.id as string,
@@ -45,6 +49,10 @@ function toRow(r: Row, itemCount: number, unread: number): AdminOrderRow {
     companyName: company.trade_name || company.legal_name || "—",
     countryCode: r.country_code as string,
     currency: str(r.currency),
+    kind: r.kind === "purchase" ? "purchase" : "rfq",
+    paymentStatus: str(r.payment_status) ?? "none",
+    totalAmount: num(r.total_amount),
+    ...pay,
     itemCount,
     assigneeId: str(r.assignee_id),
     assigneeName: str(r.assignee_name),
@@ -57,17 +65,27 @@ function toRow(r: Row, itemCount: number, unread: number): AdminOrderRow {
   };
 }
 
-export async function listAdminOrders(query: OrderListQuery, actor: Actor): Promise<{ items: AdminOrderRow[]; total: number }> {
-  let companyIds: string[] = [];
+/** Order ids that have an attempt on the given gateway / receiving account (null = no payment filter). */
+async function paymentFilterIds(query: OrderListQuery): Promise<string[] | null> {
+  if (!query.gateway && !query.account) return null;
+  let b = db().from("payment_attempts").select("order_id");
+  if (query.gateway) b = b.eq("gateway", query.gateway);
+  if (query.account) b = b.eq("account_id", query.account);
+  const { data, error } = await b.limit(5000);
+  fail(error);
+  return [...new Set(((data ?? []) as { order_id: string }[]).map((r) => r.order_id))];
+}
+
+/** Applies every list filter (shared by the list and the filtered export). Null = nothing can match. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- PostgREST builder chaining (select shape varies per caller)
+async function applyOrderFilters(builder: any, query: OrderListQuery, actor: Actor): Promise<any | null> {
+  let b = builder;
   if (query.q) {
     const like = `%${escapeIlike(query.q)}%`;
     const { data, error } = await db().from("customer_companies").select("id")
       .or(`legal_name.ilike.${like},trade_name.ilike.${like}`).limit(200);
     fail(error);
-    companyIds = ((data ?? []) as { id: string }[]).map((c) => c.id);
-  }
-  let b = db().from("customer_orders").select(LIST_COLUMNS, { count: "exact" });
-  if (query.q) {
+    const companyIds = ((data ?? []) as { id: string }[]).map((c) => c.id);
     const clauses = [`reference.ilike.%${escapeIlike(query.q)}%`];
     if (companyIds.length > 0) clauses.push(`company_id.in.(${companyIds.join(",")})`);
     b = b.or(clauses.join(","));
@@ -79,10 +97,38 @@ export async function listAdminOrders(query: OrderListQuery, actor: Actor): Prom
   else if (query.assignee === "me") b = b.eq("assignee_id", actor.id);
   else if (query.assignee) b = b.eq("assignee_id", query.assignee);
   if (query.country) b = b.eq("country_code", query.country);
+  if (query.kind) b = b.eq("kind", query.kind);
+  if (query.paymentStatus) b = b.eq("payment_status", query.paymentStatus);
+  const paid = await paymentFilterIds(query);
+  if (paid) {
+    if (paid.length === 0) return null;
+    b = b.in("id", paid);
+  }
   if (query.from) b = b.gte("created_at", `${query.from}T00:00:00.000Z`);
   if (query.to) b = b.lt("created_at", nextDay(query.to));
+  return b;
+}
+
+/** Ids matching the list filters, newest first (capped); feeds the filtered export. */
+export async function listFilteredOrderIds(query: OrderListQuery, actor: Actor, max: number): Promise<{ ids: string[]; truncated: boolean }> {
+  const b = await applyOrderFilters(db().from("customer_orders").select("id"), query, actor);
+  if (!b) return { ids: [], truncated: false };
+  const { data, error } = await b.order("created_at", { ascending: false }).limit(max + 1);
+  fail(error);
+  const ids = ((data ?? []) as unknown as { id: string }[]).map((r) => r.id);
+  return { ids: ids.slice(0, max), truncated: ids.length > max };
+}
+
+export async function listPaymentAccountOptions(): Promise<{ id: string; slug: string; label: string }[]> {
+  const { data } = await db().from("payment_gateway_accounts").select("id, slug, legal_entity_name").order("slug");
+  return ((data ?? []) as Row[]).map((a) => ({ id: a.id as string, slug: a.slug as string, label: (str(a.legal_entity_name) ?? (a.slug as string)) }));
+}
+
+export async function listAdminOrders(query: OrderListQuery, actor: Actor): Promise<{ items: AdminOrderRow[]; total: number }> {
+  const filtered = await applyOrderFilters(db().from("customer_orders").select(LIST_COLUMNS, { count: "exact" }), query, actor);
+  if (!filtered) return { items: [], total: 0 };
   const from = (query.page - 1) * query.limit;
-  const { data, error, count } = await b
+  const { data, error, count } = await filtered
     .order(ORDER_SORT_COLUMN[query.sort], { ascending: query.dir === "asc", nullsFirst: false })
     .order("id", { ascending: true })
     .range(from, from + query.limit - 1);
@@ -91,18 +137,26 @@ export async function listAdminOrders(query: OrderListQuery, actor: Actor): Prom
   const ids = rows.map((r) => r.id as string);
   const items = new Map<string, number>();
   const unread = new Map<string, number>();
+  const pay = new Map<string, PaymentBrief>();
   if (ids.length > 0) {
-    const [i, m] = await Promise.all([
+    const [i, m, a] = await Promise.all([
       db().from("customer_order_items").select("order_id").in("order_id", ids).limit(5000),
       db().from("customer_order_messages").select("order_id").in("order_id", ids)
         .eq("author_type", "customer").is("read_by_staff_at", null).limit(5000),
+      db().from("payment_attempts").select("order_id, attempt_no, gateway, account:payment_gateway_accounts(slug, legal_entity_name)")
+        .in("order_id", ids).order("attempt_no", { ascending: true }),
     ]);
     fail(i.error);
     fail(m.error);
+    fail(a.error);
     for (const r of (i.data ?? []) as { order_id: string }[]) items.set(r.order_id, (items.get(r.order_id) ?? 0) + 1);
     for (const r of (m.data ?? []) as { order_id: string }[]) unread.set(r.order_id, (unread.get(r.order_id) ?? 0) + 1);
+    // Ascending by attempt: the last one per order wins (latest attempt).
+    for (const r of (a.data ?? []) as unknown as { order_id: string; gateway: string; account: { slug?: string; legal_entity_name?: string } | null }[]) {
+      pay.set(r.order_id, { gateway: r.gateway, accountSlug: r.account?.slug ?? null, accountLabel: r.account?.legal_entity_name || r.account?.slug || null });
+    }
   }
-  return { items: rows.map((r) => toRow(r, items.get(r.id as string) ?? 0, unread.get(r.id as string) ?? 0)), total: count ?? rows.length };
+  return { items: rows.map((r) => toRow(r, items.get(r.id as string) ?? 0, unread.get(r.id as string) ?? 0, pay.get(r.id as string))), total: count ?? rows.length };
 }
 
 export async function countOrdersNeedingAction(): Promise<number> {
@@ -124,13 +178,14 @@ async function readOrder(id: string): Promise<Row> {
 
 export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
   const order = await readOrder(id);
-  const [items, versions, events, messages] = await Promise.all([
+  const [items, versions, events, messages, payment] = await Promise.all([
     db().from("customer_order_items").select("id, sku, name, quantity, unit, unit_price, currency").eq("order_id", id).order("position"),
     db().from("customer_quote_versions")
       .select("id, version, status, currency, lines, total, customer_note, valid_until, document_path, published_by_label, published_at")
       .eq("order_id", id).neq("status", "draft").order("version", { ascending: false }),
     db().from("customer_order_events").select("id, kind, from_status, to_status, actor_type, actor_label, created_at").eq("order_id", id).order("created_at", { ascending: false }).limit(200),
     db().from("customer_order_messages").select("id, author_type, author_label, body, read_by_staff_at, created_at").eq("order_id", id).order("created_at").limit(500),
+    getOrderPayment(id),
   ]);
   fail(items.error);
   fail(versions.error);
@@ -139,9 +194,13 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
   const rows = (items.data ?? []) as Row[];
   const base = toRow(order, rows.length, ((messages.data ?? []) as Row[]).filter((m) => m.author_type === "customer" && !m.read_by_staff_at).length);
   const status = base.status;
+  const latest = payment?.attempts[0];
   return {
     ...base,
-    kind: order.kind as "rfq" | "purchase",
+    gateway: latest?.gateway ?? null,
+    accountSlug: latest?.accountSlug ?? null,
+    accountLabel: latest?.legalEntityName ?? latest?.accountSlug ?? null,
+    payment,
     contactName: str(order.contact_name),
     notes: str(order.notes),
     submissionId: str(order.submission_id),

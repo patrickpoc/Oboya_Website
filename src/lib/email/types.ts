@@ -4,6 +4,7 @@ export const EMAIL_TEMPLATES = [
   "rfqReceived", "completeProfile", "quoted", "expiring", "message",
   "digest", "accepted", "invite", "deleted", "exported",
   "staff_rfq_received", "staff_customer_action", "staff_message",
+  "paymentPending", "paymentReceived", "paymentFailed",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 

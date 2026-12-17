@@ -21,6 +21,7 @@ export function CheckoutStickyBar({
   disabled,
   submitting,
   itemCount,
+  pay,
 }: {
   anchorRef: RefObject<HTMLElement | null>;
   /** Formatted total, or null for quote-only carts (the item count is shown instead). */
@@ -29,6 +30,8 @@ export function CheckoutStickyBar({
   itemCount: number;
   disabled: boolean;
   submitting: boolean;
+  /** Online payment, only when eligible. */
+  pay?: { onPay: () => void; paying: boolean; pending?: boolean; label: string; payingLabel: string; testBadge?: string | null } | null;
 }) {
   const t = useTranslations("checkout");
   const consentVisible = useCookieConsentVisible();
@@ -70,6 +73,21 @@ export function CheckoutStickyBar({
             <p className="truncate text-sm font-semibold text-oboya-blue-dark">{t("itemCount", { count: itemCount })}</p>
           )}
         </div>
+        {pay ? (
+          <button
+            type="button"
+            onClick={pay.onPay}
+            disabled={pay.paying || pay.pending || submitting}
+            tabIndex={show ? 0 : -1}
+            className={buttonVariants({
+              className:
+                "h-auto min-h-11 max-w-[40%] shrink-0 rounded-full bg-oboya-orange px-3 py-1.5 text-sm leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-orange/90",
+            })}
+          >
+            {pay.paying ? pay.payingLabel : pay.label}
+            {pay.testBadge && !pay.paying ? <span className="block text-xs font-semibold uppercase">{pay.testBadge}</span> : null}
+          </button>
+        ) : null}
         <button
           type="submit"
           form={CHECKOUT_FORM_ID}
@@ -77,7 +95,8 @@ export function CheckoutStickyBar({
           tabIndex={show ? 0 : -1}
           className={buttonVariants({
             className:
-              "h-auto min-h-11 max-w-[62%] shrink-0 rounded-full bg-oboya-blue px-5 py-1.5 text-sm leading-tight whitespace-normal text-white hover:bg-oboya-blue/90",
+              "h-auto min-h-11 shrink-0 rounded-full bg-oboya-blue py-1.5 text-sm leading-tight whitespace-normal text-white hover:bg-oboya-blue/90 " +
+              (pay ? "max-w-[34%] px-3" : "max-w-[45%] px-4"),
           })}
         >
           {submitting ? t("submitting") : t("requestQuotation")}

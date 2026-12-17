@@ -236,7 +236,9 @@
     "in_production": "Em produção",
     "shipped": "Enviada",
     "delivered": "Entregue",
-    "closed": "Encerrada"
+    "closed": "Encerrada",
+    "awaiting_payment": "Aguardando pagamento",
+    "paid": "Pago"
   },
   "order": {
     "metaTitle": "Solicitação {reference}",
@@ -268,7 +270,11 @@
       "decline": "Recusar",
       "requestRevision": "Pedir Alterações",
       "cancel": "Cancelar solicitação",
-      "requestAgain": "Solicitar Novamente"
+      "requestAgain": "Solicitar Novamente",
+      "awaitingPaymentTitle": "Aguardando pagamento",
+      "awaitingPaymentBody": "Seu pedido está salvo. Conclua o pagamento abaixo para confirmá-lo. O frete é combinado com você após o pedido.",
+      "paidTitle": "Pagamento recebido",
+      "paidBody": "Obrigado. Nossa equipe entrará em contato sobre envio e entrega."
     },
     "accept": {
       "title": "Aceitar cotação v{version}",
@@ -381,6 +387,48 @@
       "messageRequired": "Descreva as alterações necessárias.",
       "orderClosed": "Esta solicitação está encerrada.",
       "rateLimited": "Muitas ações. Aguarde um instante e tente novamente."
+    },
+    "payment": {
+      "title": "Pagamento",
+      "status": "Status",
+      "method": "Forma de pagamento",
+      "amount": "Valor",
+      "paidAt": "Pago em",
+      "reference": "Referência do pagamento",
+      "states": {
+        "none": "Não iniciado",
+        "pending": "Aguardando pagamento",
+        "paid": "Pago",
+        "failed": "Pagamento não concluído",
+        "expired": "Pagamento expirado",
+        "cancelled": "Cancelado",
+        "refunded": "Reembolsado",
+        "partially_refunded": "Parcialmente reembolsado",
+        "charged_back": "Estornado (chargeback)",
+        "in_mediation": "Em mediação"
+      },
+      "methods": {
+        "pix": "Pix",
+        "boleto": "Boleto",
+        "card": "Cartão",
+        "other": "Outro"
+      },
+      "installments": "{count}x",
+      "payNow": "Pagar agora",
+      "retry": "Tentar pagar novamente",
+      "view": "Ver status do pagamento",
+      "working": "Abrindo pagamento...",
+      "retryHint": "A última tentativa de pagamento não foi concluída. Seu pedido está salvo e você pode tentar novamente.",
+      "pendingHint": "Estamos aguardando seu pagamento. Pix e boleto podem levar um tempo para serem confirmados.",
+      "errors": {
+        "generic": "Não foi possível iniciar o pagamento. Tente novamente.",
+        "gateway": "O provedor de pagamento está indisponível no momento. Tente novamente em instantes.",
+        "stock": "Um dos produtos não está mais disponível na quantidade solicitada.",
+        "rate": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
+        "profile": "Complete os dados da sua conta para pagar online.",
+        "inProgress": "Seu pagamento já está sendo preparado. Tente novamente em instantes.",
+        "tooManyAttempts": "Você tem muitas tentativas de pagamento em aberto para este pedido. Conclua-as ou aguarde a expiração e tente novamente."
+      }
     }
   },
   "errorPage": {

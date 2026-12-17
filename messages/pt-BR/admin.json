@@ -247,7 +247,8 @@
     "approvalsMine": "Minhas solicitações",
     "accessApprovals": "Fluxo de aprovação",
     "contactPage": "Página de contato",
-    "careersOptions": "Filtros e opções"
+    "careersOptions": "Filtros e opções",
+    "gateways": "Gateways"
   },
   "filters": {
     "title": "Filtros",
@@ -4255,7 +4256,9 @@
       "action": "Requer ação",
       "mine": "Atribuídos a mim",
       "open": "Em aberto",
-      "quoted": "Aguardando cliente"
+      "quoted": "Aguardando cliente",
+      "paid": "Pedidos pagos",
+      "awaitingPayment": "Aguardando pagamento"
     },
     "filters": {
       "status": "Status",
@@ -4266,7 +4269,13 @@
       "unassigned": "Sem responsável",
       "country": "País",
       "from": "De",
-      "to": "Até"
+      "to": "Até",
+      "kind": "Tipo",
+      "kindRfq": "Solicitações de cotação",
+      "kindPaid": "Pedidos pagos",
+      "paymentStatus": "Pagamento",
+      "gateway": "Gateway",
+      "account": "Conta recebedora"
     },
     "columns": {
       "reference": "Referência",
@@ -4274,7 +4283,10 @@
       "status": "Status",
       "assignee": "Responsável",
       "validity": "Validade da cotação",
-      "updated": "Atualizado"
+      "updated": "Atualizado",
+      "total": "Total",
+      "payment": "Pagamento",
+      "gateway": "Gateway"
     },
     "items": "{count, plural, one {# item} other {# itens}}",
     "needsAction": "Requer ação",
@@ -4330,7 +4342,19 @@
       "quote_published": "Cotação publicada",
       "accept": "Cotação aceita",
       "decline": "Cotação recusada",
-      "request_revision": "Revisão solicitada"
+      "request_revision": "Revisão solicitada",
+      "refund": "Reembolso emitido",
+      "refund_failed": "Falha no reembolso",
+      "payment_resync": "Pagamento ressincronizado",
+      "outbox_resend": "Envio ao CRM reenfileirado",
+      "payment_approved": "Pagamento aprovado",
+      "payment_rejected": "Pagamento recusado",
+      "payment_expired": "Pagamento expirado",
+      "payment_cancelled": "Pagamento cancelado",
+      "payment_refunded": "Pagamento reembolsado",
+      "payment_partially_refunded": "Pagamento parcialmente reembolsado",
+      "payment_charged_back": "Estornado (chargeback)",
+      "oversold": "Venda acima do estoque: estoque insuficiente"
     },
     "detail": {
       "back": "Voltar aos pedidos",
@@ -4379,6 +4403,114 @@
       "marked": "Marcada como lida",
       "staff": "Oboya",
       "customer": "Cliente"
+    },
+    "export": {
+      "button": "Exportar",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "json": "JSON",
+      "selected": "Exportar {count} selecionados",
+      "filtered": "Exportar pedidos filtrados",
+      "select": "Selecionar pedido",
+      "done": "Exportação baixada",
+      "failed": "Falha na exportação",
+      "sensitive": "Incluir dados de contato e CPF/CNPJ completo (auditado)"
+    },
+    "gateways": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "paymentStatus_": {
+      "none": "Sem pagamento",
+      "pending": "Pendente",
+      "paid": "Pago",
+      "failed": "Falhou",
+      "expired": "Expirado",
+      "cancelled": "Cancelado",
+      "refunded": "Reembolsado",
+      "partially_refunded": "Parcialmente reembolsado",
+      "charged_back": "Estornado (chargeback)",
+      "in_mediation": "Em mediação"
+    },
+    "attemptStatus_": {
+      "created": "Criada",
+      "redirected": "Redirecionada",
+      "pending": "Pendente",
+      "approved": "Aprovada",
+      "rejected": "Recusada",
+      "expired": "Expirada",
+      "cancelled": "Cancelada",
+      "refunded": "Reembolsada",
+      "partially_refunded": "Parcialmente reembolsada",
+      "charged_back": "Estornada (chargeback)",
+      "in_mediation": "Em mediação"
+    },
+    "payment": {
+      "title": "Pagamento",
+      "attempt": "Tentativa {no}",
+      "gateway": "Gateway",
+      "account": "Conta recebedora",
+      "taxId": "CNPJ/CPF",
+      "preferenceId": "ID da preferência",
+      "sessionId": "ID da sessão",
+      "paymentId": "ID do pagamento",
+      "method": "Forma de pagamento",
+      "installments": "Parcelas",
+      "gross": "Bruto",
+      "fee": "Tarifas",
+      "net": "Líquido",
+      "refunded": "Reembolsado",
+      "releaseDate": "Liberação do valor",
+      "stock": "Estoque",
+      "providerStatus": "Status no gateway",
+      "createdAt": "Criada em",
+      "approvedAt": "Aprovada em",
+      "stockState": {
+        "none": "Não reservado",
+        "reserved": "Reservado",
+        "committed": "Baixado",
+        "released": "Liberado",
+        "returned": "Devolvido"
+      },
+      "flags": {
+        "duplicatePayment": "Pagamento duplicado",
+        "needsStaffAction": "Requer ação da equipe"
+      },
+      "mixedCart": {
+        "title": "Carrinho misto (interno)",
+        "body": "O pagamento integral foi para {account}. Alocação por entidade legal, para acerto entre empresas:"
+      },
+      "refund": "Reembolsar",
+      "refundPrompt": "Valor a reembolsar (máx. {max}). O valor total reembolsa todo o pagamento e cancela o pedido.",
+      "refundReason": "Motivo (opcional)",
+      "refundConfirm": "Reembolsar {amount} pelo gateway? Esta ação não pode ser desfeita.",
+      "refundDone": "Reembolso enviado",
+      "refundFailed": "Falha na ação",
+      "refunds": "Reembolsos",
+      "noRefunds": "Sem reembolsos.",
+      "resync": "Ressincronizar",
+      "resyncDone": "Pagamento ressincronizado",
+      "outbox": "Envios ao CRM / ERP",
+      "noOutbox": "Nenhum envio ainda.",
+      "outboxAttempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+      "resend": "Reenviar ao CRM",
+      "resendDone": "Reenvio enfileirado",
+      "errors": {
+        "unsupported_gateway": "Não suportado para este gateway",
+        "not_refundable": "Este pagamento não pode ser reembolsado",
+        "no_payment_id": "O pagamento ainda não tem ID no gateway",
+        "amount_exceeds_remaining": "Valor inválido: maior que o saldo restante a reembolsar",
+        "credentials_missing": "Credenciais do gateway ausentes",
+        "gateway_rejected": "O gateway rejeitou a solicitação",
+        "gateway_unavailable": "O gateway está indisponível, tente novamente",
+        "amount_mismatch": "O valor no gateway difere da tentativa",
+        "attempt_mismatch": "O pagamento no gateway pertence a outra tentativa",
+        "external_reference_mismatch": "A referência no gateway difere do pedido",
+        "currency_mismatch": "A moeda no gateway difere da tentativa",
+        "not_resendable": "Somente entregas com falha podem ser reenviadas",
+        "request_id_conflict": "Solicitação duplicada, recarregue e tente novamente",
+        "refund_record_failed": "Reembolso enviado, mas não foi possível registrá-lo; sincronize o pagamento novamente"
+      }
     }
   },
   "customers": {
@@ -4648,7 +4780,9 @@
           "in_production": "Em produção",
           "shipped": "Enviada",
           "delivered": "Entregue",
-          "closed": "Encerrada"
+          "closed": "Encerrada",
+          "awaiting_payment": "Aguardando pagamento",
+          "paid": "Pago"
         }
       },
       "history": {
@@ -4716,6 +4850,122 @@
       "rfc": "RFC",
       "vat": "Número de IVA (VAT)",
       "tax_id": "Identificação fiscal"
+    }
+  },
+  "payments": {
+    "title": "Gateways de pagamento",
+    "description": "Contas recebedoras, status das credenciais, webhooks e roteamento por SKU para pagamentos online. As credenciais são definidas como variáveis de ambiente do servidor e nunca são exibidas aqui.",
+    "groups": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "countries": {
+      "AR": "Argentina",
+      "BR": "Brasil",
+      "CL": "Chile",
+      "CO": "Colômbia",
+      "MX": "México",
+      "PE": "Peru",
+      "UY": "Uruguai",
+      "US": "Estados Unidos"
+    },
+    "card": {
+      "enabled": "Ativo",
+      "environment": "Ambiente",
+      "test": "Teste",
+      "live": "Produção",
+      "modeTest": "Modo de teste",
+      "modeLive": "Real (cobranças reais)",
+      "testBanner": "Em teste: os clientes veem um aviso de que a compra não será processada.",
+      "confirmLiveTitle": "Mudar para o modo real?",
+      "confirmLiveBody": "Cobranças reais serão realizadas. Confirme que as credenciais de produção estão configuradas nas variáveis de ambiente da Vercel antes de continuar.",
+      "confirmLiveAction": "Mudar para real",
+      "confirmTestTitle": "Voltar ao modo de teste?",
+      "confirmTestBody": "Nenhuma cobrança real será feita, e os clientes verão um aviso de que a compra não será processada.",
+      "confirmTestAction": "Mudar para teste",
+      "cancel": "Cancelar",
+      "credentials": "Credenciais",
+      "configured": "Configurado",
+      "missing": "Ausente",
+      "accessToken": "Access token",
+      "webhookSecret": "Segredo do webhook",
+      "webhookUrl": "URL do webhook",
+      "webhookUrlUnavailable": "Defina APP_BASE_URL (https) para obter a URL do webhook",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "lastWebhook": "Último webhook",
+      "never": "Nunca",
+      "healthCheck": "Verificação de integridade",
+      "checking": "Verificando...",
+      "healthOk": "Credenciais verificadas",
+      "healthFailed": "Falha na verificação: {error}",
+      "methods": "Métodos suportados",
+      "noMethods": "Execute uma verificação de integridade para carregar os métodos",
+      "descriptor": "Descritivo na fatura",
+      "descriptorHint": "Até 13 caracteres na fatura do cartão do comprador",
+      "installments": "Máx. de parcelas",
+      "excludedTypes": "Tipos de pagamento excluídos",
+      "boletoDays": "Vencimento do boleto (dias)",
+      "pixMinutes": "Expiração do Pix (minutos)",
+      "legalEntity": "Entidade legal",
+      "taxId": "CNPJ",
+      "currency": "Moeda",
+      "default": "Conta padrão",
+      "makeDefault": "Tornar padrão",
+      "mixedCart": "Conta de carrinho misto",
+      "makeMixedCart": "Tornar conta de carrinho misto",
+      "defaultHint": "Recebe todos os pedidos cujos SKUs não têm regra, ou cuja regra aponta para uma conta desativada.",
+      "mixedCartHint": "Recebe o pagamento integral quando o carrinho mistura SKUs de contas diferentes.",
+      "save": "Salvar alterações",
+      "saved": "Configurações salvas",
+      "types": {
+        "credit_card": "Cartão de crédito",
+        "debit_card": "Cartão de débito",
+        "ticket": "Boleto",
+        "bank_transfer": "Pix / transferência bancária",
+        "atm": "Caixa eletrônico",
+        "account_money": "Saldo Mercado Pago",
+        "prepaid_card": "Cartão pré-pago"
+      }
+    },
+    "routes": {
+      "title": "Contas recebedoras por SKU",
+      "description": "Cada SKU é pago na conta abaixo. SKUs sem regra vão para a conta padrão do mercado; uma regra que aponta para uma conta desativada ou sem credenciais usa a conta padrão (a parte do titular continua registrada no pedido). Carrinhos que misturam contas são pagos na conta de carrinho misto.",
+      "search": "Buscar SKU, produto ou conta",
+      "add": "Adicionar regra",
+      "sku": "SKU",
+      "product": "Produto",
+      "variant": "Variante",
+      "account": "Conta",
+      "priority": "Prioridade",
+      "notes": "Observações",
+      "type": "Correspondência",
+      "typeAuto": "SKU (pai ou variante)",
+      "typeProduct": "ID do produto",
+      "value": "SKU ou ID do produto",
+      "bulk": "Importação em lote",
+      "bulkHint": "Cole SKUs separados por quebra de linha, vírgula ou ponto e vírgula",
+      "bulkSubmit": "Importar",
+      "inactive": "Conta inativa: usa a conta padrão",
+      "delete": "Excluir",
+      "confirmDelete": "Remover esta regra?",
+      "empty": "Nenhuma regra de SKU ainda. Todos os SKUs vão para a conta padrão.",
+      "saved": "{count, plural, one {# regra salva} other {# regras salvas}}",
+      "rejected": "Não salvos ({count}): {details}",
+      "reasons": {
+        "unknown_sku": "SKU desconhecido",
+        "unknown_product": "produto desconhecido",
+        "wrong_type": "tipo de correspondência incorreto"
+      },
+      "counter": "{count, plural, one {# SKU roteado} other {# SKUs roteados}}"
+    },
+    "errors": {
+      "forbidden": "Você não tem acesso aos gateways de pagamento.",
+      "loadFailed": "Não foi possível carregar os gateways",
+      "saveFailed": "Não foi possível salvar as alterações",
+      "healthFailed": "Falha na solicitação de verificação de integridade",
+      "routeFailed": "Não foi possível salvar a regra",
+      "defaultMustMove": "Defina outra conta como padrão primeiro"
     }
   }
 }

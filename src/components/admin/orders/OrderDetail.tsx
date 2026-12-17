@@ -15,6 +15,7 @@ import { useAdminDocumentTitle } from "@/lib/cms/admin-document-title";
 import type { AdminOrderDetail } from "@/lib/cms/orders/types";
 import { formatShopPrice } from "@/lib/shop/format-price";
 import { cn } from "@/lib/utils";
+import { PaymentPanel } from "./PaymentPanel";
 import { QuotePanel } from "./QuotePanel";
 
 const CONFIRM = new Set(["cancel", "close", "expire"]);
@@ -161,6 +162,8 @@ export function OrderDetail({ id }: { id: string }) {
             </ul>
             {order.notes ? <p className="mt-3 whitespace-pre-wrap rounded-lg bg-oboya-soft-white p-3 text-xs text-oboya-blue-dark">{order.notes}</p> : null}
           </section>
+
+          <PaymentPanel order={order} onChange={set} />
 
           {order.canPublish ? (
             <Can module="customers" action="edit"><QuotePanel key={order.versions.length} order={order} onPublished={set} /></Can>

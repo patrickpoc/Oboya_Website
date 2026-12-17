@@ -39,6 +39,7 @@ export type CmsModule =
   | "media"
   | "forms"
   | "customers"
+  | "payments"
   | "users"
   | "settings"
   | "analytics"

@@ -80,5 +80,20 @@
     "subject": "Nuevo mensaje del cliente en {reference}",
     "intro": "Un cliente envió un nuevo mensaje en la solicitud {reference}.",
     "cta": "Abrir en el Admin"
+  },
+  "paymentPending": {
+    "subject": "Pago pendiente del pedido {reference}",
+    "intro": "Su pedido {reference} está esperando la confirmación del pago. Para Pix o boleto, complete el pago antes de que venza. Le enviaremos un correo en cuanto se confirme.",
+    "cta": "Ver pedido"
+  },
+  "paymentReceived": {
+    "subject": "Pago recibido del pedido {reference}",
+    "intro": "Recibimos el pago de su pedido {reference}. ¡Gracias! El flete se coordina con usted después del pedido.",
+    "cta": "Ver pedido"
+  },
+  "paymentFailed": {
+    "subject": "Pago no completado del pedido {reference}",
+    "intro": "El pago del pedido {reference} no se completó. Puede intentarlo de nuevo desde la página del pedido.",
+    "cta": "Reintentar"
   }
 }

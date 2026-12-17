@@ -10,26 +10,14 @@ import { verifyTurnstile } from "@/lib/security/turnstile.server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { scheduleCrmForward } from "@/lib/crm/forward.server";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
-import { readProducts } from "@/lib/cms/server/products.server";
 import {
   readMarketplaceCurrencies,
   readMarketplaceShopConfig,
 } from "@/lib/cms/server/marketplace-config.server";
 import { readMapLocations } from "@/lib/map-locations.server";
-import { clampQuantity, getProductMoq, MAX_QUANTITY, SAMPLE_MAX_QUANTITY } from "@/lib/shop/quantity";
 import { composeRfqMessage, parseDelivery, summarizeRfqExtras } from "@/lib/shop/checkout/delivery";
-import {
-  getActiveVariant,
-  getVariantDisplayName,
-  hasColorVariants,
-  resolveVariantImage,
-  resolveVariantPrice,
-  resolveVariantSku,
-  sortedColorVariants,
-} from "@/lib/shop/color-variants";
-import { getEffectiveSaleMode } from "@/lib/shop/sale-mode";
 import { summarizeQuoteLines } from "@/lib/shop/quote-pricing";
-import type { SaleMode } from "@/lib/shop/types";
+import { validateLines } from "@/lib/shop/checkout/validate-lines.server";
 import { isValidEmail } from "@/lib/security/email";
 import { sanitizeLeadContext } from "@/lib/forms/lead-context";
 import { assertFormRateLimit } from "@/lib/security/rate-limit";
@@ -204,156 +192,17 @@ export async function POST(request: Request) {
     }
 
     // Never validate items or prices against anything but the live catalog.
-    let products;
+    let validated;
     try {
-      products = await readProducts({
-        includeDeleted: false,
-        fields: "list",
-        skipPurge: true,
-        source: "api/shop/rfq",
-      });
+      validated = await validateLines({ items, countryCode, currency, source: "api/shop/rfq" });
     } catch (error) {
       if (error instanceof CmsReadError) return readFailureResponse(error);
       throw error;
     }
-    const published = new Map(
-      products
-        .filter((product) => product.status === "published" && !product.deletedAt)
-        .map((product) => [product.id, product])
-    );
-
-    const validatedItems: Array<{
-      productId: string;
-      variantId: string | null;
-      variantName: string | null;
-      variantColor: string | null;
-      image: string;
-      sku: string;
-      name: string;
-      quantity: number;
-      sample: boolean;
-      saleMode: SaleMode;
-      unitPrice: number | null;
-      lineTotal: number | null;
-    }> = [];
-
-    const sampleKeys = new Set<string>();
-    for (const rawItem of items) {
-      const item = (rawItem ?? {}) as Record<string, unknown>;
-      const productId = asString(item.productId);
-      const product = published.get(productId);
-      if (!product) {
-        return NextResponse.json(
-          { error: `Product not available: ${productId}` },
-          { status: 400 }
-        );
-      }
-
-      const enabledMap = product.enabledCountries ?? product.availability;
-      if (!enabledMap[countryCode]) {
-        return NextResponse.json(
-          { error: `Product not available in market: ${product.sku}` },
-          { status: 400 }
-        );
-      }
-
-      const variantId = asString(item.variantId) || null;
-      const variant = variantId
-        ? sortedColorVariants(product).find((entry) => entry.id === variantId) ??
-          null
-        : null;
-      if (variantId && !variant) {
-        return NextResponse.json(
-          { error: `Color variant not available for ${product.sku}` },
-          { status: 400 }
-        );
-      }
-
-      const displayVariant =
-        variant ??
-        (hasColorVariants(product) ? getActiveVariant(product, null) : null);
-      const variantName = displayVariant
-        ? getVariantDisplayName(displayVariant, "en")
-        : null;
-
-      // Mode is decided from the stored product; client-sent price/mode is ignored.
-      const saleMode = getEffectiveSaleMode(product);
-      const isQuoteLine = saleMode === "quote";
-      const resolvedPrice = isQuoteLine
-        ? 0
-        : resolveVariantPrice(product, variant, currency);
-      if (!isQuoteLine && resolvedPrice <= 0) {
-        return NextResponse.json(
-          { error: `No price for product ${product.sku} in ${currency}` },
-          { status: 400 }
-        );
-      }
-      const sample = item.sample === true;
-      if (sample) {
-        const key = `${product.id}::${displayVariant?.id ?? ""}`;
-        if (sampleKeys.has(key)) {
-          return NextResponse.json({ error: `Duplicate sample line for ${product.sku}` }, { status: 400 });
-        }
-        sampleKeys.add(key);
-      }
-      // Samples are free and never priced or counted in totals.
-      const unitPrice = isQuoteLine || sample ? null : resolvedPrice;
-
-      // Samples ignore MOQ and stock-based pricing limits but are capped small.
-      const moq = sample ? 1 : getProductMoq(product);
-      const requestedQty = Number(item.quantity);
-      const quantity = clampQuantity(requestedQty, moq);
-      if (!Number.isFinite(requestedQty) || requestedQty < moq) {
-        return NextResponse.json(
-          { error: `Quantity below MOQ for ${product.sku}` },
-          { status: 400 }
-        );
-      }
-      if (sample && quantity > SAMPLE_MAX_QUANTITY) {
-        return NextResponse.json(
-          { error: `Sample quantity too large for ${product.sku}` },
-          { status: 400 }
-        );
-      }
-      if (quantity > MAX_QUANTITY) {
-        return NextResponse.json(
-          { error: `Quantity too large for ${product.sku}` },
-          { status: 400 }
-        );
-      }
-      if (
-        !isQuoteLine &&
-        !product.unlimitedStock &&
-        product.stockQuantity != null &&
-        quantity > product.stockQuantity
-      ) {
-        return NextResponse.json(
-          { error: `Quantity exceeds stock for ${product.sku}` },
-          { status: 400 }
-        );
-      }
-
-      const name =
-        product.name?.en || product.name?.["pt-BR"] || product.sku;
-
-      validatedItems.push({
-        productId: product.id,
-        variantId,
-        variantName: hasColorVariants(product) ? variantName : null,
-        variantColor: displayVariant?.color ?? null,
-        image: resolveVariantImage(product, displayVariant),
-        sku: resolveVariantSku(product, displayVariant),
-        name:
-          hasColorVariants(product) && variantName
-            ? `${name} (${variantName})`
-            : name,
-        quantity,
-        sample,
-        saleMode,
-        unitPrice,
-        lineTotal: unitPrice === null ? null : unitPrice * quantity,
-      });
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: validated.status });
     }
+    const validatedItems = validated.lines;
 
     const { pricedTotal: estimatedTotal, pendingCount, pricing } =
       summarizeQuoteLines(validatedItems);

@@ -233,6 +233,7 @@
     "socialNetworks": "Social Networks",
     "privacySettings": "Privacy",
     "integrations": "Integrations",
+    "gateways": "Gateways",
     "emailTemplates": "Email Templates",
     "emailOutbox": "Email outbox",
     "analytics": "Analytics",
@@ -4255,7 +4256,9 @@
       "action": "Needs action",
       "mine": "Assigned to me",
       "open": "Open",
-      "quoted": "Awaiting customer"
+      "quoted": "Awaiting customer",
+      "paid": "Paid orders",
+      "awaitingPayment": "Awaiting payment"
     },
     "filters": {
       "status": "Status",
@@ -4266,7 +4269,13 @@
       "unassigned": "Unassigned",
       "country": "Country",
       "from": "From",
-      "to": "To"
+      "to": "To",
+      "kind": "Type",
+      "kindRfq": "Quote requests",
+      "kindPaid": "Paid orders",
+      "paymentStatus": "Payment",
+      "gateway": "Gateway",
+      "account": "Receiving account"
     },
     "columns": {
       "reference": "Reference",
@@ -4274,7 +4283,10 @@
       "status": "Status",
       "assignee": "Assignee",
       "validity": "Quote validity",
-      "updated": "Updated"
+      "updated": "Updated",
+      "total": "Total",
+      "payment": "Payment",
+      "gateway": "Gateway"
     },
     "items": "{count, plural, one {# item} other {# items}}",
     "needsAction": "Needs action",
@@ -4330,7 +4342,19 @@
       "quote_published": "Quote published",
       "accept": "Quote accepted",
       "decline": "Quote declined",
-      "request_revision": "Revision requested"
+      "request_revision": "Revision requested",
+      "refund": "Refund issued",
+      "refund_failed": "Refund failed",
+      "payment_resync": "Payment re-synced",
+      "outbox_resend": "CRM delivery re-queued",
+      "payment_approved": "Payment approved",
+      "payment_rejected": "Payment rejected",
+      "payment_expired": "Payment expired",
+      "payment_cancelled": "Payment cancelled",
+      "payment_refunded": "Payment refunded",
+      "payment_partially_refunded": "Payment partially refunded",
+      "payment_charged_back": "Charged back",
+      "oversold": "Oversold: stock was insufficient"
     },
     "detail": {
       "back": "Back to orders",
@@ -4379,6 +4403,114 @@
       "marked": "Marked as read",
       "staff": "Oboya",
       "customer": "Customer"
+    },
+    "export": {
+      "button": "Export",
+      "csv": "CSV",
+      "xlsx": "Excel",
+      "json": "JSON",
+      "selected": "Export {count} selected",
+      "filtered": "Export filtered orders",
+      "select": "Select order",
+      "done": "Export downloaded",
+      "sensitive": "Include contact data and full tax ID (audited)",
+      "failed": "Export failed"
+    },
+    "gateways": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "paymentStatus_": {
+      "none": "No payment",
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "partially_refunded": "Partially refunded",
+      "charged_back": "Charged back",
+      "in_mediation": "In mediation"
+    },
+    "attemptStatus_": {
+      "created": "Created",
+      "redirected": "Redirected",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "partially_refunded": "Partially refunded",
+      "charged_back": "Charged back",
+      "in_mediation": "In mediation"
+    },
+    "payment": {
+      "title": "Payment",
+      "attempt": "Attempt {no}",
+      "gateway": "Gateway",
+      "account": "Receiving account",
+      "taxId": "Tax ID",
+      "preferenceId": "Preference ID",
+      "sessionId": "Session ID",
+      "paymentId": "Payment ID",
+      "method": "Method",
+      "installments": "Installments",
+      "gross": "Gross",
+      "fee": "Fees",
+      "net": "Net",
+      "refunded": "Refunded",
+      "releaseDate": "Money release",
+      "stock": "Stock",
+      "providerStatus": "Gateway status",
+      "createdAt": "Created",
+      "approvedAt": "Approved",
+      "stockState": {
+        "none": "Not reserved",
+        "reserved": "Reserved",
+        "committed": "Deducted",
+        "released": "Released",
+        "returned": "Returned"
+      },
+      "flags": {
+        "duplicatePayment": "Duplicate payment",
+        "needsStaffAction": "Needs staff action"
+      },
+      "mixedCart": {
+        "title": "Mixed cart (internal)",
+        "body": "The whole payment went to {account}. Allocation per legal entity, for settlement between companies:"
+      },
+      "refund": "Refund",
+      "refundPrompt": "Amount to refund (max {max}). Full amount refunds the whole payment and cancels the order.",
+      "refundReason": "Reason (optional)",
+      "refundConfirm": "Refund {amount} through the gateway? This cannot be undone.",
+      "refundDone": "Refund sent",
+      "refundFailed": "Action failed",
+      "refunds": "Refunds",
+      "noRefunds": "No refunds.",
+      "resync": "Re-sync",
+      "resyncDone": "Payment re-synced",
+      "outbox": "CRM / ERP deliveries",
+      "noOutbox": "No deliveries yet.",
+      "outboxAttempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "resend": "Resend to CRM",
+      "resendDone": "Queued for resend",
+      "errors": {
+        "unsupported_gateway": "Not supported for this gateway",
+        "not_refundable": "This payment cannot be refunded",
+        "no_payment_id": "The payment has no gateway id yet",
+        "amount_exceeds_remaining": "Invalid amount: more than what is left to refund",
+        "credentials_missing": "Gateway credentials are missing",
+        "gateway_rejected": "The gateway rejected the request",
+        "gateway_unavailable": "The gateway is unavailable, try again",
+        "amount_mismatch": "Gateway amount differs from the attempt",
+        "attempt_mismatch": "Gateway payment belongs to another attempt",
+        "external_reference_mismatch": "Gateway reference differs from the order",
+        "currency_mismatch": "Gateway currency differs from the attempt",
+        "not_resendable": "Only failed deliveries can be resent",
+        "request_id_conflict": "Duplicate request, reload and try again",
+        "refund_record_failed": "Refund sent but could not be recorded, re-sync the payment"
+      }
     }
   },
   "customers": {
@@ -4648,7 +4780,9 @@
           "in_production": "In production",
           "shipped": "Shipped",
           "delivered": "Delivered",
-          "closed": "Closed"
+          "closed": "Closed",
+          "awaiting_payment": "Awaiting payment",
+          "paid": "Paid"
         }
       },
       "history": {
@@ -4716,6 +4850,122 @@
       "rfc": "RFC",
       "vat": "VAT number",
       "tax_id": "Tax ID"
+    }
+  },
+  "payments": {
+    "title": "Payment gateways",
+    "description": "Receiving accounts, credentials status, webhooks and SKU routing for online payments. Credentials are set as server environment variables and never shown here.",
+    "groups": {
+      "mercadopago": "Mercado Pago",
+      "stripe": "Stripe"
+    },
+    "countries": {
+      "AR": "Argentina",
+      "BR": "Brazil",
+      "CL": "Chile",
+      "CO": "Colombia",
+      "MX": "Mexico",
+      "PE": "Peru",
+      "UY": "Uruguay",
+      "US": "United States"
+    },
+    "card": {
+      "enabled": "Enabled",
+      "environment": "Environment",
+      "test": "Test",
+      "live": "Live",
+      "modeTest": "Test mode",
+      "modeLive": "Live (real charges)",
+      "testBanner": "In test: customers see a notice that the purchase will not be processed.",
+      "confirmLiveTitle": "Switch to live mode?",
+      "confirmLiveBody": "Real charges will happen. Make sure the live credentials are set in the Vercel environment variables before continuing.",
+      "confirmLiveAction": "Switch to live",
+      "confirmTestTitle": "Switch back to test mode?",
+      "confirmTestBody": "No real charges will be made, and customers will see a notice that the purchase will not be processed.",
+      "confirmTestAction": "Switch to test",
+      "cancel": "Cancel",
+      "credentials": "Credentials",
+      "configured": "Configured",
+      "missing": "Missing",
+      "accessToken": "Access token",
+      "webhookSecret": "Webhook secret",
+      "webhookUrl": "Webhook URL",
+      "webhookUrlUnavailable": "Set APP_BASE_URL (https) to get the webhook URL",
+      "copy": "Copy",
+      "copied": "Copied",
+      "lastWebhook": "Last webhook",
+      "never": "Never",
+      "healthCheck": "Health check",
+      "checking": "Checking...",
+      "healthOk": "Credentials verified",
+      "healthFailed": "Check failed: {error}",
+      "methods": "Supported methods",
+      "noMethods": "Run a health check to load methods",
+      "descriptor": "Statement descriptor",
+      "descriptorHint": "Up to 13 characters on the buyer's card statement",
+      "installments": "Max installments",
+      "excludedTypes": "Excluded payment types",
+      "boletoDays": "Boleto due (days)",
+      "pixMinutes": "Pix expiration (minutes)",
+      "legalEntity": "Legal entity",
+      "taxId": "Tax ID (CNPJ)",
+      "currency": "Currency",
+      "default": "Default account",
+      "makeDefault": "Make default",
+      "mixedCart": "Mixed-cart account",
+      "makeMixedCart": "Make mixed-cart account",
+      "defaultHint": "Receives every order whose SKUs have no rule, or whose rule points to a disabled account.",
+      "mixedCartHint": "Receives the whole payment when a cart mixes SKUs from different accounts.",
+      "save": "Save changes",
+      "saved": "Settings saved",
+      "types": {
+        "credit_card": "Credit card",
+        "debit_card": "Debit card",
+        "ticket": "Boleto",
+        "bank_transfer": "Pix / bank transfer",
+        "atm": "ATM",
+        "account_money": "Mercado Pago balance",
+        "prepaid_card": "Prepaid card"
+      }
+    },
+    "routes": {
+      "title": "Receiving accounts by SKU",
+      "description": "Each SKU is paid into the account below. SKUs without a rule go to the market's default account; a rule pointing to a disabled or credential-less account falls back to the default (the owner's share is still tracked on the order). Carts mixing accounts are paid into the mixed-cart account.",
+      "search": "Search SKU, product or account",
+      "add": "Add rule",
+      "sku": "SKU",
+      "product": "Product",
+      "variant": "Variant",
+      "account": "Account",
+      "priority": "Priority",
+      "notes": "Notes",
+      "type": "Match",
+      "typeAuto": "SKU (parent or variant)",
+      "typeProduct": "Product ID",
+      "value": "SKU or product ID",
+      "bulk": "Bulk import",
+      "bulkHint": "Paste SKUs separated by new lines, commas or semicolons",
+      "bulkSubmit": "Import",
+      "inactive": "Account inactive: falls back to default",
+      "delete": "Delete",
+      "confirmDelete": "Remove this rule?",
+      "empty": "No SKU rules yet. Every SKU goes to the default account.",
+      "saved": "{count, plural, one {# rule saved} other {# rules saved}}",
+      "rejected": "Not saved ({count}): {details}",
+      "reasons": {
+        "unknown_sku": "unknown SKU",
+        "unknown_product": "unknown product",
+        "wrong_type": "wrong match type"
+      },
+      "counter": "{count, plural, one {# SKU routed} other {# SKUs routed}}"
+    },
+    "errors": {
+      "forbidden": "You do not have access to payment gateways.",
+      "loadFailed": "Could not load gateways",
+      "saveFailed": "Could not save changes",
+      "healthFailed": "Health check request failed",
+      "routeFailed": "Could not save the rule",
+      "defaultMustMove": "Make another account the default first"
     }
   }
 }

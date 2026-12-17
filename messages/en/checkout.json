@@ -114,5 +114,79 @@
     "unmatched": "{count, plural, one {# SKU not found:} other {# SKUs not found:}}",
     "add": "Add to Quotation List",
     "added": "Added to your quotation list."
+  },
+  "pay": {
+    "payNow": "Pay now",
+    "testBadge": "Test mode",
+    "testTitle": "Store in test period",
+    "testBody": "This purchase will NOT be processed or charged, and no order will be sent. If you want to buy for real, send a quotation request or contact sales.",
+    "testCancel": "Cancel",
+    "testContinue": "Continue anyway (test)",
+    "redirecting": "Redirecting to secure payment…",
+    "orRequestQuote": "Or request a quotation instead, no payment needed.",
+    "freightNote": "Freight is arranged with you after the order.",
+    "installments": "Cards: up to 12 installments (buyer pays interest).",
+    "methods": "Pay by credit card, Pix or boleto.",
+    "securedBy": "Payment is processed on the secure Mercado Pago page.",
+    "signInHint": "Sign in to pay online.",
+    "unavailable": {
+      "quote_in_cart": "Payment unavailable because the cart contains a quote-only product",
+      "sample_in_cart": "Payment unavailable because the cart contains a sample",
+      "unpriced_line": "Payment unavailable because a product in the cart has no price",
+      "market_not_supported": "Online payment is not available for your country yet",
+      "currency_mismatch": "Payment unavailable in the selected currency",
+      "mixed_accounts": "Payment unavailable for this combination of products",
+      "disabled": "Online payment is currently unavailable"
+    },
+    "errors": {
+      "generic": "We could not start the payment. Please try again.",
+      "gateway": "The payment provider is unavailable right now. Your order is saved, you can try again from its page.",
+      "stock": "One of the products is no longer available in the requested quantity.",
+      "rate": "Too many attempts. Please wait a few minutes and try again.",
+      "profile": "Complete your account details to pay online.",
+      "inProgress": "Your payment is already being prepared. Please try again in a moment.",
+      "tooManyAttempts": "You have too many open payment attempts for this order. Finish or wait for them to expire, then try again.",
+      "alreadyPaid": "This order has already been paid."
+    }
+  },
+  "return": {
+    "metaTitle": "Payment status",
+    "title": "Payment status",
+    "reference": "Order {reference}",
+    "total": "Total {total}",
+    "processing": "Confirming your payment…",
+    "processingSlow": "This is taking longer than expected. We will email you as soon as the payment is confirmed.",
+    "signIn": "Sign in to see the status of your payment.",
+    "notFound": "We could not find this payment.",
+    "approved": {
+      "title": "Payment approved",
+      "body": "Thank you! Your payment was confirmed and your order is being processed. Shipping is arranged with you after the order.",
+      "cta": "View order"
+    },
+    "pending": {
+      "title": "Waiting for your payment",
+      "body": "Your order is reserved until the payment is confirmed. We will email you when it arrives.",
+      "pix": "Pay the Pix before it expires. This page updates automatically once the payment is confirmed.",
+      "boleto": "Pay the boleto at your bank or app. It can take up to 3 business days to be confirmed. This page updates automatically.",
+      "cta": "Open payment instructions"
+    },
+    "failed": {
+      "title": "Payment not completed",
+      "body": "The payment was declined and you were not charged. You can try again with another method.",
+      "retry": "Try again"
+    },
+    "expired": {
+      "title": "Payment expired",
+      "body": "The payment window closed. Your order is saved, you can try again.",
+      "retry": "Try again"
+    },
+    "refunded": {
+      "title": "Payment refunded",
+      "body": "This payment was refunded or is under review. Contact us if you have questions.",
+      "cta": "View order"
+    },
+    "continue": "Continue payment",
+    "retryFailed": "We could not restart the payment. Please try again.",
+    "orders": "My orders"
   }
 }

@@ -11,9 +11,9 @@ const CUSTOMER: Partial<Record<CustomerActionKind, Partial<Record<OrderStatus, O
 };
 const STAFF: Partial<Record<StaffActionKind, Partial<Record<OrderStatus, OrderStatus>>>> = {
   start_review: { submitted: "under_review" },
-  cancel: { submitted: "cancelled", under_review: "cancelled" },
+  cancel: { submitted: "cancelled", under_review: "cancelled", awaiting_payment: "cancelled" },
   expire: { quoted: "expired" },
-  start_production: { accepted: "in_production" },
+  start_production: { accepted: "in_production", paid: "in_production" },
   ship: { in_production: "shipped" },
   deliver: { shipped: "delivered" },
   close: { accepted: "closed", declined: "closed", cancelled: "closed", expired: "closed", delivered: "closed" },
@@ -38,9 +38,9 @@ export const staffNeedsAction = (s: OrderStatus) => s === "submitted" || s === "
 
 export function inboxStatusFor(s: OrderStatus): InboxStatus {
   if (s === "submitted") return "new";
-  if (s === "under_review" || s === "revision_requested") return "in_progress";
+  if (s === "under_review" || s === "revision_requested" || s === "awaiting_payment") return "in_progress";
   if (s === "quoted") return "replied";
-  if (["accepted", "in_production", "shipped", "delivered"].includes(s)) return "converted";
+  if (["accepted", "paid", "in_production", "shipped", "delivered"].includes(s)) return "converted";
   return "archived";
 }
 

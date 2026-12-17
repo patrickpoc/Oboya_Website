@@ -236,7 +236,9 @@
     "in_production": "生产中",
     "shipped": "已发货",
     "delivered": "已送达",
-    "closed": "已关闭"
+    "closed": "已关闭",
+    "awaiting_payment": "待付款",
+    "paid": "已付款"
   },
   "order": {
     "metaTitle": "请求 {reference}",
@@ -268,7 +270,11 @@
       "decline": "拒绝",
       "requestRevision": "申请修改",
       "cancel": "取消请求",
-      "requestAgain": "再次请求"
+      "requestAgain": "再次请求",
+      "awaitingPaymentTitle": "待付款",
+      "awaitingPaymentBody": "您的订单已保存。请在下方完成付款以确认订单。运费将在下单后与您协商。",
+      "paidTitle": "已收到付款",
+      "paidBody": "谢谢。我们的团队将就发货和交付事宜与您联系。"
     },
     "accept": {
       "title": "接受报价 v{version}",
@@ -381,6 +387,48 @@
       "messageRequired": "请说明您需要的修改。",
       "orderClosed": "此请求已关闭。",
       "rateLimited": "操作过于频繁，请稍候再试。"
+    },
+    "payment": {
+      "title": "付款",
+      "status": "状态",
+      "method": "付款方式",
+      "amount": "金额",
+      "paidAt": "付款时间",
+      "reference": "付款参考号",
+      "states": {
+        "none": "未开始",
+        "pending": "等待付款",
+        "paid": "已付款",
+        "failed": "付款失败",
+        "expired": "付款已过期",
+        "cancelled": "已取消",
+        "refunded": "已退款",
+        "partially_refunded": "部分退款",
+        "charged_back": "拒付",
+        "in_mediation": "调解中"
+      },
+      "methods": {
+        "pix": "Pix",
+        "boleto": "Boleto",
+        "card": "银行卡",
+        "other": "其他"
+      },
+      "installments": "{count}期",
+      "payNow": "立即付款",
+      "retry": "重新尝试付款",
+      "view": "查看付款状态",
+      "working": "正在打开付款页面...",
+      "retryHint": "上一次付款未成功。您的订单已保存，可以再次尝试。",
+      "pendingHint": "我们正在等待您的付款。Pix 和 Boleto 的确认可能需要一些时间。",
+      "errors": {
+        "generic": "无法发起付款，请重试。",
+        "gateway": "支付服务商目前不可用，请稍后重试。",
+        "stock": "其中一件产品已无法满足所需数量。",
+        "rate": "尝试次数过多，请等待几分钟后重试。",
+        "profile": "请完善您的账户资料以进行在线付款。",
+        "inProgress": "您的付款正在准备中，请稍后重试。",
+        "tooManyAttempts": "此订单有过多未完成的付款尝试。请完成或等待其过期后再试。"
+      }
     }
   },
   "errorPage": {

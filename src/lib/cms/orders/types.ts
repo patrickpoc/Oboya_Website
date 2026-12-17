@@ -11,6 +11,13 @@ export type AdminOrderRow = {
   companyName: string;
   countryCode: string;
   currency: string | null;
+  kind: "rfq" | "purchase";
+  paymentStatus: string;
+  /** Paid orders only: grand total charged. */
+  totalAmount: number | null;
+  gateway: string | null;
+  accountSlug: string | null;
+  accountLabel: string | null;
   itemCount: number;
   assigneeId: string | null;
   assigneeName: string | null;
@@ -73,8 +80,76 @@ export type AdminOrderMessage = {
   createdAt: string;
 };
 
+/** Per legal entity share of a paid cart (snapshot taken when the attempt was created). */
+export type AdminAllocation = { accountSlug: string; legalEntityName: string; amount: number; percent: number; skus: string[] };
+
+export type AdminPaymentAttempt = {
+  id: string;
+  attemptNo: number;
+  status: string;
+  gateway: string;
+  environment: string;
+  accountSlug: string | null;
+  legalEntityName: string | null;
+  taxId: string | null;
+  preferenceId: string | null;
+  sessionId: string | null;
+  paymentId: string | null;
+  providerStatus: string | null;
+  providerStatusDetail: string | null;
+  paymentMethod: string | null;
+  paymentType: string | null;
+  installments: number | null;
+  amount: number;
+  currency: string;
+  feeAmount: number | null;
+  netAmount: number | null;
+  refundedAmount: number;
+  /** amount - refundedAmount while the payment is refundable, else 0. */
+  refundable: number;
+  mixedCart: boolean;
+  allocations: AdminAllocation[];
+  stockState: string;
+  moneyReleaseDate: string | null;
+  redirectUrl: string | null;
+  createdAt: string;
+  approvedAt: string | null;
+  expiresAt: string | null;
+};
+
+export type AdminPaymentRefund = {
+  id: string;
+  attemptId: string;
+  providerRefundId: string | null;
+  amount: number;
+  status: string;
+  reason: string | null;
+  actorLabel: string | null;
+  createdAt: string;
+};
+
+export type AdminOutboxDelivery = {
+  id: string;
+  target: string;
+  event: string;
+  status: string;
+  attempts: number;
+  lastError: string | null;
+  sentAt: string | null;
+  createdAt: string;
+};
+
+export type AdminPaymentInfo = {
+  attempts: AdminPaymentAttempt[];
+  refunds: AdminPaymentRefund[];
+  outbox: AdminOutboxDelivery[];
+  /** More than one approved payment on the same order. */
+  duplicatePayment: boolean;
+};
+
 export type AdminOrderDetail = AdminOrderRow & {
-  kind: "rfq" | "purchase";
+  /** Null for RFQs that never had a payment attempt. */
+  payment: AdminPaymentInfo | null;
   contactName: string | null;
   notes: string | null;
   submissionId: string | null;

@@ -11,6 +11,7 @@ const PREFIXES: Array<{ prefix: string; module: CmsModule }> = [
   { prefix: "/admin/forms", module: "forms" },
   { prefix: "/admin/customers", module: "customers" },
   { prefix: "/admin/orders", module: "customers" },
+  { prefix: "/admin/settings/gateways", module: "payments" },
   { prefix: "/admin/users", module: "users" },
   { prefix: "/admin/settings", module: "settings" },
   { prefix: "/admin/audit-logs", module: "audit_logs" },

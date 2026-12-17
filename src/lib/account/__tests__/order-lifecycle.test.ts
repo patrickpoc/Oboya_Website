@@ -10,6 +10,14 @@ describe("order lifecycle", () => {
     expect(nextOrderStatus("staff", "close", "delivered")).toBe("closed");
     expect(nextOrderStatus("staff", "ship", "accepted")).toBeNull();
   });
+  it("mirrors the purchase transitions of the RPC", () => {
+    expect(nextOrderStatus("staff", "start_production", "paid")).toBe("in_production");
+    expect(nextOrderStatus("staff", "cancel", "awaiting_payment")).toBe("cancelled");
+    expect(nextOrderStatus("customer", "cancel", "awaiting_payment")).toBeNull();
+    expect(availableActions("staff", "awaiting_payment")).toEqual(["cancel"]);
+    expect(inboxStatusFor("awaiting_payment")).toBe("in_progress");
+    expect(inboxStatusFor("paid")).toBe("converted");
+  });
   it("lists available actions", () => {
     expect(availableActions("customer", "quoted").sort()).toEqual(["accept", "decline", "request_revision"]);
     expect(availableActions("customer", "closed")).toEqual([]);

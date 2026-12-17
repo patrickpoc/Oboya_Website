@@ -80,5 +80,20 @@
     "subject": "客户在 {reference} 发来新消息",
     "intro": "客户在请求 {reference} 中发来一条新消息。",
     "cta": "在后台打开"
+  },
+  "paymentPending": {
+    "subject": "订单 {reference} 待付款",
+    "intro": "您的订单 {reference} 正在等待付款确认。如使用 Pix 或 Boleto，请在过期前完成付款。确认后我们会立即发邮件通知您。",
+    "cta": "查看订单"
+  },
+  "paymentReceived": {
+    "subject": "已收到订单 {reference} 的付款",
+    "intro": "我们已收到订单 {reference} 的付款。谢谢！运费将在下单后与您协商。",
+    "cta": "查看订单"
+  },
+  "paymentFailed": {
+    "subject": "订单 {reference} 付款未完成",
+    "intro": "订单 {reference} 的付款未完成。您可以在订单页面重试。",
+    "cta": "重试"
   }
 }

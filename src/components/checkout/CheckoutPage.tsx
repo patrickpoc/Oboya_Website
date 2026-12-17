@@ -4,6 +4,9 @@ import { House, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { isVisibleReason } from "@/components/checkout/payment-ui";
+import { PaymentTestDialog } from "@/components/checkout/PaymentTestDialog";
+import { usePayNow } from "@/components/checkout/usePayNow";
 import { LoginDialog } from "@/components/account/auth/LoginDialog";
 import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/account/auth/Turnstile";
 import { CheckoutLineItem } from "@/components/checkout/CheckoutLineItem";
@@ -59,6 +62,7 @@ type Step = "idle" | "login" | "complete";
 export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const t = useTranslations("checkout");
   const tShop = useTranslations("shop");
+  const tPay = useTranslations("checkout.pay");
   const tAccount = useTranslations("account");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -87,7 +91,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const [submittedSamples, setSubmittedSamples] = useState(false);
   const [submittedPricing, setSubmittedPricing] = useState<QuotePricing | undefined>();
   const requireAccount = shopConfig.rfq.requireAccount === true;
-  const { account, refresh: refreshAccount } = useCheckoutAccount(requireAccount);
+  const lineItems = catalogReady ? getLineItems() : [];
+  const [testDialogOpen, setTestDialogOpen] = useState(false);
+  const [payPending, setPayPending] = useState(false);
+  const pay = usePayNow({ items: lineItems, countryCode: countryCode ?? null, currency: currency ?? null });
+  // Anonymous RFQ stays light: the account is only loaded when quotes need it or this market can take payments.
+  const paymentsAvailable = pay.ready && (pay.eligibility.eligible || isVisibleReason(pay.eligibility.reason));
+  const { account, refresh: refreshAccount } = useCheckoutAccount(requireAccount || paymentsAvailable);
   const [step, setStep] = useState<Step>("idle");
   const [privacyError, setPrivacyError] = useState(false);
   const [accountNotice, setAccountNotice] = useState(false);
@@ -98,7 +108,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const refParam = searchParams.get("ref")?.trim() ?? "";
   const urlReference = /^OBOYA-[A-Z]{2,5}-\d{1,8}$/.test(refParam) ? refParam : null;
 
-  const lineItems = catalogReady ? getLineItems() : [];
+  const intentRef = useRef<"rfq" | "pay">("rfq");
+  const [payError, setPayError] = useState<string | null>(null);
   const office = countryCode
     ? getPrimaryOfficeByCountryCode(countryCode, locale, mapData ?? undefined)
     : null;
@@ -124,6 +135,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
     }
   };
 
+  const doPay = async (confirmTest = false) => {
+    setPayError(null);
+    const result = await pay.start(confirmTest);
+    if ("testConfirm" in result) return setTestDialogOpen(true);
+    if (!result.ok) setPayError(result.reason ? `unavailable.${result.reason}` : `errors.${result.error}`);
+  };
+
   /** Account mode: sign in → complete profile → send, without leaving the page. */
   const continueWithAccount = async () => {
     setAccountNotice(false);
@@ -132,7 +150,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
     if (fresh.status === "ready" && !fresh.completeness.complete) return setStep("complete");
     if (fresh.status === "ready") {
       setStep("idle");
-      return doSubmit();
+      return intentRef.current === "pay" ? doPay() : doSubmit();
     }
     setStep("idle");
     setAccountNotice(true);
@@ -145,8 +163,16 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
       document.getElementById(PRIVACY_CHECKBOX_ID)?.focus();
       return;
     }
+    intentRef.current = "rfq";
     if (requireAccount) void continueWithAccount();
     else void doSubmit();
+  };
+
+  /** Payment always needs an account, whatever `requireAccount` says for quotes. */
+  const handlePay = () => {
+    intentRef.current = "pay";
+    setPayPending(true);
+    void continueWithAccount().finally(() => setPayPending(false));
   };
 
   /** LoginDialog closes both on success and on dismiss: re-check the session and only continue when signed in. */
@@ -189,6 +215,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const totalLabel = pricing === "mixed" ? t("partialTotal") : t("estimatedTotal");
   const totalValue = showTotal && currency ? formatShopPrice(estimatedTotal, currency) : null;
   const showForm = rfqEnabled && hasItems;
+  const canPay = pay.eligibility.eligible && hasItems && !hasUnavailable;
+  const payReason = !pay.eligibility.eligible && hasItems && pay.ready && isVisibleReason(pay.eligibility.reason) ? pay.eligibility.reason : null;
 
   return (
     <>
@@ -354,14 +382,53 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                   </p>
                 ) : null}
 
+                {canPay ? (
+                  <div className="mt-5">
+                    <button
+                      type="button"
+                      onClick={handlePay}
+                      disabled={pay.redirecting || payPending || submitting}
+                      className={buttonVariants({
+                        className:
+                          "h-auto min-h-12 w-full rounded-full bg-oboya-orange px-5 py-2 leading-tight whitespace-normal text-oboya-blue-dark hover:bg-oboya-orange/90",
+                      })}
+                    >
+                      {pay.redirecting ? tPay("redirecting") : tPay("payNow")}
+                    </button>
+                    {pay.testMode ? (
+                      <p className="mt-2 inline-block rounded-full bg-oboya-yellow-light px-2.5 py-0.5 text-xs font-semibold text-oboya-blue-dark">
+                        {tPay("testBadge")}
+                      </p>
+                    ) : null}
+                    <ul className="mt-2 space-y-0.5 text-xs text-oboya-blue-dark/75">
+                      <li>{tPay("methods")}</li>
+                      <li>{tPay("installments")}</li>
+                      <li>{tPay("freightNote")}</li>
+                      <li>{tPay("securedBy")}</li>
+                    </ul>
+                    <p className="mt-3 text-center text-xs text-oboya-blue-dark/75">{tPay("orRequestQuote")}</p>
+                  </div>
+                ) : payReason ? (
+                  <p className="mt-4 text-sm text-oboya-blue-dark/80" role="status">
+                    {tPay(`unavailable.${payReason}`)}
+                  </p>
+                ) : null}
+                {payError ? (
+                  <p className="mt-3 text-sm text-oboya-orange" role="alert">
+                    {tPay(payError as never)}
+                  </p>
+                ) : null}
+
                 <button
                   ref={submitRef}
                   type="submit"
                   form={CHECKOUT_FORM_ID}
                   disabled={!canSubmit || submitting}
                   className={buttonVariants({
-                    className:
-                      "mt-5 h-auto min-h-12 w-full rounded-full bg-oboya-blue px-5 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-blue/90",
+                    className: cn(
+                      canPay ? "mt-3" : "mt-5",
+                      "h-auto min-h-12 w-full rounded-full bg-oboya-blue px-5 py-2 leading-tight whitespace-normal text-white hover:bg-oboya-blue/90"
+                    ),
                   })}
                 >
                   {submitting ? t("submitting") : t("requestQuotation")}
@@ -418,14 +485,23 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
           itemCount={lineItems.length}
           disabled={!canSubmit}
           submitting={submitting}
+          pay={canPay ? { onPay: handlePay, paying: pay.redirecting, pending: payPending, label: tPay("payNow"), testBadge: pay.testMode ? tPay("testBadge") : null, payingLabel: tPay("redirecting") } : null}
         />
       ) : null}
 
-      {requireAccount ? (
-        <LoginDialog open={step === "login"} onClose={handleLoginClose} next={`/${locale}/checkout`} />
-      ) : null}
+      <PaymentTestDialog
+        open={testDialogOpen}
+        onCancel={() => setTestDialogOpen(false)}
+        onConfirm={() => {
+          setTestDialogOpen(false);
+          setPayPending(true);
+          void doPay(true).finally(() => setPayPending(false));
+        }}
+      />
 
-      {requireAccount && account.status === "ready" ? (
+      <LoginDialog open={step === "login"} onClose={handleLoginClose} next={`/${locale}/checkout`} />
+
+      {account.status === "ready" ? (
         <Dialog open={step === "complete"} onOpenChange={(open) => !open && setStep("idle")}>
           <DialogContent
             overlayClassName="z-[120] bg-oboya-blue-dark/40 backdrop-blur-sm"

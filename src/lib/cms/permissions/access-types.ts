@@ -35,6 +35,7 @@ export const CMS_MODULES: CmsModule[] = [
   "media",
   "forms",
   "customers",
+  "payments",
   "users",
   "settings",
   "analytics",

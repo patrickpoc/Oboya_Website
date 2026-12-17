@@ -31,7 +31,7 @@ export function buildOrderStatusBody(p: OrderStatusPayload): string {
 export const orderStatusIdempotencyKey = (orderId: string, eventId: string) => `${orderId}:${eventId}`;
 
 const orderUrl = () => validateCrmUrl(process.env.CRM_ORDER_STATUS_URL, process.env.NODE_ENV === "production");
-function orderSecret(): string | null {
+export function orderSecret(): string | null {
   // Production/hosted: a dedicated secret is mandatory (no fallback to the inbound-leads secret).
   const dedicated = (process.env.CRM_ORDERS_SECRET || "").trim();
   const s = dedicated || (isProductionLike() ? "" : (process.env.INBOUND_LEADS_SECRET || "").trim());

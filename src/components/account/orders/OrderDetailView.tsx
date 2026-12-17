@@ -8,6 +8,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { MessageThread } from "@/components/account/orders/MessageThread";
 import { NextActionCard } from "@/components/account/orders/NextActionCard";
 import { OrderStatusBadge } from "@/components/account/orders/OrderStatusBadge";
+import { PaymentCard } from "@/components/account/orders/PaymentCard";
 import { OrderTimeline } from "@/components/account/orders/OrderTimeline";
 import { QuoteVersions } from "@/components/account/orders/QuoteVersions";
 import { useAccountFormat } from "@/components/account/use-account-format";
@@ -61,6 +62,7 @@ export function OrderDetailView({ initial }: { initial: OrderDetail }) {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="space-y-4">
+          <PaymentCard order={order} />
           <QuoteVersions orderId={order.id} versions={order.versions} currentVersion={order.currentQuoteVersion} />
           <section aria-labelledby="order-items-title" className="rounded-2xl border border-border/60 bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
             <h2 id="order-items-title" className="text-base font-semibold text-oboya-blue-dark">{t("itemsTitle", { count: order.items.length })}</h2>

@@ -48,6 +48,7 @@ export const BUILTIN_MATRIX: AccessMatrix = {
     settings: EDIT,
     analytics: VIEW,
     customers: FULL,
+    payments: FULL,
     audit_logs: VIEW,
   },
   ceo: {
