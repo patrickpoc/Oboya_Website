@@ -38,6 +38,17 @@ export function usePayNow({
     };
   }, []);
 
+  // Back/forward cache restores a page frozen mid-redirect: unlock it.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      inflight.current = false;
+      setRedirecting(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   const lines = useMemo<PayableLine[]>(() => toPayableLines(items), [items]);
   const eligibility = useMemo(
     () =>
@@ -59,7 +70,7 @@ export function usePayNow({
     let code: string | undefined;
     try {
       const body = JSON.stringify({
-        items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: l.quantity })),
+        items: lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: l.quantity, ...(l.sample ? { sample: true } : {}) })),
         currency,
         locale,
         ...(confirmTest ? { confirmTest: true } : {}),

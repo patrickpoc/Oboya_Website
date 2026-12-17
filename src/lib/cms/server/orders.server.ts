@@ -65,21 +65,14 @@ function toRow(r: Row, itemCount: number, unread: number, pay: PaymentBrief = NO
   };
 }
 
-/** Order ids that have an attempt on the given gateway / receiving account (null = no payment filter). */
-async function paymentFilterIds(query: OrderListQuery): Promise<string[] | null> {
-  if (!query.gateway && !query.account) return null;
-  let b = db().from("payment_attempts").select("order_id");
-  if (query.gateway) b = b.eq("gateway", query.gateway);
-  if (query.account) b = b.eq("account_id", query.account);
-  const { data, error } = await b.limit(5000);
-  fail(error);
-  return [...new Set(((data ?? []) as { order_id: string }[]).map((r) => r.order_id))];
-}
-
-/** Applies every list filter (shared by the list and the filtered export). Null = nothing can match. */
+/** Builds the filtered select (shared by the list and the filtered export). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- PostgREST builder chaining (select shape varies per caller)
-async function applyOrderFilters(builder: any, query: OrderListQuery, actor: Actor): Promise<any | null> {
-  let b = builder;
+async function applyOrderFilters(columns: string, opts: { count: "exact" } | undefined, query: OrderListQuery, actor: Actor): Promise<any> {
+  // Gateway / account filter: inner-join embed (server-side; explicit column hint because customer_orders <-> payment_attempts has 2 FKs).
+  const paymentJoin = Boolean(query.gateway || query.account);
+  let b = db().from("customer_orders").select(paymentJoin ? `${columns}, payment_attempts!order_id!inner(id)` : columns, opts);
+  if (query.gateway) b = b.eq("payment_attempts.gateway", query.gateway);
+  if (query.account) b = b.eq("payment_attempts.account_id", query.account);
   if (query.q) {
     const like = `%${escapeIlike(query.q)}%`;
     const { data, error } = await db().from("customer_companies").select("id")
@@ -99,11 +92,6 @@ async function applyOrderFilters(builder: any, query: OrderListQuery, actor: Act
   if (query.country) b = b.eq("country_code", query.country);
   if (query.kind) b = b.eq("kind", query.kind);
   if (query.paymentStatus) b = b.eq("payment_status", query.paymentStatus);
-  const paid = await paymentFilterIds(query);
-  if (paid) {
-    if (paid.length === 0) return null;
-    b = b.in("id", paid);
-  }
   if (query.from) b = b.gte("created_at", `${query.from}T00:00:00.000Z`);
   if (query.to) b = b.lt("created_at", nextDay(query.to));
   return b;
@@ -111,8 +99,7 @@ async function applyOrderFilters(builder: any, query: OrderListQuery, actor: Act
 
 /** Ids matching the list filters, newest first (capped); feeds the filtered export. */
 export async function listFilteredOrderIds(query: OrderListQuery, actor: Actor, max: number): Promise<{ ids: string[]; truncated: boolean }> {
-  const b = await applyOrderFilters(db().from("customer_orders").select("id"), query, actor);
-  if (!b) return { ids: [], truncated: false };
+  const b = await applyOrderFilters("id", undefined, query, actor);
   const { data, error } = await b.order("created_at", { ascending: false }).limit(max + 1);
   fail(error);
   const ids = ((data ?? []) as unknown as { id: string }[]).map((r) => r.id);
@@ -125,8 +112,7 @@ export async function listPaymentAccountOptions(): Promise<{ id: string; slug: s
 }
 
 export async function listAdminOrders(query: OrderListQuery, actor: Actor): Promise<{ items: AdminOrderRow[]; total: number }> {
-  const filtered = await applyOrderFilters(db().from("customer_orders").select(LIST_COLUMNS, { count: "exact" }), query, actor);
-  if (!filtered) return { items: [], total: 0 };
+  const filtered = await applyOrderFilters(LIST_COLUMNS, { count: "exact" }, query, actor);
   const from = (query.page - 1) * query.limit;
   const { data, error, count } = await filtered
     .order(ORDER_SORT_COLUMN[query.sort], { ascending: query.dir === "asc", nullsFirst: false })

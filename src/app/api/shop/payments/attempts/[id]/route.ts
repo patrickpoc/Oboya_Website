@@ -3,7 +3,6 @@ import { requireCustomerApi } from "@/lib/account/dal.server";
 import { noStoreHeaders } from "@/lib/security/http-cache";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { isPaymentsEnabled } from "@/lib/shop/payments/accounts.server";
 
 export const runtime = "nodejs";
 
@@ -11,7 +10,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Poll target of the return page. Reads under RLS: only members of the order's company see the attempt. */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!isPaymentsEnabled()) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ error: "not_found" }, { status: 404 });
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Service unavailable" }, { status: 503 });

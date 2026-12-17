@@ -28,10 +28,12 @@ beforeEach(() => {
 });
 
 describe("GET /api/shop/payments/attempts/[id]", () => {
-  it("404s when payments are off, the id is malformed, or RLS hides the attempt", async () => {
+  it("stays readable when new payments are switched off", async () => {
     h.enabled = false;
-    expect((await call()).status).toBe(404);
-    h.enabled = true;
+    expect((await call()).status).toBe(200);
+  });
+
+  it("404s when the id is malformed or RLS hides the attempt", async () => {
     expect((await call("not-a-uuid")).status).toBe(404);
     h.attempt = null;
     expect((await call()).status).toBe(404);

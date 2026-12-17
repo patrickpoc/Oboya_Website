@@ -4965,7 +4965,8 @@
       "saveFailed": "Não foi possível salvar as alterações",
       "healthFailed": "Falha na solicitação de verificação de integridade",
       "routeFailed": "Não foi possível salvar a regra",
-      "defaultMustMove": "Defina outra conta como padrão primeiro"
+      "defaultMustMove": "Defina outra conta como padrão primeiro",
+      "deleteFailed": "Não foi possível excluir a regra"
     }
   }
 }

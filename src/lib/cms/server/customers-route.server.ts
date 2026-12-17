@@ -21,7 +21,7 @@ export function customerRoute(
   return async (request: Request, ctx?: Ctx): Promise<Response> => {
     const auth = await cmsGuard("customers", action);
     if ("response" in auth) return auth.response;
-    const params = ctx ? await ctx.params : {};
+    const params: Record<string, string> = (ctx ? await ctx.params : null) ?? {};
     for (const value of Object.values(params)) {
       if (!isUuid(value)) return NextResponse.json({ error: "Not found" }, { status: 404, headers: noStoreHeaders });
     }

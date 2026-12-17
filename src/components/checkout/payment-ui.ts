@@ -1,3 +1,4 @@
+import { isAllowedMpRedirectUrl } from "@/lib/shop/payments/mercadopago-map";
 import type { IneligibleReason, PayableLine } from "@/lib/shop/payments/types";
 
 type CartLine = {
@@ -95,4 +96,18 @@ export function keepKeyAfterFailure(status: number | null, code: string | undefi
   if (code === "payment_in_progress" || code === "too_many_open_attempts" || status === 429) return true;
   if (code === "gateway_error") return false;
   return status >= 500;
+}
+
+export type PayOutcome =
+  | { kind: "redirect"; url: string }
+  | { kind: "testConfirm" }
+  | { kind: "error"; key: PayErrorKey; keepKey: boolean };
+
+/** Interprets the checkout endpoint response: redirect, test-mode confirmation (409) or an error. */
+export function classifyPayResponse(status: number, data: { redirectUrl?: string; error?: string }): PayOutcome {
+  if (status >= 200 && status < 300 && typeof data.redirectUrl === "string" && isAllowedMpRedirectUrl(data.redirectUrl)) {
+    return { kind: "redirect", url: data.redirectUrl };
+  }
+  if (data.error === "test_confirmation_required") return { kind: "testConfirm" };
+  return { kind: "error", key: errorKey(status, data.error), keepKey: keepKeyAfterFailure(status, data.error) };
 }
