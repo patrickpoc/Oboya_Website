@@ -53,12 +53,12 @@ export async function POST(request: Request) {
     let customer: Awaited<ReturnType<typeof requireCustomerApi>> & { ok: true } | null = null;
     let snapshot: Awaited<ReturnType<typeof loadCheckoutSnapshot>> | null = null;
     let body: Record<string, unknown>;
+    if (!isSameOrigin(request)) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
     if (accountMode) {
       if (!isSupabaseConfigured()) {
         return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
-      }
-      if (!isSameOrigin(request)) {
-        return NextResponse.json({ error: "forbidden" }, { status: 403 });
       }
       const auth = await requireCustomerApi();
       if (!auth.ok) {
@@ -79,7 +79,11 @@ export async function POST(request: Request) {
       }
       customer = auth;
     } else {
-      body = (await request.json()) as Record<string, unknown>;
+      const read = await readBoundedJson(request, BODY_MAX_BYTES);
+      if (!read.ok) {
+        return NextResponse.json({ error: "Invalid body" }, { status: read.status });
+      }
+      body = (read.body ?? {}) as Record<string, unknown>;
       if (!(await verifyTurnstile(body.captchaToken, clientIpFromRequest(request), "rfq"))) {
         return NextResponse.json({ error: "captcha_failed" }, { status: 400 });
       }
@@ -133,7 +137,7 @@ export async function POST(request: Request) {
     if (!deliveryParsed.success) {
       const dateInvalid = deliveryParsed.error.issues.some((issue) => issue.path[0] === "desiredDate");
       return NextResponse.json(
-        { error: dateInvalid ? "date_in_past" : "Invalid delivery details" },
+        { error: dateInvalid ? "date_in_past" : "invalid" },
         { status: 400 }
       );
     }
@@ -186,9 +190,9 @@ export async function POST(request: Request) {
     }
 
     const ipHash = hashClientIp(clientIpFromRequest(request));
-    const limited = await assertFormRateLimit({ email, ipHash });
+    const limited = await assertFormRateLimit({ type: "quote", email, ipHash });
     if (!limited.ok) {
-      return NextResponse.json({ error: limited.error }, { status: 429 });
+      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
     }
 
     // Never validate items or prices against anything but the live catalog.
@@ -200,7 +204,7 @@ export async function POST(request: Request) {
       throw error;
     }
     if (!validated.ok) {
-      return NextResponse.json({ error: validated.error }, { status: validated.status });
+      return NextResponse.json({ error: validated.error, sku: validated.sku }, { status: validated.status });
     }
     const validatedItems = validated.lines;
 
@@ -309,6 +313,9 @@ export async function POST(request: Request) {
       });
       await notifyStaffRfqReceived({ id: orderId, reference: referenceId });
     } else {
+      // Dormant anonymous mode: no confirmation e-mail on purpose. rfqReceived deep-links into the
+      // account portal (no account here) and mailing an unverified address would allow mail-bombing;
+      // staff and the CRM forward below are notified instead. Revisit with a link-less variant if enabled.
       const saved = await addQuoteSubmissionWithReference(countryCode, submissionData);
       referenceId = saved.referenceId;
       entry = saved.entry as unknown as typeof entry;

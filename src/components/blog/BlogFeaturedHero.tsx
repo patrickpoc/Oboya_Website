@@ -56,7 +56,7 @@ export function BlogFeaturedHero({
       </div>
 
       <div className="flex flex-col justify-center p-6 md:p-10 lg:p-12">
-        <p className="text-xs font-semibold tracking-[0.14em] text-oboya-green uppercase">
+        <p className="text-xs font-semibold tracking-[0.14em] text-oboya-blue-dark uppercase">
           {featuredLabel}
         </p>
         <p className="mt-3 text-sm text-oboya-blue-light">{categoryLabel}</p>

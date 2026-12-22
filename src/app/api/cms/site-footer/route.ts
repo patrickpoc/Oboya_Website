@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/cms/server/read-json-body";
 import {
   findFooterInvalidLinks,
   normalizeFooterSettings,
@@ -38,7 +39,9 @@ export async function PUT(request: Request) {
   const auth = await cmsGuard("website", "edit");
   if ("response" in auth) return auth.response;
   try {
-    const raw = stripApprovalMeta((await request.json()) as FooterSettings);
+    const parsedBody = await readJsonObject(request);
+    if ("response" in parsedBody) return parsedBody.response;
+    const raw = stripApprovalMeta(parsedBody.body as unknown as FooterSettings);
     const invalid = findFooterInvalidLinks(raw);
     if (invalid.length > 0) {
       return NextResponse.json({ error: "Invalid links or contact values", fields: invalid }, { status: 400 });

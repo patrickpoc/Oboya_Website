@@ -124,7 +124,7 @@ export async function POST(request: Request) {
       const allowed = new Set([...catalog.currencies, ...(market?.currencies ?? []), market?.defaultCurrency]);
       if (!market || !allowed.has(currency)) return json({ error: "Invalid currency" }, 400);
       const validated = await validateLines({ items: body.items, countryCode, currency, source: "api/shop/payments/checkout" });
-      if (!validated.ok) return json({ error: validated.error }, validated.status);
+      if (!validated.ok) return json({ error: validated.error, sku: validated.sku }, validated.status);
       lines = validated.lines.map((line) => ({ ...line, unitPrice: line.unitPrice === null ? null : round2(line.unitPrice) }));
     }
 
@@ -196,6 +196,8 @@ export async function POST(request: Request) {
     if (error) {
       const message = error.message ?? "";
       if (/insufficient_stock/.test(message)) return json({ error: "insufficient_stock" }, 409);
+      if (/amount_mismatch/.test(message)) return json({ error: "amount_mismatch" }, 409);
+      if (/invalid_order(?!_state)/.test(message)) return json({ error: "invalid_order" }, 400);
       if (/company_not_active/.test(message)) return json({ error: "company_blocked" }, 403);
       if (/forbidden|42501/.test(message) || error.code === "42501") return json({ error: "forbidden" }, 403);
       if (/too_many_open_attempts/.test(message)) return json({ error: "too_many_open_attempts" }, 429);

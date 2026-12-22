@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -43,11 +45,15 @@ export function useChromeDocument<T>(endpoint: string, ns: "admin.website.header
       const res = await fetch(endpoint, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: (settings as { updatedAt?: string }).updatedAt || undefined }),
       });
       const data = await res.json().catch(() => null);
       if (res.status === 400 && data?.fields) {
         toast.error(`${t("invalidFields")} ${(data.fields as string[]).slice(0, 8).join(", ")}`);
+        return;
+      }
+      if (isStaleResponse(res, data)) {
+        showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
         return;
       }
       if (!res.ok) throw new Error(tCommon("saveFailed"));

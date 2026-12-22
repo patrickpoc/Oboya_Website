@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { NextResponse } from "next/server";
-import { accountFail, accountRateLimited } from "@/lib/account/api.server";
+import { accountFail } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { findVisibleOrder } from "@/lib/account/order-actions.server";
 import { isUuid } from "@/lib/account/orders.server";
@@ -23,7 +24,7 @@ export async function GET(_request: Request, { params }: Ctx) {
   if (!isSupabaseConfigured()) return accountFail("unavailable", 503);
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("order-document", auth.user.id, 60, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("order-document", auth.user.id, 60, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
   const { id, versionId } = await params;
   if (!isUuid(versionId)) return accountFail("notFound", 404);
   const order = await findVisibleOrder(id);

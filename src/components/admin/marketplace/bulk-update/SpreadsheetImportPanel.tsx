@@ -34,6 +34,8 @@ export function SpreadsheetImportPanel({
   onImported,
 }: Props) {
   const t = useTranslations("admin.products.bulk");
+  const tLimits = useTranslations("admin.products.spreadsheetLimits");
+  const showParseError = (e: string) => (e.startsWith("limit:") ? tLimits(e.slice(6)) : e);
   const inputRef = useRef<HTMLInputElement>(null);
   const [importErrors, setImportErrors] = useState<SpreadsheetImportError[]>([]);
   const [parseErrors, setParseErrors] = useState<string[]>([]);
@@ -111,7 +113,7 @@ export function SpreadsheetImportPanel({
       {(parseErrors.length > 0 || importErrors.length > 0) && (
         <div className="mt-3 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
           {parseErrors.map((error) => (
-            <p key={error}>{error}</p>
+            <p key={error}>{showParseError(error)}</p>
           ))}
           {importErrors.map((error) => (
             <p key={`${error.row}-${error.sku}-${error.message}`}>

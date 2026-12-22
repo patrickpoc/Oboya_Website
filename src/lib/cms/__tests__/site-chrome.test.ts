@@ -59,7 +59,8 @@ describe("defaults equal the current hard-coded site", () => {
       expect(f.columns.map((c) => pairs(c.links))).toEqual([nav.company, nav.resources, nav.shop].map(pairs));
       expect(pairs(f.legalLinks)).toEqual(pairs(nav.legal));
       expect(f.cookieSettings).toBe(t("footer.cookieSettings"));
-      expect(f.adminLogin).toBe(t("footer.adminLogin"));
+      expect(f.adminLogin).toBeNull(); // hidden by default (launch)
+      expect(localizeFooter({ ...defaultFooterSettings(), adminLogin: { ...defaultFooterSettings().adminLogin, enabled: true } }, locale).adminLogin).toBe(t("footer.adminLogin"));
       expect(f.rights).toBe(t("footer.rights"));
       expect(f.companyName).toBe(siteConfig.name);
       expect(f.email).toBe(siteConfig.company.email);

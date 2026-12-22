@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { isValidBearer } from "@/lib/crm/bearer";
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { processOutboxBatch } from "@/lib/integrations/outbox.server";
 
 export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  if (!isValidBearer(request.headers.get("authorization"), process.env.CRON_SECRET)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronUnauthorized(request);
+  if (denied) return denied;
   try {
     return NextResponse.json({ ok: true, ...(await processOutboxBatch(25)) });
   } catch {

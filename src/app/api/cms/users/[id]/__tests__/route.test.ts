@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/cms/server/require-cms-auth", () => ({
   cmsGuard: async () => ({ user: { id: "admin", role: "super_admin" } }),
+  invalidateCachedSession: vi.fn(),
 }));
+vi.mock("@/lib/cms/server/audit-logs.server", () => ({ auditChange: vi.fn() }));
 const deleteCmsUserDurable = vi.fn();
 const updateCmsUserDurable = vi.fn();
 class UserDeleteError extends Error {

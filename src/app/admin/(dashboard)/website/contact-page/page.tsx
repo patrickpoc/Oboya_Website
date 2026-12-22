@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -87,10 +89,14 @@ export default function ContactPageSettingsAdmin() {
       const res = await fetch("/api/cms/contact-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: settings.updatedAt || undefined }),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (isStaleResponse(res, err)) {
+          showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+          return;
+        }
         throw new Error(res.status === 400 && err?.error ? err.error : tCommon("saveFailed"));
       }
       const data = (await res.json().catch(() => null)) as (ContactPageSettings & { pendingApproval?: unknown }) | null;

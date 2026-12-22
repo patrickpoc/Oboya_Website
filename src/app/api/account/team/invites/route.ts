@@ -1,4 +1,5 @@
-import { accountFail, accountRateLimited } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
+import { accountFail } from "@/lib/account/api.server";
 import { guardCompanyWrite, issueInvite } from "@/lib/account/company-api.server";
 import { canAssignRole, inviteSchema } from "@/lib/account/company.shared";
 
@@ -16,8 +17,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return accountFail("validation", 400, { fields: ["email"] });
   if (!canAssignRole(ctx.membership.role, parsed.data.role)) return accountFail("forbidden", 403);
   if (
-    accountRateLimited("invite-user", ctx.user.id, 10, 60 * 60_000) ||
-    accountRateLimited("invite-company", company.id, 30, 24 * 60 * 60_000)
+    await authRateLimited("invite-user", ctx.user.id, 10, 60 * 60_000) ||
+    await authRateLimited("invite-company", company.id, 30, 24 * 60 * 60_000)
   ) return accountFail("rateLimited", 429);
 
   return issueInvite(ctx, parsed.data.email, parsed.data.role, "invite.create");

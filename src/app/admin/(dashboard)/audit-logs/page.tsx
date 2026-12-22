@@ -8,11 +8,11 @@ import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
 import { EntityAvatar, FilterBar, FilterSelect, SearchInput, StatusPill } from "@/components/admin/common";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { WEBSITE_AUDIT_MODULES } from "@/lib/cms/audit/changes";
+import { LOGGED_AUDIT_MODULES } from "@/lib/cms/audit/changes";
 import type { AuditLogEntry } from "@/lib/cms/types";
 
 const PAGE_SIZE = 25;
-const MODULES = [...WEBSITE_AUDIT_MODULES];
+const MODULES = [...LOGGED_AUDIT_MODULES];
 
 type PageData = {
   items: AuditLogEntry[];

@@ -4,7 +4,7 @@ import { House, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { isVisibleReason } from "@/components/checkout/payment-ui";
+import { isRfqErrorCode, isVisibleReason, type RfqErrorCode } from "@/components/checkout/payment-ui";
 import { PaymentTestDialog } from "@/components/checkout/PaymentTestDialog";
 import { usePayNow } from "@/components/checkout/usePayNow";
 import { LoginDialog } from "@/components/account/auth/LoginDialog";
@@ -25,7 +25,7 @@ import { Container } from "@/components/ui/container";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LEAD_CLASS, SUBTITLE_CLASS, TITLE_CLASS } from "@/components/ui/typography";
 import { useShop } from "@/contexts/ShopContext";
-import { RfqDateError } from "@/contexts/shop/useRfq";
+import { RfqDateError, RfqSubmitError } from "@/contexts/shop/useRfq";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { CheckoutPageSettings } from "@/lib/cms/checkout-page/types";
@@ -88,6 +88,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
   const { data: mapData } = useMapLocations();
   const [form, setForm] = useState<RfqFormState>(EMPTY_FORM);
   const [dateError, setDateError] = useState(false);
+  const [rfqError, setRfqError] = useState<{ code: RfqErrorCode; sku: string; sig: string } | null>(null);
   const [submittedSamples, setSubmittedSamples] = useState(false);
   const [submittedPricing, setSubmittedPricing] = useState<QuotePricing | undefined>();
   const requireAccount = shopConfig.rfq.requireAccount === true;
@@ -115,8 +116,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
     : null;
   const confirmation = pickLocalizedLabel(locale, "", shopConfig.rfq.confirmationI18n).trim();
 
+  const cartSignature = lineItems.map((item) => `${item.productId}:${item.variantId ?? ""}:${item.quantity}`).join(",");
+
   const doSubmit = async () => {
     setDateError(false);
+    setRfqError(null);
     try {
       setSubmittedPricing(pricing);
       setSubmittedSamples(lineItems.some((item) => item.sample));
@@ -129,6 +133,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
       router.replace(`/checkout?ref=${encodeURIComponent(referenceId)}`);
     } catch (error) {
       if (error instanceof RfqDateError) setDateError(true);
+      if (error instanceof RfqSubmitError && isRfqErrorCode(error.code)) {
+        setRfqError({ code: error.code, sku: error.sku ?? "", sig: cartSignature });
+      }
       // rfqStatus is set in ShopContext
       setCaptchaToken(null);
       setCaptchaKey((k) => k + 1);
@@ -189,6 +196,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
       <>
         <section className="bg-oboya-soft-white py-8 md:py-12">
           <Container size="wide">
+            <header className="mb-6 max-w-3xl">
+              <h1 className={cn(TITLE_CLASS, "text-oboya-blue-dark")}>{t("title")}</h1>
+              <p className={cn(LEAD_CLASS, "mt-2 text-oboya-blue-dark/70")}>{t("lead")}</p>
+            </header>
             <CatalogLoading />
           </Container>
         </section>
@@ -373,7 +384,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutPageSettings }) {
                 ) : null}
                 {rfqStatus === "error" ? (
                   <div className="mt-4">
-                    <RfqError onRetry={resetRfqStatus} />
+                    {rfqError && rfqError.sig === cartSignature ? (
+                      <p className="text-sm text-oboya-orange" role="alert">
+                        {t(`errors.${rfqError.code}`, { sku: rfqError.sku })}
+                      </p>
+                    ) : (
+                      <RfqError onRetry={resetRfqStatus} />
+                    )}
                   </div>
                 ) : null}
                 {accountNotice ? (

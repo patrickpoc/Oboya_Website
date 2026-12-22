@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { auditAccount, hashInviteToken, inspectInvite, isInviteToken } from "@/lib/account/company.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
   const ipKey = accountClientKey(request);
-  if (accountRateLimited("invite-accept", `${auth.user.id}:${ipKey}`, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("invite-accept", `${auth.user.id}:${ipKey}`, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
   const parsed = schema.safeParse(read.body);
   if (!parsed.success) return accountFail("invite_invalid", 400);
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/cms/server/read-json-body";
 import type { HomepageSettings } from "@/lib/cms/repositories/homepage-repository";
 import {
   readHomepageSettingsStrict,
@@ -26,7 +27,9 @@ export async function PUT(request: Request) {
   if ("response" in auth) return auth.response;
 
   try {
-    const body = stripApprovalMeta((await request.json()) as HomepageSettings);
+    const parsedBody = await readJsonObject(request);
+    if ("response" in parsedBody) return parsedBody.response;
+    const body = stripApprovalMeta(parsedBody.body as unknown as HomepageSettings);
     return await gateSettingsDocument({
       user: auth.user,
       changeType: "website.homepage",
@@ -39,10 +42,8 @@ export async function PUT(request: Request) {
     });
   } catch (error) {
     if (error instanceof CmsReadError) return readFailureResponse(error);
-    const message =
-      error instanceof Error ? error.message : "Failed to save homepage settings";
-    console.error("Homepage save failed:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Homepage save failed:", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Failed to save homepage settings" }, { status: 500 });
   }
 }
 

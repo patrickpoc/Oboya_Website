@@ -30,20 +30,11 @@ function FlagMark({ code }: { code: string }) {
 
 export function CountrySelector({ className }: { className?: string }) {
   const t = useTranslations("shop");
-  const { countries, countryCode, setCountry, itemCount, shopConfig } = useShop();
+  const { countries, countryCode, setCountry, shopConfig } = useShop();
   const globalCode = shopConfig.market.globalCountryCode;
 
-  const handleChange = (nextCode: string) => {
-    if (
-      itemCount > 0 &&
-      nextCode !== (countryCode ?? ALL_COUNTRIES) &&
-      typeof window !== "undefined" &&
-      !window.confirm(t("confirmClearQuoteOnCountryChange"))
-    ) {
-      return;
-    }
-    setCountry(nextCode);
-  };
+  // Items stay in the list; lines unavailable in the new market are flagged and blocked at checkout.
+  const handleChange = (nextCode: string) => setCountry(nextCode);
 
   return (
     <ShopToolbarSelect

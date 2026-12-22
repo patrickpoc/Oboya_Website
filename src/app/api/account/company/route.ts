@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { getCountryRule, validatePhone } from "@/lib/account/countries";
 import { normalizePhone } from "@/lib/account/countries/validators";
 import { pickActiveMembership } from "@/lib/account/checkout.server";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   if (read.res) return read.res;
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("company", `${auth.user.id}:${accountClientKey(request)}`, 20, 10 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("company", `${auth.user.id}:${accountClientKey(request)}`, 20, 10 * 60_000)) return accountFail("rateLimited", 429);
 
   const parsed = schema.safeParse(read.body);
   if (!parsed.success) return accountFail("validation", 400);

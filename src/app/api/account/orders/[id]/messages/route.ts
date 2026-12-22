@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { postCustomerMessage } from "@/lib/account/messages.server";
 import { markOrderMessagesRead } from "@/lib/account/order-actions.server";
@@ -33,7 +34,7 @@ export async function POST(request: Request, { params }: Ctx) {
   if (!parsed.success) return accountFail("invalidBody", 400);
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("order-message", auth.user.id, 20, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("order-message", auth.user.id, 20, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
   const { id } = await params;
   const result = await postCustomerMessage({ idOrReference: id, body: parsed.data.body, user: auth.user, profile: auth.profile });
   if (!result.ok) return accountFail(result.error, result.status);

@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
-import { isValidBearer } from "@/lib/crm/bearer";
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { isCrmForwardingConfigured, syncPendingCrmBatch } from "@/lib/crm/forward.server";
 import { isOrderStatusSyncConfigured, syncPendingOrderStatusBatch } from "@/lib/crm/order-status.server";
 
 export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  if (!isValidBearer(request.headers.get("authorization"), process.env.CRON_SECRET)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronUnauthorized(request);
+  if (denied) return denied;
   const leadsOn = isCrmForwardingConfigured();
   const ordersOn = isOrderStatusSyncConfigured();
   if (!leadsOn && !ordersOn) {

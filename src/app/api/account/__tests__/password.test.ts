@@ -131,4 +131,20 @@ describe("password routes with flag on", () => {
     expect(await res.json()).toEqual({ error: "reauth_required" });
     expect(updateUser).not.toHaveBeenCalled();
   });
+
+  it("change requires and verifies the current password when one exists", async () => {
+    const fresh = new Date().toISOString();
+    customer = { ok: true, user: { id: "u1", email: "a@b.co", last_sign_in_at: fresh, app_metadata: { has_password: true } }, profile: {} };
+    const next = "a-long-enough-password";
+    const noCurrent = await changeRoute(req("/x", { password: next }));
+    expect(noCurrent.status).toBe(400);
+    expect(await noCurrent.json()).toMatchObject({ error: "current_required" });
+    signInWithPassword.mockResolvedValueOnce({ data: { user: null, session: null }, error: { status: 400, message: "Invalid login credentials" } });
+    const wrong = await changeRoute(req("/x", { password: next, currentPassword: "nope" }));
+    expect(await wrong.json()).toMatchObject({ error: "current_incorrect" });
+    expect(updateUser).not.toHaveBeenCalled();
+    signInWithPassword.mockResolvedValueOnce({ data: { user: {}, session: {} }, error: null });
+    expect((await changeRoute(req("/x", { password: next, currentPassword: "right" }))).status).toBe(200);
+    expect(updateUser).toHaveBeenCalledWith({ password: next });
+  });
 });

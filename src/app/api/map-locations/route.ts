@@ -11,6 +11,7 @@ import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import { revalidateMapPages } from "@/lib/cms/revalidate-site";
 import { auditChange } from "@/lib/cms/server/audit-logs.server";
 import { NextResponse } from "next/server";
+import { isSameOrigin, readBoundedJson } from "@/lib/security/public-request";
 
 export async function GET() {
   try {
@@ -30,7 +31,10 @@ export async function PUT(request: Request) {
   if ("response" in auth) return auth.response;
 
   try {
-    const body = (await request.json()) as MapLocationsData;
+    if (!isSameOrigin(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const read = await readBoundedJson(request, 1_000_000);
+    if (!read.ok) return NextResponse.json({ error: read.status === 413 ? "Payload too large" : "Invalid body" }, { status: read.status });
+    const body = read.body as MapLocationsData;
     const errors = validateMapLocations(body);
 
     if (errors.length > 0) {

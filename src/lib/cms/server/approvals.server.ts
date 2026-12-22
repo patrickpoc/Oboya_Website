@@ -32,6 +32,7 @@ import { getApplier } from "@/lib/cms/server/approval-appliers.server";
 import { CountriesValidationError } from "@/lib/cms/marketplace-countries";
 import { publicApiError } from "@/lib/security/public-error";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
+import { STALE_DOCUMENT_ERROR, isStaleDocument, splitBaseUpdatedAt } from "@/lib/cms/stale-document";
 
 export class ApprovalError extends Error {
   constructor(
@@ -189,18 +190,35 @@ export async function gateSettingsDocument<T>(input: {
   revalidate: () => void;
 }): Promise<NextResponse> {
   const { diffJson, summarizeDiff } = await import("@/lib/cms/approvals/diff");
+  const { baseUpdatedAt, body } = splitBaseUpdatedAt(input.body);
+  const staleCheck = async () => {
+    if (baseUpdatedAt === undefined) {
+      console.warn(`[cms] ${input.entityId} PUT without baseUpdatedAt (concurrency check skipped)`);
+      return null;
+    }
+    const current = await input.read();
+    if (isStaleDocument(baseUpdatedAt, current)) {
+      return NextResponse.json(
+        { error: STALE_DOCUMENT_ERROR, updatedAt: (current as { updatedAt?: string }).updatedAt },
+        { status: 409 }
+      );
+    }
+    return null;
+  };
+  const stale = await staleCheck();
+  if (stale) return stale;
   const gate = await submitOrApply({
     user: input.user,
     changeType: input.changeType,
     entityId: input.entityId,
     entityLabel: input.entityLabel,
     action: "update",
-    payload: input.body,
+    payload: body,
     loadSnapshot: input.read,
-    diff: (before) => ({ entries: diffJson(before, input.body) }),
+    diff: (before) => ({ entries: diffJson(before, body) }),
     summary: (d) => summarizeDiff(d.entries),
     apply: async () => {
-      const saved = await input.save(input.body);
+      const saved = await input.save(body);
       try {
         input.revalidate();
       } catch {
@@ -209,7 +227,7 @@ export async function gateSettingsDocument<T>(input: {
       return saved;
     },
   });
-  if (!gate.applied) return pendingApprovalResponse(gate.request, input.body as object);
+  if (!gate.applied) return pendingApprovalResponse(gate.request, body as object);
   return NextResponse.json(gate.result);
 }
 

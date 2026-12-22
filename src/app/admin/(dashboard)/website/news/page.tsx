@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -12,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import type { CmsLocale } from "@/lib/cms/types";
+import { withoutApprovalMeta } from "@/lib/cms/approvals/client";
 import { Can } from "@/components/admin/permissions/Can";
 import { AccessDenied } from "@/components/admin/permissions/AccessDenied";
 import { usePendingApprovalNotice } from "@/components/admin/approvals/use-pending-approval-notice";
@@ -52,10 +55,16 @@ export default function NewsPageAdmin() {
       const res = await fetch("/api/cms/news-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: settings.updatedAt }),
       });
+      const data = await res.json().catch(() => null);
+      if (isStaleResponse(res, data)) {
+        showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+        return;
+      }
       if (!res.ok) throw new Error(tCommon("saveFailed"));
-      if (!notifyPending(await res.json().catch(() => null))) toast.success(t("saved"));
+      if (data) setSettings(withoutApprovalMeta(data) as NewsPageSettings);
+      if (!notifyPending(data)) toast.success(t("saved"));
     } catch {
       toast.error(t("saveFailed"));
     }

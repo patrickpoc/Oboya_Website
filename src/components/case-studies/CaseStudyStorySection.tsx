@@ -31,7 +31,7 @@ export function CaseStudyStorySection({
           >
             <div
               className={cn(
-                "pointer-events-none absolute inset-0 bg-[#e8ebe9]",
+                "pointer-events-none absolute inset-0 bg-oboya-soft-white",
                 imageLeft
                   ? "translate-x-[-0.4rem] translate-y-[0.4rem] sm:translate-x-[-0.75rem] sm:translate-y-[0.75rem] md:translate-x-[-1.1rem] md:translate-y-[1.1rem]"
                   : "translate-x-[0.4rem] translate-y-[0.4rem] sm:translate-x-[0.75rem] sm:translate-y-[0.75rem] md:translate-x-[1.1rem] md:translate-y-[1.1rem]"

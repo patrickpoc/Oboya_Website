@@ -3,8 +3,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { AuditChanges, AuditLogEntry, CmsModule, CmsUser } from "@/lib/cms/types";
-import { WEBSITE_AUDIT_MODULES, describeChanges, isWebsiteAuditModule, summarizeAuditChanges } from "@/lib/cms/audit/changes";
+import type { AuditChanges, AuditLogEntry, AuditModule, CmsUser } from "@/lib/cms/types";
+import { LOGGED_AUDIT_MODULES, describeChanges, summarizeAuditChanges } from "@/lib/cms/audit/changes";
 import {
   addAuditLog as addMemory,
   getAuditLogs,
@@ -129,7 +129,7 @@ export async function addAuditLogDurable(
 
 export type AuditChangeInput = {
   user: Pick<CmsUser, "id" | "name"> & { email?: string };
-  module: CmsModule;
+  module: AuditModule;
   entityType: string;
   entityId?: string;
   /** Human label, e.g. the case study title. */
@@ -217,10 +217,10 @@ export async function queryAuditLogs(query: AuditQuery): Promise<AuditPage> {
       .select(COLUMNS, { count: "exact" })
       .order("created_at", { ascending: false });
     if (query.userId) req = req.eq("user_id", query.userId);
-    // The Logs view covers website modules only.
+    // The Logs view covers website content and sensitive admin modules.
     req = query.module
       ? req.eq("module", query.module)
-      : req.in("module", [...WEBSITE_AUDIT_MODULES]);
+      : req.in("module", [...LOGGED_AUDIT_MODULES]);
     if (query.action) req = req.eq("action", query.action);
     if (query.from) req = req.gte("created_at", dayStart(query.from));
     if (query.to) req = req.lte("created_at", dayEnd(query.to));
@@ -252,7 +252,7 @@ export async function queryAuditLogs(query: AuditQuery): Promise<AuditPage> {
   const needle = q.toLowerCase();
   const filtered = all.filter((e) => {
     if (query.userId && e.userId !== query.userId) return false;
-    if (query.module ? e.module !== query.module : !isWebsiteAuditModule(e.module)) return false;
+    if (query.module ? e.module !== query.module : !(LOGGED_AUDIT_MODULES as readonly string[]).includes(e.module)) return false;
     if (query.action && e.action !== query.action) return false;
     if (query.from && e.createdAt < dayStart(query.from)) return false;
     if (query.to && e.createdAt > dayEnd(query.to)) return false;

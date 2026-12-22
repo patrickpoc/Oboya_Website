@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { performCustomerTransition } from "@/lib/account/order-actions.server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -23,7 +24,7 @@ export async function POST(request: Request, { params }: Ctx) {
   if (!parsed.success) return accountFail("invalidBody", 400);
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("order-transition", auth.user.id, 30, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("order-transition", auth.user.id, 30, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
   const { id } = await params;
   if (!id || id.length > 40) return accountFail("notFound", 404);
   const { action, message, consent } = parsed.data;

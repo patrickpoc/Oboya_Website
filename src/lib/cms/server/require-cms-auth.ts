@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { CmsAction, CmsModule, CmsUser } from "@/lib/cms/types";
 import { canAccessUser } from "@/lib/cms/permissions/matrix";
@@ -50,7 +51,8 @@ function setCachedSession(userId: string, result: CmsAuthOk) {
   });
 }
 
-function invalidateCachedSession(userId?: string) {
+/** Drops the cached session so a role/override/status change applies on the next request. */
+export function invalidateCachedSession(userId?: string) {
   if (userId) sessionCache.delete(userId);
   else sessionCache.clear();
 }
@@ -187,9 +189,35 @@ export async function requireCmsSession(): Promise<CmsAuthResult> {
   return resolveCmsSessionUser();
 }
 
+/**
+ * CSRF defence for cookie-authenticated writes: browsers always send Origin on
+ * non-GET requests, so a present Origin that is not our host is rejected. A missing
+ * Origin (server-to-server, tests) carries no ambient browser credentials and passes.
+ */
+async function crossOriginResponse(): Promise<NextResponse | null> {
+  let origin: string | null;
+  let host: string | null;
+  try {
+    const store = await headers();
+    origin = store.get("origin");
+    host = store.get("x-forwarded-host") ?? store.get("host");
+  } catch {
+    return null; // outside a request scope
+  }
+  if (!origin || !host) return null;
+  try {
+    if (new URL(origin).host === host) return null;
+  } catch {
+    /* fall through */
+  }
+  return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+}
+
 export async function cmsGuardSession(): Promise<
   { user: CmsUser } | { response: NextResponse }
 > {
+  const crossOrigin = await crossOriginResponse();
+  if (crossOrigin) return { response: crossOrigin };
   const result = await requireCmsSession();
   if (!result.ok) {
     return {
@@ -217,6 +245,8 @@ export async function requireSuperAdmin(): Promise<CmsAuthResult> {
 export async function cmsGuardSuperAdmin(): Promise<
   { user: CmsUser } | { response: NextResponse }
 > {
+  const crossOrigin = await crossOriginResponse();
+  if (crossOrigin) return { response: crossOrigin };
   const result = await requireSuperAdmin();
   if (!result.ok) {
     return {
@@ -233,6 +263,8 @@ export async function cmsGuard(
   module: CmsModule,
   action: CmsAction = "view"
 ): Promise<{ user: CmsUser } | { response: NextResponse }> {
+  const crossOrigin = await crossOriginResponse();
+  if (crossOrigin) return { response: crossOrigin };
   const result = await requireCmsAuth({ module, action });
   if (!result.ok) {
     return {
@@ -249,6 +281,8 @@ export async function cmsGuard(
 export async function cmsGuardAny(
   checks: Array<{ module: CmsModule; action: CmsAction }>
 ): Promise<{ user: CmsUser } | { response: NextResponse }> {
+  const crossOrigin = await crossOriginResponse();
+  if (crossOrigin) return { response: crossOrigin };
   let lastFail: CmsAuthFail | null = null;
   for (const check of checks) {
     const result = await requireCmsAuth(check);

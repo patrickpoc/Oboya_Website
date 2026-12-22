@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -64,9 +66,13 @@ export default function InnovationPageAdmin() {
       const res = await fetch("/api/cms/innovation-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: settings.updatedAt || undefined }),
       });
       const data = await res.json().catch(() => null);
+      if (isStaleResponse(res, data)) {
+        showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+        return;
+      }
       if (!res.ok) throw new Error(tCommon("saveFailed"));
       if (data) setSettings(withoutApprovalMeta(data));
       if (!notifyPending(data)) toast.success(t("saved"));

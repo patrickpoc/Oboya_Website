@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { limitErrorOf, readCappedWorkbook } from "@/lib/cms/spreadsheet-limits";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import type { CmsStatus } from "@/lib/cms/types";
 import type { SaleMode } from "@/lib/shop/types";
@@ -672,14 +673,13 @@ export function parseSpreadsheetBuffer(
   buffer: ArrayBuffer,
   fileName: string
 ): { records: Array<Partial<Record<BulkSpreadsheetHeader, string>>>; errors: string[] } {
-  const lower = fileName.toLowerCase();
   let workbook: XLSX.WorkBook;
-
-  if (lower.endsWith(".csv")) {
-    const text = new TextDecoder("utf-8").decode(buffer);
-    workbook = XLSX.read(text, { type: "string" });
-  } else {
-    workbook = XLSX.read(buffer, { type: "array" });
+  try {
+    workbook = readCappedWorkbook(buffer, fileName);
+  } catch (error) {
+    const code = limitErrorOf(error);
+    if (code) return { records: [], errors: [code] };
+    throw error;
   }
 
   const sheetName = workbook.SheetNames[0];

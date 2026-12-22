@@ -43,13 +43,13 @@ Confirm:
 
 ## 5. Smoke tests after deploy
 
-- Next.js version on the deployment is **≥ 16.3.3** (this repo pins 16.3.4).
+- Next.js version on the deployment is **≥ 16.3.3** (this repo pins 16.4.6).
 - `GET /api/cms/users` unauthenticated → 401 `{ "error": "Unauthorized" }` with **no** `debug` / `serviceRole` fields.
 - `GET /api/cms/dashboard` unauthenticated → 401.
 - `POST` contact/RFQ without privacy acknowledgement → 400.
-- Response headers on `/admin/login`: `X-Content-Type-Options: nosniff`, `Content-Security-Policy` includes `frame-ancestors`.
+- Response headers on `/admin/login`: `X-Content-Type-Options: nosniff`, `Content-Security-Policy` includes `frame-ancestors`, and `Content-Security-Policy-Report-Only` carries the full policy (promote it to enforced once the browser console shows no violations).
 - `robots.txt` disallows `/admin` and `/api`.
-- Image remote host is the project’s Supabase hostname, not `*.supabase.co`.
+- Image remote host is the project’s Supabase hostname, not `*.supabase.co`; `images.unsplash.com` is allowed in development only.
 
 ## 6. LGPD operations
 
@@ -57,3 +57,16 @@ Confirm:
 - Inquiry/RFQ rows without a contract are purged after 12 months (cron) or via Admin → Forms → Delete / Anonymize.
 - Cookie notice records consent in `oboya_cookie_consent` (necessary + optional analytics). Vercel Analytics loads only if analytics is accepted. Details are in the Privacy Policy.
 - Portuguese (`pt-BR`) privacy policy is the LGPD controlling version alongside English.
+
+## 7. Payments (Mercado Pago Checkout Pro, phase 1)
+
+Server-only env (never `NEXT_PUBLIC_`; names in `.env.example`): `APP_BASE_URL` (public https base for back_urls and webhook), `PAYMENTS_ENABLED` (only the literal `true` enables payments), per-account `MP_BR_<ACCOUNT>_ACCESS_TOKEN` and `MP_BR_<ACCOUNT>_WEBHOOK_SECRET`, `CRM_ORDER_EVENTS_URL` / `CRM_ORDERS_SECRET` for the order outbox. `PAYMENTS_MOCK_GATEWAY` is for local dev and e2e only and is ignored on Vercel production.
+
+Apply migrations `2026121701` to `2026121706` (outbox, payments core, RPCs, permissions, admin RPCs) before enabling payments. Crons in `vercel.json`: `payments-reconcile`, `integration-outbox`, `purge-payment-webhooks`, `retry-auth-deletion` (retries `auth.users` deletion for anonymized accounts; logs pending/removed/failed) (all `Bearer CRON_SECRET`, constant-time check in `src/lib/security/cron-auth.ts`).
+
+Runbook:
+- Payment only counts after a signed webhook (HMAC checked against the account webhook secret) and a re-fetch from the MP API; the return page never marks an order paid.
+- Webhook not arriving: Admin → Gateways → last webhook and health check; then Orders → payment → Sync (re-fetches from MP). `payments-reconcile` also retries stale attempts.
+- Rotate a token or webhook secret: update the Vercel env var, redeploy, run the gateway health check, then confirm a test payment in sandbox first.
+- Incident / kill switch: set `PAYMENTS_ENABLED` to anything other than `true` and redeploy; checkout falls back to RFQ.
+- Refunds are issued from Admin → Orders (permission `payments:edit`); the final status arrives via webhook.

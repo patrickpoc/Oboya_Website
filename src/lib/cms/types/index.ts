@@ -84,12 +84,15 @@ export interface CmsUser {
   updatedAt: string;
 }
 
+/** Audit-log module: CMS modules plus the super-admin access control area. */
+export type AuditModule = CmsModule | "access_control";
+
 export interface AuditLogEntry {
   id: string;
   userId: string;
   userName: string;
   action: string;
-  module: CmsModule;
+  module: AuditModule;
   resourceId?: string;
   details?: string;
   createdAt: string;

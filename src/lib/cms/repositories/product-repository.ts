@@ -14,6 +14,10 @@ import { collectAllSkus } from "@/lib/cms/admin-sku-lookup";
 import productsData from "@/../data/shop/products.json";
 
 export interface CmsProduct extends ShopProduct {
+  // Full records always carry these (optional only on the shop list shape).
+  videos: NonNullable<ShopProduct["videos"]>;
+  specs: NonNullable<ShopProduct["specs"]>;
+  documents: NonNullable<ShopProduct["documents"]>;
   name: LocalizedString;
   shortDescription: LocalizedString;
   description: LocalizedString;
@@ -48,6 +52,8 @@ function withDefaults(p: ShopProduct): CmsProduct {
     ...p,
     ...normalizeTaxonomy(p),
     videos: normalizeProductVideos(p.videos),
+    specs: p.specs ?? [],
+    documents: p.documents ?? [],
     relatedFilters: normalizeRelatedFilters(p.relatedFilters),
     logistics: normalizeLogistics(p.logistics),
     moq,

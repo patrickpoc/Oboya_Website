@@ -15,7 +15,31 @@ function supabaseImageHost(): string | null {
 
 const supabaseHost = supabaseImageHost();
 
+const isDev = process.env.NODE_ENV === "development";
+const supabaseOrigin = supabaseHost ? `https://${supabaseHost}` : "https://*.supabase.co";
+
+/**
+ * Full CSP in report-only mode (no nonce yet, so inline scripts need 'unsafe-inline'). The enforced
+ * `frame-ancestors` header below stays separate. Promote once the reports are clean.
+ */
+const cspReportOnly = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://va.vercel-scripts.com`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabaseOrigin} https://images.unsplash.com`,
+  "media-src 'self' blob: " + supabaseOrigin,
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabaseOrigin} wss://${supabaseHost ?? "*.supabase.co"} https://challenges.cloudflare.com https://vitals.vercel-insights.com https://va.vercel-scripts.com`,
+  "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -117,10 +141,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
+      // Unsplash stays allowed until About/home default images move to Supabase (owner content item).
+      { protocol: "https" as const, hostname: "images.unsplash.com", pathname: "/photo-*" },
       ...(supabaseHost
         ? [
             {

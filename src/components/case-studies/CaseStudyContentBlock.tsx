@@ -53,7 +53,7 @@ export function CaseStudyContentBlock({
       >
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 bg-[#e8ebe9]",
+            "pointer-events-none absolute inset-0 bg-oboya-soft-white",
             imageLeft
               ? "translate-x-[-0.3rem] translate-y-[0.3rem] sm:translate-x-[-0.5rem] sm:translate-y-[0.5rem] md:translate-x-[-0.7rem] md:translate-y-[0.7rem]"
               : "translate-x-[-0.3rem] translate-y-[0.3rem] sm:translate-x-[0.5rem] sm:translate-y-[0.5rem] md:translate-x-[0.7rem] md:translate-y-[0.7rem]"

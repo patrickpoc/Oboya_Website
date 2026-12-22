@@ -66,4 +66,31 @@ test.describe("online payment (mocked gateway)", () => {
     await expect(page.getByText("Payment unavailable because the cart contains a quote-only product")).toBeVisible();
     await expect(page.getByRole("button", { name: "Pay now" })).toHaveCount(0);
   });
+
+  test("test-mode gateway: dialog gates the redirect; cancel sends nothing more, continue posts confirmTest", async ({ page }) => {
+    await seed(page, [{ productId: "SKU-001", quantity: 2 }]);
+    await page.route("**/api/shop/payments/config", (route) => route.fulfill({ json: { gateways: [{ country: "BR", currency: "BRL", testMode: true }] } }));
+    const bodies: Array<Record<string, unknown>> = [];
+    await page.route("**/api/shop/payments/checkout", (route) => {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      bodies.push(body);
+      if (body.confirmTest !== true) return route.fulfill({ status: 409, json: { error: "test_confirmation_required" } });
+      return route.fulfill({ json: { attemptId: ATTEMPT, orderId: ORDER, reference: "PAY-BR-TEST0002", redirectUrl: MP_URL } });
+    });
+    await page.route("https://sandbox.mercadopago.com.br/**", (route) => route.fulfill({ contentType: "text/html", body: "<p>gateway</p>" }));
+
+    await page.goto("/en/checkout", { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Pay now" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("Store in test period")).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0].confirmTest).toBeUndefined();
+
+    await page.getByRole("button", { name: "Pay now" }).first().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Continue anyway (test)" }).click();
+    await page.waitForURL(/sandbox\.mercadopago\.com\.br/);
+    expect(bodies.at(-1)?.confirmTest).toBe(true);
+  });
 });

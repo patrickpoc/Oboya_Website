@@ -52,7 +52,8 @@
   "links": {
     "featuredCaseStudy": "Caso Destacado",
     "relatedInsights": "Insights Relacionados",
-    "requestQuote": "Solicitar Cotización"
+    "requestQuote": "Solicitar Cotización",
+    "browseShop": "Ver en la tienda"
   },
   "blocks": {
     "flowers": {

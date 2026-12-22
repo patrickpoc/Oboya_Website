@@ -5,7 +5,9 @@ import { Container } from "@/components/ui/container";
 import { SolutionCategoryBlockReveal } from "@/components/solutions/SolutionCategoryBlockReveal";
 import { SolutionsCta } from "@/components/solutions/SolutionsCta";
 import { SolutionsHero } from "@/components/solutions/SolutionsHero";
-import { readHomepageSettings } from "@/lib/cms/readers";
+import { readHomepageSettings, readSolutionsPageSettings } from "@/lib/cms/readers";
+import { readMarketplaceFilters } from "@/lib/cms/server/marketplace-config.server";
+import { categoryRoutePath } from "@/lib/shop/category-routes";
 import { pickLocalized } from "@/lib/cms/utils";
 import {
   type SolutionCategoryId,
@@ -24,7 +26,15 @@ export async function SolutionCategoryPageContent({
   locale,
 }: SolutionCategoryPageContentProps) {
   const t = await getTranslations("solutionsPage");
-  const homepage = await readHomepageSettings();
+  const [homepage, solutions, shop] = await Promise.all([
+    readHomepageSettings(),
+    readSolutionsPageSettings(),
+    readMarketplaceFilters(),
+  ]);
+  const shopCategory = shop.categories.find(
+    (c) => c.id === solutions.categoryPage.shopCategoryIds[categoryId]
+  );
+  const shopHref = shopCategory ? categoryRoutePath(shopCategory) : "/shop";
   const item = homepage.businessSolutions.items.find(
     (entry) => entry.id === categoryId
   );
@@ -76,6 +86,7 @@ export async function SolutionCategoryPageContent({
                 href: "/contact#contact-form",
               }}
               secondaryLinks={[
+                { label: t("links.browseShop"), href: shopHref },
                 {
                   label: t("links.featuredCaseStudy"),
                   href: "/case-studies",
@@ -98,6 +109,7 @@ export async function SolutionCategoryPageContent({
         title={t("ctaTitle")}
         description={t("ctaDescription")}
         buttonLabel={t("ctaButton")}
+        href={shopHref}
         imageSrc="/assets/solutions/cta-horticulture.jpg"
       />
     </>

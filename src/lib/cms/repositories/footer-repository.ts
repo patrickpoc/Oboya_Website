@@ -113,10 +113,10 @@ export function defaultFooterSettings(): FooterSettings {
       link("legal-terms", FOOTER_TEXT.terms, "/terms"),
     ],
     cookieSettings: { enabled: true, label: { ...FOOTER_TEXT.cookieSettings } },
-    adminLogin: { enabled: true, label: { ...FOOTER_TEXT.adminLogin } },
+    adminLogin: { enabled: false, label: { ...FOOTER_TEXT.adminLogin } },
     companyName: siteConfig.name,
     rights: { ...FOOTER_TEXT.rights },
-    updatedAt: new Date().toISOString(),
+    updatedAt: "",
   };
 }
 
@@ -139,7 +139,7 @@ export function normalizeFooterSettings(input: unknown): FooterSettings {
   const raw = obj(input);
   const d = defaultFooterSettings();
   const toggle = (v: unknown, def: { enabled: boolean; label: LocalizedString }) => ({
-    enabled: obj(v).enabled !== false,
+    enabled: typeof obj(v).enabled === "boolean" ? (obj(v).enabled as boolean) : def.enabled,
     label: localizedText(obj(v).label, def.label),
   });
 
@@ -204,7 +204,7 @@ export function normalizeFooterSettings(input: unknown): FooterSettings {
     adminLogin: toggle(raw.adminLogin, d.adminLogin),
     companyName: plainText(raw.companyName, 80) || d.companyName,
     rights: localizedText(raw.rights, d.rights, 120),
-    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
   };
 }
 

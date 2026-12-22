@@ -163,7 +163,9 @@
       "all": "Todas las regiones",
       "allShort": "Todas las regiones",
       "hint": "Controla qué filtros de región del sitio público muestran este elemento."
-    }
+    },
+    "staleDocument": "Esta página fue modificada por otra persona. Recarga para obtener la última versión (tus cambios se conservan aquí hasta que recargues).",
+    "reload": "Recargar"
   },
   "topbar": {
     "language": "Idioma",
@@ -1422,6 +1424,10 @@
       "listModeAdd": "Añadir a la actual",
       "listModeRemove": "Quitar de la actual",
       "listModeHint": "Si cambian las categorías, asegúrese de que cada subcategoría siga perteneciendo a una de ellas."
+    },
+    "spreadsheetLimits": {
+      "fileTooLarge": "Este archivo supera los 5 MB. Divídelo en archivos más pequeños e inténtalo de nuevo.",
+      "tooManySheets": "Este libro tiene más de 5 hojas. Conserva solo la hoja a importar e inténtalo de nuevo."
     }
   },
   "taxonomy": {
@@ -2764,7 +2770,7 @@
     "who": "Quién",
     "where": "Dónde",
     "what": "Qué cambió",
-    "allModules": "Módulos del sitio web",
+    "allModules": "Todos los módulos",
     "allActions": "Todas las acciones",
     "allUsers": "Todos los usuarios",
     "from": "Desde",
@@ -2790,7 +2796,10 @@
       "settings": "Ajustes",
       "dashboard": "Panel",
       "analytics": "Analítica",
-      "audit_logs": "Registros"
+      "audit_logs": "Registros",
+      "customers": "Clientes",
+      "payments": "Pagos",
+      "access_control": "Control de acceso"
     },
     "actions": {
       "create": "Creado",
@@ -3585,6 +3594,8 @@
         "textsItem": "Textos de la página Soluciones",
         "textsHint": "Etiquetas de la página Soluciones (filtros de cultivo y sección relacionada). Las etiquetas de las tarjetas también se usan en Oboya Terra.",
         "ctaImage": "Imagen de fondo",
+        "heroImage": "Imagen principal",
+        "heroImageHint": "Déjalo vacío para usar la imagen predeterminada.",
         "caseStudies": "Casos de estudio destacados",
         "insights": "Insights relacionados (blog y noticias)",
         "insightsHint": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes etiquetadas con este cultivo.",
@@ -3611,7 +3622,17 @@
           "challengesLabel": "Título de desafíos",
           "headingAll": "Título de la sección (Todos los cultivos)"
         },
-        "insightsHintAll": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes del blog/noticias."
+        "insightsHintAll": "Hasta {max}. Tus selecciones van primero; los espacios libres se completan con las publicaciones más recientes del blog/noticias.",
+        "shopCategoriesTitle": "Categoría de la tienda por página de solución",
+        "shopCategoryHint": "Destino del enlace a la tienda y del botón Ir a la tienda de cada página /solutions. Sin definir, abre toda la tienda.",
+        "shopCategoryNone": "Toda la tienda",
+        "shopCategoryLabels": {
+          "flowers": "Floricultura",
+          "vegetables": "Hortalizas y Hierbas",
+          "fruits": "Frutas",
+          "logistics-display": "Logística y Exhibición",
+          "machinery-automation": "Maquinaria y Automatización"
+        }
       }
     },
     "contactPage": {
@@ -4926,7 +4947,8 @@
         "atm": "Cajero automático",
         "account_money": "Saldo de Mercado Pago",
         "prepaid_card": "Tarjeta prepago"
-      }
+      },
+      "liveSuperAdminOnly": "Solo los Super Admins pueden cambiar a producción o activar una cuenta en producción."
     },
     "routes": {
       "title": "Cuentas receptoras por SKU",
@@ -4967,6 +4989,15 @@
       "routeFailed": "No se pudo guardar la regla",
       "defaultMustMove": "Primero establezca otra cuenta como predeterminada",
       "deleteFailed": "No se pudo eliminar la regla"
+    },
+    "ops": {
+      "deadOutbox": "Filas de sincronización CRM/ERP que fallaron de forma permanente",
+      "invalidWebhooks": "Cuentas con webhooks inválidos (24 h)",
+      "staffActionOrders": "Pedidos que requieren acción del equipo (pago duplicado / sobreventa)"
     }
+  },
+  "gate": {
+    "unavailable": "El administrador no está disponible.",
+    "forbidden": "No tienes acceso a esta sección."
   }
 }

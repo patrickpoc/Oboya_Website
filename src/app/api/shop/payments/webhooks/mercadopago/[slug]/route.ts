@@ -77,7 +77,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       await createServiceClient()
         .from("payment_gateway_accounts")
         .update({ last_invalid_webhook_at: new Date().toISOString() })
-        .eq("id", account.id);
+        .eq("id", account.id)
+        // Throttle: a flood of forged calls must not become a write per request.
+        .or(`last_invalid_webhook_at.is.null,last_invalid_webhook_at.lt.${new Date(Date.now() - 60_000).toISOString()}`);
     } catch {
       // best effort
     }

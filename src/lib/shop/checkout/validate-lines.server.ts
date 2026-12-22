@@ -31,7 +31,17 @@ export type ValidatedLine = {
 
 export type ValidateLinesResult =
   | { ok: true; lines: ValidatedLine[] }
-  | { ok: false; status: 400; error: string };
+  | { ok: false; status: 400; error: LineErrorCode; sku?: string };
+
+/** Stable machine codes; the client maps each to localized copy. */
+export type LineErrorCode =
+  | "product_unavailable"
+  | "no_price"
+  | "duplicate_sample"
+  | "below_moq"
+  | "sample_too_large"
+  | "qty_too_large"
+  | "qty_exceeds_stock";
 
 function asString(value: unknown): string {
   return String(value ?? "").trim();
@@ -61,23 +71,23 @@ export async function validateLines(input: {
   );
 
   const lines: ValidatedLine[] = [];
-  const fail = (error: string): ValidateLinesResult => ({ ok: false, status: 400, error });
+  const fail = (error: LineErrorCode, sku?: string): ValidateLinesResult => ({ ok: false, status: 400, error, sku });
 
   const sampleKeys = new Set<string>();
   for (const rawItem of items) {
     const item = (rawItem ?? {}) as Record<string, unknown>;
     const productId = asString(item.productId);
     const product = published.get(productId);
-    if (!product) return fail(`Product not available: ${productId}`);
+    if (!product) return fail("product_unavailable", productId);
 
     const enabledMap = product.enabledCountries ?? product.availability;
-    if (!enabledMap[countryCode]) return fail(`Product not available in market: ${product.sku}`);
+    if (!enabledMap[countryCode]) return fail("product_unavailable", product.sku);
 
     const variantId = asString(item.variantId) || null;
     const variant = variantId
       ? sortedColorVariants(product).find((entry) => entry.id === variantId) ?? null
       : null;
-    if (variantId && !variant) return fail(`Color variant not available for ${product.sku}`);
+    if (variantId && !variant) return fail("product_unavailable", product.sku);
 
     const displayVariant =
       variant ?? (hasColorVariants(product) ? getActiveVariant(product, null) : null);
@@ -88,33 +98,33 @@ export async function validateLines(input: {
     const isQuoteLine = saleMode === "quote";
     const resolvedPrice = isQuoteLine ? 0 : resolveVariantPrice(product, variant, currency);
     if (!isQuoteLine && resolvedPrice <= 0) {
-      return fail(`No price for product ${product.sku} in ${currency}`);
+      return fail("no_price", product.sku);
     }
     const sample = item.sample === true;
     if (sample) {
       const key = `${product.id}::${displayVariant?.id ?? ""}`;
-      if (sampleKeys.has(key)) return fail(`Duplicate sample line for ${product.sku}`);
+      if (sampleKeys.has(key)) return fail("duplicate_sample", product.sku);
       sampleKeys.add(key);
     }
     // Samples are free and never priced or counted in totals.
     const unitPrice = isQuoteLine || sample ? null : resolvedPrice;
 
     // Samples ignore MOQ and stock-based pricing limits but are capped small.
-    const moq = sample ? 1 : getProductMoq(product);
+    const moq = sample ? 1 : getProductMoq(product, variantId);
     const requestedQty = Number(item.quantity);
     const quantity = clampQuantity(requestedQty, moq);
     if (!Number.isFinite(requestedQty) || requestedQty < moq) {
-      return fail(`Quantity below MOQ for ${product.sku}`);
+      return fail("below_moq", product.sku);
     }
-    if (sample && quantity > SAMPLE_MAX_QUANTITY) return fail(`Sample quantity too large for ${product.sku}`);
-    if (quantity > MAX_QUANTITY) return fail(`Quantity too large for ${product.sku}`);
+    if (sample && quantity > SAMPLE_MAX_QUANTITY) return fail("sample_too_large", product.sku);
+    if (quantity > MAX_QUANTITY) return fail("qty_too_large", product.sku);
     if (
       !isQuoteLine &&
       !product.unlimitedStock &&
       product.stockQuantity != null &&
       quantity > product.stockQuantity
     ) {
-      return fail(`Quantity exceeds stock for ${product.sku}`);
+      return fail("qty_exceeds_stock", product.sku);
     }
 
     const name = product.name?.en || product.name?.["pt-BR"] || product.sku;

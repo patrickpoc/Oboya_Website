@@ -1,4 +1,5 @@
-import { accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
+import { accountFail, accountJson } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { buildReorder, loadOrderDetail } from "@/lib/account/orders.server";
 import { isSameOrigin } from "@/lib/security/public-request";
@@ -14,7 +15,7 @@ export async function POST(request: Request, { params }: Ctx) {
   if (!isSameOrigin(request)) return accountFail("forbidden", 403);
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("order-reorder", auth.user.id, 30, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("order-reorder", auth.user.id, 30, 60 * 60 * 1000)) return accountFail("rateLimited", 429);
   const { id } = await params;
   const order = await loadOrderDetail(id, auth.user.id);
   if (!order) return accountFail("notFound", 404);

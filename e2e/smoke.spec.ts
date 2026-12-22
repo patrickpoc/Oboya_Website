@@ -81,12 +81,14 @@ test.describe("public smoke", () => {
     await expect(page).toHaveURL(/\/en\/work(\?.*)?$/);
   });
 
-  test("unknown opening slug shows the not-found page with noindex", async ({ page }) => {
-    // AppProviders wraps all pages in <Suspense>, so streamed notFound() keeps HTTP 200 site-wide; noindex is injected instead.
-    await page.goto("/en/work/does-not-exist-xyz", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
-    await expect(page).toHaveTitle(/no longer available/i);
-  });
+  for (const path of ["/en/work/does-not-exist-xyz", "/en/blog/does-not-exist-xyz", "/en/case-studies/does-not-exist-xyz"]) {
+    test(`unknown slug ${path} returns 404 with noindex`, async ({ page }) => {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+      await expect(page).toHaveTitle(/not available|no longer available|not found/i);
+    });
+  }
 
   test.describe("mobile drawer", () => {
     test.use({ viewport: { width: 390, height: 844 } });

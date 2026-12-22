@@ -71,7 +71,7 @@ export function defaultHeaderSettings(): HeaderSettings {
       href: "/shop",
     },
     showLanguageSwitcher: true,
-    updatedAt: new Date().toISOString(),
+    updatedAt: "",
   };
 }
 
@@ -99,7 +99,7 @@ export function normalizeHeaderSettings(input: unknown): HeaderSettings {
       href: sanitizeChromeHref(shopCta.href) || d.shopCta.href,
     },
     showLanguageSwitcher: raw.showLanguageSwitcher !== false,
-    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString(),
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
   };
 }
 

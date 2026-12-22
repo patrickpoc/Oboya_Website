@@ -76,6 +76,8 @@
     "couldNotDelete": "Could not delete",
     "couldNotUpdate": "Could not update",
     "saveFailed": "Save failed",
+    "staleDocument": "This page was changed by someone else. Reload to get the latest version (your edits stay here until you reload).",
+    "reload": "Reload",
     "deleteFailed": "Delete failed",
     "updateFailed": "Update failed",
     "failedToLoad": "Failed to load",
@@ -323,6 +325,10 @@
     }
   },
   "products": {
+    "spreadsheetLimits": {
+      "fileTooLarge": "This file is larger than 5 MB. Split it into smaller files and try again.",
+      "tooManySheets": "This workbook has more than 5 sheets. Keep only the sheet to import and try again."
+    },
     "title": "Products",
     "statTotal": "Total registered",
     "statActive": "Active",
@@ -1473,6 +1479,10 @@
     "hr_analyst": "HR Analyst",
     "recruiter": "Recruiter",
     "viewer": "Viewer"
+  },
+  "gate": {
+    "unavailable": "Admin is unavailable.",
+    "forbidden": "You do not have access to this section."
   },
   "auth": {
     "signInTitle": "Sign in to Admin",
@@ -2764,7 +2774,7 @@
     "who": "Who",
     "where": "Where",
     "what": "What changed",
-    "allModules": "Website modules",
+    "allModules": "All modules",
     "allActions": "All actions",
     "allUsers": "All users",
     "from": "From",
@@ -2786,7 +2796,10 @@
       "global_presence": "Global Presence",
       "marketplace": "Marketplace",
       "forms": "Forms",
+      "customers": "Customers",
+      "payments": "Payments",
       "users": "Users",
+      "access_control": "Access Control",
       "settings": "Settings",
       "dashboard": "Dashboard",
       "analytics": "Analytics",
@@ -3584,7 +3597,19 @@
       "related": {
         "textsItem": "Solutions page texts",
         "textsHint": "Labels on the Solutions page (crop filters and the related section). Card labels are also used on Oboya Terra.",
+        "shopCategoriesTitle": "Shop category per solution page",
+        "shopCategoryHint": "Where the shop link and the Go to Shop button of each /solutions page lead. Unset opens the whole shop.",
+        "shopCategoryNone": "Whole shop",
+        "shopCategoryLabels": {
+          "flowers": "Floriculture",
+          "vegetables": "Vegetables & Herbs",
+          "fruits": "Fruits",
+          "logistics-display": "Logistics & Display",
+          "machinery-automation": "Machinery & Automation"
+        },
         "ctaImage": "Background image",
+        "heroImage": "Hero image",
+        "heroImageHint": "Leave empty to use the default image.",
         "caseStudies": "Featured case studies",
         "insights": "Related insights (blog & news)",
         "insightsHint": "Up to {max}. Your picks come first; free slots auto-fill with the newest published posts tagged with this crop.",
@@ -4869,7 +4894,13 @@
       "UY": "Uruguay",
       "US": "United States"
     },
+    "ops": {
+      "deadOutbox": "CRM/ERP sync rows failed permanently",
+      "invalidWebhooks": "Accounts with invalid webhooks (24h)",
+      "staffActionOrders": "Orders needing staff action (duplicate payment / oversold)"
+    },
     "card": {
+      "liveSuperAdminOnly": "Only Super Admins can switch to live or enable a live account.",
       "enabled": "Enabled",
       "environment": "Environment",
       "test": "Test",

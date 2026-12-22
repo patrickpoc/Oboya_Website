@@ -163,7 +163,9 @@
       "all": "所有地区",
       "allShort": "所有地区",
       "hint": "控制公开网站上哪些地区筛选会显示此项目。"
-    }
+    },
+    "staleDocument": "此页面已被他人修改。请重新加载以获取最新版本（重新加载前，您的修改会保留在此处）。",
+    "reload": "重新加载"
   },
   "topbar": {
     "language": "语言",
@@ -1422,6 +1424,10 @@
       "listModeAdd": "添加到当前列表",
       "listModeRemove": "从当前列表中移除",
       "listModeHint": "如果类别发生变化,请确保每个子类别仍属于其中某个类别。"
+    },
+    "spreadsheetLimits": {
+      "fileTooLarge": "此文件超过 5 MB。请拆分为较小的文件后重试。",
+      "tooManySheets": "此工作簿超过 5 个工作表。请仅保留要导入的工作表后重试。"
     }
   },
   "taxonomy": {
@@ -2764,7 +2770,7 @@
     "who": "操作人",
     "where": "位置",
     "what": "变更内容",
-    "allModules": "网站模块",
+    "allModules": "所有模块",
     "allActions": "所有操作",
     "allUsers": "所有用户",
     "from": "从",
@@ -2790,7 +2796,10 @@
       "settings": "设置",
       "dashboard": "仪表盘",
       "analytics": "分析",
-      "audit_logs": "日志"
+      "audit_logs": "日志",
+      "customers": "客户",
+      "payments": "支付",
+      "access_control": "访问控制"
     },
     "actions": {
       "create": "已创建",
@@ -3585,6 +3594,8 @@
         "textsItem": "解决方案页面文案",
         "textsHint": "解决方案页面的标签（作物筛选和相关版块）。卡片标签也用于 Oboya Terra。",
         "ctaImage": "背景图片",
+        "heroImage": "主图",
+        "heroImageHint": "留空则使用默认图片。",
         "caseStudies": "精选案例研究",
         "insights": "相关洞察（博客与新闻）",
         "insightsHint": "最多 {max} 个。手动选择优先；剩余位置自动填入标记该作物的最新已发布文章。",
@@ -3611,7 +3622,17 @@
           "challengesLabel": "挑战标题",
           "headingAll": "版块标题（全部作物）"
         },
-        "insightsHintAll": "最多 {max} 个。手动选择优先；剩余位置自动填入最新已发布的博客/新闻文章。"
+        "insightsHintAll": "最多 {max} 个。手动选择优先；剩余位置自动填入最新已发布的博客/新闻文章。",
+        "shopCategoriesTitle": "每个解决方案页面的商店分类",
+        "shopCategoryHint": "每个 /solutions 页面的商店链接和“前往商店”按钮的跳转位置。未设置则打开整个商店。",
+        "shopCategoryNone": "整个商店",
+        "shopCategoryLabels": {
+          "flowers": "花卉种植",
+          "vegetables": "蔬菜与香草",
+          "fruits": "水果",
+          "logistics-display": "物流与展示",
+          "machinery-automation": "机械与自动化"
+        }
       }
     },
     "contactPage": {
@@ -4926,7 +4947,8 @@
         "atm": "ATM",
         "account_money": "Mercado Pago 余额",
         "prepaid_card": "预付卡"
-      }
+      },
+      "liveSuperAdminOnly": "只有超级管理员才能切换到生产模式或启用生产账户。"
     },
     "routes": {
       "title": "按 SKU 划分的收款账户",
@@ -4967,6 +4989,15 @@
       "routeFailed": "无法保存规则",
       "defaultMustMove": "请先将另一个账户设为默认",
       "deleteFailed": "无法删除该规则"
+    },
+    "ops": {
+      "deadOutbox": "永久失败的 CRM/ERP 同步记录",
+      "invalidWebhooks": "Webhook 无效的账户（24小时）",
+      "staffActionOrders": "需要团队处理的订单（重复支付/超卖）"
     }
+  },
+  "gate": {
+    "unavailable": "管理后台不可用。",
+    "forbidden": "您无权访问此部分。"
   }
 }

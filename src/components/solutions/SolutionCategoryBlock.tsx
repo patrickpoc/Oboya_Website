@@ -155,7 +155,7 @@ export function SolutionCategoryBlock({
         >
           <div
             className={cn(
-              "absolute inset-0 bg-[#e8ebe9]",
+              "absolute inset-0 bg-oboya-soft-white",
               imageLeft
                 ? "-translate-x-2.5 translate-y-2.5 sm:-translate-x-[1.125rem] sm:translate-y-[1.125rem] md:-translate-x-[1.35rem] md:translate-y-[1.35rem]"
                 : "translate-x-2.5 translate-y-2.5 sm:translate-x-[1.125rem] sm:translate-y-[1.125rem] md:translate-x-[1.35rem] md:translate-y-[1.35rem]"

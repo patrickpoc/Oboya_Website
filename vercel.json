@@ -45,6 +45,10 @@
       "schedule": "50 4 * * *"
     },
     {
+      "path": "/api/cron/retry-auth-deletion",
+      "schedule": "0 5 * * *"
+    },
+    {
       "path": "/api/cron/payments-reconcile",
       "schedule": "*/10 * * * *"
     }

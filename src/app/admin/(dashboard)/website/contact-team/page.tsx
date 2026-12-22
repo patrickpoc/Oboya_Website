@@ -1,8 +1,10 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
@@ -55,6 +57,7 @@ export default function ContactTeamAdmin() {
   const tCommon = useTranslations("admin.common");
   const [people, setPeople] = useState<ContactPerson[] | null>(null);
   const [saved, setSaved] = useState<ContactPerson[] | null>(null);
+  const version = useRef<string | null>(null);
   const [filters, setFilters] = useState<ContactPageFilter[]>([]);
   const [selected, setSelected] = useState<string>(ALL);
   const [query, setQuery] = useState("");
@@ -75,6 +78,7 @@ export default function ContactTeamAdmin() {
         fetch("/api/cms/contact-page?forEdit=1", { cache: "no-store" }),
       ]);
       if (!teamRes.ok || !pageRes.ok) throw new Error(tCommon("loadFailed"));
+      version.current = teamRes.headers.get("x-document-version");
       const team = normalizeContactTeam(await teamRes.json());
       setPeople(team);
       setSaved(team);
@@ -178,14 +182,22 @@ export default function ContactTeamAdmin() {
     try {
       const res = await fetch("/api/cms/contact-team", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(version.current ? { "x-base-version": version.current } : {}),
+        },
         body: JSON.stringify(people),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (isStaleResponse(res, err)) {
+          showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+          return;
+        }
         throw new Error(res.status === 400 && err?.error ? err.error : t("saveFailed"));
       }
       const body = await res.json().catch(() => null);
+      version.current = res.headers.get("x-document-version") ?? version.current;
       if (!notifyPending(body)) {
         if (Array.isArray(body)) {
           const next = normalizeContactTeam(body);

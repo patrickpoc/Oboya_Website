@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cronUnauthorized } from "@/lib/email/cron-auth";
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { runEmailOutbox } from "@/lib/email/outbox.server";
 
 export const dynamic = "force-dynamic";

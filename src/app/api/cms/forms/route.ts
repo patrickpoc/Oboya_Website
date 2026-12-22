@@ -256,7 +256,7 @@ export async function POST(request: Request) {
     }
 
     const ipHash = hashClientIp(clientIpFromRequest(request));
-    const limited = await assertFormRateLimit({ email, ipHash });
+    const limited = await assertFormRateLimit({ type: "contact", email, ipHash });
     if (!limited.ok) {
       return NextResponse.json({ error: limited.error }, { status: 429 });
     }

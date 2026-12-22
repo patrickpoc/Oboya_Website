@@ -1,4 +1,5 @@
-import { accountFail, accountJson, accountRateLimited } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
+import { accountFail, accountJson } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { relinkHistory } from "@/lib/account/history.server";
 import { isSameOrigin } from "@/lib/security/public-request";
@@ -12,6 +13,6 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) return accountFail("forbidden", 403);
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("history-relink", auth.user.id, 5, 24 * 60 * 60 * 1000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("history-relink", auth.user.id, 5, 24 * 60 * 60 * 1000)) return accountFail("rateLimited", 429);
   return accountJson({ ok: true, linked: await relinkHistory(auth.user.id) });
 }

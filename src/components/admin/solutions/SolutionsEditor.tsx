@@ -41,6 +41,7 @@ import {
 } from "@/lib/cms/repositories/solutions-page-repository";
 import type { CmsLocale, LocalizedString } from "@/lib/cms/types";
 import type { ShopCategory, ShopFilterOptions } from "@/lib/shop/types";
+import { SOLUTION_CATEGORY_IDS } from "@/lib/solutions/category-stages";
 import { buildShopHrefForSolution } from "@/lib/solutions/solutions-shop-linking";
 import { cn } from "@/lib/utils";
 
@@ -156,7 +157,7 @@ export function SolutionsEditor({
   ) => {
     if (!saved) return false;
     if (kind === "categoryTexts")
-      return JSON.stringify(settings.categoryPage.texts) !== JSON.stringify(saved.categoryPage?.texts);
+      return JSON.stringify(settings.categoryPage) !== JSON.stringify(saved.categoryPage);
     const list = kind === "crop" ? settings.crops : settings.banners;
     const savedList = kind === "crop" ? saved.crops : saved.banners;
     const current = list.find((item) => item.id === id);
@@ -370,6 +371,15 @@ export function SolutionsEditor({
                   value={settings.hero.body}
                   onChange={(body) => onChange({ ...settings, hero: { ...settings.hero, body } })}
                 />
+                <div className="space-y-1">
+                  <ImageField
+                    label={t("related.heroImage")}
+                    value={settings.hero.image}
+                    onChange={(image) => onChange({ ...settings, hero: { ...settings.hero, image } })}
+                    optional
+                  />
+                  <p className="text-xs text-muted-foreground">{t("related.heroImageHint")}</p>
+                </div>
               </>
             ) : null}
 
@@ -465,6 +475,38 @@ export function SolutionsEditor({
                         })
                       }
                     />
+                  ))}
+                </div>
+                <h4 className="pt-2 text-sm font-semibold">{t("related.shopCategoriesTitle")}</h4>
+                <p className="text-xs text-muted-foreground">{t("related.shopCategoryHint")}</p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {SOLUTION_CATEGORY_IDS.map((id) => (
+                    <div key={id} className="space-y-1.5">
+                      <label htmlFor={`shop-category-${id}`} className="text-sm font-medium">
+                        {t(`related.shopCategoryLabels.${id}`)}
+                      </label>
+                      <select
+                        id={`shop-category-${id}`}
+                        className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm"
+                        value={settings.categoryPage.shopCategoryIds[id] ?? ""}
+                        onChange={(event) => {
+                          const next = { ...settings.categoryPage.shopCategoryIds };
+                          if (event.target.value) next[id] = event.target.value;
+                          else delete next[id];
+                          onChange({
+                            ...settings,
+                            categoryPage: { ...settings.categoryPage, shopCategoryIds: next },
+                          });
+                        }}
+                      >
+                        <option value="">{t("related.shopCategoryNone")}</option>
+                        {categories.map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   ))}
                 </div>
               </>

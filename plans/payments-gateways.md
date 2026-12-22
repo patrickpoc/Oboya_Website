@@ -1,6 +1,6 @@
 # Pagamentos hospedados: Mercado Pago (BR) + Stripe (US), Gateways, Pedidos pagos, CRM/ERP outbox
 
-- status: proposto
+- status: implementado (fase 1, Mercado Pago); fase 2 (Stripe) e push ERP pendentes
 - requested: 2026-12-17 · by: Patrick
 - Fase 1 = Mercado Pago Checkout Pro (Brasil, BRL) ponta a ponta · Fase 2 = Stripe Checkout (EUA, USD) · Depois = push automático ERP (QuickBooks US, Kingdee BR/CN)
 - Meta: construir 17–18/12, teste completo de pagamento + segurança na segunda 22/12.

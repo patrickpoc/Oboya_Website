@@ -1,15 +1,27 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import {
   UserDeleteError,
   deleteCmsUserDurable,
   listCmsUsersDurable,
   updateCmsUserDurable,
 } from "@/lib/cms/server/users.server";
-import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
+import { cmsGuard, invalidateCachedSession } from "@/lib/cms/server/require-cms-auth";
+import { readBoundedJson } from "@/lib/security/public-request";
 import { isValidRoleId } from "@/lib/cms/permissions/access-types";
 import type { CmsLocale, CmsRole, CmsUser } from "@/lib/cms/types";
 
 type Params = { params: Promise<{ id: string }> };
+
+const patchSchema = z.object({
+  name: z.string().max(200).optional(),
+  email: z.string().max(320).optional(),
+  role: z.string().max(64).optional(),
+  locale: z.enum(["en", "pt-BR", "es", "zh-CN"]).optional(),
+  jobTitle: z.string().max(200).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
+});
 
 function rejectSuperAdminAssignment(
   actor: CmsUser,
@@ -52,7 +64,15 @@ export async function PATCH(request: Request, { params }: Params) {
 
   const { id } = await params;
   try {
-    const body = (await request.json()) as Partial<{
+    const raw = await readBoundedJson(request, 16 * 1024);
+    if (!raw.ok) {
+      return NextResponse.json({ error: "Invalid request" }, { status: raw.status });
+    }
+    const parsed = patchSchema.safeParse(raw.body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+    const body = parsed.data as Partial<{
       name: string;
       email: string;
       role: CmsRole;
@@ -127,6 +147,22 @@ export async function PATCH(request: Request, { params }: Params) {
       status: body.status,
     });
 
+    invalidateCachedSession(id);
+    if (
+      (body.role !== undefined && body.role !== target.role) ||
+      (body.status !== undefined && body.status !== target.status)
+    ) {
+      await auditChange({
+        user: auth.user,
+        module: "users",
+        entityType: "user",
+        entityId: id,
+        label: target.email,
+        action: "update",
+        before: { role: target.role, status: target.status },
+        after: { role: user.role, status: user.status },
+      });
+    }
     return NextResponse.json({ ok: true, user });
   } catch (error) {
     console.error("Failed to update user:", error);
@@ -177,10 +213,21 @@ export async function DELETE(_request: Request, { params }: Params) {
     }
 
     await deleteCmsUserDurable(id);
+    invalidateCachedSession(id);
+    await auditChange({
+      user: auth.user,
+      module: "users",
+      entityType: "user",
+      entityId: id,
+      label: target.email,
+      action: "delete",
+      details: `Deleted ${target.email} (${target.role})`,
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to delete user:", error);
     if (error instanceof UserDeleteError) {
+      invalidateCachedSession(id);
       return NextResponse.json(
         {
           error:

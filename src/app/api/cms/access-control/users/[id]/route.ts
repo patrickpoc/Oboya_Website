@@ -6,7 +6,9 @@ import {
   listCmsUsersDurable,
   updateCmsUserDurable,
 } from "@/lib/cms/server/users.server";
-import { cmsGuardSuperAdmin } from "@/lib/cms/server/require-cms-auth";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
+import { cmsGuardSuperAdmin, invalidateCachedSession } from "@/lib/cms/server/require-cms-auth";
+import { readBoundedJson } from "@/lib/security/public-request";
 import { noStoreHeaders } from "@/lib/security/http-cache";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +22,11 @@ export async function PATCH(request: Request, { params }: Params) {
     if ("response" in auth) return auth.response;
 
     const { id } = await params;
-    const body = (await request.json()) as Partial<{
+    const raw = await readBoundedJson(request, 32 * 1024);
+    if (!raw.ok) {
+      return NextResponse.json({ error: "Invalid request" }, { status: raw.status });
+    }
+    const body = raw.body as Partial<{
       role: string;
       status: "active" | "inactive";
       permissionOverrides: PermissionOverrides | null;
@@ -76,6 +82,25 @@ export async function PATCH(request: Request, { params }: Params) {
           : body.permissionOverrides,
     });
 
+    invalidateCachedSession(id);
+    await auditChange({
+      user: auth.user,
+      module: "access_control",
+      entityType: "user_access",
+      entityId: id,
+      label: target.email,
+      action: "update",
+      before: {
+        role: target.role,
+        status: target.status,
+        permissionOverrides: target.permissionOverrides ?? null,
+      },
+      after: {
+        role: user.role,
+        status: user.status,
+        permissionOverrides: user.permissionOverrides ?? null,
+      },
+    });
     return NextResponse.json(
       { ok: true, user },
       { headers: noStoreHeaders }

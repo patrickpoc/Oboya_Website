@@ -81,5 +81,6 @@
   },
   "metaTitle": "Case Studies",
   "regionLabel": "Region",
-  "regionAll": "All regions"
+  "regionAll": "All regions",
+  "notFoundTitle": "Case study not available"
 }

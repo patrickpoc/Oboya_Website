@@ -32,6 +32,7 @@ vi.mock("@/lib/cms/server/products.server", () => ({
 let guard: unknown = { user: { id: "u1" } };
 vi.mock("@/lib/cms/server/require-cms-auth", () => ({
   cmsGuard: async () => guard,
+  cmsGuardAny: async () => guard,
   requireCmsAuth: async () => ({ ok: true, user: { id: "u1" } }),
 }));
 const writeProduct = vi.fn();

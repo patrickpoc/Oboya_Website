@@ -11,6 +11,15 @@ export const WEBSITE_AUDIT_MODULES = [
   "global_presence",
 ] as const;
 
+/** Modules shown in the Logs view (website content plus sensitive admin areas). */
+export const LOGGED_AUDIT_MODULES = [
+  ...WEBSITE_AUDIT_MODULES,
+  "customers",
+  "payments",
+  "users",
+  "access_control",
+] as const;
+
 export function isWebsiteAuditModule(module: string): boolean {
   return (WEBSITE_AUDIT_MODULES as readonly string[]).includes(module);
 }

@@ -39,7 +39,7 @@ describe("reconcilePayments local expiry", () => {
       c.maybeSingle = async () => ({ data: { id: "acc" } });
       return Object.assign(c, { then: (r: (v: unknown) => void) => r({ data }) });
     };
-    vi.doMock("@/lib/supabase/admin", () => ({ createServiceClient: () => ({ from: (t: string) => (t === "payment_attempts" ? chain([attempt]) : chain({ id: "acc" })) }) }));
+    vi.doMock("@/lib/supabase/admin", () => ({ createServiceClient: () => ({ from: (t: string) => (t === "payment_attempts" ? chain([attempt]) : t === "payment_refunds" ? chain([]) : chain({ id: "acc" })) }) }));
     vi.doMock("../accounts.server", () => ({ getAccountCredentials: () => ({ accessToken: "t" }), mapAccountRow: () => ({ secretRef: "x" }) }));
     vi.doMock("../apply-event.server", () => ({ applyPaymentEvent: apply }));
     vi.doMock("../mercadopago.server", () => ({ getMpPayment: vi.fn(), findMpPaymentByReference: async () => ({ id: 1, status: "approved" }) }));
@@ -50,5 +50,26 @@ describe("reconcilePayments local expiry", () => {
     expect(apply).not.toHaveBeenCalledWith({ attempt_id: "a1", status: "expired" });
     expect(totals.expired).toBe(0);
     expect(totals.errors).toBeGreaterThan(0);
+  });
+});
+
+import { planRefundSettlements } from "../reconcile.server";
+
+describe("planRefundSettlements", () => {
+  const row = (over: Record<string, unknown> = {}) => ({ id: "r1", amount: 10, provider_refund_id: null, created_at: new Date(NOW - 20 * MIN).toISOString(), ...over });
+  it("settles a pending row from a matching MP refund by amount", () => {
+    expect(planRefundSettlements([row()], [{ id: 77, amount: 10, status: "approved" }], { now: NOW })).toEqual([{ id: "r1", status: "approved", provider_refund_id: "77" }]);
+  });
+  it("leaves unmatched young rows pending and fails old ones", () => {
+    expect(planRefundSettlements([row()], [], { now: NOW })).toEqual([]);
+    expect(planRefundSettlements([row({ created_at: new Date(NOW - 25 * H).toISOString() })], [], { now: NOW })).toEqual([{ id: "r1", status: "failed", provider_refund_id: null }]);
+  });
+  it("never re-claims a refund id already owned by an approved row", () => {
+    expect(planRefundSettlements([row({ id: "r2" })], [{ id: 77, amount: 10, status: "approved" }], { now: NOW, claimedIds: ["77"] })).toEqual([]);
+  });
+  it("keeps an old unmatched row pending while MP refunded more than approved rows explain", () => {
+    const old = row({ created_at: new Date(NOW - 25 * H).toISOString() });
+    expect(planRefundSettlements([old], [], { now: NOW, approvedCents: 0, refundedCents: 1000 })).toEqual([]);
+    expect(planRefundSettlements([old], [], { now: NOW, approvedCents: 1000, refundedCents: 1000 })).toEqual([{ id: "r1", status: "failed", provider_refund_id: null }]);
   });
 });

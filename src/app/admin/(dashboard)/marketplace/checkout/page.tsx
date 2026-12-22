@@ -93,14 +93,8 @@ export default function Page() {
           </Button>
         }
       />
-      <p className="mb-6 flex flex-wrap gap-3 text-sm">
-        <Link className="text-oboya-blue-light hover:underline" href="/admin/marketplace/checkout/freight">
-          {t("freightTitle")}
-        </Link>
-        <Link className="text-oboya-blue-light hover:underline" href="/admin/marketplace/checkout/coupons">
-          {t("couponsTitle")}
-        </Link>
-        <Link className="text-oboya-blue-light hover:underline" href="/admin/marketplace/checkout/payments">
+      <p className="mb-6 text-sm">
+        <Link className="text-oboya-blue-light hover:underline" href="/admin/settings/gateways">
           {t("paymentsTitle")}
         </Link>
       </p>
