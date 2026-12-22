@@ -6,9 +6,12 @@ import {
   sanitizeAccessDoc,
   saveAccessControlDurable,
 } from "@/lib/cms/server/access-control.server";
+import { auditChange } from "@/lib/cms/server/audit-logs.server";
+import { readBoundedJson } from "@/lib/security/public-request";
 import {
   cmsGuardSession,
   cmsGuardSuperAdmin,
+  invalidateCachedSession,
 } from "@/lib/cms/server/require-cms-auth";
 import { CmsReadError, isEditRead, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { noStoreHeaders } from "@/lib/security/http-cache";
@@ -41,7 +44,11 @@ export async function PUT(request: Request) {
     const auth = await cmsGuardSuperAdmin();
     if ("response" in auth) return auth.response;
 
-    const payload = (await request.json()) as AccessControlDoc;
+    const raw = await readBoundedJson(request, 512 * 1024);
+    if (!raw.ok) {
+      return NextResponse.json({ error: "Invalid access control document" }, { status: raw.status });
+    }
+    const payload = raw.body as AccessControlDoc;
     if (
       !payload ||
       !Array.isArray(payload.roles) ||
@@ -66,7 +73,18 @@ export async function PUT(request: Request) {
       );
     }
 
+    const before = await readAccessControlDurable().catch(() => undefined);
     const saved = await saveAccessControlDurable(payload);
+    invalidateCachedSession();
+    await auditChange({
+      user: auth.user,
+      module: "access_control",
+      entityType: "access_control",
+      label: "Access matrix",
+      action: "update",
+      before: before && { roles: before.roles, matrix: before.matrix },
+      after: { roles: saved.roles, matrix: saved.matrix },
+    });
     return NextResponse.json(saved, { headers: noStoreHeaders });
   } catch (error) {
     console.error("Failed to save access control:", error);

@@ -133,7 +133,6 @@
   "quoteCountryUnavailable": "该产品在任何已启用的国家均不可用。",
   "noResultsTitle": "没有符合筛选条件的产品",
   "noResultsDesc": "请调整搜索或清除部分筛选条件。",
-  "confirmClearQuoteOnCountryChange": "更换国家将清空报价清单。是否继续？",
   "removeFilter": "移除筛选 {label}",
   "resultsCount": "{count, plural, other {# 个产品}}",
   "loadMore": "加载更多产品",

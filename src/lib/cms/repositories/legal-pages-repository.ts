@@ -1,13 +1,6 @@
 import type { CmsLocale } from "@/lib/cms/types";
 import { getPrivacyDocument } from "@/content/privacy-policy";
-import {
-  TERMS_CONTACT,
-  TERMS_HERO_BODY,
-  TERMS_HERO_TITLE,
-  TERMS_INTRO,
-  TERMS_SECTIONS,
-  TERMS_UPDATED,
-} from "@/content/terms-of-use";
+import { TERMS_CONTACT, getTermsDocument } from "@/content/terms-of-use";
 
 export type LegalPageKind = "terms" | "privacy";
 export const LEGAL_PAGE_KINDS: LegalPageKind[] = ["terms", "privacy"];
@@ -66,14 +59,7 @@ export interface LegalPageContent extends LegalLocaleContent {
 const LOCALES: CmsLocale[] = ["en", "pt-BR", "es", "zh-CN"];
 export const LEGAL_LIMITS = { short: 500, text: 6000, sections: 100, blocks: 300, items: 100, intro: 30 };
 
-const termsLocale = (): LegalLocaleContent => ({
-  heroTitle: TERMS_HERO_TITLE,
-  heroBody: TERMS_HERO_BODY,
-  updated: TERMS_UPDATED,
-  intro: TERMS_INTRO,
-  sections: TERMS_SECTIONS,
-  footerNote: TERMS_CONTACT.privacyNote,
-});
+const termsLocale = (locale: CmsLocale): LegalLocaleContent => getTermsDocument(locale);
 
 const privacyLocale = (locale: CmsLocale): LegalLocaleContent => {
   const d = getPrivacyDocument(locale);

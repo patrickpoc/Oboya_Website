@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-const pages = ["/en", "/en/solutions", "/en/shop", "/en/shop/compare", "/en/checkout"];
+const pages = ["/en", "/en/solutions", "/en/faqs", "/en/about", "/en/privacy", "/en/blog", "/en/case-studies", "/en/work", "/en/shop", "/en/shop/compare", "/en/checkout"];
 
 for (const path of pages) {
   test(`a11y basics on ${path}`, async ({ page }) => {

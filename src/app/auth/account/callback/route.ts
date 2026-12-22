@@ -36,7 +36,11 @@ export async function GET(request: Request) {
   const cookieLocale = /(?:^|;\s*)NEXT_LOCALE=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1];
   const locale = isLocale(first) ? first : isLocale(cookieLocale) ? cookieLocale : defaultLocale;
   const code = searchParams.get("code");
-  const loginError = (e: string) => NextResponse.redirect(new URL(`/${locale}/account/login?error=${e}`, origin));
+  const loginError = (e: string) => {
+    const res = NextResponse.redirect(new URL(`/${locale}/account/login?error=${e}`, origin));
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  };
 
   if (code && isSupabaseConfigured()) {
     const supabase = await createClient();

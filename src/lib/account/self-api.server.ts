@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { accountClientKey, accountFail, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
+import { accountClientKey, accountFail, readAccountBody } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import type { CustomerProfile } from "@/lib/account/types";
 import { isSameOrigin } from "@/lib/security/public-request";
@@ -28,6 +29,6 @@ export async function guardSelf(
   const auth = await requireCustomerApi();
   if (!auth.ok) return { res: accountFail(auth.error, auth.status) };
   const ipKey = accountClientKey(request);
-  if (accountRateLimited(opts.bucket, `${auth.user.id}:${ipKey}`, opts.max, opts.windowMs)) return { res: accountFail("rateLimited", 429) };
+  if (await authRateLimited(opts.bucket, `${auth.user.id}:${ipKey}`, opts.max, opts.windowMs)) return { res: accountFail("rateLimited", 429) };
   return { ctx: { user: auth.user, profile: auth.profile, supabase: await createClient(), body, ipKey } };
 }

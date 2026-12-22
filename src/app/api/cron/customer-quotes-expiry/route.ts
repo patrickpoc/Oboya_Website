@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cronUnauthorized } from "@/lib/email/cron-auth";
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";

@@ -95,8 +95,11 @@
       "tooShort": "请至少使用 {min} 个字符。",
       "tooLong": "该密码过长。",
       "breached": "该密码曾出现在数据泄露中，请更换其他密码。",
-      "generic": "出了点问题，请重试。"
-    }
+      "generic": "出了点问题，请重试。",
+      "currentRequired": "请输入当前密码。",
+      "currentIncorrect": "当前密码不正确。"
+    },
+    "currentPassword": "当前密码"
   },
   "security": {
     "title": "安全",
@@ -807,5 +810,10 @@
     "companyCta": "前往企业资料",
     "continueShopping": "继续购物",
     "back": "返回之前的页面"
+  },
+  "apiErrors": {
+    "export_limit": "您在过去24小时内已导出过。请明天再试。",
+    "staff_account": "此邮箱属于 Oboya 团队账户。请使用管理员登录。",
+    "no_profile": "您的账户设置尚未完成。请重新登录以完成设置。"
   }
 }

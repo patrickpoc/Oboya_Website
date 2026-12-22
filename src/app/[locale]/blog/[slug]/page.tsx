@@ -28,7 +28,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await readBlogPostBySlug(slug);
-  if (!post || isExternalPost(post)) return { title: "Not Found" };
+  if (!post || isExternalPost(post)) {
+    const t = await getTranslations({ locale, namespace: "blog" });
+    return { title: t("notFoundTitle"), robots: { index: false, follow: false } };
+  }
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const seo = post.seo as Partial<typeof post.seo> | undefined;
   const loc = locale as "en";

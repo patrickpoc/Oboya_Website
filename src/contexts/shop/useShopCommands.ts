@@ -53,7 +53,6 @@ export function useShopCommands({
         countryCode: market.countryCode,
         currency: market.currency,
         countryExplicit: market.explicit,
-        items: [],
         visibleCount: chunk,
         ...(options?.keepListing
           ? {}

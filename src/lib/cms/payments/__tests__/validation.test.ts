@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAccountPatch, parseRouteInput, resolveRouteValue } from "../validation";
+import { parseAccountPatch, parseRouteInput, patchNeedsSuperAdmin, resolveRouteValue } from "../validation";
 
 const ACCOUNT = "11111111-1111-4111-8111-111111111111";
 
@@ -62,5 +62,15 @@ describe("resolveRouteValue", () => {
     expect(resolveRouteValue("variant", "ABC-1", catalog)).toEqual({ ok: false, error: "wrong_type" });
     expect(resolveRouteValue("product", "p1", catalog).ok).toBe(true);
     expect(resolveRouteValue("product", "zzz", catalog)).toEqual({ ok: false, error: "unknown_product" });
+  });
+});
+
+describe("patchNeedsSuperAdmin", () => {
+  it("gates going live and enabling a live account", () => {
+    expect(patchNeedsSuperAdmin({ environment: "live" }, "test")).toBe(true);
+    expect(patchNeedsSuperAdmin({ enabled: true }, "live")).toBe(true);
+    expect(patchNeedsSuperAdmin({ enabled: true }, "test")).toBe(false);
+    expect(patchNeedsSuperAdmin({ enabled: false }, "live")).toBe(false);
+    expect(patchNeedsSuperAdmin({ environment: "test" }, "live")).toBe(false);
   });
 });

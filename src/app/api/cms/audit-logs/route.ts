@@ -6,7 +6,8 @@ import { publicApiError } from "@/lib/security/public-error";
 
 const MODULES = [
   "dashboard", "website", "marketplace", "global_presence", "case_studies", "blog",
-  "careers", "media", "forms", "users", "settings", "analytics", "audit_logs",
+  "careers", "media", "forms", "customers", "payments", "users", "access_control", "settings",
+  "analytics", "audit_logs",
 ] as const;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

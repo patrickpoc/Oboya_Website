@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { readBoundedJson } from "@/lib/security/public-request";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
 import {
@@ -15,6 +17,10 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const maxDuration = 120;
 
+const bodySchema = z.object({
+  products: z.array(z.record(z.string(), z.unknown())).max(5000).optional(),
+});
+
 /**
  * Bulk Update entry point. When the batch needs approval, the whole batch is
  * held as one change request; otherwise the client applies it as before.
@@ -24,7 +30,11 @@ export async function POST(request: Request) {
     const auth = await cmsGuard("marketplace", "edit");
     if ("response" in auth) return auth.response;
 
-    const body = (await request.json()) as { products?: CmsProduct[] };
+    const raw = await readBoundedJson(request, 16 * 1024 * 1024);
+    if (!raw.ok) return NextResponse.json({ error: "Invalid request" }, { status: raw.status });
+    const parsedBody = bodySchema.safeParse(raw.body);
+    if (!parsedBody.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    const body = parsedBody.data as { products?: CmsProduct[] };
     const boostError = invalidBoostResponse(Array.isArray(body.products) ? body.products : []);
     if (boostError) return boostError;
 

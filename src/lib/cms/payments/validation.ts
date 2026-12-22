@@ -27,6 +27,12 @@ function intIn(value: unknown, min: number, max: number): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max ? value : null;
 }
 
+/** Going live (environment=live) or enabling an account that is live is Super Admin only. */
+export function patchNeedsSuperAdmin(patch: AccountPatch, currentEnvironment: "test" | "live"): boolean {
+  if (patch.environment === "live") return true;
+  return patch.enabled === true && (patch.environment ?? currentEnvironment) === "live";
+}
+
 export function parseAccountPatch(body: unknown): Result<AccountPatch> {
   if (!isRecord(body)) return { ok: false, error: "Invalid body" };
   const out: AccountPatch = {};

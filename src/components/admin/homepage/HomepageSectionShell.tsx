@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -62,9 +64,13 @@ export function HomepageSectionShell({ section, children }: HomepageSectionShell
         const res = await fetch("/api/cms/homepage", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, baseUpdatedAt: payload.updatedAt }),
         });
         const data = (await res.json()) as HomepageSettings & { error?: string };
+        if (isStaleResponse(res, data)) {
+          showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+          return false;
+        }
         if (!res.ok) {
           throw new Error(data.error ?? tCommon("saveFailed"));
         }

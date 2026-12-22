@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { auditAccount, hashInviteToken, loadMembership, newInviteToken, type Membership } from "@/lib/account/company.server";
 import { isUuid } from "@/lib/account/orders.shared";
 import { requireCustomerApi } from "@/lib/account/dal.server";
@@ -42,7 +43,7 @@ export async function guardCompanyWrite(
   const auth = await requireCustomerApi();
   if (!auth.ok) return { res: accountFail(auth.error, auth.status) };
   const ipKey = accountClientKey(request);
-  if (accountRateLimited(opts.bucket, `${auth.user.id}:${ipKey}`, opts.max ?? 60, opts.windowMs ?? 10 * 60_000)) {
+  if (await authRateLimited(opts.bucket, `${auth.user.id}:${ipKey}`, opts.max ?? 60, opts.windowMs ?? 10 * 60_000)) {
     return { res: accountFail("rateLimited", 429) };
   }
   const supabase = await createClient();

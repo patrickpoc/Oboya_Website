@@ -146,7 +146,10 @@
       "profile": "Complete os dados da sua conta para pagar online.",
       "inProgress": "Seu pagamento já está sendo preparado. Tente novamente em instantes.",
       "tooManyAttempts": "Você tem muitas tentativas de pagamento em aberto para este pedido. Conclua-as ou aguarde a expiração e tente novamente.",
-      "alreadyPaid": "Este pedido já foi pago."
+      "alreadyPaid": "Este pedido já foi pago.",
+      "moq": "Um dos produtos está abaixo da quantidade mínima de pedido. Ajuste a quantidade e tente novamente.",
+      "amountMismatch": "O total do pedido mudou. Revise seu carrinho e tente novamente.",
+      "invalidOrder": "Não foi possível processar este pedido. Revise seu carrinho e tente novamente."
     }
   },
   "return": {
@@ -190,6 +193,25 @@
     "continue": "Continuar pagamento",
     "forbidden": "Este pagamento pertence a outra conta. Entre com a conta que fez o pedido.",
     "loadError": "Não foi possível carregar o status do seu pagamento. Verifique sua conexão e tente novamente.",
-    "reload": "Tentar novamente"
+    "reload": "Tentar novamente",
+    "disputed": {
+      "title": "Pagamento em análise",
+      "body": "Este pagamento está sendo contestado junto ao emissor do cartão ou ao provedor de pagamento. Entre em contato conosco se tiver dúvidas.",
+      "cta": "Ver pedido"
+    }
+  },
+  "errors": {
+    "product_unavailable": "{sku} não está mais disponível no seu mercado. Remova-o da lista e tente novamente.",
+    "qty_exceeds_stock": "{sku} não tem estoque suficiente para a quantidade solicitada. Reduza a quantidade e tente novamente.",
+    "below_moq": "{sku} está abaixo da quantidade mínima de pedido. Aumente a quantidade e tente novamente.",
+    "rate_limited": "Muitas solicitações. Aguarde alguns minutos e tente novamente.",
+    "company_blocked": "A conta da sua empresa não pode fazer solicitações no momento. Entre em contato com seu escritório local.",
+    "profile_incomplete": "Complete os dados da sua conta antes de enviar uma cotação.",
+    "captcha_failed": "Não foi possível verificar que você é humano. Tente novamente.",
+    "no_price": "{sku} não tem preço na sua moeda. Remova-o da lista ou solicite uma cotação separada para ele.",
+    "duplicate_sample": "{sku} já está na sua lista como amostra. Mantenha apenas uma linha de amostra por produto.",
+    "sample_too_large": "A quantidade de amostra de {sku} é muito grande. Reduza-a e tente novamente.",
+    "qty_too_large": "A quantidade de {sku} é muito grande. Reduza-a e tente novamente.",
+    "invalid": "Alguns dados da sua solicitação não são válidos. Revise o formulário e tente novamente."
   }
 }

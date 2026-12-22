@@ -36,7 +36,7 @@ function loadScript(): Promise<void> {
  * `errorText` is shown when the challenge fails (network, blocked script, failed verification).
  */
 /** Per-widget action; the server checks it (RFQ) and it shows up in Cloudflare analytics. */
-export type TurnstileAction = "send-code" | "account-signin" | "admin-signin" | "admin-forgot" | "admin-password" | "rfq";
+export type TurnstileAction = "send-code" | "account-signin" | "admin-signin" | "admin-forgot" | "admin-password" | "account-password" | "rfq";
 
 export function Turnstile({
   onToken, resetKey, errorText, action,

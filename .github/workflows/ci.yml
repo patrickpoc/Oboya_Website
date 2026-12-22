@@ -1,6 +1,12 @@
 name: CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      lighthouse:
+        description: "Also run the Lighthouse perf budget (docs/perf-budget.md)"
+        type: boolean
+        default: false
   pull_request:
   push:
     branches: [main, staging]
@@ -65,3 +71,47 @@ jobs:
 
       - name: End-to-end smoke
         run: npm run test:e2e
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # High/critical production advisories fail, except the xlsx ids allowlisted in the script.
+      - name: npm audit (prod, high+)
+        run: node scripts/audit-prod.mjs
+
+  lighthouse:
+    name: Lighthouse budget (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.lighthouse
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Lighthouse (budgets in docs/perf-budget.md)
+        run: |
+          npm start -- -p 3001 &
+          npx --yes wait-on http://127.0.0.1:3001/en
+          npm run lighthouse

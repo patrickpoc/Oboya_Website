@@ -136,7 +136,8 @@ export interface ShopProduct {
   /** All categories (primary first). Use normalizeTaxonomy() to keep in sync. */
   categoryIds: string[];
   subcategoryIds: string[];
-  videos: ProductVideo[];
+  /** Absent in the catalog list payload (see toListProduct); present on detail reads. */
+  videos?: ProductVideo[];
   /** 1-2 char label of the base option in Variation swatch mode; empty = first chars of its name. */
   defaultSwatchLabel?: string;
   /** null = automatic. */
@@ -165,8 +166,8 @@ export interface ShopProduct {
   stockStatus: StockStatus;
   stockQuantity: number | null;
   unlimitedStock: boolean;
-  specs: ProductSpec[];
-  documents: ProductDocument[];
+  specs?: ProductSpec[];
+  documents?: ProductDocument[];
   relatedProductIds: string[];
   /**
    * Hex for the product’s standard / base color swatch (shown first when

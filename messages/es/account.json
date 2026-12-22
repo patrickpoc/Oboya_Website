@@ -95,8 +95,11 @@
       "tooShort": "Usa al menos {min} caracteres.",
       "tooLong": "Esta contraseña es demasiado larga.",
       "breached": "Esta contraseña apareció en una filtración de datos. Elige otra.",
-      "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "currentRequired": "Introduce tu contraseña actual.",
+      "currentIncorrect": "Tu contraseña actual es incorrecta."
+    },
+    "currentPassword": "Contraseña actual"
   },
   "security": {
     "title": "Seguridad",
@@ -807,5 +810,10 @@
     "companyCta": "Ir a los Datos de la Empresa",
     "continueShopping": "Seguir Comprando",
     "back": "Volver a Donde Estabas"
+  },
+  "apiErrors": {
+    "export_limit": "Ya exportaste en las últimas 24 horas. Inténtalo de nuevo mañana.",
+    "staff_account": "Este correo pertenece a una cuenta del equipo Oboya. Usa el acceso de administración.",
+    "no_profile": "La configuración de tu cuenta no está terminada. Inicia sesión de nuevo para completarla."
   }
 }

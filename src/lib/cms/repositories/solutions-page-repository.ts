@@ -120,6 +120,8 @@ export const MAX_CATEGORY_RELATED = 3;
 
 export interface SolutionsCategoryPageSettings {
   texts: Record<CategoryPageTextKey, LocalizedString>;
+  /** Shop category id per /solutions/[category] page (solution category id -> shop category id). Unset = /shop. */
+  shopCategoryIds: Record<string, string>;
 }
 
 export const DEFAULT_SOLUTIONS_CTA_IMAGE = "/assets/homepage/cta-flowers-field.jpg";
@@ -138,7 +140,7 @@ function defaultCategoryTexts(): Record<CategoryPageTextKey, LocalizedString> {
 }
 
 function defaultCategoryPage(): SolutionsCategoryPageSettings {
-  return { texts: defaultCategoryTexts() };
+  return { texts: defaultCategoryTexts(), shopCategoryIds: {} };
 }
 
 function normalizeIdList(value: unknown, max: number): string[] {
@@ -158,7 +160,12 @@ function normalizeCategoryPage(value: unknown): SolutionsCategoryPageSettings {
   for (const key of CATEGORY_PAGE_TEXT_KEYS) {
     outTexts[key] = normalizeLocalized(texts[key], defaults.texts[key]);
   }
-  return { texts: outTexts };
+  const rawIds = isObject(value.shopCategoryIds) ? value.shopCategoryIds : {};
+  const shopCategoryIds: Record<string, string> = {};
+  for (const [key, id] of Object.entries(rawIds)) {
+    if (typeof id === "string" && id.trim()) shopCategoryIds[key] = id.trim().slice(0, 200);
+  }
+  return { texts: outTexts, shopCategoryIds };
 }
 
 function defaultCrops(): SolutionsPageCrop[] {

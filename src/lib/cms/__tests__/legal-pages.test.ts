@@ -4,16 +4,36 @@ import {
   localizeLegalPage,
   normalizeLegalPageSettings,
 } from "@/lib/cms/repositories/legal-pages-repository";
-import { TERMS_SECTIONS } from "@/content/terms-of-use";
+import { TERMS_SECTIONS, getTermsDocument } from "@/content/terms-of-use";
 import { getPrivacyDocument } from "@/content/privacy-policy";
 
 describe("legal page defaults", () => {
   it("match the current static content for every locale", () => {
-    expect(D.terms.locales["zh-CN"].sections).toEqual(TERMS_SECTIONS);
+    expect(D.terms.locales.en.sections).toEqual(TERMS_SECTIONS);
+    expect(D.terms.locales["zh-CN"].sections).toEqual(getTermsDocument("zh-CN").sections);
     expect(D.privacy.locales["pt-BR"].sections).toEqual(getPrivacyDocument("pt-BR").sections);
-    expect(D.privacy.locales.es.intro).toEqual(getPrivacyDocument("es").intro);
+    expect(D.privacy.locales.es.intro).toEqual([]);
     expect(normalizeLegalPageSettings("terms", undefined)).toEqual(D.terms);
     expect(normalizeLegalPageSettings("privacy", undefined)).toEqual(D.privacy);
+  });
+});
+
+describe("legal translations", () => {
+  const ids = (sections: { id?: string; blocks: { type: string }[] }[]) =>
+    sections.map((s) => [s.id ?? null, s.blocks.map((b) => b.type).join(",")]);
+
+  it("serve the right document per locale with matching structure", () => {
+    expect(getTermsDocument("es").heroTitle).toBe("Términos de Uso");
+    expect(getTermsDocument("zh-CN").heroTitle).toBe("使用条款");
+    expect(getTermsDocument("pt-BR").heroTitle).toBe(getTermsDocument("en").heroTitle);
+    expect(getPrivacyDocument("es").heroTitle).toBe("Política de Privacidad");
+    expect(getPrivacyDocument("zh-CN").heroTitle).toBe("隐私政策");
+    expect(getPrivacyDocument("es").intro).toBeUndefined();
+    for (const l of ["es", "zh-CN"]) {
+      expect(ids(getTermsDocument(l).sections)).toEqual(ids(getTermsDocument("en").sections));
+      expect(ids(getPrivacyDocument(l).sections)).toEqual(ids(getPrivacyDocument("en").sections));
+      expect(getTermsDocument(l).intro).toHaveLength(getTermsDocument("en").intro.length);
+    }
   });
 });
 

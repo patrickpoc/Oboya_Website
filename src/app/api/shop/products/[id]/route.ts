@@ -6,7 +6,7 @@ import { toPublicProduct } from "@/lib/cms/server/public-product";
  * Public product detail (with description HTML) for the shop quick view.
  * Cached per product and busted by that product's tag on CMS writes; must
  * stay free of request-time APIs. Read failures throw so ISR keeps the last good
- * response instead of caching an error or a 404. Admin draft reads use /api/cms/products/[id].
+ * response instead of caching an error; a 404 is sent no-store. Admin draft reads use /api/cms/products/[id].
  */
 export const dynamic = "force-static";
 export const revalidate = 86400;
@@ -22,7 +22,8 @@ export async function GET(
   const { id } = await params;
   const product = await readPublishedProductByParam(id);
   if (!product) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    // Never cache a miss: the product may be published right after.
+    return NextResponse.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json(toPublicProduct(product));
 }

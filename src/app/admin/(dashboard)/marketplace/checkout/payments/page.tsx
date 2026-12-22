@@ -1,7 +1,5 @@
-"use client";
-
-import { CheckoutUnavailable } from "@/components/admin/marketplace/checkout/CheckoutUnavailable";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <CheckoutUnavailable titleKey="paymentsTitle" />;
+  redirect("/admin/settings/gateways");
 }

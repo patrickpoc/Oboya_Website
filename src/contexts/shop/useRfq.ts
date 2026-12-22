@@ -17,6 +17,16 @@ export class RfqDateError extends Error {
   }
 }
 
+/** Server rejected the request with a stable code (and the offending sku when relevant); the page maps it to copy. */
+export class RfqSubmitError extends Error {
+  constructor(
+    readonly code: string,
+    readonly sku?: string
+  ) {
+    super(code);
+  }
+}
+
 export function useRfq({
   setState,
   shopConfigRef,
@@ -101,12 +111,14 @@ export function useRfq({
           referenceId?: string;
           orderId?: string | null;
           error?: string;
+          sku?: string;
         };
         if (!response.ok) {
           if (result.error === "date_in_past") throw new RfqDateError();
-          throw new Error(result.error ?? "Failed to submit RFQ");
+          throw new RfqSubmitError(result.error ?? "invalid", result.sku);
         }
-        const referenceId = result.referenceId ?? `QT-${Date.now()}`;
+        const referenceId = result.referenceId;
+        if (!referenceId) throw new RfqSubmitError("invalid");
         setState((prev) => ({
           ...prev,
           rfqStatus: "success",
@@ -122,6 +134,7 @@ export function useRfq({
           throw error;
         }
         setState((prev) => ({ ...prev, rfqStatus: "error" }));
+        if (error instanceof RfqSubmitError) throw error;
         throw new Error("Failed to submit RFQ");
       }
     },

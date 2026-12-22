@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 /** Upload pipeline settings. Mirrored in scripts/recompress-media.mjs — keep in sync. */
 export const OPTIMIZE_MAX_EDGE = 2000;
@@ -46,7 +46,7 @@ export async function optimizeRasterImage(input: Buffer, mime: string): Promise<
   const type = mime.toLowerCase();
   if (!RASTER_TYPES.has(type)) return { buffer: input, mime: type, transformed: false };
 
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     meta = await sharp(input, { limitInputPixels: OPTIMIZE_MAX_INPUT_PIXELS }).metadata();
   } catch {

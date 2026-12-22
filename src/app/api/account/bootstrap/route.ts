@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 import { bootstrapCustomer } from "@/lib/account/bootstrap.server";
 import { isServiceRoleConfigured } from "@/lib/supabase/admin";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !isServiceRoleConfigured()) return accountFail("unavailable", 503);
   const read = await readAccountBody(request);
   if (read.res) return read.res;
-  if (accountRateLimited("bootstrap-ip", accountClientKey(request), 30, 10 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("bootstrap-ip", accountClientKey(request), 30, 10 * 60_000)) return accountFail("rateLimited", 429);
 
   const parsed = schema.safeParse(read.body);
   if (!parsed.success) return accountFail("validation", 400);
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   const { data } = await supabase.auth.getUser();
   const user = data?.user;
   if (!user) return accountFail("auth_required", 401);
-  if (accountRateLimited("bootstrap-user", user.id, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("bootstrap-user", user.id, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
 
   const r = await bootstrapCustomer(supabase, user, {
     country: parsed.data.country,

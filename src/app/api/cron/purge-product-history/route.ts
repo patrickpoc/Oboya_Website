@@ -1,3 +1,4 @@
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { NextResponse } from "next/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
 
@@ -7,11 +8,8 @@ export const maxDuration = 60;
 const RETENTION_DAYS = 180;
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronUnauthorized(request);
+  if (denied) return denied;
 
   try {
     if (!isServiceRoleConfigured()) throw new Error("Service role unavailable");

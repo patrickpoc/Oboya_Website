@@ -6,6 +6,7 @@ import {
   readMarketplaceShopConfig,
 } from "@/lib/cms/server/marketplace-config.server";
 import { toPublicProduct } from "@/lib/cms/server/public-product";
+import { toListProduct } from "@/lib/shop/list-product";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
@@ -36,7 +37,7 @@ export async function GET() {
 
   const published = products
     .filter((product) => product.status === "published" && !product.deletedAt)
-    .map(toPublicProduct);
+    .map((product) => toListProduct(toPublicProduct(product)));
 
   // A configured production catalog must not ship empty: the failed build keeps the
   // last good deploy. CI has no Supabase, and preview may have no products yet.

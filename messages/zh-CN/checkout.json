@@ -146,7 +146,10 @@
       "profile": "请完善您的账户资料以进行在线付款。",
       "inProgress": "您的付款正在准备中，请稍后重试。",
       "tooManyAttempts": "此订单有过多未完成的付款尝试。请完成或等待其过期后再试。",
-      "alreadyPaid": "此订单已付款。"
+      "alreadyPaid": "此订单已付款。",
+      "moq": "其中一个产品低于最小起订量。请调整数量后重试。",
+      "amountMismatch": "订单总额已变更。请检查购物车后重试。",
+      "invalidOrder": "无法处理此订单。请检查购物车后重试。"
     }
   },
   "return": {
@@ -190,6 +193,25 @@
     "continue": "继续付款",
     "forbidden": "此付款属于其他账户。请使用下单的账户登录。",
     "loadError": "无法加载您的付款状态。请检查网络连接后重试。",
-    "reload": "重试"
+    "reload": "重试",
+    "disputed": {
+      "title": "支付审核中",
+      "body": "此笔付款正在与发卡机构或支付服务商进行争议处理。如有疑问，请联系我们。",
+      "cta": "查看订单"
+    }
+  },
+  "errors": {
+    "product_unavailable": "{sku} 在您所在的市场已不可用。请将其从清单中移除后重试。",
+    "qty_exceeds_stock": "{sku} 库存不足，无法满足所需数量。请减少数量后重试。",
+    "below_moq": "{sku} 低于最小起订量。请增加数量后重试。",
+    "rate_limited": "请求过多。请等待几分钟后重试。",
+    "company_blocked": "您公司的账户目前无法提交请求。请联系当地办事处。",
+    "profile_incomplete": "请先完善账户信息，再提交报价请求。",
+    "captcha_failed": "我们无法验证您是真人。请重试。",
+    "no_price": "{sku} 没有您所用币种的价格。请将其从清单中移除，或单独申请报价。",
+    "duplicate_sample": "{sku} 已作为样品在您的清单中。每个产品只能保留一行样品。",
+    "sample_too_large": "{sku} 的样品数量过大。请降低数量后重试。",
+    "qty_too_large": "{sku} 的数量过大。请降低数量后重试。",
+    "invalid": "您请求中的部分信息无效。请检查表单后重试。"
   }
 }

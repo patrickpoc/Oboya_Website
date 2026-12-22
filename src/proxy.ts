@@ -1,5 +1,5 @@
 import createIntlMiddleware from "next-intl/middleware";
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/middleware";
@@ -24,8 +24,15 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hosted = isHostedRuntime();
   const requestHeaders = new Headers(request.headers);
+  // Never trust an inbound value: the admin layout reads this header for its own routing decisions.
+  requestHeaders.delete("x-admin-pathname");
   if (pathname.startsWith("/admin")) {
     requestHeaders.set("x-admin-pathname", pathname);
+  }
+  // Same pattern for the customer portal: lets its layout keep the deep link when redirecting to login.
+  requestHeaders.delete("x-account-pathname");
+  if (/^\/[^/]+\/account(\/|$)/.test(pathname)) {
+    requestHeaders.set("x-account-pathname", pathname + request.nextUrl.search);
   }
 
   if (hosted && !isSupabaseConfigured() && pathname.startsWith("/admin")) {
@@ -60,7 +67,8 @@ export async function proxy(request: NextRequest) {
   const legacy = legacyCategoryRedirect(request) ?? pageParamRedirect(request);
   if (legacy) return legacy;
 
-  const response = withSecureLocaleCookie(request, intlMiddleware(request));
+  const intlRequest = requestHeaders.has("x-account-pathname") || request.headers.has("x-account-pathname") ? new NextRequest(request, { headers: requestHeaders }) : request;
+  const response = withSecureLocaleCookie(request, intlMiddleware(intlRequest));
   if (isSupabaseConfigured() && isCustomerPath(pathname)) {
     return refreshCustomerSession(request, response);
   }
@@ -73,5 +81,6 @@ export async function proxy(request: NextRequest) {
  * only added an invocation per API call.
  */
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // `/admin` and `/auth` are listed explicitly so a dotted path (`/admin/x.y`) can never skip the proxy.
+  matcher: ["/admin/:path*", "/auth/:path*", "/((?!api|_next|_vercel|.*\\..*).*)"],
 };

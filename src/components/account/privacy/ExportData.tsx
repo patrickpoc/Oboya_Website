@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 /** Downloads the JSON export (POST + blob so the once-a-day quota cannot be burned cross-site). */
 export function ExportData() {
   const t = useTranslations("account.privacy.export");
+  const tErr = useTranslations("account.apiErrors");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -16,7 +17,11 @@ export function ExportData() {
     setMsg(null);
     try {
       const res = await fetch("/api/account/privacy/export", { method: "POST", credentials: "same-origin" });
-      if (!res.ok) return setMsg({ kind: "error", text: res.status === 429 ? t("limit") : t("error") });
+      if (!res.ok) {
+        const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
+        const mapped = code === "export_limit" || code === "staff_account" || code === "no_profile" ? tErr(code) : null;
+        return setMsg({ kind: "error", text: mapped ?? (res.status === 429 ? t("limit") : t("error")) });
+      }
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = url;

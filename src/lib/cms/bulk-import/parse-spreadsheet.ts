@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { limitErrorOf, readCappedWorkbook } from "@/lib/cms/spreadsheet-limits";
 import { createEmptyImportProduct } from "@/lib/cms/bulk-import/empty-product";
 import { createImportWorkspaceRow } from "@/lib/cms/bulk-import/diff";
 import {
@@ -188,11 +189,12 @@ export function parseImportSpreadsheetBuffer(
   fileName: string
 ): { records: Array<Partial<Record<ImportSpreadsheetHeader, string>>>; errors: string[] } {
   let workbook: XLSX.WorkBook;
-  if (fileName.toLowerCase().endsWith(".csv")) {
-    const text = new TextDecoder("utf-8").decode(buffer);
-    workbook = XLSX.read(text, { type: "string" });
-  } else {
-    workbook = XLSX.read(buffer, { type: "array" });
+  try {
+    workbook = readCappedWorkbook(buffer, fileName);
+  } catch (error) {
+    const code = limitErrorOf(error);
+    if (code) return { records: [], errors: [code] };
+    throw error;
   }
   const sheetName = workbook.SheetNames[0];
   if (!sheetName) return { records: [], errors: ["Spreadsheet has no sheets."] };

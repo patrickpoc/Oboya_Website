@@ -6,6 +6,12 @@ const locales = ["en", "pt-BR", "es", "zh-CN"] as const;
 const routes = [
   { path: "", jsonLd: "Organization" },
   { path: "/solutions", jsonLd: "BreadcrumbList" },
+  { path: "/faqs", jsonLd: "BreadcrumbList" },
+  { path: "/about", jsonLd: "BreadcrumbList" },
+  { path: "/privacy", jsonLd: "BreadcrumbList" },
+  { path: "/blog", jsonLd: "BreadcrumbList" },
+  { path: "/case-studies", jsonLd: "BreadcrumbList" },
+  { path: "/work", jsonLd: "BreadcrumbList" },
   { path: "/shop", jsonLd: "ItemList" },
   { path: "/shop/products/CN-WS-001", jsonLd: "Product" },
 ] as const;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/cms/server/read-json-body";
 import {
   findAboutInvalidFields,
   type AboutPageSettings,
@@ -34,7 +35,9 @@ export async function PUT(request: Request) {
   if ("response" in auth) return auth.response;
 
   try {
-    const body = stripApprovalMeta((await request.json()) as AboutPageSettings);
+    const parsedBody = await readJsonObject(request);
+    if ("response" in parsedBody) return parsedBody.response;
+    const body = stripApprovalMeta(parsedBody.body as unknown as AboutPageSettings);
     const invalid = findAboutInvalidFields(body);
     if (invalid.length > 0) {
       return NextResponse.json(

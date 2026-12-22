@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { readBoundedJson } from "@/lib/security/public-request";
 import { buildRowsFromUpdates, validateBulkUpdate } from "@/lib/cms/bulk-update/validate";
 import type {
   BulkUpdateCatalog,
@@ -13,7 +15,7 @@ import {
   readMarketplaceCurrencies,
   readMarketplaceFilters,
 } from "@/lib/cms/server/marketplace-config.server";
-import { cmsGuard } from "@/lib/cms/server/require-cms-auth";
+import { cmsGuard, cmsGuardAny } from "@/lib/cms/server/require-cms-auth";
 import { readProductsStrict } from "@/lib/cms/server/products.server";
 import { CmsReadError, readFailureResponse } from "@/lib/cms/server/strict-read";
 import { publicApiError } from "@/lib/security/public-error";
@@ -35,9 +37,26 @@ function isCreateRequest(body: unknown): body is CreateValidateRequest {
   );
 }
 
+const bodySchema = z.object({
+  mode: z.string().max(20).optional(),
+  products: z.array(z.record(z.string(), z.unknown())).max(5000).optional(),
+  updates: z.array(z.record(z.string(), z.unknown())).max(5000).optional(),
+});
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    // Guard before reading the body; the exact action is re-checked once the mode is known.
+    const early = await cmsGuardAny([
+      { module: "marketplace", action: "edit" },
+      { module: "marketplace", action: "create" },
+    ]);
+    if ("response" in early) return early.response;
+
+    const raw = await readBoundedJson(request, 16 * 1024 * 1024);
+    if (!raw.ok) return NextResponse.json({ error: "Invalid request" }, { status: raw.status });
+    const parsedBody = bodySchema.safeParse(raw.body);
+    if (!parsedBody.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+    const body = parsedBody.data as unknown as CreateValidateRequest | BulkValidateRequest;
     const isCreate = isCreateRequest(body);
 
     const auth = await cmsGuard("marketplace", isCreate ? "create" : "edit");

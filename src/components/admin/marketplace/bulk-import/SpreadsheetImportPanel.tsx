@@ -26,6 +26,7 @@ type Props = {
 
 export function SpreadsheetImportPanel({ catalog, disabled, onLoaded }: Props) {
   const t = useTranslations("admin.products.bulkImport");
+  const tLimits = useTranslations("admin.products.spreadsheetLimits");
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -39,7 +40,7 @@ export function SpreadsheetImportPanel({ catalog, disabled, onLoaded }: Props) {
     try {
       const parsed = await parseImportSpreadsheetFile(file);
       if (parsed.errors.length > 0 && parsed.records.length === 0) {
-        setErrors(parsed.errors);
+        setErrors(parsed.errors.map((e) => (e.startsWith("limit:") ? tLimits(e.slice(6)) : e)));
         return;
       }
       const { rows, errors: rowErrors, truncated, totalParsed } =
@@ -48,7 +49,7 @@ export function SpreadsheetImportPanel({ catalog, disabled, onLoaded }: Props) {
           catalog,
         });
       const messages = [
-        ...parsed.errors,
+        ...parsed.errors.map((e) => (e.startsWith("limit:") ? tLimits(e.slice(6)) : e)),
         ...rowErrors.map(
           (error) => `Row ${error.row}${error.sku ? ` (${error.sku})` : ""}: ${error.message}`
         ),

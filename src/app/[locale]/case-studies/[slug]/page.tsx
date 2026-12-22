@@ -25,9 +25,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const study = await readCaseStudyBySlug(slug);
-  if (!study) return { title: "Not Found" };
-
   const t = await getTranslations({ locale, namespace: "caseStudies" });
+  if (!study) return { title: t("notFoundTitle"), robots: { index: false, follow: false } };
+
   const seoTitle = pickLocalized(study.seo.title, locale);
   const title = pickLocalized(study.title, locale);
   const seoDescription = pickLocalized(study.seo.description, locale);

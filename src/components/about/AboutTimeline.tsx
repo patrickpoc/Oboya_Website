@@ -199,7 +199,7 @@ export function AboutTimeline({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 125% 95% at 50% 100%, #75C566 0%, #8FCF88 18%, #B8DFB2 38%, #E4F3E2 58%, #F5FAF5 78%, #FFFFFF 100%)",
+            "radial-gradient(ellipse 125% 95% at 50% 100%, var(--oboya-green-light) 0%, color-mix(in srgb, var(--oboya-green-light) 80%, var(--oboya-soft-white)) 18%, color-mix(in srgb, var(--oboya-green-light) 55%, var(--oboya-soft-white)) 38%, color-mix(in srgb, var(--oboya-green-light) 25%, var(--oboya-soft-white)) 58%, color-mix(in srgb, var(--oboya-green-light) 8%, var(--oboya-soft-white)) 78%, var(--oboya-soft-white) 100%)",
         }}
       />
       {/* Fine grain texture */}

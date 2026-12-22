@@ -105,6 +105,10 @@ async function getRow(id: string): Promise<Row> {
   return data as Row;
 }
 
+export async function getGatewayEnvironment(id: string): Promise<"test" | "live"> {
+  return mapAdminAccount(await getRow(id)).environment;
+}
+
 /** Applies a validated patch atomically (lock, default guard, flags, columns) inside `payment_patch_account`. */
 export async function patchGatewayAccount(id: string, patch: AccountPatch): Promise<{ before: GatewayAdminAccount; after: GatewayAdminAccount }> {
   const before = mapAdminAccount(await getRow(id));
@@ -149,4 +153,33 @@ export async function runGatewayHealth(id: string): Promise<GatewayAdminAccount>
   }).eq("id", id);
   if (error) throw new Error(`gateway health: ${error.message}`);
   return mapAdminAccount(await getRow(id));
+}
+
+export type PaymentsOps = { deadOutbox: number; invalidWebhooks: number; staffActionOrders: number };
+
+/** Counters for the gateways header: stuck CRM outbox rows, invalid webhooks (24h), orders flagged by payment events. */
+export async function getPaymentsOps(): Promise<PaymentsOps> {
+  const db = createServiceClient();
+  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const count = (n: number | null, error: { message: string } | null, label: string) => {
+    if (error) throw new Error(`payments ops ${label}: ${error.message}`);
+    return n ?? 0;
+  };
+  const [outbox, hooks, events] = await Promise.all([
+    db.from("integration_outbox").select("id", { count: "exact", head: true }).eq("status", "dead"),
+    db.from("payment_gateway_accounts").select("id", { count: "exact", head: true }).gte("last_invalid_webhook_at", since),
+    db.from("customer_order_events").select("order_id").in("kind", ["duplicate_payment", "oversold"]).order("created_at", { ascending: false }).limit(1000),
+  ]);
+  if (events.error) throw new Error(`payments ops events: ${events.error.message}`);
+  const orderIds = [...new Set(((events.data ?? []) as Row[]).map((e) => String(e.order_id)))];
+  let staffActionOrders = 0;
+  if (orderIds.length > 0) {
+    const flagged = await db.from("customer_orders").select("id", { count: "exact", head: true }).in("id", orderIds).eq("needs_staff_action", true);
+    staffActionOrders = count(flagged.count, flagged.error, "orders");
+  }
+  return {
+    deadOutbox: count(outbox.count, outbox.error, "outbox"),
+    invalidWebhooks: count(hooks.count, hooks.error, "webhooks"),
+    staffActionOrders,
+  };
 }

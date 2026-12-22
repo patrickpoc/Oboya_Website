@@ -56,7 +56,7 @@ export function CookieConsentBanner() {
     >
       <div className="min-w-0">
         <p className="sr-only text-sm font-semibold text-oboya-blue-dark md:not-sr-only">{t("title")}</p>
-        <p className="text-[0.6875rem] leading-snug text-oboya-blue-dark md:mt-1 md:text-[0.8125rem] md:leading-relaxed">
+        <p className="text-xs leading-snug text-oboya-blue-dark md:mt-1 md:text-[0.8125rem] md:leading-relaxed">
           {t.rich("body", {
             accept: (chunks) => (
               <span className="font-semibold text-oboya-blue-dark">{chunks}</span>

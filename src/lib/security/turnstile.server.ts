@@ -3,7 +3,7 @@ import { isHostedRuntime } from "@/lib/security/runtime";
 import { allowedSiteHostnames } from "@/lib/security/site-origin";
 
 /** Per-widget Turnstile actions (must match the `action` passed to the client widget). */
-export type TurnstileAction = "send-code" | "account-signin" | "admin-signin" | "admin-forgot" | "admin-password" | "rfq";
+export type TurnstileAction = "send-code" | "account-signin" | "admin-signin" | "admin-forgot" | "admin-password" | "account-password" | "rfq";
 
 /**
  * Verifies a Cloudflare Turnstile token ourselves. Only for flows Supabase Auth does not see (anonymous RFQ); auth

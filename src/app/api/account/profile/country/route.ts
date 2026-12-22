@@ -1,5 +1,6 @@
+import { authRateLimited } from "@/lib/security/auth-rate-limit.server";
 import { z } from "zod";
-import { accountClientKey, accountFail, accountJson, accountRateLimited, readAccountBody } from "@/lib/account/api.server";
+import { accountClientKey, accountFail, accountJson, readAccountBody } from "@/lib/account/api.server";
 import { requireCustomerApi } from "@/lib/account/dal.server";
 import { WORLD_COUNTRIES } from "@/lib/contact/world-countries";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   if (read.res) return read.res;
   const auth = await requireCustomerApi();
   if (!auth.ok) return accountFail(auth.error, auth.status);
-  if (accountRateLimited("country", `${auth.user.id}:${accountClientKey(request)}`, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
+  if (await authRateLimited("country", `${auth.user.id}:${accountClientKey(request)}`, 10, 10 * 60_000)) return accountFail("rateLimited", 429);
   const parsed = schema.safeParse(read.body);
   if (!parsed.success) return accountFail("validation", 400);
 

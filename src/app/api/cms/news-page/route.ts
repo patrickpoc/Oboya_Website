@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/cms/server/read-json-body";
 import type { NewsPageSettings } from "@/lib/cms/repositories/news-page-repository";
 import {
   readNewsPageSettingsDurable,
@@ -34,7 +35,9 @@ export async function PUT(request: Request) {
   const auth = await cmsGuard("website", "edit");
   if ("response" in auth) return auth.response;
   try {
-    const body = stripApprovalMeta((await request.json()) as NewsPageSettings);
+    const parsedBody = await readJsonObject(request);
+    if ("response" in parsedBody) return parsedBody.response;
+    const body = stripApprovalMeta(parsedBody.body as unknown as NewsPageSettings);
     return await gateSettingsDocument({
       user: auth.user,
       changeType: "website.news_page",

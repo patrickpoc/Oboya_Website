@@ -20,13 +20,13 @@ export default async function AccountSecurityPage({ params }: Props) {
   if (!getAccountAuthFlags().password) notFound();
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireCustomer(locale, `/${locale}/account/profile/security`);
+  const me = await requireCustomer(locale, `/${locale}/account/profile/security`);
   const t = await getTranslations({ locale, namespace: "account.security" });
   return (
     <div className="mx-auto w-full max-w-md space-y-4 rounded-2xl border border-border/60 bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
       <h1 className={`${TITLE_CLASS} text-oboya-blue-dark`}>{t("passwordTitle")}</h1>
       <p className={`${BODY_CLASS} text-oboya-blue-dark/80`}>{t("passwordLead")}</p>
-      <SecurityForm />
+      <SecurityForm hasPassword={me.user.app_metadata?.has_password === true} />
     </div>
   );
 }

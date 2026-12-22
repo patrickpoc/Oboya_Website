@@ -1,3 +1,6 @@
+import * as termsEs from "@/content/terms-of-use.es";
+import * as termsZh from "@/content/terms-of-use.zh-CN";
+
 export type TermsBlock =
   | { type: "p"; text: string }
   | { type: "h3"; text: string }
@@ -852,3 +855,16 @@ export const TERMS_CONTACT = {
   privacyNote:
     "For questions concerning personal data and privacy, please refer to the applicable Privacy Policy and legal contact information.",
 };
+
+/** Terms document per locale; locales without a translation (pt-BR for now) fall back to English. */
+export function getTermsDocument(locale: string) {
+  const t = locale === "es" ? termsEs : locale === "zh-CN" ? termsZh : null;
+  return {
+    heroTitle: t?.TERMS_HERO_TITLE ?? TERMS_HERO_TITLE,
+    heroBody: t?.TERMS_HERO_BODY ?? TERMS_HERO_BODY,
+    updated: t?.TERMS_UPDATED ?? TERMS_UPDATED,
+    intro: t?.TERMS_INTRO ?? TERMS_INTRO,
+    sections: t?.TERMS_SECTIONS ?? TERMS_SECTIONS,
+    footerNote: t?.TERMS_PRIVACY_NOTE ?? TERMS_CONTACT.privacyNote,
+  };
+}

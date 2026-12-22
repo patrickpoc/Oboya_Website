@@ -56,6 +56,7 @@ async function post(items: unknown[], countryCode = "BR") {
   return POST(
     new Request("http://localhost/api/shop/rfq", {
       method: "POST",
+      headers: { origin: "http://localhost" },
       body: JSON.stringify({
         company: "Acme",
         contactName: "Ana",

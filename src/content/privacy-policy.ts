@@ -5,6 +5,20 @@ import {
   PRIVACY_SECTIONS_PT,
   PRIVACY_UPDATED_PT,
 } from "@/content/privacy-policy.pt-BR";
+import {
+  PRIVACY_FOOTER_ES,
+  PRIVACY_HERO_BODY_ES,
+  PRIVACY_HERO_TITLE_ES,
+  PRIVACY_SECTIONS_ES,
+  PRIVACY_UPDATED_ES,
+} from "@/content/privacy-policy.es";
+import {
+  PRIVACY_FOOTER_ZH,
+  PRIVACY_HERO_BODY_ZH,
+  PRIVACY_HERO_TITLE_ZH,
+  PRIVACY_SECTIONS_ZH,
+  PRIVACY_UPDATED_ZH,
+} from "@/content/privacy-policy.zh-CN";
 
 export const PRIVACY_UPDATED = "December 9, 2026";
 export const PRIVACY_HERO_TITLE = "Privacy Policy";
@@ -767,20 +781,41 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
 ];
 
+const PRIVACY_LOCALES: Record<
+  string,
+  { heroTitle: string; heroBody: string; updated: string; sections: LegalSection[]; footerNote: string }
+> = {
+  en: {
+    heroTitle: PRIVACY_HERO_TITLE,
+    heroBody: PRIVACY_HERO_BODY,
+    updated: PRIVACY_UPDATED,
+    sections: PRIVACY_SECTIONS,
+    footerNote: "End of Privacy Policy",
+  },
+  "pt-BR": {
+    heroTitle: PRIVACY_HERO_TITLE_PT,
+    heroBody: PRIVACY_HERO_BODY_PT,
+    updated: PRIVACY_UPDATED_PT,
+    sections: PRIVACY_SECTIONS_PT,
+    footerNote: "Fim da Política de Privacidade",
+  },
+  es: {
+    heroTitle: PRIVACY_HERO_TITLE_ES,
+    heroBody: PRIVACY_HERO_BODY_ES,
+    updated: PRIVACY_UPDATED_ES,
+    sections: PRIVACY_SECTIONS_ES,
+    footerNote: PRIVACY_FOOTER_ES,
+  },
+  "zh-CN": {
+    heroTitle: PRIVACY_HERO_TITLE_ZH,
+    heroBody: PRIVACY_HERO_BODY_ZH,
+    updated: PRIVACY_UPDATED_ZH,
+    sections: PRIVACY_SECTIONS_ZH,
+    footerNote: PRIVACY_FOOTER_ZH,
+  },
+};
+
 export function getPrivacyDocument(locale: string) {
-  const isPt = locale === "pt-BR";
-  return {
-    heroTitle: isPt ? PRIVACY_HERO_TITLE_PT : PRIVACY_HERO_TITLE,
-    heroBody: isPt ? PRIVACY_HERO_BODY_PT : PRIVACY_HERO_BODY,
-    updated: isPt ? PRIVACY_UPDATED_PT : PRIVACY_UPDATED,
-    sections: isPt ? PRIVACY_SECTIONS_PT : PRIVACY_SECTIONS,
-    contact: PRIVACY_CONTACT,
-    footerNote: isPt ? "Fim da Política de Privacidade" : "End of Privacy Policy",
-    intro:
-      locale === "es" || locale === "zh-CN"
-        ? [
-            "The controlling versions of this Privacy Policy are English and Portuguese (Brazil). This page is shown in English; contact info@oboya-horticulture.com if you need assistance.",
-          ]
-        : undefined,
-  };
+  const l = PRIVACY_LOCALES[locale] ?? PRIVACY_LOCALES.en;
+  return { ...l, contact: PRIVACY_CONTACT, intro: undefined as string[] | undefined };
 }

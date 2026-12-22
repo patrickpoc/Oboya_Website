@@ -184,24 +184,24 @@ export function ProductDrawer() {
                 <div className="mt-6 border-t border-border/60 pt-6">
                   <ProductDescriptionContent
                     html={descriptionHtml}
-                    fallbackHtml={product.description.en}
+                    fallbackHtml={product.description?.en}
                     title={t("productInformation")}
                   />
                 </div>
               ) : null}
 
-              {product.specs.length > 0 ? (
+              {(product.specs?.length ?? 0) > 0 ? (
                 <div className="mt-6">
                   <h3 className="mb-2 text-sm font-semibold text-oboya-blue-dark">
                     {t("specifications")}
                   </h3>
-                  <SpecificationTable specs={product.specs} />
+                  <SpecificationTable specs={product.specs ?? []} />
                 </div>
               ) : null}
 
-              {product.documents.length > 0 ? (
+              {(product.documents?.length ?? 0) > 0 ? (
                 <div className="mt-6">
-                  <DownloadsList documents={product.documents} />
+                  <DownloadsList documents={product.documents ?? []} />
                 </div>
               ) : null}
 

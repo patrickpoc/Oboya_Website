@@ -9,7 +9,11 @@ const MAX_PER_EMAIL = 3;
 
 type RateLimitResult = { ok: true } | { ok: false; error: string };
 
+const MAX_GLOBAL_FORMS = 1000;
+
+/** Exact head counts per form type (no row fetch, no user input in filter strings) plus a global brake. */
 export async function assertFormRateLimit(input: {
+  type: "contact" | "quote";
   email: string;
   ipHash: string;
 }): Promise<RateLimitResult> {
@@ -19,35 +23,32 @@ export async function assertFormRateLimit(input: {
 
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const admin = createServiceClient();
-  const { data, error } = await admin
-    .from("cms_form_submissions")
-    .select("data")
-    .gte("created_at", since)
-    .limit(200);
+  // Stored e-mails keep the visitor's casing; match the typed and the lower-cased form (no ilike wildcards).
+  const trimmed = input.email.trim();
+  const emailVariants = [...new Set([trimmed, trimmed.toLowerCase()])];
+  const base = () =>
+    admin
+      .from("cms_form_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("type", input.type)
+      .gte("created_at", since);
 
-  if (error) {
-    console.error("Rate limit lookup failed:", error.message);
-    return {
-      ok: false,
-      error: "Too many requests. Please try again later.",
-    };
+  const [global, byEmail, byIp] = await Promise.all([
+    base(),
+    base().in("data->>email", emailVariants),
+    base().eq("data->meta->>ipHash", input.ipHash),
+  ]);
+
+  const failure = global.error ?? byEmail.error ?? byIp.error;
+  if (failure) {
+    console.error("Rate limit lookup failed:", failure.code ?? "db_error");
+    return { ok: false, error: "Too many requests. Please try again later." };
   }
-
-  const rows = (data ?? []) as Array<{ data?: Record<string, unknown> }>;
-  const email = input.email.toLowerCase();
-  let ipCount = 0;
-  let emailCount = 0;
-
-  for (const row of rows) {
-    const payload = row.data ?? {};
-    const rowEmail = String(payload.email ?? "").toLowerCase();
-    const meta = (payload.meta ?? {}) as Record<string, unknown>;
-    const rowHash = String(meta.ipHash ?? "");
-    if (rowHash && rowHash === input.ipHash) ipCount += 1;
-    if (rowEmail && rowEmail === email) emailCount += 1;
-  }
-
-  if (ipCount >= MAX_PER_IP || emailCount >= MAX_PER_EMAIL) {
+  if (
+    (global.count ?? 0) > MAX_GLOBAL_FORMS ||
+    (byEmail.count ?? 0) >= MAX_PER_EMAIL ||
+    (byIp.count ?? 0) >= MAX_PER_IP
+  ) {
     return { ok: false, error: "Too many requests. Please try again later." };
   }
 

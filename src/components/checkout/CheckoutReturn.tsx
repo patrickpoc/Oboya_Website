@@ -169,9 +169,9 @@ export function CheckoutReturn({ attemptId }: { attemptId: string }) {
               <p className="mt-4 text-oboya-blue-dark/80">
                 {key ? t((pendingBody ?? `${key}.body`) as never) : slow && view === "processing" ? t("processingSlow") : t("processing")}
               </p>
-              {attempt && (view === "approved" || view === "refunded") ? (
+              {attempt && (view === "approved" || view === "refunded" || view === "disputed") ? (
                 <Link href={`/account/orders/${attempt.orderId}`} className={buttonVariants({ className: cn(BTN, BTN_BLUE, "mt-6") })}>
-                  {view === "approved" ? t("approved.cta") : t("refunded.cta")}
+                  {view === "approved" ? t("approved.cta") : view === "disputed" ? t("disputed.cta") : t("refunded.cta")}
                 </Link>
               ) : null}
               {attempt && view === "processing" && slow ? (

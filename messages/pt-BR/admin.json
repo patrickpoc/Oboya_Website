@@ -163,7 +163,9 @@
       "all": "Todas as regiões",
       "allShort": "Todas as regiões",
       "hint": "Controla quais filtros de região do site público exibem este item."
-    }
+    },
+    "staleDocument": "Esta página foi alterada por outra pessoa. Recarregue para obter a versão mais recente (suas edições permanecem aqui até recarregar).",
+    "reload": "Recarregar"
   },
   "topbar": {
     "language": "Idioma",
@@ -1422,6 +1424,10 @@
       "listModeAdd": "Adicionar à atual",
       "listModeRemove": "Remover da atual",
       "listModeHint": "Se as categorias mudarem, confirme que cada subcategoria ainda pertence a uma delas."
+    },
+    "spreadsheetLimits": {
+      "fileTooLarge": "Este arquivo tem mais de 5 MB. Divida-o em arquivos menores e tente novamente.",
+      "tooManySheets": "Esta planilha tem mais de 5 abas. Mantenha apenas a aba a importar e tente novamente."
     }
   },
   "taxonomy": {
@@ -2764,7 +2770,7 @@
     "who": "Quem",
     "where": "Onde",
     "what": "O que mudou",
-    "allModules": "Módulos do site",
+    "allModules": "Todos os módulos",
     "allActions": "Todas as ações",
     "allUsers": "Todos os usuários",
     "from": "De",
@@ -2790,7 +2796,10 @@
       "settings": "Configurações",
       "dashboard": "Painel",
       "analytics": "Análises",
-      "audit_logs": "Logs"
+      "audit_logs": "Logs",
+      "customers": "Clientes",
+      "payments": "Pagamentos",
+      "access_control": "Controle de acesso"
     },
     "actions": {
       "create": "Criado",
@@ -3611,7 +3620,17 @@
           "challengesLabel": "Título de desafios",
           "headingAll": "Título da seção (Todas as culturas)"
         },
-        "insightsHintAll": "Até {max}. Suas escolhas vêm primeiro; vagas livres são preenchidas com os posts publicados mais recentes do blog/notícias."
+        "insightsHintAll": "Até {max}. Suas escolhas vêm primeiro; vagas livres são preenchidas com os posts publicados mais recentes do blog/notícias.",
+        "shopCategoriesTitle": "Categoria da loja por página de solução",
+        "shopCategoryHint": "Para onde levam o link da loja e o botão Ir para a Loja de cada página /solutions. Sem definição, abre a loja inteira.",
+        "shopCategoryNone": "Loja inteira",
+        "shopCategoryLabels": {
+          "flowers": "Floricultura",
+          "vegetables": "Hortaliças e Ervas",
+          "fruits": "Frutas",
+          "logistics-display": "Logística e Exposição",
+          "machinery-automation": "Máquinas e Automação"
+        }
       }
     },
     "contactPage": {
@@ -4926,7 +4945,8 @@
         "atm": "Caixa eletrônico",
         "account_money": "Saldo Mercado Pago",
         "prepaid_card": "Cartão pré-pago"
-      }
+      },
+      "liveSuperAdminOnly": "Somente Super Admins podem mudar para Real (cobranças reais) ou ativar uma conta em modo Real."
     },
     "routes": {
       "title": "Contas recebedoras por SKU",
@@ -4967,6 +4987,15 @@
       "routeFailed": "Não foi possível salvar a regra",
       "defaultMustMove": "Defina outra conta como padrão primeiro",
       "deleteFailed": "Não foi possível excluir a regra"
+    },
+    "ops": {
+      "deadOutbox": "Linhas de sincronização CRM/ERP que falharam definitivamente",
+      "invalidWebhooks": "Contas com webhooks inválidos (24h)",
+      "staffActionOrders": "Pedidos que exigem ação da equipe (pagamento duplicado / excesso de venda)"
     }
+  },
+  "gate": {
+    "unavailable": "O admin está indisponível.",
+    "forbidden": "Você não tem acesso a esta seção."
   }
 }

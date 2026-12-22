@@ -7,7 +7,7 @@ describe("payment-ui", () => {
     expect(returnView("pending")).toBe("pending");
     expect(returnView("rejected")).toBe("failed");
     expect(returnView("cancelled")).toBe("expired");
-    expect(returnView("charged_back")).toBe("refunded");
+    expect(returnView("charged_back")).toBe("disputed");
     expect(returnView("created")).toBe("processing");
     expect(returnView("redirected")).toBe("processing");
     expect(returnView("anything-else")).toBe("processing");

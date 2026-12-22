@@ -25,7 +25,7 @@ export function FaqTopicAccordion({ items, locale }: FaqTopicAccordionProps) {
         <AccordionItem
           key={faq.id}
           value={faq.id}
-          className="border-0 border-t border-[#A3C9A8]/70 first:border-t not-last:border-b-0 last:border-b last:border-[#A3C9A8]/70"
+          className="border-0 border-t border-oboya-green-light/70 first:border-t not-last:border-b-0 last:border-b last:border-oboya-green-light/70"
         >
           <AccordionTrigger
             className={cn(

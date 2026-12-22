@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -73,11 +75,15 @@ export default function AboutPageAdmin() {
       const res = await fetch("/api/cms/about", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: settings.updatedAt }),
       });
       const data = (await res.json()) as AboutPageSettings & {
         error?: string;
       };
+      if (isStaleResponse(res, data)) {
+        showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+        return;
+      }
       if (!res.ok) {
         throw new Error(data.error ?? tCommon("saveFailed"));
       }

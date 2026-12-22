@@ -28,15 +28,41 @@ See [SUPABASE.md](./SUPABASE.md) for the production setup this mirrors.
      - [ ] `20260929_cms_change_requests.sql`
      - [ ] `20261001_cms_form_crm.sql`
      - [ ] `20261007_product_featured_color.sql`
+     - [ ] `20261020_cms_careers.sql`
+     - [ ] `20261021_product_sale_mode.sql`
+     - [ ] `20261105_cms_profile_privilege_guard.sql`
+     - [ ] `20261106_cms_products_brand_id_default.sql`
+     - [ ] `20261124_cms_products_boost.sql`
+     - [ ] `20261125_cms_products_history.sql`
+     - [ ] `20261130_cms_form_crm_sync.sql`
+     - [ ] `20261201_cms_products_updated_at_id_asc_idx.sql`
+     - [ ] `20261203_cms_audit_logs_details.sql`
+     - [ ] `20261204_cms_casdoor_sso.sql`
+     - [ ] `20261205_cms_products_multi_taxonomy_media.sql`
+     - [ ] `2026120901_customer_accounts_core.sql`
+     - [ ] `2026120902_customer_orders.sql`
+     - [ ] `2026120903_account_identity_guard.sql`
+     - [ ] `2026120904_customer_storage.sql`
+     - [ ] `2026120905_cms_customer_views.sql`
+     - [ ] `2026120906_customer_email_outbox.sql`
+     - [ ] `20261210_auth_rate_limits.sql`
+     - [ ] `20261210_careers_managed_options.sql`
+     - [ ] `20261214_cms_products_logistics.sql`
+     - [ ] `2026121701_integration_outbox.sql`
+     - [ ] `2026121702_payments_core.sql`
+     - [ ] `2026121703_payments_rpcs.sql`
+     - [ ] `2026121704_payments_permissions.sql`
+     - [ ] `2026121705_integration_outbox_status.sql`
+     - [ ] `2026121706_payments_admin_rpcs.sql`
+     - [ ] `2026122101_company_member_emails.sql`
 - [ ] Run `supabase/diagnostics/check-cms-users.sql` and confirm the results look sane.
 
 > **Do not** re-run `20260827_cms_forms_audit_policies.sql` after
 > `20260914_cms_rls_hardening.sql`: it recreates the permissive anon insert
 > policies that the hardening migration removes.
 >
-> **Do not** run `supabase/diagnostics/force-all-super-admin.sql` on staging or
-> production: it promotes every profile to `super_admin`. Use
-> `promote-super-admin.sql` for a single account instead.
+> To promote an account use `supabase/diagnostics/promote-super-admin.sql` (single account).
+> The old "promote everyone" script was removed on purpose.
 
 ## 2. Admin user
 

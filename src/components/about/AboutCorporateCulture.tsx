@@ -97,7 +97,7 @@ export function AboutCorporateCulture({
           {showEyebrow ? (
             <motion.p
               variants={reduceMotion ? undefined : fadeInUp}
-              className="mb-4 font-body text-xs font-semibold uppercase tracking-[0.22em] text-oboya-green-light"
+              className="mb-4 font-body text-xs font-semibold uppercase tracking-[0.22em] text-oboya-blue"
             >
               {eyebrow}
             </motion.p>

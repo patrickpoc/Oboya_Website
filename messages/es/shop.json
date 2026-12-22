@@ -133,7 +133,6 @@
   "quoteCountryUnavailable": "Este producto no está disponible en ningún país activo.",
   "noResultsTitle": "Ningún producto coincide con sus filtros",
   "noResultsDesc": "Pruebe a ajustar la búsqueda o a quitar algunos filtros.",
-  "confirmClearQuoteOnCountryChange": "Cambiar de país vacía su lista de cotización. ¿Continuar?",
   "removeFilter": "Quitar filtro {label}",
   "resultsCount": "{count, plural, one {# producto} other {# productos}}",
   "loadMore": "Cargar Más Productos",

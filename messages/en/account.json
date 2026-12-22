@@ -95,8 +95,11 @@
       "tooShort": "Use at least {min} characters.",
       "tooLong": "This password is too long.",
       "breached": "This password appeared in a data breach. Choose a different one.",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "currentRequired": "Enter your current password.",
+      "currentIncorrect": "Your current password is incorrect."
+    },
+    "currentPassword": "Current password"
   },
   "security": {
     "title": "Security",
@@ -807,5 +810,10 @@
     "companyCta": "Go to Company Details",
     "continueShopping": "Continue Shopping",
     "back": "Back to Where You Were"
+  },
+  "apiErrors": {
+    "export_limit": "You already exported in the last 24 hours. Try again tomorrow.",
+    "staff_account": "This e-mail belongs to an Oboya team account. Use the admin login instead.",
+    "no_profile": "Your account setup is not finished. Sign in again to complete it."
   }
 }

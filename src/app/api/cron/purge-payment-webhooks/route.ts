@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isValidBearer } from "@/lib/crm/bearer";
+import { cronUnauthorized } from "@/lib/security/cron-auth";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +9,8 @@ export const maxDuration = 60;
 const RETENTION_DAYS = 90;
 
 export async function GET(request: Request) {
-  if (!isValidBearer(request.headers.get("authorization"), process.env.CRON_SECRET)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronUnauthorized(request);
+  if (denied) return denied;
   try {
     if (!isServiceRoleConfigured()) throw new Error("Service role unavailable");
     const cutoff = new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString();

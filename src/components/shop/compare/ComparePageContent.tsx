@@ -25,7 +25,7 @@ import { ProductDescriptionContent } from "@/components/shop/product/ProductDesc
 import type { ShopProduct } from "@/lib/shop/types";
 import type { CmsProduct } from "@/lib/cms/repositories/product-repository";
 
-type DescriptionFields = Pick<CmsProduct, "shortDescription" | "description">;
+type DescriptionFields = Pick<CmsProduct, "shortDescription" | "description" | "specs">;
 
 /** The client catalog is lightweight (no descriptions): fetch them per compared product. */
 function useCompareDescriptions(ids: readonly string[]) {
@@ -41,7 +41,7 @@ function useCompareDescriptions(ids: readonly string[]) {
           const response = await fetch(`/api/shop/products/${encodeURIComponent(id)}`);
           if (!response.ok) return [id, null] as const;
           const product = (await response.json()) as CmsProduct;
-          return [id, { shortDescription: product.shortDescription, description: product.description }] as const;
+          return [id, { shortDescription: product.shortDescription, description: product.description, specs: product.specs }] as const;
         } catch {
           return [id, null] as const;
         }
@@ -76,7 +76,10 @@ export function ComparePageContent() {
         : [],
     [catalogReady, ids, getProductById]
   );
-  const specRows = useMemo(() => alignSpecs(products), [products]);
+  const specRows = useMemo(
+    () => alignSpecs(products.map((product) => ({ specs: descriptions[product.id]?.specs ?? product.specs ?? [] }))),
+    [products, descriptions]
+  );
 
   const priceOf = (product: ShopProduct) => {
     if (getEffectiveSaleMode(product) === "quote") return t("compare.saleModeQuote");
@@ -107,20 +110,18 @@ export function ComparePageContent() {
       <ShopHeader />
       <section className="py-5 md:py-12" aria-labelledby="compare-title">
         <Container size="wide">
-          {!catalogReady ? (
-            <CatalogLoading />
-          ) : (
-            <>
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-6">
-                <div className="min-w-0">
-                  <h1 id="compare-title" className={`${TITLE_CLASS} text-oboya-blue-dark`}>
-                    {t("compare.title")}
-                  </h1>
-                  <p className={`${BODY_CLASS} mt-2 text-oboya-blue-dark/70`} aria-live="polite">
-                    {t("compare.count", { count: products.length, max: COMPARE_MAX })}
-                  </p>
-                </div>
-                {products.length > 0 ? (
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-6">
+            <div className="min-w-0">
+              <h1 id="compare-title" className={`${TITLE_CLASS} text-oboya-blue-dark`}>
+                {t("compare.title")}
+              </h1>
+              {catalogReady ? (
+                <p className={`${BODY_CLASS} mt-2 text-oboya-blue-dark/70`} aria-live="polite">
+                  {t("compare.count", { count: products.length, max: COMPARE_MAX })}
+                </p>
+              ) : null}
+            </div>
+            {catalogReady && products.length > 0 ? (
                   <button
                     type="button"
                     onClick={clear}
@@ -129,8 +130,12 @@ export function ComparePageContent() {
                     {t("compare.clearAll")}
                   </button>
                 ) : null}
-              </div>
+          </div>
 
+          {!catalogReady ? (
+            <CatalogLoading />
+          ) : (
+            <>
               {products.length === 0 ? (
                 <div className="flex flex-col items-center rounded-xl border border-border/60 bg-white px-6 py-16 text-center">
                   <p className={`${BODY_CLASS} max-w-md text-oboya-blue-dark/70`}>

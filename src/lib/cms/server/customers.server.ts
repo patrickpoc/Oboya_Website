@@ -425,13 +425,20 @@ export async function listMembers(companyId: string): Promise<{ members: AdminCu
       .in("id", ids);
     fail(error);
     for (const p of (data ?? []) as ProfileRow[]) profiles.set(p.id, p);
-    // E-mails live in auth.users; fetched one by one (teams are small) and masked before leaving the server.
-    await Promise.all(
-      ids.slice(0, 50).map(async (uid) => {
-        const { data: u } = await db().auth.admin.getUserById(uid);
-        if (u?.user?.email) emails.set(uid, u.user.email);
-      })
-    );
+    // E-mails live in auth.users: one RPC (service_role only); falls back to per-user lookups if the migration is missing.
+    const { data: mailRows, error: mailError } = await db().rpc("company_member_emails", { p_company_id: companyId });
+    if (!mailError && Array.isArray(mailRows)) {
+      for (const m of mailRows as Array<{ user_id: string; email: string | null }>) {
+        if (m.email) emails.set(m.user_id, m.email);
+      }
+    } else {
+      await Promise.all(
+        ids.slice(0, 50).map(async (uid) => {
+          const { data: u } = await db().auth.admin.getUserById(uid);
+          if (u?.user?.email) emails.set(uid, u.user.email);
+        })
+      );
+    }
   }
   const now = Date.now();
   return {

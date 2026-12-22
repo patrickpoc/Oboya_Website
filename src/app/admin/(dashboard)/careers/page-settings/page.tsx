@@ -1,5 +1,7 @@
 "use client";
 
+import { showStaleDocumentToast } from "@/components/admin/stale-document-toast";
+import { isStaleResponse } from "@/lib/cms/stale-document";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -102,10 +104,14 @@ export default function CareersPageSettingsAdmin() {
       const res = await fetch("/api/cms/careers-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, baseUpdatedAt: settings.updatedAt || undefined }),
       });
-      if (!res.ok) throw new Error(tCommon("saveFailed"));
       const data = (await res.json().catch(() => null)) as (CareersPageSettings & { pendingApproval?: unknown }) | null;
+      if (isStaleResponse(res, data)) {
+        showStaleDocumentToast(tCommon("staleDocument"), tCommon("reload"));
+        return;
+      }
+      if (!res.ok) throw new Error(tCommon("saveFailed"));
       if (data && !notifyPending(data)) {
         const next = withoutApprovalMeta(data);
         setSettings(next);

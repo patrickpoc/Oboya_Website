@@ -84,6 +84,20 @@
       "generic": "We could not save your details. Please try again."
     }
   },
+  "errors": {
+    "product_unavailable": "{sku} is no longer available in your market. Remove it from the list and try again.",
+    "qty_exceeds_stock": "{sku} does not have enough stock for the requested quantity. Lower the quantity and try again.",
+    "below_moq": "{sku} is below its minimum order quantity. Raise the quantity and try again.",
+    "rate_limited": "Too many requests. Please wait a few minutes and try again.",
+    "company_blocked": "Your company account cannot place requests right now. Please contact your local office.",
+    "profile_incomplete": "Complete your account details before sending a quotation.",
+    "captcha_failed": "We could not verify you are human. Please try again.",
+    "no_price": "{sku} has no price in your currency. Remove it from the list or request a quote for it separately.",
+    "duplicate_sample": "{sku} is already in your list as a sample. Keep only one sample line per product.",
+    "sample_too_large": "The sample quantity for {sku} is too large. Lower it and try again.",
+    "qty_too_large": "The quantity for {sku} is too large. Lower it and try again.",
+    "invalid": "Some details in your request are not valid. Review the form and try again."
+  },
   "passwordLink": "Create a Password for Faster Sign-in",
   "delivery": {
     "title": "Delivery Details (Optional)",
@@ -146,7 +160,10 @@
       "profile": "Complete your account details to pay online.",
       "inProgress": "Your payment is already being prepared. Please try again in a moment.",
       "tooManyAttempts": "You have too many open payment attempts for this order. Finish or wait for them to expire, then try again.",
-      "alreadyPaid": "This order has already been paid."
+      "alreadyPaid": "This order has already been paid.",
+      "moq": "One of the products is below its minimum order quantity. Adjust the quantity and try again.",
+      "amountMismatch": "The order total changed. Review your cart and try again.",
+      "invalidOrder": "We could not process this order. Review your cart and try again."
     }
   },
   "return": {
@@ -183,6 +200,11 @@
     "refunded": {
       "title": "Payment refunded",
       "body": "This payment was refunded or is under review. Contact us if you have questions.",
+      "cta": "View order"
+    },
+    "disputed": {
+      "title": "Payment under review",
+      "body": "This payment is being disputed with the card issuer or the payment provider. Contact us if you have questions.",
       "cta": "View order"
     },
     "continue": "Continue payment",

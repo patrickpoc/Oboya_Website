@@ -81,5 +81,6 @@
   "byCountryTitle": "Historias por país",
   "metaTitle": "Casos de éxito",
   "regionLabel": "Región",
-  "regionAll": "Todas las regiones"
+  "regionAll": "Todas las regiones",
+  "notFoundTitle": "Caso de éxito no disponible"
 }

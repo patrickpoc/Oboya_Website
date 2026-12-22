@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { usePermission } from "@/contexts/AdminContext";
+import { useAdmin, usePermission } from "@/contexts/AdminContext";
 import { sendJson, type GatewayAccount } from "./types";
 
 const TYPES = ["credit_card", "debit_card", "ticket", "bank_transfer"] as const;
@@ -17,6 +17,7 @@ const num = (v: unknown, fallback: number) => (typeof v === "number" ? v : fallb
 export function GatewayAccountCard({ account, onChanged }: { account: GatewayAccount; onChanged: () => void | Promise<void> }) {
   const t = useTranslations("admin.payments");
   const canEdit = usePermission("payments", "edit");
+  const isSuper = useAdmin().user.role === "super_admin";
   const s = account.settings;
   const [descriptor, setDescriptor] = useState(account.statementDescriptor);
   const [legal, setLegal] = useState(account.legalEntityName);
@@ -32,6 +33,8 @@ export function GatewayAccountCard({ account, onChanged }: { account: GatewayAcc
   );
   const isTest = account.environment !== "live";
   const isMp = account.gateway === "mercadopago";
+  // Going live, or enabling a live account, is Super Admin only (also enforced by the API).
+  const liveLocked = !isSuper && !account.enabled && !isTest;
 
   const patch = async (body: Record<string, unknown>, successMessage?: string) => {
     setBusy(true);
@@ -93,15 +96,16 @@ export function GatewayAccountCard({ account, onChanged }: { account: GatewayAcc
         </div>
         <label className="flex items-center gap-2 text-sm text-oboya-blue-dark">
           {t("card.enabled")}
-          <Switch checked={account.enabled} disabled={!canEdit || busy} onCheckedChange={(v) => canEdit && !busy && void patch({ enabled: v })} />
+          <Switch checked={account.enabled} disabled={!canEdit || busy || liveLocked} onCheckedChange={(v) => canEdit && !busy && !liveLocked && void patch({ enabled: v })} />
         </label>
       </header>
 
       <div className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 ${isTest ? "border-oboya-blue-light/40 bg-oboya-blue-light/10" : "border-oboya-orange/40 bg-oboya-orange/10"}`}>
         <label className="flex items-center gap-2 text-sm font-medium text-oboya-blue-dark">
-          <Switch checked={isTest} disabled={!canEdit || busy} onCheckedChange={(v) => canEdit && !busy && setConfirmEnv(v ? "test" : "live")} />
+          <Switch checked={isTest} disabled={!canEdit || busy || (!isSuper && isTest)} onCheckedChange={(v) => canEdit && !busy && setConfirmEnv(v ? "test" : "live")} />
           {t("card.modeTest")}
         </label>
+        {!isSuper && (isTest || liveLocked) ? <span className="text-xs text-muted-foreground">{t("card.liveSuperAdminOnly")}</span> : null}
       </div>
       {isTest ? <p role="status" className="rounded-md bg-oboya-yellow-light px-3 py-2 text-xs font-medium text-oboya-blue-dark">{t("card.testBanner")}</p> : null}
       <Dialog open={confirmEnv !== null} onOpenChange={(o) => { if (!o) setConfirmEnv(null); }}>

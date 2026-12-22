@@ -50,6 +50,7 @@ export type MpPayment = {
   fee_details?: Array<{ type?: string; amount?: number; fee_payer?: string }>;
   transaction_details?: { net_received_amount?: number; total_paid_amount?: number };
   metadata?: Record<string, unknown> | null;
+  refunds?: Array<{ id?: number | string; amount?: number; status?: string }>;
 };
 
 const MP_ID = /^\d{1,20}$/;

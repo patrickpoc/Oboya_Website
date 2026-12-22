@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/layout/AdminPageHeader";
@@ -16,6 +17,8 @@ export function GatewaysPage() {
   const canView = usePermission("payments", "view");
   const [accounts, setAccounts] = useState<GatewayAccount[]>([]);
   const [routes, setRoutes] = useState<SkuRoute[]>([]);
+
+  const [ops, setOps] = useState<{ deadOutbox: number; invalidWebhooks: number; staffActionOrders: number } | null>(null);
 
   const [tick, setTick] = useState(0);
   const load = useCallback(() => setTick((n) => n + 1), []);
@@ -34,6 +37,14 @@ export function GatewaysPage() {
       .catch(() => toast.error(t("errors.loadFailed")));
   }, [tick, t, canView]);
 
+  useEffect(() => {
+    if (!canView) return;
+    fetch("/api/cms/payments/ops", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setOps(d))
+      .catch(() => setOps(null));
+  }, [tick, canView]);
+
   const groups = (["mercadopago", "stripe"] as const)
     .map((gateway) => ({ gateway, items: accounts.filter((a) => a.gateway === gateway) }))
     .filter((g) => g.items.length > 0);
@@ -41,6 +52,22 @@ export function GatewaysPage() {
   return (
     <Can module="payments" action="view" fallback={<AccessDenied />}>
       <AdminPageHeader title={t("title")} description={t("description")} />
+      {ops ? (
+        <dl className="mb-6 grid gap-3 sm:grid-cols-3">
+          {([
+            ["deadOutbox", ops.deadOutbox, null],
+            ["invalidWebhooks", ops.invalidWebhooks, null],
+            ["staffActionOrders", ops.staffActionOrders, "/admin/orders?status=action"],
+          ] as const).map(([key, value, href]) => (
+            <div key={key} className={`rounded-lg border px-3 py-2 ${value > 0 ? "border-oboya-orange/50 bg-oboya-orange/10" : "border-border/70 bg-white"}`}>
+              <dt className="text-xs text-muted-foreground">{t(`ops.${key}`)}</dt>
+              <dd className="font-display text-xl font-semibold text-oboya-blue-dark">
+                {href && value > 0 ? <Link href={href} className="underline">{value}</Link> : value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <div className="grid gap-8">
         {groups.map(({ gateway, items }) => (
           <section key={gateway} className="grid gap-3">
